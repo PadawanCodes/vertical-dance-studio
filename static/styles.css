@@ -3417,3 +3417,174 @@ li {
     content: none;
   }
 }
+
+/* === Construction banner / signs (home page) === */
+.construction-banner {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  margin: 0 0 18px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #fff8d6;
+  border: 2px solid #1f1f1f;
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.12);
+}
+.construction-banner__stripes {
+  flex: 0 0 22px;
+  background-image: repeating-linear-gradient(
+    135deg,
+    #f6c700 0 14px,
+    #1f1f1f 14px 28px
+  );
+}
+.construction-banner__body {
+  flex: 1 1 auto;
+  padding: 16px 20px;
+  text-align: center;
+}
+.construction-banner__badge {
+  display: inline-block;
+  background: #1f1f1f;
+  color: #f6c700;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+  padding: 4px 10px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.construction-banner__title {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1f1f;
+}
+.construction-banner__text {
+  margin: 0;
+  color: #2a2a2a;
+  font-size: 0.98rem;
+}
+.construction-sign-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin: 18px 0 24px;
+}
+.construction-sign {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #1f1f1f;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 18px 16px;
+  min-width: 180px;
+  background: #f6c700;
+  border: 3px solid #1f1f1f;
+  box-shadow: 0 8px 18px rgba(16, 24, 40, 0.12);
+}
+.construction-sign--diamond {
+  width: 160px;
+  height: 160px;
+  transform: rotate(45deg);
+  padding: 10px;
+}
+.construction-sign--diamond > * {
+  transform: rotate(-45deg);
+}
+.construction-sign--rect {
+  border-radius: 6px;
+  min-height: 110px;
+}
+.construction-sign__label {
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+.construction-sign__sub {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+@media (max-width: 640px) {
+  .construction-banner__title { font-size: 1.25rem; }
+  .construction-banner__stripes { flex-basis: 14px; }
+  .construction-sign--diamond { width: 130px; height: 130px; }
+  .construction-sign { min-width: 140px; }
+}
+
+/* === Caution-style site header (matches construction banner on home) === */
+body .site-header,
+body.oracol-page .site-header,
+body.community-page .site-header {
+  background-color: #f6c700 !important;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(31, 31, 31, 0.92) 0 18px,
+    #f6c700 18px 60px
+  ) !important;
+  color: #1f1f1f !important;
+  border-bottom: 3px solid #1f1f1f !important;
+  box-shadow: 0 6px 14px rgba(16, 24, 40, 0.18) !important;
+}
+
+body .site-header h1,
+body .site-header h1 a,
+body.oracol-page .site-header h1 a,
+body.community-page .site-header h1 a {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-shadow:
+    -2px -2px 0 #1f1f1f,
+     2px -2px 0 #1f1f1f,
+    -2px  2px 0 #1f1f1f,
+     2px  2px 0 #1f1f1f,
+     0    3px 6px rgba(0, 0, 0, 0.45);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+body .site-header a,
+body .site-header a:hover,
+body .site-header a:focus,
+body .site-header a:active,
+body.oracol-page .site-header a,
+body.community-page .site-header a,
+body.oracol-page .site-header a:hover,
+body.community-page .site-header a:hover,
+body.oracol-page .site-header a:focus,
+body.community-page .site-header a:focus,
+body.oracol-page .site-header a:active,
+body.community-page .site-header a:active {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  opacity: 1;
+  text-shadow:
+    -1px -1px 0 #1f1f1f,
+     1px -1px 0 #1f1f1f,
+    -1px  1px 0 #1f1f1f,
+     1px  1px 0 #1f1f1f;
+}
+
+body .site-header .header-auth-nav span,
+body .site-header .header-user-line,
+body .site-header .header-membership-line,
+body .site-header .header-sep {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  text-shadow:
+    -1px -1px 0 #1f1f1f,
+     1px -1px 0 #1f1f1f,
+    -1px  1px 0 #1f1f1f,
+     1px  1px 0 #1f1f1f;
+}
