@@ -5,74 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vertical Arts</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260614e">
-  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260614b">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260614i">
 </head>
-<body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %}">
-  <header class="site-header">
-    <div class="container">
-      <div class="header-main-row header-single-row">
-        <h1 class="site-brand">
-          <a href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-            <img src="{{ url_for('static', filename='logo.svg') }}" alt="Vertical Arts" class="site-brand__logo">
-          </a>
-        </h1>
-        <nav class="header-auth-nav">
-          {% if session.get('role') == 'admin' %}
-            <span>Logged in as: {{ session.get('admin_name') or session.get('admin_email') or 'Admin' }}</span>
-            <span class="header-sep">|</span>
-            <a href="{{ url_for('logout') }}">Log out</a>
-          {% elif session.get('user_id') %}
-            <span class="header-user-line">Logged in as: {{ session.get('user_name') or session.get('user_email') or 'User' }}</span>
-            <span class="header-sep">|</span>
-            <a href="{{ url_for('logout') }}">Log out</a>
-          {% else %}
-            <a href="{{ url_for('login') }}">Login</a>
-            <span class="header-sep">|</span>
-            <a href="{{ url_for('user_register') }}">Register</a>
+<body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %} va-redesign">
+  <header class="va-header">
+    <div class="va-header__inner">
+      <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="Vertical Arts" class="va-header__logo">
+      </a>
+
+      <nav class="va-nav" aria-label="Main">
+        <a class="va-nav__item {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+        <a class="va-nav__item {% if request.endpoint == 'schedule' %}is-active{% endif %}" href="{{ url_for('schedule') }}">Schedule</a>
+        {% if session.get('role') == 'admin' %}
+          <a class="va-nav__item {% if request.endpoint == 'admin_dashboard' %}is-active{% endif %}" href="{{ url_for('admin_dashboard') }}">Admin</a>
+          <a class="va-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
+        {% elif session.get('user_id') %}
+          <a class="va-nav__item {% if request.endpoint in ['user_account', 'account_preview'] %}is-active{% endif %}" href="{{ url_for('user_account') }}">My Account</a>
+          <a class="va-nav__item {% if request.endpoint == 'user_stats' %}is-active{% endif %}" href="{{ url_for('user_stats') }}">Stats</a>
+          {% if show_community_nav %}
+            <a class="va-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
           {% endif %}
-        </nav>
+        {% endif %}
+      </nav>
+
+      <div class="va-header__user">
+        {% if session.get('role') == 'admin' %}
+          <span class="va-user-pill">
+            <span class="va-user-pill__avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </span>
+            <span class="va-user-pill__label">Logged in as: <strong>{{ session.get('admin_name') or session.get('admin_email') or 'Admin' }}</strong></span>
+          </span>
+          <a class="va-logout" href="{{ url_for('logout') }}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Log out
+          </a>
+        {% elif session.get('user_id') %}
+          <span class="va-user-pill">
+            <span class="va-user-pill__avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </span>
+            <span class="va-user-pill__label">Logged in as: <strong>{{ session.get('user_name') or session.get('user_email') or 'User' }}</strong></span>
+          </span>
+          <a class="va-logout" href="{{ url_for('logout') }}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Log out
+          </a>
+        {% else %}
+          <a class="va-nav__item" href="{{ url_for('login') }}">Login</a>
+          <a class="va-nav__item" href="{{ url_for('user_register') }}">Register</a>
+        {% endif %}
       </div>
     </div>
   </header>
-
-  <nav class="main-nav" aria-label="Main">
-    <div class="container main-nav__inner">
-      <a class="tab {% if request.endpoint == 'home' %}tab--active{% endif %}" href="{{ url_for('home') }}">
-        <span>Home</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if request.endpoint == 'schedule' %}tab--active{% endif %}" href="{{ url_for('schedule') }}">
-        <span>Schedule</span>
-        <span class="tab-underline"></span>
-      </a>
-      {% if session.get('role') == 'admin' %}
-      <a class="tab {% if request.endpoint == 'admin_dashboard' %}tab--active{% endif %}" href="{{ url_for('admin_dashboard') }}">
-        <span>Admin</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if request.endpoint == 'community' %}tab--active{% endif %}" href="{{ url_for('community') }}">
-        <span>Community</span>
-        <span class="tab-underline"></span>
-      </a>
-      {% elif session.get('user_id') %}
-      <a class="tab {% if request.endpoint in ['user_account', 'account_preview'] %}tab--active{% endif %}" href="{{ url_for('user_account') }}">
-        <span>My Account</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if request.endpoint == 'user_stats' %}tab--active{% endif %}" href="{{ url_for('user_stats') }}">
-        <span>Stats</span>
-        <span class="tab-underline"></span>
-      </a>
-      {% if show_community_nav %}
-      <a class="tab {% if request.endpoint == 'community' %}tab--active{% endif %}" href="{{ url_for('community') }}">
-        <span>Community</span>
-        <span class="tab-underline"></span>
-      </a>
-      {% endif %}
-      {% endif %}
-    </div>
-  </nav>
 
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}

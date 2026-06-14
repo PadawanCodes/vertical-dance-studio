@@ -1,93 +1,264 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1 class="page-title">About the Website</h1>
-<section class="card hero-card">
-  <p style="white-space: pre-wrap;">{{ studio['description'] }}</p>
-  <p><strong>Instructors:</strong> {{ studio['owners'] }}</p>
-</section>
 
-<section class="card">
-  <h2>Announcements</h2>
-  <div class="announcements-panel">
-    {% for announcement in announcements %}
-      <article class="announcement-item">
-        <div class="announcement-item__header">
-          <div>
-            <h3>{{ announcement['title'] }}</h3>
-            {% if announcement['created_label'] %}
-              <p class="announcement-item__meta">{{ announcement['created_label'] }}</p>
-            {% endif %}
-          </div>
-        </div>
-        <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
-      </article>
-    {% else %}
-      <p class="announcement-empty">No announcements yet.</p>
-    {% endfor %}
-  </div>
-</section>
-
-<section class="card">
-  <h2>Upcoming Classes</h2>
-  <div class="carousel-shell">
-    <button type="button" class="carousel-arrow left" id="classes-prev" aria-label="Previous class">&#10094;</button>
-    <div class="classes-carousel" id="classes-carousel">
-      {% for class_item in classes %}
-        <article class="class-card home-class-card" role="link" tabindex="0" data-schedule-url="{{ url_for('schedule') }}">
-          <h3>{{ class_item['title'] }}</h3>
-          <p>{{ class_item['description'] }}</p>
-          <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
-          <p><strong>When:</strong> {{ class_item['formatted_time'] }}</p>
-          <p><strong>Spots Left:</strong> {{ class_item['spots_left'] }}</p>
-        </article>
-      {% else %}
-        <article class="class-card">
-          <h3>No upcoming classes</h3>
-          <p>Check back soon for new sessions.</p>
-        </article>
-      {% endfor %}
+{# ============ HERO ============ #}
+<section class="va-hero">
+  <div class="va-hero__content">
+    <span class="va-eyebrow">
+      <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--plum-700);"></span>
+      Website Refresh
+    </span>
+    <h1 class="va-hero__title">
+      <span class="va-hero__title-line va-hero__title-line--cream">New Studio.</span>
+      <span class="va-hero__title-line va-hero__title-line--mustard">Elevated Experience.</span>
+    </h1>
+    <p class="va-hero__text">
+      We're moving to a brand new studio and giving the website
+      a fresh look. Some pages may change while we settle in &mdash;
+      stay tuned for updates!
+    </p>
+    <div class="va-hero__ctas">
+      <a class="va-btn va-btn--primary" href="#about">
+        Explore What's New
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a class="va-btn va-btn--ghost" href="{{ url_for('schedule') }}">
+        View Schedule
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </a>
     </div>
-    <button type="button" class="carousel-arrow right" id="classes-next" aria-label="Next class">&#10095;</button>
+  </div>
+
+  {# Decorative right-side artwork #}
+  <div class="va-hero__art" aria-hidden="true">
+    <svg viewBox="0 0 640 460" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="va-dots" x="0" y="0" width="11" height="11" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.7" fill="#4e5d30"/>
+        </pattern>
+        <pattern id="va-dots-mustard" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.4" fill="#e8b53b"/>
+        </pattern>
+        <clipPath id="va-hero-clip">
+          <rect x="0" y="0" width="640" height="460" rx="0"/>
+        </clipPath>
+      </defs>
+
+      <g clip-path="url(#va-hero-clip)">
+        {# Sweeping cream curve at left edge #}
+        <path d="M -40,460 Q 80,200 280,40 L 320,40 Q 120,220 0,460 Z" fill="#f7f4d5" opacity="0.95"/>
+        <path d="M -40,460 Q 80,200 280,40 L 320,40 Q 120,220 0,460 Z" fill="none" stroke="#4e5d30" stroke-width="3" opacity="0.45"/>
+
+        {# Mustard half-disc with halftone dots #}
+        <circle cx="430" cy="60" r="220" fill="#e8b53b"/>
+        <circle cx="430" cy="60" r="220" fill="url(#va-dots)" opacity="0.55"/>
+
+        {# Olive concentric arcs at bottom right #}
+        <g transform="translate(560 460)" fill="none" stroke="#4e5d30" stroke-width="3">
+          <circle r="120" opacity="0.9"/>
+          <circle r="155" opacity="0.7"/>
+          <circle r="190" opacity="0.5"/>
+        </g>
+
+        {# Halftone dot strip near top-left of mustard #}
+        <rect x="290" y="320" width="120" height="80" fill="url(#va-dots-mustard)" opacity="0.85"/>
+
+        {# Big olive centerpiece starburst #}
+        <g transform="translate(420 260)">
+          <path d="M 0,-110 L 18,-40 L 75,-95 L 38,-25 L 110,-30 L 42,0 L 110,30 L 38,25 L 75,95 L 18,40 L 0,110 L -18,40 L -75,95 L -38,25 L -110,30 L -42,0 L -110,-30 L -38,-25 L -75,-95 L -18,-40 Z" fill="#2e3a1c"/>
+        </g>
+
+        {# Big purple/plum starburst top right #}
+        <g transform="translate(560 110)">
+          <path d="M 0,-58 L 10,-22 L 40,-50 L 20,-13 L 58,-15 L 22,0 L 58,15 L 20,13 L 40,50 L 10,22 L 0,58 L -10,22 L -40,50 L -20,13 L -58,15 L -22,0 L -58,-15 L -20,-13 L -40,-50 L -10,-22 Z" fill="#8a4f3a"/>
+        </g>
+
+        {# Small mustard 4-point star #}
+        <g transform="translate(330 130)">
+          <path d="M 0,-26 L 8,-8 L 26,0 L 8,8 L 0,26 L -8,8 L -26,0 L -8,-8 Z" fill="#e8b53b"/>
+        </g>
+
+        {# Small plum 4-point star upper middle #}
+        <g transform="translate(450 165)">
+          <path d="M 0,-18 L 6,-6 L 18,0 L 6,6 L 0,18 L -6,6 L -18,0 L -6,-6 Z" fill="#8a4f3a"/>
+        </g>
+
+        {# Small cream 4-point star lower #}
+        <g transform="translate(330 320)">
+          <path d="M 0,-14 L 5,-5 L 14,0 L 5,5 L 0,14 L -5,5 L -14,0 L -5,-5 Z" fill="#f7f4d5"/>
+        </g>
+
+        {# Tiny plum star bottom right #}
+        <g transform="translate(510 380)">
+          <path d="M 0,-10 L 4,-4 L 10,0 L 4,4 L 0,10 L -4,4 L -10,0 L -4,-4 Z" fill="#8a4f3a"/>
+        </g>
+      </g>
+    </svg>
   </div>
 </section>
+
+{# ============ FEATURE CARDS (replaces caution signs) ============ #}
+<section class="va-feature-row">
+  <article class="va-feature">
+    <span class="va-feature__icon va-feature__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
+    </span>
+    <div class="va-feature__body">
+      <h3>New Studio</h3>
+      <p>Coming soon to a new home built for movement.</p>
+    </div>
+    <span class="cosmic-star va-feature__deco" aria-hidden="true" style="--star-size:18px; --star-color:var(--plum-500);"></span>
+  </article>
+
+  <article class="va-feature">
+    <span class="va-feature__icon va-feature__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <div class="va-feature__body">
+      <h3>Pardon Our Dust</h3>
+      <p>Improvements in progress for a better experience.</p>
+    </div>
+    <span class="cosmic-star va-feature__deco" aria-hidden="true" style="--star-size:18px; --star-color:var(--plum-500);"></span>
+  </article>
+
+  <article class="va-feature">
+    <span class="va-feature__icon va-feature__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </span>
+    <div class="va-feature__body">
+      <h3>Stay Tuned</h3>
+      <p>Updates and exciting news are on the way!</p>
+    </div>
+    <span class="cosmic-star va-feature__deco" aria-hidden="true" style="--star-size:18px; --star-color:var(--plum-500);"></span>
+  </article>
+</section>
+
+{# ============ BOTTOM ROW: About + (Announcements stacked over Classes) ============ #}
+<section class="va-bottom" id="about">
+  {# ABOUT CARD #}
+  <article class="va-about-card">
+    <div class="va-about-card__art" aria-hidden="true">
+      <svg viewBox="0 0 220 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="va-about-dots" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.4" fill="#e8b53b"/>
+          </pattern>
+        </defs>
+        {# concentric cream arcs #}
+        <g transform="translate(110 160)" fill="none" stroke="#f7f4d5" stroke-width="2">
+          <circle r="60" opacity="0.65"/>
+          <circle r="85" opacity="0.55"/>
+          <circle r="115" opacity="0.4"/>
+        </g>
+        {# disc with plum center #}
+        <circle cx="100" cy="150" r="44" fill="#e8b53b"/>
+        <circle cx="100" cy="150" r="16" fill="#8a4f3a"/>
+        {# scattered stars #}
+        <g transform="translate(60 70)"><path d="M 0,-14 L 5,-5 L 14,0 L 5,5 L 0,14 L -5,5 L -14,0 L -5,-5 Z" fill="#f7f4d5"/></g>
+        <g transform="translate(170 105)"><path d="M 0,-9 L 3,-3 L 9,0 L 3,3 L 0,9 L -3,3 L -9,0 L -3,-3 Z" fill="#e8b53b"/></g>
+        <g transform="translate(170 240)"><path d="M 0,-18 L 6,-6 L 18,0 L 6,6 L 0,18 L -6,6 L -18,0 L -6,-6 Z" fill="#8a4f3a"/></g>
+        <g transform="translate(50 260)"><path d="M 0,-11 L 4,-4 L 11,0 L 4,4 L 0,11 L -4,4 L -11,0 L -4,-4 Z" fill="#f7f4d5"/></g>
+        {# dot patch #}
+        <rect x="20" y="200" width="60" height="40" fill="url(#va-about-dots)" opacity="0.85"/>
+      </svg>
+    </div>
+    <div class="va-about-card__content">
+      <h2 class="va-section-title">About Vertical Arts</h2>
+      <span class="va-section-rule" aria-hidden="true"></span>
+      <p style="white-space: pre-wrap;">{{ studio['description'] }}</p>
+      <p class="va-about-card__mission">Our mission is to create a supportive space where you can grow, explore, and shine.</p>
+      <p class="va-about-card__instructors"><strong>Instructors:</strong> {{ studio['owners'] }}</p>
+    </div>
+  </article>
+
+  {# RIGHT SIDE STACK #}
+  <div class="va-bottom__stack">
+    {# ANNOUNCEMENTS #}
+    <article class="va-info-card">
+      <span class="va-info-card__icon va-info-card__icon--plum" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      </span>
+      <div class="va-info-card__body">
+        <h3 class="va-info-card__title">Announcements</h3>
+        {% if announcements %}
+          <div class="va-announcements">
+            {% for announcement in announcements %}
+              <div class="va-announcement-item">
+                <h4>{{ announcement['title'] }}</h4>
+                {% if announcement['created_label'] %}
+                  <p class="va-announcement-item__meta">{{ announcement['created_label'] }}</p>
+                {% endif %}
+                <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="va-info-card__empty">No announcements yet.</p>
+        {% endif %}
+      </div>
+      <span class="cosmic-star va-info-card__deco" aria-hidden="true" style="--star-size:16px; --star-color:var(--plum-500);"></span>
+    </article>
+
+    {# UPCOMING CLASSES #}
+    <article class="va-info-card va-info-card--classes">
+      <span class="va-info-card__icon va-info-card__icon--olive" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      <div class="va-info-card__body">
+        <div class="va-info-card__header-row">
+          <h3 class="va-info-card__title">Upcoming Classes</h3>
+          <a class="va-info-card__link" href="{{ url_for('schedule') }}">
+            View full schedule
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+        <div class="va-classes-carousel">
+          <button type="button" class="va-classes-arrow" id="va-classes-prev" aria-label="Previous class">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e8b53b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="va-classes-track" id="va-classes-track">
+            {% for class_item in classes %}
+              <article class="va-class-slide" role="link" tabindex="0" data-schedule-url="{{ url_for('schedule') }}">
+                <span class="cosmic-star" aria-hidden="true" style="--star-size:16px; --star-color:var(--mustard-500);"></span>
+                <div>
+                  <h4>{{ class_item['title'] }}</h4>
+                  <p>{{ class_item['formatted_time'] }} &middot; {{ class_item['spots_left'] }} spots left</p>
+                </div>
+              </article>
+            {% else %}
+              <article class="va-class-slide va-class-slide--empty">
+                <span class="cosmic-star" aria-hidden="true" style="--star-size:16px; --star-color:var(--mustard-500);"></span>
+                <div>
+                  <h4>No upcoming classes</h4>
+                  <p>Check back soon for new sessions.</p>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+          <button type="button" class="va-classes-arrow" id="va-classes-next" aria-label="Next class">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e8b53b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
 <script>
   (function () {
-    var carousel = document.getElementById('classes-carousel');
-    var prev = document.getElementById('classes-prev');
-    var next = document.getElementById('classes-next');
-
-    if (!carousel || !prev || !next) {
-      return;
-    }
-
-    var scrollStep = function () {
-      return Math.max(280, Math.floor(carousel.clientWidth * 0.85));
-    };
-
-    prev.addEventListener('click', function () {
-      carousel.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
-    });
-
-    next.addEventListener('click', function () {
-      carousel.scrollBy({ left: scrollStep(), behavior: 'smooth' });
-    });
-
-    var classCards = document.querySelectorAll('.home-class-card');
-    classCards.forEach(function (card) {
-      var targetUrl = card.getAttribute('data-schedule-url');
-      if (!targetUrl) {
-        return;
-      }
-
-      card.style.cursor = 'pointer';
-      card.addEventListener('click', function () {
-        window.location.href = targetUrl;
-      });
-      card.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          window.location.href = targetUrl;
-        }
+    var track = document.getElementById('va-classes-track');
+    var prev = document.getElementById('va-classes-prev');
+    var next = document.getElementById('va-classes-next');
+    if (!track || !prev || !next) return;
+    var step = function () { return Math.max(220, Math.floor(track.clientWidth * 0.9)); };
+    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    document.querySelectorAll('.va-class-slide[data-schedule-url]').forEach(function (slide) {
+      var url = slide.getAttribute('data-schedule-url');
+      slide.style.cursor = 'pointer';
+      slide.addEventListener('click', function () { window.location.href = url; });
+      slide.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.href = url; }
       });
     });
   })();
