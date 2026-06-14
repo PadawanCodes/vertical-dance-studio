@@ -3519,8 +3519,18 @@ li {
 @media (max-width: 640px) {
   .construction-banner__title { font-size: 1.25rem; }
   .construction-banner__stripes { flex-basis: 14px; }
+  .construction-sign-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .construction-sign {
+    width: 100%;
+    min-width: 0;
+    min-height: 88px;
+    padding: 14px 16px;
+  }
   .construction-sign--diamond { width: 130px; height: 130px; }
-  .construction-sign { min-width: 140px; }
 }
 
 /* === Caution-style site header (matches construction banner on home) === */
@@ -3528,11 +3538,20 @@ body .site-header,
 body.oracol-page .site-header,
 body.community-page .site-header {
   background-color: #f6c700 !important;
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(31, 31, 31, 0.92) 0 18px,
-    #f6c700 18px 60px
-  ) !important;
+  background-image:
+    repeating-linear-gradient(
+      135deg,
+      #1f1f1f 0 14px,
+      #f6c700 14px 28px
+    ),
+    repeating-linear-gradient(
+      135deg,
+      #1f1f1f 0 14px,
+      #f6c700 14px 28px
+    ) !important;
+  background-position: left center, right center !important;
+  background-size: 28px 100%, 28px 100% !important;
+  background-repeat: no-repeat, no-repeat !important;
   color: #1f1f1f !important;
   border-bottom: 3px solid #1f1f1f !important;
   box-shadow: 0 6px 14px rgba(16, 24, 40, 0.18) !important;
