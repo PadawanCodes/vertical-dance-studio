@@ -1,0 +1,346 @@
+/* =============================================================================
+   Cosmic Kit — reusable decorative components
+   -----------------------------------------------------------------------------
+   Drop-in CSS for stars, starbursts, dots, orbits, discs, and corners.
+   Loaded after styles.css so it can override / extend safely.
+
+   USAGE: see HTML example next to each component below.
+
+   Color tokens are placeholders until the brand palette is extracted from the
+   logo. Adjust the values in the :root block below or override them per-page.
+   ========================================================================== */
+
+:root {
+  /* --- Vertical Arts brand palette (extracted from logo) --------------- */
+  /* Cream / page background */
+  --cream-50:    #fdfaea;   /* lightest cream — surface */
+  --cream-100:   #f7f4d5;   /* brand cream — logo background */
+
+  /* Olive / primary brand color */
+  --olive-700:   #4e5d30;   /* brand olive — primary, from logo text */
+  --olive-900:   #2e3a1c;   /* deep olive — headings, dark surfaces */
+
+  /* Peach / soft accent (from logo inner highlight) */
+  --mustard-500: #f0c389;   /* warm peach-gold — accent / star fills */
+
+  /* Plum / contrast — terracotta/clay tones that pair with olive */
+  --plum-500:    #c97f5f;   /* terracotta — secondary accent */
+  --plum-700:    #8a4f3a;   /* deep clay — emphasis */
+
+  /* Ink */
+  --ink:         #2e3a1c;   /* deep olive doubles as ink */
+
+  /* Large radius used by .page-hero */
+  --radius-lg: 24px;
+}
+
+/* -----------------------------------------------------------------------------
+   1. Four-point star
+   -----------------------------------------------------------------------------
+   <span class="cosmic-star" aria-hidden="true"></span>
+
+   Variants (inline-style overrides):
+   <span class="cosmic-star"
+         style="--star-size:18px; --star-color:var(--plum-500)"
+         aria-hidden="true"></span>
+   -------------------------------------------------------------------------- */
+.cosmic-star {
+  --star-size: 28px;
+  --star-color: var(--mustard-500);
+
+  display: inline-block;
+  width: var(--star-size);
+  aspect-ratio: 1;
+  background: var(--star-color);
+  clip-path: polygon(
+    50%   0%,
+    59%  39%,
+   100%  50%,
+    59%  61%,
+    50% 100%,
+    41%  61%,
+     0%  50%,
+    41%  39%
+  );
+}
+
+/* -----------------------------------------------------------------------------
+   2. Funkier 12-point starburst
+   -----------------------------------------------------------------------------
+   <span class="cosmic-starburst" aria-hidden="true"></span>
+   -------------------------------------------------------------------------- */
+.cosmic-starburst {
+  --size: 64px;
+  --color: var(--plum-700);
+
+  display: block;
+  width: var(--size);
+  aspect-ratio: 1;
+  background: var(--color);
+  clip-path: polygon(
+    50%   0%,
+    57%  31%,
+    72%   7%,
+    68%  36%,
+    95%  20%,
+    73%  42%,
+   100%  50%,
+    72%  57%,
+    94%  80%,
+    66%  64%,
+    71%  94%,
+    56%  68%,
+    50% 100%,
+    43%  68%,
+    28%  94%,
+    33%  64%,
+     5%  80%,
+    27%  57%,
+     0%  50%,
+    27%  42%,
+     5%  20%,
+    33%  36%,
+    28%   7%,
+    43%  31%
+  );
+}
+
+/* -----------------------------------------------------------------------------
+   3. Halftone dot pattern
+   -----------------------------------------------------------------------------
+   <div class="cosmic-dots" aria-hidden="true"></div>
+   <div class="cosmic-dots cosmic-dots--plum" aria-hidden="true"></div>
+   -------------------------------------------------------------------------- */
+.cosmic-dots {
+  width: 130px;
+  height: 90px;
+  opacity: 0.75;
+  background-image: radial-gradient(
+    circle,
+    var(--mustard-500) 1.7px,
+    transparent 1.9px
+  );
+  background-size: 12px 12px;
+}
+
+.cosmic-dots--plum {
+  background-image: radial-gradient(
+    circle,
+    var(--plum-500) 1.7px,
+    transparent 1.9px
+  );
+}
+
+/* -----------------------------------------------------------------------------
+   4. Concentric orbit lines
+   -----------------------------------------------------------------------------
+   <div class="cosmic-orbit" aria-hidden="true"></div>
+
+   Best when partially outside its parent, e.g.:
+   .hero .cosmic-orbit { position: absolute; right: -90px; bottom: -150px; }
+   -------------------------------------------------------------------------- */
+.cosmic-orbit {
+  width: 300px;
+  aspect-ratio: 1;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: var(--cream-100);
+  opacity: 0.8;
+  box-shadow:
+    0 0 0 18px transparent,
+    0 0 0 20px currentColor,
+    0 0 0 38px transparent,
+    0 0 0 40px currentColor,
+    0 0 0 58px transparent,
+    0 0 0 60px currentColor;
+}
+
+/* -----------------------------------------------------------------------------
+   5. Retro disc
+   -----------------------------------------------------------------------------
+   <div class="cosmic-disc" aria-hidden="true">
+     <span></span>
+   </div>
+   -------------------------------------------------------------------------- */
+.cosmic-disc {
+  display: grid;
+  place-items: center;
+  width: 180px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--mustard-500);
+  border: 12px solid var(--olive-700);
+  box-shadow:
+    0 0 0 2px var(--cream-100),
+    0 0 0 5px var(--olive-700);
+}
+
+.cosmic-disc span {
+  width: 58px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--plum-700);
+}
+
+/* -----------------------------------------------------------------------------
+   6. Curved striped corner
+   -----------------------------------------------------------------------------
+   <div class="cosmic-corner" aria-hidden="true"></div>
+   -------------------------------------------------------------------------- */
+.cosmic-corner {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at bottom right,
+    transparent 0 13px,
+    var(--cream-100) 14px 16px
+  );
+  opacity: 0.85;
+}
+
+/* -----------------------------------------------------------------------------
+   7. Decorative cluster (star + burst + star + dots)
+   -----------------------------------------------------------------------------
+   <div class="cosmic-cluster" aria-hidden="true">
+     <span class="cosmic-star      cosmic-cluster__star-one"></span>
+     <span class="cosmic-starburst cosmic-cluster__burst"></span>
+     <span class="cosmic-star      cosmic-cluster__star-two"></span>
+     <span class="cosmic-dots      cosmic-cluster__dots"></span>
+   </div>
+   -------------------------------------------------------------------------- */
+.cosmic-cluster {
+  position: absolute;
+  width: 240px;
+  height: 180px;
+  pointer-events: none;
+}
+
+.cosmic-cluster__star-one {
+  position: absolute;
+  top: 12px;
+  right: 26px;
+  --star-size: 42px;
+  --star-color: var(--olive-700);
+}
+
+.cosmic-cluster__burst {
+  position: absolute;
+  right: 72px;
+  bottom: 10px;
+  --size: 46px;
+  --color: var(--plum-700);
+}
+
+.cosmic-cluster__star-two {
+  position: absolute;
+  top: 70px;
+  left: 14px;
+  --star-size: 20px;
+  --star-color: var(--mustard-500);
+}
+
+.cosmic-cluster__dots {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+/* -----------------------------------------------------------------------------
+   8. Page hero (example layout that uses the cluster + orbit)
+   -----------------------------------------------------------------------------
+   <section class="page-hero">
+     <div class="page-hero__content">
+       <span class="page-eyebrow">
+         <span class="cosmic-star" aria-hidden="true"></span>
+         Weekly schedule
+       </span>
+       <h1>Class Schedule</h1>
+       <p>Find your next session and book your spot.</p>
+     </div>
+
+     <div class="cosmic-cluster page-hero__decoration" aria-hidden="true">
+       <span class="cosmic-star      cosmic-cluster__star-one"></span>
+       <span class="cosmic-starburst cosmic-cluster__burst"></span>
+       <span class="cosmic-dots      cosmic-cluster__dots"></span>
+     </div>
+
+     <div class="cosmic-orbit page-hero__orbit" aria-hidden="true"></div>
+   </section>
+   -------------------------------------------------------------------------- */
+.page-hero {
+  position: relative;
+  min-height: 220px;
+  padding: clamp(32px, 5vw, 72px);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--olive-900);
+  color: var(--cream-50);
+}
+
+.page-hero__content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+}
+
+.page-hero h1 {
+  margin: 18px 0 8px;
+  font-family: "Anton", sans-serif;
+  font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.page-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--mustard-500);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.page-eyebrow .cosmic-star {
+  --star-size: 14px;
+  --star-color: var(--plum-700);
+}
+
+.page-hero__decoration {
+  right: 8%;
+  top: 20px;
+}
+
+.page-hero__orbit {
+  position: absolute;
+  right: -80px;
+  bottom: -190px;
+}
+
+/* -----------------------------------------------------------------------------
+   9. Site brand / logo (replaces #pdschedule wordmark)
+   -------------------------------------------------------------------------- */
+.site-brand {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+.site-brand a {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+.site-brand__logo {
+  display: block;
+  height: 48px;
+  width: auto;
+  max-width: 220px;
+}
+@media (max-width: 640px) {
+  .site-brand__logo { height: 38px; max-width: 170px; }
+}

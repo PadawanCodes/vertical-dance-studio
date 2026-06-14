@@ -3,14 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>#pdschedule</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260303d">
+  <title>Vertical Arts</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260614e">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260614b">
 </head>
 <body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %}">
   <header class="site-header">
     <div class="container">
       <div class="header-main-row header-single-row">
-        <h1><a href="{{ url_for('home') }}">#pdschedule</a></h1>
+        <h1 class="site-brand">
+          <a href="{{ url_for('home') }}" aria-label="Vertical Arts home">
+            <img src="{{ url_for('static', filename='logo.svg') }}" alt="Vertical Arts" class="site-brand__logo">
+          </a>
+        </h1>
         <nav class="header-auth-nav">
           {% if session.get('role') == 'admin' %}
             <span>Logged in as: {{ session.get('admin_name') or session.get('admin_email') or 'Admin' }}</span>

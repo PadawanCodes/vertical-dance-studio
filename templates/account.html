@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My Account · #pdschedule</title>
+  <title>My Account · Vertical Arts</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body class="account-page">
   <header class="header">
     <div class="container header__inner">
-      <div class="header__brand">#pdschedule</div>
+      <div class="header__brand">
+        <img src="{{ url_for('static', filename='logo.svg') }}" alt="Vertical Arts" class="site-brand__logo">
+      </div>
       <div class="header__auth">
         <span>Logged in as: {{ user_name }}</span>
         <span class="header__sep">|</span>
