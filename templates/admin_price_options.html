@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<div class="membership-insights-grid">
+
+  <section class="card">
+    <h2>Expiring this week</h2>
+    {% if expiring_soon %}
+      <ul class="membership-insights-list">
+        {% for row in expiring_soon %}
+          <li>
+            <span class="membership-insight-name">{{ row['full_name'] }}</span>
+            <span class="membership-insight-meta">{{ row['membership_name'] }} &mdash; expires {{ row['end_date'] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No memberships expiring in the next 7 days.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Recently activated</h2>
+    {% if recently_activated %}
+      <ul class="membership-insights-list">
+        {% for row in recently_activated %}
+          <li>
+            <span class="membership-insight-name">{{ row['full_name'] }}</span>
+            <span class="membership-insight-meta">{{ row['membership_name'] }} &mdash; activated {{ row['created_at'][:10] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No memberships activated in the last 7 days.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2>Membership stats</h2>
+    {% if membership_stats %}
+      <ul class="membership-insights-list">
+        {% for row in membership_stats %}
+          <li>
+            <span class="membership-insight-name">{{ row['membership_name'] }}</span>
+            <span class="membership-insight-meta">{{ row['count'] }} active member{{ 's' if row['count'] != 1 else '' }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No active memberships.</p>
+    {% endif %}
+  </section>
+
+</div>
+
+<section class="card">
+  <h2>Memberships</h2>
+  <div class="grid membership-options-grid-admin">
+    {% for option in price_options %}
+      <article class="class-card membership-option-admin-card">
+        <h3>{{ option['name'] }}</h3>
+        <ul class="membership-readonly-list">
+          <li><strong>Description:</strong> <span>{{ option['label'] }}</span></li>
+          <li><strong>Amount:</strong> <span>{{ option['amount_ron'] }} RON</span></li>
+          <li><strong>Number of classes:</strong> <span>{{ option['classes_count'] }}</span></li>
+          <li><strong>Availability:</strong> <span>{{ option['availability_window'] }}</span></li>
+          <li><strong>Is membership?</strong> <span>{% if option['is_membership'] %}Yes{% else %}No{% endif %}</span></li>
+          <li><strong>Price / Class:</strong> <span>{{ '%.2f'|format(option['price_per_class_ron']) }} RON</span></li>
+        </ul>
+        <div class="membership-card-actions">
+          <button type="button" class="link-like" data-open-membership-modal="membership-edit-modal-{{ option['id'] }}">Edit</button>
+          <form method="post" action="{{ url_for('delete_price_option', option_id=option['id']) }}" onsubmit="return confirm('Delete this price option?');">
+            <button type="submit" class="link-like">Delete</button>
+          </form>
+        </div>
+      </article>
+
+      <div class="modal-backdrop" id="membership-edit-modal-{{ option['id'] }}" hidden>
+        <div class="modal-card modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="membership-edit-title-{{ option['id'] }}">
+          <h3 id="membership-edit-title-{{ option['id'] }}">Edit {{ option['name'] }}</h3>
+          <form method="post" action="{{ url_for('update_price_option', option_id=option['id']) }}" class="stack membership-option-form" style="margin-top: 12px;">
+            <label>Name
+              <input type="text" name="name" value="{{ option['name'] }}" required>
+            </label>
+            <label>Description
+              <input type="text" name="label" value="{{ option['label'] }}" required>
+            </label>
+            <label class="membership-checkbox-inline">
+              <input type="checkbox" name="is_membership" {% if option['is_membership'] %}checked{% endif %}>
+              <span>Is membership?</span>
+            </label>
+            <label>Amount (RON)
+              <input type="number" name="amount_ron" min="0" step="1" value="{{ option['amount_ron'] }}" required>
+            </label>
+            <label>Number of Classes
+              <input type="number" name="classes_count" min="1" step="1" value="{{ option['classes_count'] }}" required>
+            </label>
+            <label>Availability
+              <select name="availability_window" required>
+                {% for availability in availability_options %}
+                  <option value="{{ availability }}" {% if option['availability_window'] == availability %}selected{% endif %}>{{ availability }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <div class="actions" style="justify-content: flex-end; margin-top: 4px;">
+              <button type="button" class="link-like" data-close-membership-modal="membership-edit-modal-{{ option['id'] }}">Cancel</button>
+              <button type="submit">Save changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <article class="class-card">
+        <p class="muted" style="margin: 0;">No memberships defined.</p>
+      </article>
+    {% endfor %}
+
+    <article class="class-card membership-option-admin-card">
+      <h3 style="margin: 0 0 8px;">Create new membership option</h3>
+      <form method="post" action="{{ url_for('add_price_option') }}" class="stack membership-option-form">
+        <label>Name
+          <input type="text" name="name" placeholder="Membership name" required>
+        </label>
+        <label>Description
+          <input type="text" name="label" placeholder="Description" required>
+        </label>
+        <label class="membership-checkbox-inline">
+          <input type="checkbox" name="is_membership" id="new-is-membership">
+          <span>Is membership?</span>
+        </label>
+        <label>Amount (RON)
+          <input type="number" name="amount_ron" min="0" step="1" placeholder="Amount (RON)" required>
+        </label>
+        <label>Number of classes
+          <input type="number" name="classes_count" min="1" step="1" placeholder="Number of classes" required>
+        </label>
+        <label>Availability
+          <select name="availability_window" required>
+            <option value="" disabled selected>Availability</option>
+            {% for availability in availability_options %}
+              <option value="{{ availability }}">{{ availability }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Add Membership</button>
+      </form>
+    </article>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var closeModal = function (modalId) {
+      var modal = document.getElementById(modalId);
+      if (!modal) {
+        return;
+      }
+      modal.hidden = true;
+    };
+
+    var openModal = function (modalId) {
+      var modal = document.getElementById(modalId);
+      if (!modal) {
+        return;
+      }
+      modal.hidden = false;
+    };
+
+    document.querySelectorAll('[data-open-membership-modal]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        openModal(button.getAttribute('data-open-membership-modal'));
+      });
+    });
+
+    document.querySelectorAll('[data-close-membership-modal]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        closeModal(button.getAttribute('data-close-membership-modal'));
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop[id^="membership-edit-modal-"]').forEach(function (modal) {
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+          modal.hidden = true;
+        }
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') {
+        return;
+      }
+      document.querySelectorAll('.modal-backdrop[id^="membership-edit-modal-"]').forEach(function (modal) {
+        modal.hidden = true;
+      });
+    });
+  })();
+</script>
+{% endblock %}

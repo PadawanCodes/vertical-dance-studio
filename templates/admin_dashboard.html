@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>Studio Information</h2>
+  <form method="post" class="stack">
+    <label>Description
+      <textarea name="description" rows="4" required>{{ studio['description'] }}</textarea>
+    </label>
+    <label>Owners
+      <input type="text" name="owners" value="{{ studio['owners'] }}" required>
+    </label>
+    <button type="submit">Save Studio Details</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Price Options</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Label</th>
+        <th>Amount (RON)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for option in price_options %}
+        <tr>
+          <td>
+            <input type="text" name="label" value="{{ option['label'] }}" required form="price-option-update-{{ option['id'] }}">
+          </td>
+          <td>
+            <input type="number" name="amount_ron" min="0" step="1" value="{{ option['amount_ron'] }}" required style="width: 7rem;" form="price-option-update-{{ option['id'] }}">
+          </td>
+          <td class="actions">
+            <form id="price-option-update-{{ option['id'] }}" method="post" action="{{ url_for('update_price_option', option_id=option['id']) }}" style="display:inline;">
+              <button type="submit" class="link-like">Save</button>
+            </form>
+            <form method="post" action="{{ url_for('delete_price_option', option_id=option['id']) }}" onsubmit="return confirm('Delete this price option?');">
+              <button type="submit" class="link-like">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3">No price options defined.</td></tr>
+      {% endfor %}
+      <tr>
+        <td colspan="3">
+          <form method="post" action="{{ url_for('add_price_option') }}" style="display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <input type="text" name="label" placeholder="New option label" required>
+            <input type="number" name="amount_ron" min="0" step="1" placeholder="Amount (RON)" required style="width: 8rem;">
+            <button type="submit">Add Price Option</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <div class="row-between">
+    <h2>Upcoming Classes</h2>
+    <a class="button" href="{{ url_for('admin_new_class') }}">Add Class</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>When</th>
+        <th>Capacity</th>
+        <th>Enrolled</th>
+        <th>Waiting</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for class_item in upcoming_classes %}
+        <tr>
+          <td>{{ class_item['title'] }}</td>
+          <td>{{ class_item['formatted_time'] }}</td>
+          <td>{{ class_item['capacity'] }}</td>
+          <td>{{ class_item['enrolled_count'] }}</td>
+          <td>{{ class_item['waiting_count'] }}</td>
+          <td class="actions">
+            <a href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">Edit</a>
+            <a href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
+            <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');">
+              <button type="submit" class="link-like">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">No upcoming classes found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Past Classes</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>When</th>
+        <th>Capacity</th>
+        <th>Enrolled</th>
+        <th>Waiting</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for class_item in past_classes %}
+        <tr>
+          <td>{{ class_item['title'] }}</td>
+          <td>{{ class_item['formatted_time'] }}</td>
+          <td>{{ class_item['capacity'] }}</td>
+          <td>{{ class_item['enrolled_count'] }}</td>
+          <td>{{ class_item['waiting_count'] }}</td>
+          <td class="actions">
+            <a href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">No past classes found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

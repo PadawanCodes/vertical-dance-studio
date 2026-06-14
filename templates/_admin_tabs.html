@@ -1,0 +1,48 @@
+<section class="admin-top-shell">
+  <nav class="admin-top-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="tab {% if active_admin_tab == 'studio' %}active{% endif %}">
+      <span>About the website</span>
+      <span class="tab-underline"></span>
+    </a>
+    <a href="{{ url_for('admin_classes') }}" class="tab {% if active_admin_tab == 'classes' %}active{% endif %}">
+      <span>Classes</span>
+      <span class="tab-underline"></span>
+    </a>
+    <a href="{{ url_for('admin_price_options') }}" class="tab {% if active_admin_tab == 'memberships' %}active{% endif %}">
+      <span>Memberships</span>
+      <span class="tab-underline"></span>
+    </a>
+    <a href="{{ url_for('admin_users') }}" class="tab {% if active_admin_tab == 'members' %}active{% endif %}">
+      <span>Members</span>
+      <span class="tab-underline"></span>
+    </a>
+    <a href="{{ url_for('admin_pole_dictionary') }}" class="tab {% if active_admin_tab == 'pole_dictionary' %}active{% endif %}">
+      <span>Pole Dictionary</span>
+      <span class="tab-underline"></span>
+    </a>
+    <a href="{{ url_for('admin_stats') }}" class="tab {% if active_admin_tab == 'stats' %}active{% endif %}">
+      <span>Stats</span>
+      <span class="tab-underline"></span>
+    </a>
+  </nav>
+
+  {% if active_admin_tab == 'classes' %}
+    <nav class="admin-sub-nav" aria-label="Classes submenu">
+      <a href="{{ url_for('admin_class_calculator') }}" class="tab {% if active_admin_subtab == 'class_calculator' %}active{% endif %}">
+        <span>Class Calculator</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a href="{{ url_for('admin_class_planning') }}" class="tab {% if active_admin_subtab == 'class_planning' %}active{% endif %}">
+        <span>Class Planning</span>
+        <span class="tab-underline"></span>
+      </a>
+    </nav>
+  {% elif active_admin_tab == 'members' %}
+    <nav class="admin-sub-nav" aria-label="Members submenu">
+      <a href="{{ url_for('admin_user_experience') }}" class="tab {% if active_admin_subtab == 'user_experience' %}active{% endif %}">
+        <span>User experience</span>
+        <span class="tab-underline"></span>
+      </a>
+    </nav>
+  {% endif %}
+</section>

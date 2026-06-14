@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+<section class="card narrow">
+  <h2>{{ title }}</h2>
+  <form method="post" class="stack" id="class-form" data-is-edit="{{ 'true' if class_item else 'false' }}">
+    <label>Type
+      <select name="class_type" id="class-type" required>
+        {% for option in class_type_options %}
+          <option value="{{ option }}" {% if (class_item and class_item['class_type'] == option) or (not class_item and option == class_type_options[0]) %}selected{% endif %}>{{ option }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Title
+      <input type="text" name="title" id="class-title" value="{{ class_item['title'] if class_item else '' }}" required>
+    </label>
+    <label>Level
+      <select name="class_level" required>
+        {% for option in class_level_options %}
+          <option value="{{ option }}" {% if (class_item and class_item['class_level'] == option) or (not class_item and option == class_level_options[-1]) %}selected{% endif %}>{{ option|capitalize }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Description
+      <textarea name="description" rows="4" placeholder="Optional description...">{{ class_item['description'] if class_item else '' }}</textarea>
+    </label>
+    <label>Instructor
+      <input type="text" name="instructor" value="{{ class_item['instructor'] if class_item else '' }}" required>
+    </label>
+    <label>Start Time
+      <input type="datetime-local" name="start_time" value="{{ class_item['start_time'][:16] if class_item else '' }}" required>
+    </label>
+    <label>Capacity
+      <input type="number" min="1" name="capacity" value="{{ class_item['capacity'] if class_item else '12' }}" required>
+    </label>
+    <label>Enrollment
+      <select name="enrollment_status" required>
+        <option value="open" {% if not class_item or class_item['enrollment_status'] == 'open' %}selected{% endif %}>Open</option>
+        <option value="closed" {% if class_item and class_item['enrollment_status'] == 'closed' %}selected{% endif %}>Closed</option>
+      </select>
+    </label>
+    <button type="submit">Save</button>
+  </form>
+</section>
+<script>
+  (function () {
+    var form = document.getElementById('class-form');
+    var typeSelect = document.getElementById('class-type');
+    var titleInput = document.getElementById('class-title');
+    if (!form || !typeSelect || !titleInput) {
+      return;
+    }
+
+    var isEdit = form.getAttribute('data-is-edit') === 'true';
+    var userChangedTitle = isEdit || (titleInput.value || '').trim().length > 0;
+
+    titleInput.addEventListener('input', function () {
+      userChangedTitle = true;
+    });
+
+    typeSelect.addEventListener('change', function () {
+      if (!userChangedTitle) {
+        titleInput.value = typeSelect.value;
+      }
+    });
+
+    if (!isEdit && !(titleInput.value || '').trim()) {
+      titleInput.value = typeSelect.value;
+    }
+  })();
+</script>
+{% endblock %}

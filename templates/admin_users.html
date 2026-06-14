@@ -1,0 +1,743 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <div class="admin-centered-action-row">
+    <button type="button" id="open-add-user">Add User</button>
+  </div>
+  <h2 class="admin-mobile-centered-title">Registered Users</h2>
+  <p><strong>Total members:</strong> {{ total_members }} · <strong>Total active memberships:</strong> {{ total_active_memberships }}</p>
+  <div class="mobile-view-tabs" role="tablist" aria-label="Members mobile view type">
+    <button type="button" id="members-view-table-btn" class="button-secondary mobile-view-tab is-active" role="tab" aria-selected="true">Current view</button>
+    <button type="button" id="members-view-accordion-btn" class="button-secondary mobile-view-tab" role="tab" aria-selected="false">Accordion view</button>
+  </div>
+  <div class="admin-search-row">
+    <input type="text" id="users-search-input" placeholder="Search users by name" aria-label="Search users by name">
+  </div>
+  <div id="members-table-view" class="members-view-panel">
+  <table class="users-admin-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Membership</th>
+        <th>Membership type</th>
+        <th>Classes left</th>
+        <th>Registered</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr data-user-name="{{ (user['full_name'] or '')|lower }}">
+          {% set active_membership = active_membership_by_user.get(user['id']) %}
+          <td data-label="Name">{{ user['full_name'] }}</td>
+          <td data-label="Email">{{ user['email'] }}</td>
+          <td data-label="Role">{{ user['role'] }}</td>
+          <td data-label="Membership">{{ 'active' if active_membership or user['membership_status'] == 'active' else 'not active' }}</td>
+          <td data-label="Membership type">{{ active_membership['membership_name'] if active_membership else '-' }}</td>
+          <td data-label="Classes left">{{ classes_left_by_user.get(user['id'], '-') if active_membership else '-' }}</td>
+          <td data-label="Registered">{{ user['created_at'].replace('T', ' ')[:16] if user['created_at'] else '-' }}</td>
+          <td data-label="Actions" class="actions">
+            <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Info" data-template-id="profile-panel-{{ user['id'] }}">Info</button>
+            <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">Pole Diary</button>
+            <button type="button" class="button-secondary open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">Membership</button>
+            <button type="button" class="button-secondary open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">Attendance history</button>
+            {% if user['role'] != 'admin' %}
+              <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');">
+                <button type="submit" class="link-like">Delete</button>
+              </form>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr class="users-empty-row"><td colspan="8">No users registered yet.</td></tr>
+      {% endfor %}
+      <tr id="users-search-empty-row" class="users-empty-row" hidden><td colspan="8">No users match your search.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div id="members-accordion-view" class="members-view-panel" hidden>
+    <div class="members-accordion-list">
+      {% for user in users %}
+        {% set active_membership = active_membership_by_user.get(user['id']) %}
+        <details class="members-accordion-item" data-user-name="{{ (user['full_name'] or '')|lower }}">
+          <summary class="members-accordion-summary">
+            <span class="members-accordion-name">{{ user['full_name'] }}</span>
+            <span class="members-accordion-meta">{{ user['role'] }}</span>
+          </summary>
+          <div class="members-accordion-panel">
+            <p><strong>Email:</strong> {{ user['email'] }}</p>
+            <p><strong>Membership:</strong> {{ 'active' if active_membership or user['membership_status'] == 'active' else 'not active' }}</p>
+            <p><strong>Membership type:</strong> {{ active_membership['membership_name'] if active_membership else '-' }}</p>
+            <p><strong>Classes left:</strong> {{ classes_left_by_user.get(user['id'], '-') if active_membership else '-' }}</p>
+            <p><strong>Registered:</strong> {{ user['created_at'].replace('T', ' ')[:16] if user['created_at'] else '-' }}</p>
+            <div class="actions members-accordion-actions">
+              <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Info" data-template-id="profile-panel-{{ user['id'] }}">Info</button>
+              <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">Pole Diary</button>
+              <button type="button" class="button-secondary open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">Membership</button>
+              <button type="button" class="button-secondary open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">Attendance history</button>
+              {% if user['role'] != 'admin' %}
+                <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');">
+                  <button type="submit" class="link-like">Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </details>
+      {% else %}
+        <p class="muted">No users registered yet.</p>
+      {% endfor %}
+    </div>
+    <p id="users-search-empty-accordion" class="muted" hidden>No users match your search.</p>
+  </div>
+</section>
+
+{% for user in users %}
+  {% set active_membership = active_membership_by_user.get(user['id']) %}
+  <div id="profile-panel-{{ user['id'] }}" hidden>
+    <div class="membership-modal-tabs">
+      <button type="button" class="button-secondary membership-tab-button is-active profile-tab-button" data-profile-tab="info">Info</button>
+      <button type="button" class="button-secondary membership-tab-button profile-tab-button" data-profile-tab="oracol">Oracol</button>
+    </div>
+
+    <div class="profile-tab-panel" data-profile-panel="info">
+      <ul class="readonly-profile-list">
+        {% for field in basic_fields %}
+          {% if field['is_enabled'] %}
+            <li>
+              <strong>{{ field['field_label'] }}</strong>
+              {% if field['field_key'] == 'full_name' %}
+                <span>{{ user['full_name'] or '-' }}</span>
+              {% elif field['field_key'] == 'email' %}
+                <span>{{ user['email'] or '-' }}</span>
+              {% elif field['field_key'] == 'preferred_name' %}
+                <span>{{ user['preferred_name'] or '-' }}</span>
+              {% elif field['field_key'] == 'aerial_experience' %}
+                <span>{{ user['aerial_experience'] or '-' }}</span>
+              {% elif field['field_key'] == 'pronouns' %}
+                <span>{{ user['pronouns'] or '-' }}</span>
+              {% elif field['field_key'] == 'studio_start_date' %}
+                <span>{{ user['studio_start_date'] or '-' }}</span>
+              {% elif field['field_key'] == 'platform_start_date' %}
+                <span>{{ user['created_at'].replace('T', ' ')[:16] if user['created_at'] else '-' }}</span>
+              {% elif field['field_key'] == 'has_injuries' %}
+                <span>{{ 'yes' if user['has_injuries'] else 'no' }}</span>
+              {% elif field['field_key'] == 'injuries_details' %}
+                <span>{{ user['injuries_details'] or '-' }}</span>
+              {% elif field['field_key'] == 'instructor_attention_notes' %}
+                <span>{{ user['instructor_attention_notes'] or '-' }}</span>
+              {% else %}
+                <span>{{ custom_values_by_user.get(user['id'], {}).get('basic', {}).get(field['field_key'], '-') }}</span>
+              {% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="profile-tab-panel" data-profile-panel="oracol" hidden>
+      <ul class="readonly-profile-list">
+        {% for field in oracol_fields %}
+          {% if field['is_enabled'] %}
+            <li>
+              <strong>{{ field['field_label'] }}</strong>
+              {% if field['field_key'] == 'spirit_animal' %}
+                <span>{{ user['spirit_animal'] or '-' }}</span>
+              {% elif field['field_key'] == 'emotional_support_song' %}
+                <span>{{ user['emotional_support_song'] or '-' }}</span>
+              {% elif field['field_key'] == 'move_obsessed' %}
+                <span>{{ user['move_obsessed'] or '-' }}</span>
+              {% elif field['field_key'] == 'move_humbles_weekly' %}
+                <span>{{ user['move_humbles_weekly'] or '-' }}</span>
+              {% elif field['field_key'] == 'signature_spin_energy' %}
+                <span>{{ user['signature_spin_energy'] or '-' }}</span>
+              {% elif field['field_key'] == 'pole_alter_ego_name' %}
+                <span>{{ user['pole_alter_ego_name'] or '-' }}</span>
+              {% elif field['field_key'] == 'post_class_ritual' %}
+                <span>{{ user['post_class_ritual'] or '-' }}</span>
+              {% elif field['field_key'] == 'pole_start_reason' %}
+                <span>{{ user['pole_start_reason'] or '-' }}</span>
+              {% elif field['field_key'] == 'younger_self_thoughts' %}
+                <span>{{ user['younger_self_thoughts'] or '-' }}</span>
+              {% else %}
+                <span>{{ custom_values_by_user.get(user['id'], {}).get('oracol', {}).get(field['field_key'], '-') }}</span>
+              {% endif %}
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div id="pole-diary-{{ user['id'] }}" hidden>
+    {% set diary = pole_diary_by_user.get(user['id'], {'wishlist': [], 'in_progress': [], 'achieved': []}) %}
+    {% set diary_total = diary['wishlist']|length + diary['in_progress']|length + diary['achieved']|length %}
+    {% if diary_total == 0 %}
+      <p class="muted">No pole diary moves yet.</p>
+    {% else %}
+      <div class="stack" style="gap: 12px;">
+        <div>
+          <h4 style="margin: 0 0 8px;">Wishlist ({{ diary['wishlist']|length }})</h4>
+          {% if diary['wishlist'] %}
+            <ul class="diary-status-list">
+              {% for move_name in diary['wishlist'] %}
+                <li><span class="status-pill wishlist">{{ move_name }}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted" style="margin: 0;">No wishlist moves.</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <h4 style="margin: 0 0 8px;">In Progress ({{ diary['in_progress']|length }})</h4>
+          {% if diary['in_progress'] %}
+            <ul class="diary-status-list">
+              {% for move_name in diary['in_progress'] %}
+                <li><span class="status-pill in_progress">{{ move_name }}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted" style="margin: 0;">No in progress moves.</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <h4 style="margin: 0 0 8px;">Achieved ({{ diary['achieved']|length }})</h4>
+          {% if diary['achieved'] %}
+            <ul class="diary-status-list">
+              {% for move_name in diary['achieved'] %}
+                <li><span class="status-pill achieved">{{ move_name }}</span></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted" style="margin: 0;">No achieved moves.</p>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div id="membership-panel-{{ user['id'] }}" hidden>
+    <div class="membership-modal-tabs">
+      <button type="button" class="button-secondary membership-tab-button is-active" data-membership-tab="add">Add</button>
+      <button type="button" class="button-secondary membership-tab-button" data-membership-tab="edit">Edit</button>
+    </div>
+
+    <div class="membership-tab-panel" data-membership-panel="add">
+      {% if active_membership %}
+        <p class="muted" style="margin-top: 0;">Current active: <strong>{{ active_membership['membership_name'] }}</strong> · {{ active_membership['availability_window'] }} · {{ active_membership['classes_count'] }} classes · ends {{ active_membership['end_date'] if active_membership['end_date'] else '-' }}</p>
+      {% else %}
+        <p class="muted" style="margin-top: 0;">No active membership.</p>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('admin_assign_user_membership', user_id=user['id']) }}" class="stack membership-assign-form">
+        <label>
+          Membership
+          <select name="membership_option_id" required class="membership-option-select">
+            <option value="" disabled selected>Assign membership</option>
+            {% for option in membership_options %}
+              <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}">{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Classes left
+          <input type="number" name="classes_left" min="1" step="1" class="membership-classes-left" placeholder="Defaults to membership total">
+        </label>
+        <label>
+          Start date
+          <input type="date" name="start_date" required class="membership-start-date">
+        </label>
+        <label>
+          End date
+          <input type="date" name="end_date" readonly class="membership-end-date" style="background:#f4f6fb;" placeholder="Auto">
+        </label>
+        <button type="submit" class="button-secondary">Set Active</button>
+      </form>
+    </div>
+
+    <div class="membership-tab-panel" data-membership-panel="edit" hidden>
+      {% if active_membership %}
+        <p class="muted" style="margin-top: 0;">Editing active: <strong>{{ active_membership['membership_name'] }}</strong></p>
+        <form method="post" action="{{ url_for('admin_edit_user_membership', user_id=user['id']) }}" class="stack membership-assign-form">
+          <label>
+            Membership
+            <select name="membership_option_id" required class="membership-option-select">
+              {% for option in membership_options %}
+                <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}" {% if active_membership['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>
+            Classes left
+            <input type="number" name="classes_left" min="1" step="1" class="membership-classes-left" value="{{ classes_left_numeric_by_user.get(user['id'], active_membership['classes_count']) }}">
+          </label>
+          <label>
+            Start date
+            <input type="date" name="start_date" required class="membership-start-date" value="{{ active_membership['start_date'] if active_membership['start_date'] else '' }}">
+          </label>
+          <label>
+            End date
+            <input type="date" name="end_date" readonly class="membership-end-date" style="background:#f4f6fb;" placeholder="Auto" value="{{ active_membership['end_date'] if active_membership['end_date'] else '' }}">
+          </label>
+          <button type="submit" class="button-secondary">Save Membership</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_delete_user_membership', user_id=user['id']) }}" onsubmit="return confirm('Delete this active membership?');" style="margin-top: 8px;">
+          <button type="submit" class="link-like">Delete Membership</button>
+        </form>
+      {% else %}
+        <p class="muted" style="margin-top: 0;">No active membership to edit.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+
+<div id="attendance-history-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--scrollable">
+    <div class="row-between">
+      <h3 id="attendance-history-title">Attendance History</h3>
+      <button type="button" class="link-like" id="close-attendance-history">Close</button>
+    </div>
+    <div id="attendance-history-content"><p class="muted">Loading&hellip;</p></div>
+  </div>
+</div>
+
+<div id="add-user-modal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="row-between">
+      <h3>Add User</h3>
+      <button type="button" class="link-like" id="close-add-user">Close</button>
+    </div>
+    <form method="post" action="{{ url_for('admin_add_user') }}" class="stack">
+      <label>Full Name
+        <input type="text" name="full_name" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" minlength="6" required>
+      </label>
+      <label>Membership
+        <select name="membership_status" required>
+          <option value="active">active</option>
+          <option value="not_active" selected>not active</option>
+        </select>
+      </label>
+      <button type="submit">Create User</button>
+    </form>
+  </div>
+</div>
+
+<div id="profile-view-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--scrollable">
+    <div class="row-between">
+      <h3 id="profile-view-title">User details</h3>
+      <button type="button" class="link-like" id="close-profile-view">Close</button>
+    </div>
+    <div id="profile-view-content"></div>
+  </div>
+</div>
+
+<div id="membership-assign-modal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="row-between">
+      <h3 id="membership-assign-title">Assign membership</h3>
+      <button type="button" class="link-like" id="close-membership-assign">Close</button>
+    </div>
+    <div id="membership-assign-content"></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var openButton = document.getElementById('open-add-user');
+    var closeButton = document.getElementById('close-add-user');
+    var modal = document.getElementById('add-user-modal');
+
+    if (!openButton || !closeButton || !modal) {
+      return;
+    }
+
+    openButton.addEventListener('click', function () {
+      modal.hidden = false;
+    });
+
+    closeButton.addEventListener('click', function () {
+      modal.hidden = true;
+    });
+
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        modal.hidden = true;
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        modal.hidden = true;
+      }
+    });
+
+    var profileModal = document.getElementById('profile-view-modal');
+    var closeProfileModal = document.getElementById('close-profile-view');
+    var profileTitle = document.getElementById('profile-view-title');
+    var profileContent = document.getElementById('profile-view-content');
+    var profileButtons = document.querySelectorAll('.open-profile-modal');
+    var membershipModal = document.getElementById('membership-assign-modal');
+    var closeMembershipModal = document.getElementById('close-membership-assign');
+    var membershipTitle = document.getElementById('membership-assign-title');
+    var membershipContent = document.getElementById('membership-assign-content');
+    var membershipButtons = document.querySelectorAll('.open-membership-modal');
+    var usersSearchInput = document.getElementById('users-search-input');
+    var membersTableView = document.getElementById('members-table-view');
+    var membersAccordionView = document.getElementById('members-accordion-view');
+    var membersTableTabButton = document.getElementById('members-view-table-btn');
+    var membersAccordionTabButton = document.getElementById('members-view-accordion-btn');
+    var userRows = document.querySelectorAll('.users-admin-table tbody tr[data-user-name]');
+    var accordionItems = document.querySelectorAll('.members-accordion-item[data-user-name]');
+    var usersSearchEmptyRow = document.getElementById('users-search-empty-row');
+    var usersSearchEmptyAccordion = document.getElementById('users-search-empty-accordion');
+
+    var closeProfileView = function () {
+      if (!profileModal) {
+        return;
+      }
+      profileModal.hidden = true;
+      if (profileContent) {
+        profileContent.innerHTML = '';
+      }
+    };
+
+    profileButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (!profileModal || !profileTitle || !profileContent) {
+          return;
+        }
+        var templateId = button.getAttribute('data-template-id');
+        var template = templateId ? document.getElementById(templateId) : null;
+        profileTitle.textContent = button.getAttribute('data-modal-title') || 'User details';
+        profileContent.innerHTML = template ? template.innerHTML : '<p>No details available.</p>';
+
+        var profileTabButtons = profileContent.querySelectorAll('.profile-tab-button');
+        var profileTabPanels = profileContent.querySelectorAll('.profile-tab-panel');
+        profileTabButtons.forEach(function (tabButton) {
+          tabButton.addEventListener('click', function () {
+            var targetTab = tabButton.getAttribute('data-profile-tab');
+            profileTabButtons.forEach(function (btn) {
+              btn.classList.toggle('is-active', btn === tabButton);
+            });
+            profileTabPanels.forEach(function (panel) {
+              panel.hidden = panel.getAttribute('data-profile-panel') !== targetTab;
+            });
+          });
+        });
+
+        profileModal.hidden = false;
+      });
+    });
+
+    if (closeProfileModal) {
+      closeProfileModal.addEventListener('click', closeProfileView);
+    }
+
+    if (profileModal) {
+      profileModal.addEventListener('click', function (event) {
+        if (event.target === profileModal) {
+          closeProfileView();
+        }
+      });
+    }
+
+    var closeMembershipView = function () {
+      if (!membershipModal) {
+        return;
+      }
+      membershipModal.hidden = true;
+      if (membershipContent) {
+        membershipContent.innerHTML = '';
+      }
+    };
+
+    membershipButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (!membershipModal || !membershipTitle || !membershipContent) {
+          return;
+        }
+        var templateId = button.getAttribute('data-template-id');
+        var template = templateId ? document.getElementById(templateId) : null;
+        membershipTitle.textContent = button.getAttribute('data-modal-title') || 'Assign membership';
+        membershipContent.innerHTML = template ? template.innerHTML : '<p>No details available.</p>';
+        membershipModal.hidden = false;
+
+        membershipContent.querySelectorAll('.membership-assign-form').forEach(function (form) {
+          var membershipSelect = form.querySelector('.membership-option-select');
+          var classesLeftInput = form.querySelector('.membership-classes-left');
+          var startInput = form.querySelector('.membership-start-date');
+          var endInput = form.querySelector('.membership-end-date');
+          if (!membershipSelect || !startInput || !endInput) {
+            return;
+          }
+
+          var refreshEndDate = function () {
+            var selectedOption = membershipSelect.options[membershipSelect.selectedIndex];
+            var availability = selectedOption ? (selectedOption.getAttribute('data-availability') || '') : '';
+            endInput.value = computeEndDate(startInput.value, availability);
+
+            if (classesLeftInput) {
+              var classesCount = selectedOption ? parseInt(selectedOption.getAttribute('data-classes-count') || '0', 10) : 0;
+              if (!isNaN(classesCount) && classesCount > 0) {
+                classesLeftInput.max = String(classesCount);
+                if (!classesLeftInput.value || parseInt(classesLeftInput.value, 10) > classesCount) {
+                  classesLeftInput.value = String(classesCount);
+                }
+              } else {
+                classesLeftInput.removeAttribute('max');
+              }
+            }
+          };
+
+          membershipSelect.addEventListener('change', refreshEndDate);
+          startInput.addEventListener('change', refreshEndDate);
+          refreshEndDate();
+        });
+
+        var tabButtons = membershipContent.querySelectorAll('.membership-tab-button');
+        var tabPanels = membershipContent.querySelectorAll('.membership-tab-panel');
+        tabButtons.forEach(function (tabButton) {
+          tabButton.addEventListener('click', function () {
+            var targetTab = tabButton.getAttribute('data-membership-tab');
+            tabButtons.forEach(function (btn) {
+              btn.classList.toggle('is-active', btn === tabButton);
+            });
+            tabPanels.forEach(function (panel) {
+              panel.hidden = panel.getAttribute('data-membership-panel') !== targetTab;
+            });
+          });
+        });
+      });
+    });
+
+    if (closeMembershipModal) {
+      closeMembershipModal.addEventListener('click', closeMembershipView);
+    }
+
+    if (membershipModal) {
+      membershipModal.addEventListener('click', function (event) {
+        if (event.target === membershipModal) {
+          closeMembershipView();
+        }
+      });
+    }
+
+    var isTableViewActive = function () {
+      return !!(membersTableView && !membersTableView.hidden);
+    };
+
+    var setMembersView = function (viewKey) {
+      if (!membersTableView || !membersAccordionView || !membersTableTabButton || !membersAccordionTabButton) {
+        return;
+      }
+
+      var showTable = viewKey !== 'accordion';
+      membersTableView.hidden = !showTable;
+      membersAccordionView.hidden = showTable;
+      membersTableTabButton.classList.toggle('is-active', showTable);
+      membersAccordionTabButton.classList.toggle('is-active', !showTable);
+      membersTableTabButton.setAttribute('aria-selected', showTable ? 'true' : 'false');
+      membersAccordionTabButton.setAttribute('aria-selected', showTable ? 'false' : 'true');
+    };
+
+    if (membersTableTabButton && membersAccordionTabButton) {
+      membersTableTabButton.addEventListener('click', function () {
+        setMembersView('table');
+        if (usersSearchInput) {
+          usersSearchInput.dispatchEvent(new Event('input'));
+        }
+      });
+      membersAccordionTabButton.addEventListener('click', function () {
+        setMembersView('accordion');
+        if (usersSearchInput) {
+          usersSearchInput.dispatchEvent(new Event('input'));
+        }
+      });
+    }
+
+    if (usersSearchInput && userRows.length) {
+      var filterUsers = function () {
+        var query = (usersSearchInput.value || '').trim().toLowerCase();
+        var visibleCount = 0;
+
+        userRows.forEach(function (row) {
+          var name = row.getAttribute('data-user-name') || '';
+          var isVisible = !query || name.indexOf(query) !== -1;
+          row.style.display = isVisible ? '' : 'none';
+          if (isVisible) {
+            visibleCount += 1;
+          }
+        });
+
+        accordionItems.forEach(function (item) {
+          var name = item.getAttribute('data-user-name') || '';
+          var isVisible = !query || name.indexOf(query) !== -1;
+          item.style.display = isVisible ? '' : 'none';
+          if (!isVisible) {
+            item.open = false;
+          }
+        });
+
+        if (usersSearchEmptyRow) {
+          usersSearchEmptyRow.hidden = !isTableViewActive() || visibleCount > 0;
+        }
+
+        if (usersSearchEmptyAccordion) {
+          usersSearchEmptyAccordion.hidden = isTableViewActive() || visibleCount > 0;
+        }
+      };
+
+      usersSearchInput.addEventListener('input', filterUsers);
+      setMembersView('table');
+      filterUsers();
+    }
+
+    var computeEndDate = function (startDateValue, availabilityValue) {
+      if (!startDateValue || !availabilityValue) {
+        return '';
+      }
+
+      var match = availabilityValue.toLowerCase().trim().match(/^(\d+)\s*(day|days|week|weeks)$/);
+      if (!match) {
+        return '';
+      }
+
+      var amount = parseInt(match[1], 10);
+      if (isNaN(amount)) {
+        return '';
+      }
+
+      var unit = match[2];
+      var daysToAdd = unit.indexOf('week') === 0 ? amount * 7 : amount;
+      var start = new Date(startDateValue + 'T00:00:00');
+      if (isNaN(start.getTime())) {
+        return '';
+      }
+
+      start.setDate(start.getDate() + daysToAdd);
+      var year = start.getFullYear();
+      var month = String(start.getMonth() + 1).padStart(2, '0');
+      var day = String(start.getDate()).padStart(2, '0');
+      return year + '-' + month + '-' + day;
+    };
+
+    document.querySelectorAll('.membership-assign-form').forEach(function (form) {
+      var membershipSelect = form.querySelector('.membership-option-select');
+      var classesLeftInput = form.querySelector('.membership-classes-left');
+      var startInput = form.querySelector('.membership-start-date');
+      var endInput = form.querySelector('.membership-end-date');
+      if (!membershipSelect || !startInput || !endInput) {
+        return;
+      }
+
+      var refreshEndDate = function () {
+        var selectedOption = membershipSelect.options[membershipSelect.selectedIndex];
+        var availability = selectedOption ? (selectedOption.getAttribute('data-availability') || '') : '';
+        endInput.value = computeEndDate(startInput.value, availability);
+
+        if (classesLeftInput) {
+          var classesCount = selectedOption ? parseInt(selectedOption.getAttribute('data-classes-count') || '0', 10) : 0;
+          if (!isNaN(classesCount) && classesCount > 0) {
+            classesLeftInput.max = String(classesCount);
+            if (!classesLeftInput.value || parseInt(classesLeftInput.value, 10) > classesCount) {
+              classesLeftInput.value = String(classesCount);
+            }
+          } else {
+            classesLeftInput.removeAttribute('max');
+          }
+        }
+      };
+
+      membershipSelect.addEventListener('change', refreshEndDate);
+      startInput.addEventListener('change', refreshEndDate);
+      refreshEndDate();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeProfileView();
+        closeAttendanceHistoryView();
+      }
+    });
+
+    // Attendance history modal
+    var attendanceHistoryModal = document.getElementById('attendance-history-modal');
+    var attendanceHistoryTitle = document.getElementById('attendance-history-title');
+    var attendanceHistoryContent = document.getElementById('attendance-history-content');
+    var closeAttendanceHistoryBtn = document.getElementById('close-attendance-history');
+
+    function closeAttendanceHistoryView() {
+      if (attendanceHistoryModal) {
+        attendanceHistoryModal.hidden = true;
+      }
+    }
+
+    function renderAttendanceList(label, list) {
+      if (!list || list.length === 0) {
+        return '<p class="muted" style="margin: 0;">None.</p>';
+      }
+      var html = '<ul class="readonly-profile-list" style="margin: 0;">';
+      list.forEach(function (item) {
+        var statusBadge = item.status === 'waiting'
+          ? ' <span class="status-pill" style="font-size:0.78em;background:#f0e6ff;color:#7c3aed;padding:1px 7px;border-radius:9px;">waiting</span>'
+          : '';
+        html += '<li><strong>' + item.start_time + '</strong><span>' + item.title + ' &mdash; ' + item.instructor + statusBadge + '</span></li>';
+      });
+      html += '</ul>';
+      return html;
+    }
+
+    document.querySelectorAll('.open-attendance-history-modal').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var userId = button.getAttribute('data-user-id');
+        var title = button.getAttribute('data-modal-title') || 'Attendance History';
+        if (!attendanceHistoryModal || !attendanceHistoryTitle || !attendanceHistoryContent) {
+          return;
+        }
+        attendanceHistoryTitle.textContent = title;
+        attendanceHistoryContent.innerHTML = '<p class="muted">Loading&hellip;</p>';
+        attendanceHistoryModal.hidden = false;
+
+        fetch('/admin/users/' + userId + '/attendance-history')
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var html = '<div class="stack" style="gap:16px;">';
+            html += '<div><h4 style="margin:0 0 8px;">Upcoming (' + (data.upcoming ? data.upcoming.length : 0) + ')</h4>' + renderAttendanceList('Upcoming', data.upcoming) + '</div>';
+            html += '<div><h4 style="margin:0 0 8px;">Past classes (' + (data.past ? data.past.length : 0) + ')</h4>' + renderAttendanceList('Past', data.past) + '</div>';
+            html += '</div>';
+            attendanceHistoryContent.innerHTML = html;
+          })
+          .catch(function () {
+            attendanceHistoryContent.innerHTML = '<p class="muted">Could not load attendance history.</p>';
+          });
+      });
+    });
+
+    if (closeAttendanceHistoryBtn) {
+      closeAttendanceHistoryBtn.addEventListener('click', closeAttendanceHistoryView);
+    }
+    if (attendanceHistoryModal) {
+      attendanceHistoryModal.addEventListener('click', function (event) {
+        if (event.target === attendanceHistoryModal) {
+          closeAttendanceHistoryView();
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

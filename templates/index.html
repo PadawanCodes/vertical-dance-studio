@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="page-title">About the Website</h1>
+<section class="card hero-card">
+  <p style="white-space: pre-wrap;">{{ studio['description'] }}</p>
+  <p><strong>Instructors:</strong> {{ studio['owners'] }}</p>
+</section>
+
+<section class="card">
+  <h2>Announcements</h2>
+  <div class="announcements-panel">
+    {% for announcement in announcements %}
+      <article class="announcement-item">
+        <div class="announcement-item__header">
+          <div>
+            <h3>{{ announcement['title'] }}</h3>
+            {% if announcement['created_label'] %}
+              <p class="announcement-item__meta">{{ announcement['created_label'] }}</p>
+            {% endif %}
+          </div>
+        </div>
+        <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
+      </article>
+    {% else %}
+      <p class="announcement-empty">No announcements yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Upcoming Classes</h2>
+  <div class="carousel-shell">
+    <button type="button" class="carousel-arrow left" id="classes-prev" aria-label="Previous class">&#10094;</button>
+    <div class="classes-carousel" id="classes-carousel">
+      {% for class_item in classes %}
+        <article class="class-card home-class-card" role="link" tabindex="0" data-schedule-url="{{ url_for('schedule') }}">
+          <h3>{{ class_item['title'] }}</h3>
+          <p>{{ class_item['description'] }}</p>
+          <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
+          <p><strong>When:</strong> {{ class_item['formatted_time'] }}</p>
+          <p><strong>Spots Left:</strong> {{ class_item['spots_left'] }}</p>
+        </article>
+      {% else %}
+        <article class="class-card">
+          <h3>No upcoming classes</h3>
+          <p>Check back soon for new sessions.</p>
+        </article>
+      {% endfor %}
+    </div>
+    <button type="button" class="carousel-arrow right" id="classes-next" aria-label="Next class">&#10095;</button>
+  </div>
+</section>
+<script>
+  (function () {
+    var carousel = document.getElementById('classes-carousel');
+    var prev = document.getElementById('classes-prev');
+    var next = document.getElementById('classes-next');
+
+    if (!carousel || !prev || !next) {
+      return;
+    }
+
+    var scrollStep = function () {
+      return Math.max(280, Math.floor(carousel.clientWidth * 0.85));
+    };
+
+    prev.addEventListener('click', function () {
+      carousel.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
+    });
+
+    next.addEventListener('click', function () {
+      carousel.scrollBy({ left: scrollStep(), behavior: 'smooth' });
+    });
+
+    var classCards = document.querySelectorAll('.home-class-card');
+    classCards.forEach(function (card) {
+      var targetUrl = card.getAttribute('data-schedule-url');
+      if (!targetUrl) {
+        return;
+      }
+
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function () {
+        window.location.href = targetUrl;
+      });
+      card.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          window.location.href = targetUrl;
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

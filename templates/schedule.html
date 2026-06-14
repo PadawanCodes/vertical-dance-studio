@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>Booking rules</h2>
+  <p>Bookings open by instructors only. You can book a class only after it’s been released on the schedule.</p>
+  <p>Free cancellation up to 4 hours before class.<br>Cancel later than that → it will be marked as attended / used (no refund / no credit).</p>
+  <p>Pole sharing: Poles are shared during class.</p>
+</section>
+
+<section class="card">
+  <div class="schedule-week-nav schedule-week-nav-centered">
+    <a class="button" href="{{ url_for('schedule', week_start=previous_week) }}">←</a>
+    <span class="schedule-week-label">Week of {{ week_start.strftime('%d %b %Y') }}</span>
+    <a class="button" href="{{ url_for('schedule', week_start=next_week) }}">→</a>
+  </div>
+</section>
+
+<div class="schedule-week-grid">
+  {% for day in week_days %}
+    <section class="schedule-day-column card">
+      <h3>{{ day['weekday_label'] }}</h3>
+      <p class="muted" style="margin-top: -6px;">{{ day['date_label'] }}</p>
+
+      {% for class_item in day['classes'] %}
+        <article class="class-card schedule-class-card">
+          <h3>{{ class_item['title'] }}</h3>
+          <p><strong>Time:</strong> {{ class_item['date_time_label'] }}</p>
+          {% if class_item['description'] %}
+          <p>{{ class_item['description'] }}</p>
+          {% endif %}
+          <p><strong>Type:</strong> {{ class_item['class_type'] }} | <strong>Level:</strong> {{ class_item['class_level']|capitalize }}</p>
+          <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
+          <p><strong>Enrollment:</strong> {{ class_item['enrollment_status']|capitalize }}</p>
+          <p><strong>Capacity:</strong> {{ class_item['capacity'] }} | <strong>Enrolled:</strong> {{ class_item['enrolled_count'] }} | <strong>Waiting:</strong> {{ class_item['waiting_count'] }}</p>
+          {% if class_item.get('can_view_attendance_list') %}
+          <p><strong>Your status:</strong> {{ class_item['user_participation_status'] }}</p>
+          <div class="class-action-row" style="margin-top: 8px;">
+            <button
+              type="button"
+              class="button-secondary attendance-open-button"
+              data-attendance='{{ class_item.get("attendance_list", []) | tojson | forceescape }}'
+            >
+              Attendance
+            </button>
+            <button
+              type="button"
+              class="button-secondary notes-open-button"
+              data-enrollment-id="{{ class_item.get('user_enrollment_id') }}"
+              data-user-note='{{ (class_item.get("user_note") or "") | forceescape }}'
+              data-source="schedule"
+              data-week-start="{{ week_start.isoformat() }}"
+            >
+              Leave notes for instructors
+            </button>
+            {% if class_item.get('user_enrollment_id') %}
+              <form method="post" action="{{ url_for('drop_user_class', enrollment_id=class_item['user_enrollment_id']) }}" onsubmit="return confirm('Drop this class?');">
+                <input type="hidden" name="source" value="schedule">
+                <input type="hidden" name="week_start" value="{{ week_start.isoformat() }}">
+                <button type="submit" class="link-like">Drop Class</button>
+              </form>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          {% if session.get('role') != 'admin' %}
+            {% if session.get('user_id') and session.get('role') == 'user' and schedule_membership_classes_left %}
+            <p><strong>Classes left:</strong> {{ schedule_membership_classes_left }}</p>
+            {% endif %}
+            {% if class_item.get('user_participation_status') in ['enrolled', 'waiting'] %}
+              {% if not class_item.get('can_drop') %}
+              <p class="muted">If you drop now (less than 4 hours before start), 1 class will still be consumed from your membership.</p>
+              {% endif %}
+            {% elif class_item['is_open'] %}
+            <form method="post" action="{{ url_for('join_class', class_id=class_item['id']) }}" class="join-form">
+              <input type="hidden" name="week_start" value="{{ week_start.isoformat() }}">
+              {% if class_item['is_full'] %}
+                {% if not (session.get('user_id') and session.get('role') == 'user') %}
+                  <button type="button" class="open-login-required">Join Waiting List</button>
+                {% else %}
+                  <button type="submit">Join Waiting List</button>
+                {% endif %}
+              {% else %}
+                {% if not (session.get('user_id') and session.get('role') == 'user') %}
+                  <button type="button" class="open-login-required">Join Class</button>
+                {% else %}
+                  <button type="submit">Join Class</button>
+                {% endif %}
+              {% endif %}
+            </form>
+            {% else %}
+            <p class="muted">This class is currently closed by admin.</p>
+            <form method="post" action="{{ url_for('request_class_open_notification', class_id=class_item['id']) }}" class="join-form">
+              <input type="hidden" name="week_start" value="{{ week_start.isoformat() }}">
+              {% if not (session.get('user_id') and session.get('role') == 'user') %}
+                <button type="button" class="open-login-required">Notify Me When Open</button>
+              {% else %}
+                <button type="submit">Notify Me When Open</button>
+              {% endif %}
+            </form>
+            {% endif %}
+          {% endif %}
+        </article>
+      {% else %}
+        <p class="muted">No classes.</p>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+
+<div id="attendance-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--attendance">
+    <div class="row-between">
+      <h3>Attendance</h3>
+      <button type="button" class="link-like" id="attendance-close">Close</button>
+    </div>
+    <table class="attendance-modal-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="attendance-modal-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="enrollment-notes-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--notes">
+    <div class="row-between">
+      <h3>Notes for instructors</h3>
+      <button type="button" class="link-like" id="enrollment-notes-close">Close</button>
+    </div>
+    <div class="stack" style="margin-top: 10px;">
+      <label>
+        What would you like to work on in class?
+        <textarea id="enrollment-notes-textarea" rows="4" maxlength="1200" placeholder="Add anything you want your instructors to know for this class."></textarea>
+      </label>
+      <div class="row-between">
+        <small class="muted">Saved for this class only.</small>
+        <button type="button" id="enrollment-notes-save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var joinForms = document.querySelectorAll('.join-form');
+    if (!joinForms.length) {
+      return;
+    }
+
+    joinForms.forEach(function (form) {
+      form.addEventListener('submit', function () {
+        var submitButton = form.querySelector('button[type="submit"]');
+        if (!submitButton || submitButton.disabled) {
+          return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.setAttribute('data-original-label', submitButton.textContent || 'Submit');
+        submitButton.textContent = 'Submitting...';
+      });
+    });
+  })();
+
+  (function () {
+    var loginButtons = document.querySelectorAll('.open-login-required');
+    if (!loginButtons.length) {
+      return;
+    }
+
+    var loginUrl = "{{ url_for('login', next=url_for('schedule', week_start=week_start.isoformat())) }}";
+    loginButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        window.location.href = loginUrl;
+      });
+    });
+  })();
+
+  (function () {
+    var modal = document.getElementById('attendance-modal');
+    var closeButton = document.getElementById('attendance-close');
+    var modalBody = document.getElementById('attendance-modal-body');
+    var openButtons = document.querySelectorAll('.attendance-open-button');
+
+    if (!modal || !closeButton || !modalBody || !openButtons.length) {
+      return;
+    }
+
+    var closeModal = function () {
+      modal.hidden = true;
+      modalBody.innerHTML = '';
+    };
+
+    openButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var attendanceRaw = button.getAttribute('data-attendance') || '[]';
+        var attendance = [];
+        try {
+          attendance = JSON.parse(attendanceRaw);
+        } catch (_error) {
+          attendance = [];
+        }
+
+        if (!attendance.length) {
+          modalBody.innerHTML = '<tr><td colspan="2">No attendees yet.</td></tr>';
+        } else {
+          modalBody.innerHTML = attendance
+            .map(function (person) {
+              return '<tr><td>' + person.name + '</td><td>' + person.status + '</td></tr>';
+            })
+            .join('');
+        }
+
+        modal.hidden = false;
+      });
+    });
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+  })();
+
+  (function () {
+    var modal = document.getElementById('enrollment-notes-modal');
+    var closeButton = document.getElementById('enrollment-notes-close');
+    var saveButton = document.getElementById('enrollment-notes-save');
+    var textarea = document.getElementById('enrollment-notes-textarea');
+    var openButtons = document.querySelectorAll('.notes-open-button');
+
+    if (!modal || !closeButton || !saveButton || !textarea || !openButtons.length) {
+      return;
+    }
+
+    var activeEnrollmentId = null;
+    var activeSource = 'schedule';
+    var activeWeekStart = '';
+
+    var closeModal = function () {
+      modal.hidden = true;
+      activeEnrollmentId = null;
+      textarea.value = '';
+    };
+
+    openButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        activeEnrollmentId = button.getAttribute('data-enrollment-id');
+        activeSource = button.getAttribute('data-source') || 'schedule';
+        activeWeekStart = button.getAttribute('data-week-start') || '';
+        textarea.value = button.getAttribute('data-user-note') || '';
+        modal.hidden = false;
+        textarea.focus();
+      });
+    });
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    saveButton.addEventListener('click', function () {
+      if (!activeEnrollmentId) {
+        return;
+      }
+
+      var formData = new FormData();
+      formData.set('user_notes', textarea.value);
+      formData.set('source', activeSource);
+      if (activeWeekStart) {
+        formData.set('week_start', activeWeekStart);
+      }
+
+      saveButton.disabled = true;
+      fetch('/user/enrollments/' + activeEnrollmentId + '/notes', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        }
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data || !result.data.ok) {
+            throw new Error((result.data && result.data.message) || 'Could not save notes.');
+          }
+
+          document.querySelectorAll('.notes-open-button[data-enrollment-id="' + activeEnrollmentId + '"]').forEach(function (button) {
+            button.setAttribute('data-user-note', result.data.user_notes || '');
+          });
+
+          closeModal();
+        })
+        .catch(function (error) {
+          alert(error.message || 'Could not save notes.');
+        })
+        .finally(function () {
+          saveButton.disabled = false;
+        });
+    });
+  })();
+
+</script>
+{% endblock %}

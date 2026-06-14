@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if show_admin_tabs %}{% include '_admin_tabs.html' %}{% endif %}
+
+{% if show_overview %}
+<section class="card">
+  <h2>Studio Stats</h2>
+  <div class="stats-overview-grid">
+    <div class="stats-overview-card">
+      <span class="stats-overview-number">{{ total_classes_held }}</span>
+      <span class="stats-overview-label">Classes held</span>
+    </div>
+    <div class="stats-overview-card">
+      <span class="stats-overview-number">{{ total_attendances }}</span>
+      <span class="stats-overview-label">Total attendances</span>
+    </div>
+    <div class="stats-overview-card">
+      <span class="stats-overview-number">{{ total_unique_attendees }}</span>
+      <span class="stats-overview-label">Unique attendees</span>
+    </div>
+    <div class="stats-overview-card">
+      <span class="stats-overview-number">{{ total_moves_achieved }}</span>
+      <span class="stats-overview-label">Moves achieved (all members)</span>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<div class="stats-grid">
+
+  <section class="card">
+    <h3>🏆 Top Attendees</h3>
+    <p class="muted" style="margin: 0 0 12px;">Most past classes attended</p>
+    {% if top_attendees %}
+      <ol class="stats-list">
+        {% for row in top_attendees %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} class{{ 'es' if row['count'] != 1 else '' }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>⏳ Waiting List Warriors</h3>
+    <p class="muted" style="margin: 0 0 12px;">Most times on the waiting list</p>
+    {% if waiting_list_warriors %}
+      <ol class="stats-list">
+        {% for row in waiting_list_warriors %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} time{{ 's' if row['count'] != 1 else '' }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>⚡ Early Birds</h3>
+    <p class="muted" style="margin: 0 0 12px;">Most often in the first 3 to book a class</p>
+    {% if early_birds %}
+      <ol class="stats-list">
+        {% for row in early_birds %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} time{{ 's' if row['count'] != 1 else '' }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>💪 Hard Workers</h3>
+    <p class="muted" style="margin: 0 0 12px;">Most moves currently in progress</p>
+    {% if hard_workers %}
+      <ol class="stats-list">
+        {% for row in hard_workers %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} move{{ 's' if row['count'] != 1 else '' }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No pole diary data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>🌟 Top Achievers</h3>
+    <p class="muted" style="margin: 0 0 12px;">Most moves marked as achieved</p>
+    {% if top_achievers %}
+      <ol class="stats-list">
+        {% for row in top_achievers %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} move{{ 's' if row['count'] != 1 else '' }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No pole diary data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>🔥 Longest Streak</h3>
+    <p class="muted" style="margin: 0 0 12px;">Most consecutive classes attended in a row</p>
+    {% if longest_streaks %}
+      <ol class="stats-list">
+        {% for row in longest_streaks %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['longest_streak'] }} in a row</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>🌙 Dreamers</h3>
+    <p class="muted" style="margin: 0 0 12px;">Students with the most moves on their wishlist</p>
+    {% if dreamers %}
+      <ol class="stats-list">
+        {% for row in dreamers %}
+          <li>
+            <span class="stats-list-name">{{ row['full_name'] or row['email'] }}</span>
+            <span class="stats-list-count">{{ row['wishlist_count'] }} moves</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No wishlist data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>💃 Trending Moves (last 30 days)</h3>
+    <p class="muted" style="margin: 0 0 12px;">Moves practised the most across all recent classes</p>
+    {% if popular_moves_30d %}
+      <ol class="stats-list">
+        {% for row in popular_moves_30d %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}<span class="stats-tag">{{ row['category'] }}</span></span>
+            <span class="stats-list-count">{{ row['count'] }}×</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No move data in the last 30 days.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>� Most Achieved — Beginner</h3>
+    <p class="muted" style="margin: 0 0 12px;">Beginner moves achieved by the most students</p>
+    {% if most_achieved_moves_beginner %}
+      <ol class="stats-list">
+        {% for row in most_achieved_moves_beginner %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} students</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>🏅 Most Achieved — Intermediate</h3>
+    <p class="muted" style="margin: 0 0 12px;">Intermediate moves achieved by the most students</p>
+    {% if most_achieved_moves_intermediate %}
+      <ol class="stats-list">
+        {% for row in most_achieved_moves_intermediate %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} students</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>🏅 Most Achieved — Advanced</h3>
+    <p class="muted" style="margin: 0 0 12px;">Advanced moves achieved by the most students</p>
+    {% if most_achieved_moves_advanced %}
+      <ol class="stats-list">
+        {% for row in most_achieved_moves_advanced %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}</span>
+            <span class="stats-list-count">{{ row['count'] }} students</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No data yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h3>✨ Most Wanted Moves</h3>
+    <p class="muted" style="margin: 0 0 12px;">Moves that the most students have on their wishlist</p>
+    {% if most_wanted_moves %}
+      <ol class="stats-list">
+        {% for row in most_wanted_moves %}
+          <li>
+            <span class="stats-list-name">{{ row['name'] }}<span class="stats-tag">{{ row['category'] }}</span></span>
+            <span class="stats-list-count">{{ row['count'] }} students</span>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}
+      <p class="muted">No wishlist data yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+
+<style>
+  .stats-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .stats-overview-card {
+    background: var(--color-bg-secondary, #f4f6fb);
+    border-radius: 10px;
+    padding: 18px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stats-overview-number {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stats-overview-label {
+    font-size: 0.82rem;
+    color: var(--color-text-muted, #888);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 0;
+  }
+  .stats-grid .card {
+    margin: 0;
+  }
+  .stats-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stats-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.93rem;
+  }
+  .stats-list li::before {
+    content: counter(list-item) ".";
+    counter-increment: list-item;
+    font-weight: 600;
+    min-width: 20px;
+    color: var(--color-text-muted, #888);
+  }
+  ol.stats-list { counter-reset: list-item; }
+  .stats-list-name {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .stats-list-count {
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-primary, #5b3fa6);
+  }
+  .stats-tag {
+    font-size: 0.75em;
+    background: #ede9f7;
+    color: #5b3fa6;
+    border-radius: 8px;
+    padding: 1px 7px;
+  }
+</style>
+{% endblock %}

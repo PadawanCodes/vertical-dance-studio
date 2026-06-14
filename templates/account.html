@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Account · #pdschedule</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="account-page">
+  <header class="header">
+    <div class="container header__inner">
+      <div class="header__brand">#pdschedule</div>
+      <div class="header__auth">
+        <span>Logged in as: {{ user_name }}</span>
+        <span class="header__sep">|</span>
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Main">
+    <div class="container main-nav__inner">
+      <a class="tab {% if active_nav == 'home' %}tab--active{% endif %}" href="{{ url_for('home') }}">
+        <span>Home</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if active_nav == 'schedule' %}tab--active{% endif %}" href="{{ url_for('schedule') }}">
+        <span>Schedule</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if active_nav == 'account' %}tab--active{% endif %}" href="{{ url_for('user_account') }}">
+        <span>My Account</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if active_nav == 'community' %}tab--active{% endif %}" href="{{ url_for('community') }}">
+        <span>Community</span>
+        <span class="tab-underline"></span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="container account-main">
+    <h1 class="page-title">My Account</h1>
+
+    <section class="card account-section-card" aria-label="Account sections">
+      <div class="account-section-card__tabs">
+        <nav class="tabs tabs--account">
+          <a class="tab {% if active_account_tab == 'info' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info') }}">
+            <span>Info About Me</span>
+            <span class="tab-underline"></span>
+          </a>
+          <a class="tab {% if active_account_tab == 'membership' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='membership') }}">
+            <span>Membership</span>
+            <span class="tab-underline"></span>
+          </a>
+          <a class="tab {% if active_account_tab == 'dictionary' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='dictionary') }}">
+            <span>My Pole Diary</span>
+            <span class="tab-underline"></span>
+          </a>
+          <a class="tab {% if active_account_tab == 'classes' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='classes') }}">
+            <span>My Classes</span>
+            <span class="tab-underline"></span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="account-section-card__divider"></div>
+
+      <div class="subtabs-row">
+        <nav class="tabs tabs--sub" aria-label="Info subtabs">
+          <a class="tab {% if active_subtab == 'basic' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info', info_view='basic') }}">
+            <span>Basic Info</span>
+            <span class="tab-underline"></span>
+          </a>
+          <a class="tab {% if active_subtab == 'oracol' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info', info_view='oracol') }}">
+            <span>Oracol</span>
+            <span class="tab-underline"></span>
+          </a>
+        </nav>
+
+        <label class="share-toggle">
+          <input type="checkbox" name="share_oracol_with_others">
+          <span>Share with others</span>
+        </label>
+      </div>
+
+      <div class="content-slot">
+        {% block account_content %}{% endblock %}
+      </div>
+    </section>
+  </main>
+</body>
+</html>

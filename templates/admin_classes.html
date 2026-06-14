@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <div class="admin-centered-action-row">
+    <a class="button" href="{{ url_for('admin_new_class') }}">Add Class</a>
+  </div>
+  <h2 class="admin-mobile-centered-title">Upcoming Classes</h2>
+
+  <table class="classes-admin-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>When</th>
+        <th>Capacity</th>
+        <th>Enrollment</th>
+        <th>Enrolled</th>
+        <th>Waiting</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for class_item in upcoming_classes %}
+        <tr>
+          <td data-label="Title">{{ class_item['title'] }}</td>
+          <td data-label="When">{{ class_item['formatted_time'] }}</td>
+          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
+          <td data-label="Enrollment">{{ class_item['enrollment_status']|capitalize }}</td>
+          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
+          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
+          <td data-label="Actions" class="actions">
+            <a href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">Edit</a>
+            <a href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
+            <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');">
+              <button type="submit" class="link-like">Delete</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr class="classes-empty-row"><td colspan="7">No upcoming classes found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Past Classes</h2>
+
+  {% if past_class_months %}
+    <div class="admin-tabs" style="margin: 0 0 14px;">
+      <a href="{{ url_for('admin_classes') }}" class="{% if selected_past_month == 'all' %}active{% endif %}">All</a>
+      {% for month in past_class_months %}
+        <a href="{{ url_for('admin_classes', past_month=month['key']) }}" class="{% if selected_past_month == month['key'] %}active{% endif %}">{{ month['label'] }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <table class="classes-admin-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>When</th>
+        <th>Capacity</th>
+        <th>Enrollment</th>
+        <th>Enrolled</th>
+        <th>Waiting</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for class_item in past_classes %}
+        <tr>
+          <td data-label="Title">{{ class_item['title'] }}</td>
+          <td data-label="When">{{ class_item['formatted_time'] }}</td>
+          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
+          <td data-label="Enrollment">{{ class_item['enrollment_status']|capitalize }}</td>
+          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
+          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
+          <td data-label="Actions" class="actions">
+            <a href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr class="classes-empty-row">
+          <td colspan="7">
+            {% if selected_past_month == 'all' %}
+              No past classes found.
+            {% else %}
+              No past classes found for {{ selected_past_month_label }}.
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

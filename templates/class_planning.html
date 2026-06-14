@@ -1,0 +1,477 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+<section class="card">
+  <h2>Plan Class: {{ class_item['title'] }}</h2>
+  <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
+  <p><strong>When:</strong> {{ class_item['start_time'].replace('T', ' ')[:16] }}</p>
+  <p><a href="{{ url_for('admin_class_planning') }}">← Back to Class Planning</a></p>
+</section>
+
+<section class="card">
+  <h3>Class Notes</h3>
+  <form method="post" action="{{ url_for('update_class_planning_notes', class_id=class_item['id']) }}" class="stack">
+    <label>Notes
+      <textarea name="planning_notes" rows="4" placeholder="Add notes for this class...">{{ class_item['planning_notes'] if class_item['planning_notes'] else '' }}</textarea>
+    </label>
+    <button type="submit">Save Notes</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="mobile-view-tabs" role="tablist" aria-label="Class planning users mobile view type">
+    <button type="button" id="planning-users-view-current-btn" class="button-secondary mobile-view-tab is-active" role="tab" aria-selected="true">Current view</button>
+    <button type="button" id="planning-users-view-accordion-btn" class="button-secondary mobile-view-tab" role="tab" aria-selected="false">Accordion view</button>
+  </div>
+
+  <div id="planning-users-current-view" class="mobile-view-panel">
+  <table class="class-planning-detail-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Moves</th>
+        <th>To dos</th>
+        <th>User's Pole Diary</th>
+        <th>Admin notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for person in enrollments %}
+        <tr class="planning-item-container">
+          <td data-label="Name">{{ person['participant_name'] }}</td>
+          <td data-label="Moves">
+            <form method="post" action="{{ url_for('update_enrollment_moves', enrollment_id=person['id']) }}" class="planning-form stack" style="gap: 10px;">
+              <input type="hidden" name="source" value="plan">
+              <details class="moves-dropdown">
+                <summary class="moves-dropdown-summary">Choose moves</summary>
+                <div class="moves-dropdown-panel">
+                  <input type="text" class="moves-search-input" placeholder="Search moves..." aria-label="Search moves">
+                  <div class="moves-picker">
+                    {% for category in pole_categories %}
+                      {% set category_moves = pole_moves_by_category.get(category['key'], []) %}
+                      {% if category_moves %}
+                      <div class="moves-group">
+                        <p class="moves-group-title">{{ category['label'] }}</p>
+                        {% for move in category_moves %}
+                          <label class="moves-item">
+                            <input type="checkbox" name="move_ids" value="{{ move['id'] }}" data-move-name="{{ move['name'] }}" {% if move['id'] in person['assigned_move_ids'] %}checked{% endif %}>
+                            <span>{{ move['name'] }}</span>
+                          </label>
+                        {% endfor %}
+                      </div>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                </div>
+              </details>
+            </form>
+          </td>
+          <td data-label="To dos">
+            <ul class="todo-moves-list" data-enrollment-id="{{ person['id'] }}">
+              {% if person['assigned_moves_text'] %}
+                {% for move_name in person['assigned_moves_text'].split(', ') %}
+                  <li>{{ move_name }}</li>
+                {% endfor %}
+              {% else %}
+                <li class="muted">No moves selected yet.</li>
+              {% endif %}
+            </ul>
+          </td>
+          <td data-label="User's Pole Diary">
+            {% set diary = person['pole_diary'] %}
+            {% set diary_total = diary['achieved']|length + diary['in_progress']|length + diary['wishlist']|length %}
+            <details class="moves-dropdown">
+              <summary class="moves-dropdown-summary">
+                {% if diary_total > 0 %}
+                  View diary ({{ diary_total }})
+                {% else %}
+                  No diary moves
+                {% endif %}
+              </summary>
+              <div class="moves-dropdown-panel user-pole-diary-panel">
+                {% if diary_total == 0 %}
+                  <p class="muted" style="margin: 0;">No diary moves selected yet.</p>
+                {% else %}
+                  {% if diary['wishlist'] %}
+                    <div class="moves-group">
+                      <p class="moves-group-title">Wishlist</p>
+                      <ul class="todo-moves-list">
+                        {% for move_name in diary['wishlist'] %}
+                          <li><span class="status-pill wishlist">{{ move_name }}</span></li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {% endif %}
+                  {% if diary['in_progress'] %}
+                    <div class="moves-group">
+                      <p class="moves-group-title">In Progress</p>
+                      <ul class="todo-moves-list">
+                        {% for move_name in diary['in_progress'] %}
+                          <li><span class="status-pill in_progress">{{ move_name }}</span></li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {% endif %}
+                  {% if diary['achieved'] %}
+                    <div class="moves-group">
+                      <p class="moves-group-title">Achieved</p>
+                      <ul class="todo-moves-list">
+                        {% for move_name in diary['achieved'] %}
+                          <li><span class="status-pill achieved">{{ move_name }}</span></li>
+                        {% endfor %}
+                      </ul>
+                    </div>
+                  {% endif %}
+                {% endif %}
+              </div>
+            </details>
+          </td>
+          <td data-label="Admin notes">
+            <form method="post" action="{{ url_for('update_enrollment_admin_notes', enrollment_id=person['id']) }}" class="stack admin-notes-form" style="gap: 8px;" data-admin-notes-form>
+              <textarea name="admin_notes" rows="3" placeholder="Write admin notes for this participant...">{{ person['admin_notes'] if person['admin_notes'] else '' }}</textarea>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr class="planning-empty-row"><td colspan="5">No participants yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  <div id="planning-users-accordion-view" class="mobile-view-panel" hidden>
+    <div class="planning-users-accordion-list">
+      {% for person in enrollments %}
+        <details class="planning-users-accordion-item">
+          <summary class="planning-users-accordion-summary">
+            <span class="planning-users-accordion-name">{{ person['participant_name'] }}</span>
+          </summary>
+          <div class="planning-users-accordion-panel planning-item-container">
+            <div>
+              <p><strong>Moves</strong></p>
+              <form method="post" action="{{ url_for('update_enrollment_moves', enrollment_id=person['id']) }}" class="planning-form stack" style="gap: 10px;">
+                <input type="hidden" name="source" value="plan">
+                <details class="moves-dropdown">
+                  <summary class="moves-dropdown-summary">Choose moves</summary>
+                  <div class="moves-dropdown-panel">
+                    <input type="text" class="moves-search-input" placeholder="Search moves..." aria-label="Search moves">
+                    <div class="moves-picker">
+                      {% for category in pole_categories %}
+                        {% set category_moves = pole_moves_by_category.get(category['key'], []) %}
+                        {% if category_moves %}
+                        <div class="moves-group">
+                          <p class="moves-group-title">{{ category['label'] }}</p>
+                          {% for move in category_moves %}
+                            <label class="moves-item">
+                              <input type="checkbox" name="move_ids" value="{{ move['id'] }}" data-move-name="{{ move['name'] }}" {% if move['id'] in person['assigned_move_ids'] %}checked{% endif %}>
+                              <span>{{ move['name'] }}</span>
+                            </label>
+                          {% endfor %}
+                        </div>
+                        {% endif %}
+                      {% endfor %}
+                    </div>
+                  </div>
+                </details>
+              </form>
+            </div>
+
+            <div>
+              <p><strong>To dos</strong></p>
+              <ul class="todo-moves-list" data-enrollment-id="{{ person['id'] }}">
+                {% if person['assigned_moves_text'] %}
+                  {% for move_name in person['assigned_moves_text'].split(', ') %}
+                    <li>{{ move_name }}</li>
+                  {% endfor %}
+                {% else %}
+                  <li class="muted">No moves selected yet.</li>
+                {% endif %}
+              </ul>
+            </div>
+
+            <div>
+              <p><strong>User's Pole Diary</strong></p>
+              {% set diary = person['pole_diary'] %}
+              {% set diary_total = diary['achieved']|length + diary['in_progress']|length + diary['wishlist']|length %}
+              <details class="moves-dropdown">
+                <summary class="moves-dropdown-summary">
+                  {% if diary_total > 0 %}
+                    View diary ({{ diary_total }})
+                  {% else %}
+                    No diary moves
+                  {% endif %}
+                </summary>
+                <div class="moves-dropdown-panel user-pole-diary-panel">
+                  {% if diary_total == 0 %}
+                    <p class="muted" style="margin: 0;">No diary moves selected yet.</p>
+                  {% else %}
+                    {% if diary['wishlist'] %}
+                      <div class="moves-group">
+                        <p class="moves-group-title">Wishlist</p>
+                        <ul class="todo-moves-list">
+                          {% for move_name in diary['wishlist'] %}
+                            <li><span class="status-pill wishlist">{{ move_name }}</span></li>
+                          {% endfor %}
+                        </ul>
+                      </div>
+                    {% endif %}
+                    {% if diary['in_progress'] %}
+                      <div class="moves-group">
+                        <p class="moves-group-title">In Progress</p>
+                        <ul class="todo-moves-list">
+                          {% for move_name in diary['in_progress'] %}
+                            <li><span class="status-pill in_progress">{{ move_name }}</span></li>
+                          {% endfor %}
+                        </ul>
+                      </div>
+                    {% endif %}
+                    {% if diary['achieved'] %}
+                      <div class="moves-group">
+                        <p class="moves-group-title">Achieved</p>
+                        <ul class="todo-moves-list">
+                          {% for move_name in diary['achieved'] %}
+                            <li><span class="status-pill achieved">{{ move_name }}</span></li>
+                          {% endfor %}
+                        </ul>
+                      </div>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </details>
+            </div>
+
+            <div>
+              <p><strong>Admin notes</strong></p>
+              <form method="post" action="{{ url_for('update_enrollment_admin_notes', enrollment_id=person['id']) }}" class="stack admin-notes-form" style="gap: 8px;" data-admin-notes-form>
+                <textarea name="admin_notes" rows="3" placeholder="Write admin notes for this participant...">{{ person['admin_notes'] if person['admin_notes'] else '' }}</textarea>
+              </form>
+            </div>
+          </div>
+        </details>
+      {% else %}
+        <p class="muted">No participants yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    var currentButton = document.getElementById('planning-users-view-current-btn');
+    var accordionButton = document.getElementById('planning-users-view-accordion-btn');
+    var currentView = document.getElementById('planning-users-current-view');
+    var accordionView = document.getElementById('planning-users-accordion-view');
+
+    if (currentButton && accordionButton && currentView && accordionView) {
+      var setPlanningUsersView = function (viewKey) {
+        var showCurrent = viewKey !== 'accordion';
+        currentView.hidden = !showCurrent;
+        accordionView.hidden = showCurrent;
+        currentButton.classList.toggle('is-active', showCurrent);
+        accordionButton.classList.toggle('is-active', !showCurrent);
+        currentButton.setAttribute('aria-selected', showCurrent ? 'true' : 'false');
+        accordionButton.setAttribute('aria-selected', showCurrent ? 'false' : 'true');
+      };
+
+      currentButton.addEventListener('click', function () {
+        setPlanningUsersView('current');
+      });
+      accordionButton.addEventListener('click', function () {
+        setPlanningUsersView('accordion');
+      });
+
+      setPlanningUsersView('current');
+    }
+
+    var forms = document.querySelectorAll('.planning-form');
+
+    forms.forEach(function (form) {
+      var container = form.closest('.planning-item-container');
+      if (!container) {
+        return;
+      }
+
+      var todoList = container.querySelector('.todo-moves-list');
+      var checkboxes = form.querySelectorAll('input[type="checkbox"][name="move_ids"]');
+      var searchInput = form.querySelector('.moves-search-input');
+      var groups = form.querySelectorAll('.moves-group');
+      var dropdown = form.querySelector('.moves-dropdown');
+      var dropdownSummary = form.querySelector('.moves-dropdown-summary');
+      if (!todoList || checkboxes.length === 0) {
+        return;
+      }
+
+      var applySearchFilter = function () {
+        if (!searchInput) {
+          return;
+        }
+
+        var query = (searchInput.value || '').trim().toLowerCase();
+        groups.forEach(function (group) {
+          var visibleInGroup = 0;
+          var items = group.querySelectorAll('.moves-item');
+          items.forEach(function (item) {
+            var labelText = (item.textContent || '').trim().toLowerCase();
+            var visible = query.length === 0 || labelText.indexOf(query) !== -1;
+            item.style.display = visible ? '' : 'none';
+            if (visible) {
+              visibleInGroup += 1;
+            }
+          });
+          group.style.display = visibleInGroup > 0 ? '' : 'none';
+        });
+      };
+
+      var refreshTodoList = function () {
+        var selectedNames = [];
+        checkboxes.forEach(function (checkbox) {
+          if (checkbox.checked) {
+            selectedNames.push(checkbox.getAttribute('data-move-name') || 'Move');
+          }
+        });
+
+        todoList.innerHTML = '';
+        if (selectedNames.length === 0) {
+          if (dropdownSummary) {
+            dropdownSummary.textContent = 'Choose moves';
+          }
+          var emptyItem = document.createElement('li');
+          emptyItem.className = 'muted';
+          emptyItem.textContent = 'No moves selected yet.';
+          todoList.appendChild(emptyItem);
+          return;
+        }
+
+        selectedNames.forEach(function (name) {
+          var item = document.createElement('li');
+          item.textContent = name;
+          todoList.appendChild(item);
+        });
+
+        if (dropdownSummary) {
+          dropdownSummary.textContent = 'Selected (' + selectedNames.length + ')';
+        }
+      };
+
+      var movesSaveTimer = null;
+      var lastSavedSelection = checkboxes.length
+        ? Array.from(checkboxes)
+            .filter(function (checkbox) { return checkbox.checked; })
+            .map(function (checkbox) { return checkbox.value; })
+            .sort()
+            .join(',')
+        : '';
+
+      var saveMovesSelection = function () {
+        var body = new URLSearchParams(new FormData(form));
+        fetch(form.action, {
+          method: 'POST',
+          body: body,
+          credentials: 'same-origin',
+        })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('Save failed');
+            }
+            lastSavedSelection = Array.from(checkboxes)
+              .filter(function (checkbox) { return checkbox.checked; })
+              .map(function (checkbox) { return checkbox.value; })
+              .sort()
+              .join(',');
+          })
+          .catch(function () {
+            alert('Could not auto-save selected moves. Please try again.');
+          });
+      };
+
+      checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+          refreshTodoList();
+
+          var currentSelection = Array.from(checkboxes)
+            .filter(function (item) { return item.checked; })
+            .map(function (item) { return item.value; })
+            .sort()
+            .join(',');
+
+          if (currentSelection === lastSavedSelection) {
+            return;
+          }
+
+          if (movesSaveTimer) {
+            clearTimeout(movesSaveTimer);
+          }
+          movesSaveTimer = setTimeout(function () {
+            saveMovesSelection();
+          }, 350);
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applySearchFilter);
+      }
+
+      applySearchFilter();
+      refreshTodoList();
+
+      if (dropdown) {
+        dropdown.addEventListener('toggle', function () {
+          if (dropdown.open && searchInput) {
+            searchInput.focus();
+          }
+        });
+      }
+    });
+
+    var notesForms = document.querySelectorAll('form[data-admin-notes-form]');
+    notesForms.forEach(function (form) {
+      var textarea = form.querySelector('textarea[name="admin_notes"]');
+      if (!textarea) {
+        return;
+      }
+
+      var debounceTimer = null;
+      var lastSavedValue = textarea.value || '';
+
+      var submitNotes = function (force) {
+        var currentValue = textarea.value || '';
+        if (!force && currentValue === lastSavedValue) {
+          return;
+        }
+
+        var body = new URLSearchParams(new FormData(form));
+        fetch(form.action, {
+          method: 'POST',
+          body: body,
+          credentials: 'same-origin',
+        })
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error('Save failed');
+            }
+            lastSavedValue = currentValue;
+          })
+          .catch(function () {
+            alert('Could not auto-save notes. Please try again.');
+          });
+      };
+
+      textarea.addEventListener('input', function () {
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+        }
+        debounceTimer = setTimeout(function () {
+          submitNotes(false);
+        }, 500);
+      });
+
+      textarea.addEventListener('blur', function () {
+        if (debounceTimer) {
+          clearTimeout(debounceTimer);
+          debounceTimer = null;
+        }
+        submitNotes(true);
+      });
+    });
+  })();
+</script>
+{% endblock %}

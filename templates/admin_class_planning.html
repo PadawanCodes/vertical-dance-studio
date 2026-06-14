@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <h2 class="admin-mobile-centered-title">Class Planning</h2>
+  <table class="class-planning-list-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>When</th>
+        <th>Capacity</th>
+        <th>Enrolled</th>
+        <th>Waiting</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for class_item in upcoming_classes %}
+        <tr>
+          <td data-label="Title">{{ class_item['title'] }}</td>
+          <td data-label="When">{{ class_item['formatted_time'] }}</td>
+          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
+          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
+          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
+          <td data-label="Actions" class="actions">
+            <a href="{{ url_for('admin_plan_class', class_id=class_item['id']) }}">Plan</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr class="planning-empty-row"><td colspan="6">No upcoming classes found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

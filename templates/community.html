@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>Community</h2>
+  <p>See Oracol answers shared by users.</p>
+
+  <div class="community-pages-grid">
+    {% for entry in community_entries %}
+      <button type="button" class="community-page-card" data-popup-id="community-popup-{{ loop.index0 }}">
+        <span class="community-page-title">{{ entry['display_name'] }}</span>
+        {% if entry['values'] %}
+          <ul class="community-page-tiny-content">
+            {% for item in entry['values'] %}
+              <li>
+                <strong>{{ item['label'] }}</strong>
+                <span>{{ item['value'] }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <span class="community-page-empty">No Oracol details yet.</span>
+        {% endif %}
+      </button>
+
+      <div class="community-popup" id="community-popup-{{ loop.index0 }}" hidden>
+        <div class="community-popup-backdrop" data-close-popup="community-popup-{{ loop.index0 }}"></div>
+        <div class="community-popup-panel" role="dialog" aria-modal="true" aria-label="{{ entry['display_name'] }} Oracol page">
+          <div class="community-popup-header">
+            <h3>{{ entry['display_name'] }}</h3>
+            <button type="button" class="community-popup-close" data-close-popup="community-popup-{{ loop.index0 }}">Close</button>
+          </div>
+          <div class="community-popup-content">
+            {% if entry['values'] %}
+              <ul>
+                {% for item in entry['values'] %}
+                  <li>
+                    <strong>{{ item['label'] }}</strong>
+                    <span>{{ item['value'] }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>This user shared Oracol access but has no saved details yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <p>No shared Oracol entries yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    var pageButtons = document.querySelectorAll('.community-page-card[data-popup-id]');
+    var closeButtons = document.querySelectorAll('[data-close-popup]');
+
+    pageButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var popupId = button.getAttribute('data-popup-id');
+        var popup = document.getElementById(popupId);
+        if (!popup) {
+          return;
+        }
+        popup.hidden = false;
+      });
+    });
+
+    closeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var popupId = button.getAttribute('data-close-popup');
+        var popup = document.getElementById(popupId);
+        if (!popup) {
+          return;
+        }
+        popup.hidden = true;
+      });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') {
+        return;
+      }
+      var visiblePopups = document.querySelectorAll('.community-popup:not([hidden])');
+      visiblePopups.forEach(function (popup) {
+        popup.hidden = true;
+      });
+    });
+  })();
+</script>
+{% endblock %}

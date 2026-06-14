@@ -1,0 +1,984 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="account-main">
+<h1 class="page-title">My Account</h1>
+{% if active_user_tab == 'info' %}
+<section class="card account-section-card user-account-info-shell {% if info_view == 'oracol' %}oracol-theme{% endif %}">
+  <div class="user-account-info-shell__tabs">
+    <nav class="tabs tabs--account" aria-label="Account sections">
+      <a class="tab {% if active_user_tab == 'info' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info') }}">
+        <span>Info About Me</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if active_user_tab == 'membership' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='membership') }}">
+        <span>Membership</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if active_user_tab == 'dictionary' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='dictionary') }}">
+        <span>My Pole Diary</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if active_user_tab == 'classes' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='classes') }}">
+        <span>My Classes</span>
+        <span class="tab-underline"></span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="user-account-info-shell__divider"></div>
+
+  <div class="subtabs-row">
+    <nav class="tabs tabs--sub" aria-label="Info subtabs">
+      <a class="tab {% if info_view == 'basic' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info', info_view='basic') }}">
+        <span>Info</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if info_view == 'oracol' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info', info_view='oracol') }}">
+        <span>Oracol</span>
+        <span class="tab-underline"></span>
+      </a>
+    </nav>
+
+    {% if info_view == 'oracol' %}
+    <label class="share-toggle">
+      <input id="share-oracol-toggle" type="checkbox" name="share_oracol_with_others" value="1" form="oracol-profile-form" {% if user_profile['share_oracol_with_others'] %}checked{% endif %}>
+      <span>Share with others</span>
+    </label>
+    {% endif %}
+  </div>
+
+  <div class="user-account-info-shell__content">
+  {% if info_view == 'basic' %}
+  <form method="post" action="{{ url_for('update_user_profile_basic') }}" class="stack" style="margin-top: 14px; gap: 10px;">
+    {% for field in ux_basic_fields %}
+      {% if field['field_key'] == 'full_name' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" value="{{ user_profile['full_name'] }}" readonly>
+        </label>
+      {% elif field['field_key'] == 'email' %}
+        <label>{{ field['field_label'] }}
+          <input type="email" value="{{ user_profile['email'] }}" readonly>
+        </label>
+      {% elif field['field_key'] == 'preferred_name' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="preferred_name" value="{{ user_profile['preferred_name'] if user_profile['preferred_name'] else '' }}" placeholder="Name you want us to use">
+        </label>
+      {% elif field['field_key'] == 'aerial_experience' %}
+        <label>{{ field['field_label'] }}
+          <textarea name="aerial_experience" rows="2" placeholder="Share your aerial background (if any)">{{ user_profile['aerial_experience'] if user_profile['aerial_experience'] else '' }}</textarea>
+        </label>
+      {% elif field['field_key'] == 'pronouns' %}
+        <div class="injury-toggle-group">
+          <span>{{ field['field_label'] }}</span>
+          <label class="injury-toggle-option">
+            <input type="radio" name="pronouns" value="she/her" {% if user_profile['pronouns'] == 'she/her' %}checked{% endif %}>
+            she/her
+          </label>
+          <label class="injury-toggle-option">
+            <input type="radio" name="pronouns" value="he/him" {% if user_profile['pronouns'] == 'he/him' %}checked{% endif %}>
+            he/him
+          </label>
+          <label class="injury-toggle-option">
+            <input type="radio" name="pronouns" value="they/them" {% if user_profile['pronouns'] == 'they/them' %}checked{% endif %}>
+            they/them
+          </label>
+        </div>
+      {% elif field['field_key'] == 'studio_start_date' %}
+        <label>{{ field['field_label'] }}
+          <input type="date" name="studio_start_date" value="{{ user_profile['studio_start_date'] if user_profile['studio_start_date'] else '' }}">
+        </label>
+      {% elif field['field_key'] == 'platform_start_date' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" value="{{ platform_start_label }}" readonly>
+        </label>
+      {% elif field['field_key'] == 'has_injuries' %}
+        <div class="injury-toggle-group">
+          <span>{{ field['field_label'] }}</span>
+          <label class="injury-toggle-option">
+            <input
+              type="radio"
+              name="has_injuries"
+              value="yes"
+              {% if user_profile.has_injuries %}checked{% endif %}
+              id="has_injuries_yes"
+            >
+            Yes
+          </label>
+          <label class="injury-toggle-option">
+            <input
+              type="radio"
+              name="has_injuries"
+              value="no"
+              {% if not user_profile.has_injuries %}checked{% endif %}
+              id="has_injuries_no"
+            >
+            No
+          </label>
+        </div>
+      {% elif field['field_key'] == 'injuries_details' %}
+        <label id="injuries_details_field" {% if ux_basic_has_injuries and not user_profile.has_injuries %}style="display:none;"{% endif %}>
+          {{ field['field_label'] }}
+          <textarea name="injuries_details" rows="3" placeholder="Describe injuries or limitations">{{ user_profile.injuries_details or '' }}</textarea>
+        </label>
+      {% elif field['field_key'] == 'instructor_attention_notes' %}
+        <label>
+          {{ field['field_label'] }}
+          <textarea name="instructor_attention_notes" rows="3" placeholder="Add notes for your instructors">{{ user_profile.instructor_attention_notes or '' }}</textarea>
+        </label>
+      {% else %}
+        <label>{{ field['field_label'] }}
+          <textarea name="custom__basic__{{ field['field_key'] }}" rows="2">{{ ux_basic_custom_values.get(field['field_key'], '') }}</textarea>
+        </label>
+      {% endif %}
+    {% endfor %}
+    <button type="submit">Save Basic Info</button>
+  </form>
+  <script>
+    (function () {
+      const injuryRadios = document.querySelectorAll('input[name="has_injuries"]');
+      const injuriesDetailsField = document.getElementById('injuries_details_field');
+
+      if (!injuryRadios.length || !injuriesDetailsField) {
+        return;
+      }
+
+      const toggleInjuriesDetails = () => {
+        const selected = document.querySelector('input[name="has_injuries"]:checked');
+        const showDetails = selected && selected.value === 'yes';
+        injuriesDetailsField.style.display = showDetails ? '' : 'none';
+      };
+
+      toggleInjuriesDetails();
+      injuryRadios.forEach((radio) => {
+        radio.addEventListener('change', toggleInjuriesDetails);
+      });
+    })();
+  </script>
+  {% else %}
+  <form id="oracol-profile-form" method="post" action="{{ url_for('update_user_profile_oracol') }}" class="stack" style="margin-top: 14px; gap: 10px;">
+    {% for field in ux_oracol_fields %}
+      {% if field['field_key'] == 'spirit_animal' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="spirit_animal" value="{{ user_profile['spirit_animal'] if user_profile['spirit_animal'] else '' }}" placeholder="Your spirit animal">
+        </label>
+      {% elif field['field_key'] == 'emotional_support_song' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="emotional_support_song" value="{{ user_profile['emotional_support_song'] if user_profile['emotional_support_song'] else '' }}" placeholder="Song that gets you through">
+        </label>
+      {% elif field['field_key'] == 'move_obsessed' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="move_obsessed" value="{{ user_profile['move_obsessed'] if user_profile['move_obsessed'] else '' }}" placeholder="Current obsession move">
+        </label>
+      {% elif field['field_key'] == 'move_humbles_weekly' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="move_humbles_weekly" value="{{ user_profile['move_humbles_weekly'] if user_profile['move_humbles_weekly'] else '' }}" placeholder="The move that keeps you humble">
+        </label>
+      {% elif field['field_key'] == 'signature_spin_energy' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="signature_spin_energy" value="{{ user_profile['signature_spin_energy'] if user_profile['signature_spin_energy'] else '' }}" placeholder="Describe your spin vibe">
+        </label>
+      {% elif field['field_key'] == 'pole_alter_ego_name' %}
+        <label>{{ field['field_label'] }}
+          <input type="text" name="pole_alter_ego_name" value="{{ user_profile['pole_alter_ego_name'] if user_profile['pole_alter_ego_name'] else '' }}" placeholder="Alter ego name">
+        </label>
+      {% elif field['field_key'] == 'post_class_ritual' %}
+        <label>{{ field['field_label'] }}
+          <textarea name="post_class_ritual" rows="2" placeholder="What you do after class">{{ user_profile['post_class_ritual'] if user_profile['post_class_ritual'] else '' }}</textarea>
+        </label>
+      {% elif field['field_key'] == 'pole_start_reason' %}
+        <label>{{ field['field_label'] }}
+          <textarea name="pole_start_reason" rows="3" placeholder="Your why">{{ user_profile['pole_start_reason'] if user_profile['pole_start_reason'] else '' }}</textarea>
+        </label>
+      {% elif field['field_key'] == 'younger_self_thoughts' %}
+        <label>{{ field['field_label'] }}
+          <textarea name="younger_self_thoughts" rows="3" placeholder="A message to younger you">{{ user_profile['younger_self_thoughts'] if user_profile['younger_self_thoughts'] else '' }}</textarea>
+        </label>
+      {% else %}
+        <label>{{ field['field_label'] }}
+          <textarea name="custom__oracol__{{ field['field_key'] }}" rows="2">{{ ux_oracol_custom_values.get(field['field_key'], '') }}</textarea>
+        </label>
+      {% endif %}
+    {% endfor %}
+    <button type="submit">Save Oracol</button>
+  </form>
+
+  <div id="share-oracol-popup" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="row-between">
+        <h3>Awesome</h3>
+        <button type="button" class="link-like" id="share-oracol-popup-close">Close</button>
+      </div>
+      <p style="margin-top: 12px;">NICELY DONE! After saving this Oracol, you'll be able to see what others shared in the Community tab.</p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var shareToggle = document.getElementById('share-oracol-toggle');
+      var sharePopup = document.getElementById('share-oracol-popup');
+      var closeButton = document.getElementById('share-oracol-popup-close');
+
+      if (!shareToggle || !sharePopup || !closeButton) {
+        return;
+      }
+
+      var closePopup = function () {
+        sharePopup.hidden = true;
+      };
+
+      shareToggle.addEventListener('change', function () {
+        if (shareToggle.checked) {
+          sharePopup.hidden = false;
+        }
+      });
+
+      closeButton.addEventListener('click', closePopup);
+
+      sharePopup.addEventListener('click', function (event) {
+        if (event.target === sharePopup) {
+          closePopup();
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          closePopup();
+        }
+      });
+    })();
+  </script>
+  {% endif %}
+    </div>
+</section>
+{% endif %}
+
+  {% if active_user_tab != 'info' %}
+  <section class="card account-section-card user-account-tabs-shell">
+    <div class="account-section-card__tabs">
+      <nav class="tabs tabs--account" aria-label="Account sections">
+        <a class="tab {% if active_user_tab == 'info' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info') }}">
+          <span>Info About Me</span>
+          <span class="tab-underline"></span>
+        </a>
+        <a class="tab {% if active_user_tab == 'membership' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='membership') }}">
+          <span>Membership</span>
+          <span class="tab-underline"></span>
+        </a>
+        <a class="tab {% if active_user_tab == 'dictionary' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='dictionary') }}">
+          <span>My Pole Diary</span>
+          <span class="tab-underline"></span>
+        </a>
+        <a class="tab {% if active_user_tab == 'classes' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='classes') }}">
+          <span>My Classes</span>
+          <span class="tab-underline"></span>
+        </a>
+      </nav>
+    </div>
+    <div class="account-section-card__divider"></div>
+  </section>
+  {% endif %}
+
+{% if active_user_tab == 'dictionary' %}
+<section class="card">
+  <h2>My Pole Diary</h2>
+  <p>Cuz a good list just takes the edge off.</p>
+
+  <div class="grid diary-snapshot-grid">
+    <article class="class-card">
+      <h3>Wishlist</h3>
+      <ul class="diary-status-list" data-diary-status="wishlist" data-empty-text="No wishlist moves yet.">
+        {% for move in status_lists['wishlist'] %}
+          <li data-move-id="{{ move['id'] }}"><span class="status-pill wishlist">{{ move['name'] }}</span></li>
+        {% else %}
+          <li class="muted">No wishlist moves yet.</li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="class-card">
+      <h3>In Progress</h3>
+      <ul class="diary-status-list" data-diary-status="in_progress" data-empty-text="No moves in progress yet.">
+        {% for move in status_lists['in_progress'] %}
+          <li data-move-id="{{ move['id'] }}"><span class="status-pill in_progress">{{ move['name'] }}</span></li>
+        {% else %}
+          <li class="muted">No moves in progress yet.</li>
+        {% endfor %}
+      </ul>
+    </article>
+
+    <article class="class-card">
+      <h3>Achieved</h3>
+      <ul class="diary-status-list" data-diary-status="achieved" data-empty-text="No achieved moves yet.">
+        {% for move in status_lists['achieved'] %}
+          <li data-move-id="{{ move['id'] }}"><span class="status-pill achieved">{{ move['name'] }}</span></li>
+        {% else %}
+          <li class="muted">No achieved moves yet.</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+
+  <div class="diary-stats-panel">
+    <h3>Stats of Achieved</h3>
+    <ul class="diary-stats-list">
+      {% for stat in diary_stats %}
+        <li>
+          <strong>{{ stat['label'] }}</strong>
+          <span>{{ stat['percentage'] }}% ({{ stat['achieved'] }}/{{ stat['total'] }})</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Pole Dictionary</h2>
+  <p>Filter by difficulty and update move status for that category.</p>
+
+  <div class="moves-toolbar">
+    <input id="move_search_input" type="search" placeholder="Search move..." aria-label="Search move by name">
+    <label class="moves-sort-control">
+      <span>Sort</span>
+      <select id="move_sort_select" aria-label="Sort moves">
+        <option value="name_asc">Name A-Z</option>
+        <option value="name_desc">Name Z-A</option>
+        <option value="status">Status</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="difficulty-tabs">
+    {% for category in pole_categories %}
+      <button
+        type="button"
+        class="difficulty-filter{% if loop.first %} active{% endif %}"
+        data-category="{{ category['key'] }}"
+      >
+        {{ category['label'] }}
+      </button>
+    {% endfor %}
+  </div>
+
+  {% for category in pole_categories %}
+    {% set moves = pole_moves_by_category.get(category['key'], []) %}
+    <div class="difficulty-panel" data-category="{{ category['key'] }}" {% if not loop.first %}hidden{% endif %}>
+      <table class="moves-table-compact">
+        <thead>
+          <tr>
+            <th>Move</th>
+            <th>Current</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for move in moves %}
+            {% set current_status = move_status_map.get(move['id']) %}
+            <tr>
+              <td data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}">
+                <div>{{ move['name'] }}</div>
+                {% if category['key'] == 'combos' and move.get('combo_details') %}
+                  <small class="muted">{{ move['combo_details'] }}</small>
+                {% endif %}
+              </td>
+              <td>
+                <span class="move-status-chip {{ current_status or 'none' }}">{{ (current_status or 'none')|replace('_', ' ')|title }}</span>
+              </td>
+              <td class="move-status-cell">
+                <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form">
+                  <button type="submit" name="status" value="wishlist" class="status-pill wishlist {% if current_status == 'wishlist' %}is-active{% endif %}">Wishlist</button>
+                  <button type="submit" name="status" value="in_progress" class="status-pill in_progress {% if current_status == 'in_progress' %}is-active{% endif %}">In Progress</button>
+                  <button type="submit" name="status" value="achieved" class="status-pill achieved {% if current_status == 'achieved' %}is-active{% endif %}">Achieved</button>
+                  <button type="submit" name="status" value="none" class="status-pill none {% if not current_status %}is-active{% endif %}">Clear</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3">No moves available in this category.</td></tr>
+          {% endfor %}
+          <tr class="no-moves-match" hidden><td colspan="3">No moves match your filters.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  {% endfor %}
+</section>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.difficulty-filter');
+    var panels = document.querySelectorAll('.difficulty-panel');
+    var searchInput = document.getElementById('move_search_input');
+    var sortSelect = document.getElementById('move_sort_select');
+
+    if (!buttons.length || !panels.length) {
+      return;
+    }
+
+    var getStatusRank = function (statusValue) {
+      if (statusValue === 'wishlist') return 1;
+      if (statusValue === 'in_progress') return 2;
+      if (statusValue === 'achieved') return 3;
+      return 0;
+    };
+
+    var applyFiltersAndSort = function () {
+      var query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+      var sortMode = sortSelect ? sortSelect.value : 'name_asc';
+
+      panels.forEach(function (panel) {
+        var rows = Array.prototype.slice.call(panel.querySelectorAll('tbody tr td[data-move-row="1"]')).map(function (cell) {
+          return cell.parentElement;
+        });
+        var noMatchRow = panel.querySelector('.no-moves-match');
+
+        var filteredRows = rows.filter(function (row) {
+          var moveCell = row.querySelector('td[data-move-row="1"]');
+          var moveName = (moveCell ? moveCell.getAttribute('data-move-name') : '') || '';
+          return !query || moveName.indexOf(query) !== -1;
+        });
+
+        filteredRows.sort(function (rowA, rowB) {
+          var cellA = rowA.querySelector('td[data-move-row="1"]');
+          var cellB = rowB.querySelector('td[data-move-row="1"]');
+          var nameA = ((cellA && cellA.getAttribute('data-move-name')) || '').toLowerCase();
+          var nameB = ((cellB && cellB.getAttribute('data-move-name')) || '').toLowerCase();
+          var statusA = (cellA && cellA.getAttribute('data-current-status')) || 'none';
+          var statusB = (cellB && cellB.getAttribute('data-current-status')) || 'none';
+
+          if (sortMode === 'name_desc') {
+            return nameB.localeCompare(nameA);
+          }
+          if (sortMode === 'status') {
+            var rankDiff = getStatusRank(statusB) - getStatusRank(statusA);
+            if (rankDiff !== 0) {
+              return rankDiff;
+            }
+          }
+          return nameA.localeCompare(nameB);
+        });
+
+        rows.forEach(function (row) {
+          row.hidden = true;
+        });
+
+        var tbody = panel.querySelector('tbody');
+        filteredRows.forEach(function (row) {
+          row.hidden = false;
+          tbody.appendChild(row);
+        });
+
+        if (noMatchRow) {
+          noMatchRow.hidden = filteredRows.length !== 0;
+        }
+      });
+    };
+
+    var activateCategory = function (categoryKey) {
+      buttons.forEach(function (button) {
+        button.classList.toggle('active', button.getAttribute('data-category') === categoryKey);
+      });
+
+      panels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute('data-category') !== categoryKey;
+      });
+
+      applyFiltersAndSort();
+    };
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        activateCategory(button.getAttribute('data-category'));
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFiltersAndSort);
+    }
+
+    if (sortSelect) {
+      sortSelect.addEventListener('change', applyFiltersAndSort);
+    }
+
+    var diaryLists = {
+      wishlist: document.querySelector('.diary-status-list[data-diary-status="wishlist"]'),
+      in_progress: document.querySelector('.diary-status-list[data-diary-status="in_progress"]'),
+      achieved: document.querySelector('.diary-status-list[data-diary-status="achieved"]')
+    };
+
+    var ensureDiaryEmptyState = function (list) {
+      if (!list) {
+        return;
+      }
+
+      var hasMoves = !!list.querySelector('li[data-move-id]');
+      var emptyItem = list.querySelector('li.muted');
+      if (!hasMoves && !emptyItem) {
+        emptyItem = document.createElement('li');
+        emptyItem.className = 'muted';
+        emptyItem.textContent = list.getAttribute('data-empty-text') || 'No moves yet.';
+        list.appendChild(emptyItem);
+      }
+
+      if (hasMoves && emptyItem) {
+        emptyItem.remove();
+      }
+    };
+
+    var syncDiaryLists = function (moveId, moveName, newStatus) {
+      if (!moveId || !moveName) {
+        return;
+      }
+
+      Object.keys(diaryLists).forEach(function (statusKey) {
+        var list = diaryLists[statusKey];
+        if (!list) {
+          return;
+        }
+
+        var existingItem = list.querySelector('li[data-move-id="' + moveId + '"]');
+        if (existingItem) {
+          existingItem.remove();
+        }
+      });
+
+      if (newStatus !== 'none' && diaryLists[newStatus]) {
+        var targetList = diaryLists[newStatus];
+        var item = document.createElement('li');
+        item.setAttribute('data-move-id', moveId);
+
+        var pill = document.createElement('span');
+        pill.className = 'status-pill ' + newStatus;
+        pill.textContent = moveName;
+
+        item.appendChild(pill);
+        targetList.appendChild(item);
+      }
+
+      Object.keys(diaryLists).forEach(function (statusKey) {
+        ensureDiaryEmptyState(diaryLists[statusKey]);
+      });
+    };
+
+    var statusForms = document.querySelectorAll('.move-status-form');
+    statusForms.forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        var submitEvent = event;
+        var submitter = submitEvent.submitter || document.activeElement;
+        if (!submitter || !submitter.name || submitter.name !== 'status') {
+          return;
+        }
+
+        var formData = new FormData(form);
+        formData.set('status', submitter.value);
+
+        var buttons = form.querySelectorAll('button[type="submit"]');
+        buttons.forEach(function (button) {
+          button.disabled = true;
+        });
+
+        fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        })
+          .then(function (response) {
+            return response.json().then(function (data) {
+              return { ok: response.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.data || !result.data.ok) {
+              throw new Error((result.data && result.data.message) || 'Could not update move status.');
+            }
+
+            var selectedStatus = result.data.status || 'none';
+            var row = form.closest('tr');
+            var moveCell = row ? row.querySelector('td[data-move-row="1"]') : null;
+            var chip = row ? row.querySelector('.move-status-chip') : null;
+            var moveId = moveCell ? moveCell.getAttribute('data-move-id') : '';
+            var moveNameNode = moveCell ? moveCell.querySelector('div') : null;
+            var moveName = moveNameNode ? moveNameNode.textContent.trim() : '';
+
+            if (moveCell) {
+              moveCell.setAttribute('data-current-status', selectedStatus);
+            }
+
+            if (chip) {
+              chip.className = 'move-status-chip ' + selectedStatus;
+              chip.textContent = (result.data.label || 'None');
+            }
+
+            buttons.forEach(function (button) {
+              var isActive = button.value === selectedStatus;
+              button.classList.toggle('is-active', isActive);
+            });
+
+            syncDiaryLists(moveId, moveName, selectedStatus);
+
+            applyFiltersAndSort();
+          })
+          .catch(function (error) {
+            alert(error.message || 'Could not update move status.');
+          })
+          .finally(function () {
+            buttons.forEach(function (button) {
+              button.disabled = false;
+            });
+          });
+      });
+    });
+
+    var activeButton = document.querySelector('.difficulty-filter.active');
+    activateCategory(activeButton ? activeButton.getAttribute('data-category') : buttons[0].getAttribute('data-category'));
+  })();
+</script>
+{% endif %}
+
+{% if active_user_tab == 'classes' %}
+<section class="card">
+  <h2>Upcoming Classes</h2>
+  <table class="user-classes-table">
+    <thead>
+      <tr>
+        <th>Class</th>
+        <th>When</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in upcoming_enrollments %}
+        <tr>
+          <td data-label="Class">{{ item['title'] }}</td>
+          <td data-label="When">{{ item['formatted_time'] }}</td>
+          <td data-label="Status">{{ item['status'] }}</td>
+          <td data-label="Action">
+            <div class="class-action-row">
+              <button
+                type="button"
+                class="button-secondary attendance-open-button"
+                data-enrollment-id="{{ item['id'] }}"
+                data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'
+              >
+                Attendance
+              </button>
+              <button
+                type="button"
+                class="button-secondary notes-open-button"
+                data-enrollment-id="{{ item['id'] }}"
+                data-user-note='{{ (item.get("user_notes") or "") | forceescape }}'
+                data-source="classes"
+              >
+                Leave notes for instructors
+              </button>
+              <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('Drop this class?');">
+                <button type="submit" class="link-like">Drop Class</button>
+              </form>
+              {% if not item.get('can_drop') %}
+              <span class="muted">Late drop: 1 class will still be consumed.</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr class="user-classes-empty-row"><td colspan="4">No upcoming classes.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="card">
+  <h2>Past Classes</h2>
+  <table class="user-classes-table">
+    <thead>
+      <tr>
+        <th>Class</th>
+        <th>When</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in past_enrollments %}
+        <tr>
+          <td data-label="Class">{{ item['title'] }}</td>
+          <td data-label="When">{{ item['formatted_time'] }}</td>
+          <td data-label="Status">{{ item['status'] }}</td>
+          <td data-label="Action">-</td>
+        </tr>
+      {% else %}
+        <tr class="user-classes-empty-row"><td colspan="4">No past classes.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div id="attendance-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--attendance">
+    <div class="row-between">
+      <h3>Attendance</h3>
+      <button type="button" class="link-like" id="attendance-close">Close</button>
+    </div>
+    <table class="attendance-modal-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="attendance-modal-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="enrollment-notes-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--notes">
+    <div class="row-between">
+      <h3>Notes for instructors</h3>
+      <button type="button" class="link-like" id="enrollment-notes-close">Close</button>
+    </div>
+    <div class="stack" style="margin-top: 10px;">
+      <label>
+        What would you like to work on in class?
+        <textarea id="enrollment-notes-textarea" rows="4" maxlength="1200" placeholder="Add anything you want your instructors to know for this class."></textarea>
+      </label>
+      <div class="row-between">
+        <small class="muted">Saved for this class only.</small>
+        <button type="button" id="enrollment-notes-save">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var modal = document.getElementById('attendance-modal');
+    var closeButton = document.getElementById('attendance-close');
+    var modalBody = document.getElementById('attendance-modal-body');
+    var openButtons = document.querySelectorAll('.attendance-open-button');
+
+    if (!modal || !closeButton || !modalBody || !openButtons.length) {
+      return;
+    }
+
+    var closeModal = function () {
+      modal.hidden = true;
+      modalBody.innerHTML = '';
+    };
+
+    openButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var attendanceRaw = button.getAttribute('data-attendance') || '[]';
+        var attendance = [];
+        try {
+          attendance = JSON.parse(attendanceRaw);
+        } catch (_error) {
+          attendance = [];
+        }
+
+        if (!attendance.length) {
+          modalBody.innerHTML = '<tr><td colspan="2">No attendees yet.</td></tr>';
+        } else {
+          modalBody.innerHTML = attendance
+            .map(function (person) {
+              return '<tr><td>' + person.name + '</td><td>' + person.status + '</td></tr>';
+            })
+            .join('');
+        }
+
+        modal.hidden = false;
+      });
+    });
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        closeModal();
+      }
+    });
+  })();
+
+  (function () {
+    var modal = document.getElementById('enrollment-notes-modal');
+    var closeButton = document.getElementById('enrollment-notes-close');
+    var saveButton = document.getElementById('enrollment-notes-save');
+    var textarea = document.getElementById('enrollment-notes-textarea');
+    var openButtons = document.querySelectorAll('.notes-open-button');
+
+    if (!modal || !closeButton || !saveButton || !textarea || !openButtons.length) {
+      return;
+    }
+
+    var activeEnrollmentId = null;
+    var activeSource = 'classes';
+
+    var closeModal = function () {
+      modal.hidden = true;
+      activeEnrollmentId = null;
+      textarea.value = '';
+    };
+
+    openButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        activeEnrollmentId = button.getAttribute('data-enrollment-id');
+        activeSource = button.getAttribute('data-source') || 'classes';
+        textarea.value = button.getAttribute('data-user-note') || '';
+        modal.hidden = false;
+        textarea.focus();
+      });
+    });
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    saveButton.addEventListener('click', function () {
+      if (!activeEnrollmentId) {
+        return;
+      }
+
+      var formData = new FormData();
+      formData.set('user_notes', textarea.value);
+      formData.set('source', activeSource);
+
+      saveButton.disabled = true;
+      fetch('/user/enrollments/' + activeEnrollmentId + '/notes', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+          'Accept': 'application/json'
+        }
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data || !result.data.ok) {
+            throw new Error((result.data && result.data.message) || 'Could not save notes.');
+          }
+
+          document.querySelectorAll('.notes-open-button[data-enrollment-id="' + activeEnrollmentId + '"]').forEach(function (button) {
+            button.setAttribute('data-user-note', result.data.user_notes || '');
+          });
+
+          closeModal();
+        })
+        .catch(function (error) {
+          alert(error.message || 'Could not save notes.');
+        })
+        .finally(function () {
+          saveButton.disabled = false;
+        });
+    });
+  })();
+</script>
+
+{% endif %}
+
+{% if active_user_tab == 'membership' %}
+<section class="card">
+  <h2>Active membership</h2>
+  {% if active_membership %}
+    <table class="membership-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Availability</th>
+          <th>Classes left</th>
+          <th>End date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="Name">{{ active_membership['membership_name'] }}</td>
+          <td data-label="Availability">{{ active_membership['availability_window'] }}</td>
+          <td data-label="Classes left">{{ active_membership_classes_left }}</td>
+          <td data-label="End date">{{ active_membership['end_date'] if active_membership['end_date'] else '-' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  {% else %}
+    <p>No active membership.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Membership options</h2>
+  <div class="membership-options-grid">
+    {% for option in membership_options %}
+      {% set option_name_lower = (option['name'] or '')|lower %}
+      {% set membership_color_class = '' %}
+      {% if 'genie pass' in option_name_lower %}
+        {% set membership_color_class = 'membership-option-card--genie' %}
+      {% elif 'butterfly pass' in option_name_lower %}
+        {% set membership_color_class = 'membership-option-card--butterfly' %}
+      {% elif 'gargoyle' in option_name_lower %}
+        {% set membership_color_class = 'membership-option-card--gargoyle' %}
+      {% elif 'iron x' in option_name_lower %}
+        {% set membership_color_class = 'membership-option-card--ironx' %}
+      {% endif %}
+      <article class="membership-option-card {{ membership_color_class }}">
+        <h3>{{ option['name'] }}</h3>
+        <p>{{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}</p>
+        <p class="membership-option-price">{{ option['amount_ron'] }} RON</p>
+      </article>
+    {% else %}
+      <p class="muted">No membership options available.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Past memberships</h2>
+  <table class="membership-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Availability</th>
+        <th>Nr of classes</th>
+        <th>Start date</th>
+        <th>End date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for membership in past_memberships %}
+        <tr>
+          <td data-label="Name">{{ membership['membership_name'] }}</td>
+          <td data-label="Availability">{{ membership['availability_window'] }}</td>
+          <td data-label="Nr of classes">{{ membership['classes_count'] }}</td>
+          <td data-label="Start date">{{ membership['start_date'] if membership['start_date'] else '-' }}</td>
+          <td data-label="End date">{{ membership['end_date'] if membership['end_date'] else '-' }}</td>
+        </tr>
+      {% else %}
+        <tr class="membership-empty-row"><td colspan="5">No past memberships.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+ </div>
+{% endblock %}

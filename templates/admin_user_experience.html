@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <h2>User experience</h2>
+  <p>Edit labels, visibility, add new fields, and remove custom fields for Basic Info and Oracol.</p>
+
+  <form method="post" action="{{ url_for('admin_update_user_experience') }}" class="stack" style="gap: 16px;">
+    <input type="hidden" name="action" id="ux-action" value="save_all">
+    <input type="hidden" name="delete_section" id="delete-section" value="">
+    <input type="hidden" name="delete_field_key" id="delete-field-key" value="">
+    <div>
+      <h3>Basic Info fields</h3>
+      <table class="ux-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Visible</th>
+            <th>Label</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody class="ux-sortable" data-section="basic">
+          {% for field in basic_fields %}
+            <tr draggable="true" data-field-key="{{ field['field_key'] }}">
+              <td data-label="Order">
+                <span class="drag-handle" title="Drag to reorder">↕</span>
+                <input type="hidden" name="order__basic__{{ field['field_key'] }}" value="{{ field['sort_order'] }}">
+              </td>
+              <td data-label="Visible">
+                <input
+                  type="checkbox"
+                  name="enabled__basic__{{ field['field_key'] }}"
+                  {% if field['is_enabled'] %}checked{% endif %}
+                >
+              </td>
+              <td data-label="Label">
+                <input
+                  type="text"
+                  name="label__basic__{{ field['field_key'] }}"
+                  value="{{ field['field_label'] }}"
+                >
+              </td>
+              <td data-label="Remove">
+                <button
+                  type="submit"
+                  name="action"
+                  value="delete_field"
+                  class="link-like delete-field-btn"
+                  data-section="basic"
+                  data-field-key="{{ field['field_key'] }}"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="ux-add-row">
+        <label>
+          Add new Basic Info field
+          <input type="text" name="new_field_label_basic" placeholder="Ex: Preferred warm-up song">
+        </label>
+        <button type="submit" name="action" value="add_basic" class="button-secondary">Add</button>
+      </div>
+    </div>
+
+    <div>
+      <h3>Oracol fields</h3>
+      <table class="ux-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Visible</th>
+            <th>Label</th>
+            <th>Remove</th>
+          </tr>
+        </thead>
+        <tbody class="ux-sortable" data-section="oracol">
+          {% for field in oracol_fields %}
+            <tr draggable="true" data-field-key="{{ field['field_key'] }}">
+              <td data-label="Order">
+                <span class="drag-handle" title="Drag to reorder">↕</span>
+                <input type="hidden" name="order__oracol__{{ field['field_key'] }}" value="{{ field['sort_order'] }}">
+              </td>
+              <td data-label="Visible">
+                <input
+                  type="checkbox"
+                  name="enabled__oracol__{{ field['field_key'] }}"
+                  {% if field['is_enabled'] %}checked{% endif %}
+                >
+              </td>
+              <td data-label="Label">
+                <input
+                  type="text"
+                  name="label__oracol__{{ field['field_key'] }}"
+                  value="{{ field['field_label'] }}"
+                >
+              </td>
+              <td data-label="Remove">
+                <button
+                  type="submit"
+                  name="action"
+                  value="delete_field"
+                  class="link-like delete-field-btn"
+                  data-section="oracol"
+                  data-field-key="{{ field['field_key'] }}"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="ux-add-row">
+        <label>
+          Add new Oracol field
+          <input type="text" name="new_field_label_oracol" placeholder="Ex: Song for your moon mood">
+        </label>
+        <button type="submit" name="action" value="add_oracol" class="button-secondary">Add</button>
+      </div>
+    </div>
+
+    <button type="submit" name="action" value="save_all">Save User Experience</button>
+  </form>
+</section>
+
+<script>
+  (function () {
+    var sortables = document.querySelectorAll('.ux-sortable');
+    var deleteSection = document.getElementById('delete-section');
+    var deleteFieldKey = document.getElementById('delete-field-key');
+    var deleteButtons = document.querySelectorAll('.delete-field-btn');
+
+    var updateOrderInputs = function (tbody) {
+      var rows = tbody.querySelectorAll('tr[data-field-key]');
+      rows.forEach(function (row, index) {
+        var hiddenInput = row.querySelector('input[type="hidden"][name^="order__"]');
+        if (hiddenInput) {
+          hiddenInput.value = index;
+        }
+      });
+    };
+
+    sortables.forEach(function (tbody) {
+      var draggedRow = null;
+
+      tbody.querySelectorAll('tr[data-field-key]').forEach(function (row) {
+        row.addEventListener('dragstart', function () {
+          draggedRow = row;
+          row.classList.add('dragging');
+        });
+
+        row.addEventListener('dragend', function () {
+          row.classList.remove('dragging');
+          updateOrderInputs(tbody);
+        });
+
+        row.addEventListener('dragover', function (event) {
+          event.preventDefault();
+        });
+
+        row.addEventListener('drop', function (event) {
+          event.preventDefault();
+          if (!draggedRow || draggedRow === row) {
+            return;
+          }
+          var bounds = row.getBoundingClientRect();
+          var shouldInsertBefore = event.clientY < bounds.top + bounds.height / 2;
+          if (shouldInsertBefore) {
+            tbody.insertBefore(draggedRow, row);
+          } else {
+            tbody.insertBefore(draggedRow, row.nextSibling);
+          }
+          updateOrderInputs(tbody);
+        });
+      });
+
+      updateOrderInputs(tbody);
+    });
+
+    deleteButtons.forEach(function (button) {
+      button.addEventListener('click', function (event) {
+        if (!deleteSection || !deleteFieldKey) {
+          return;
+        }
+        deleteSection.value = button.getAttribute('data-section') || '';
+        deleteFieldKey.value = button.getAttribute('data-field-key') || '';
+        if (!confirm('Remove this field?')) {
+          event.preventDefault();
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

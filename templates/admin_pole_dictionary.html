@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <nav class="admin-sub-nav" aria-label="Pole dictionary categories">
+    {% for category in pole_categories %}
+      <a href="{{ url_for('admin_pole_dictionary', category=category['key']) }}" class="tab {% if active_dictionary_tab == category['key'] %}active{% endif %}">
+        <span>{{ category['label'] }}</span>
+        <span class="tab-underline"></span>
+      </a>
+    {% endfor %}
+  </nav>
+</section>
+
+<section class="card">
+  {% if active_dictionary_tab not in ['combos', 'transitions'] %}
+    <div style="margin-bottom: 12px;">
+      <form method="post" action="{{ url_for('add_pole_move') }}" class="admin-add-move-form">
+        <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+        <input type="text" name="name" placeholder="New move name" required>
+        <button type="submit">Add Move</button>
+      </form>
+    </div>
+  {% endif %}
+
+  <h2>Pole Dictionary: {{ active_dictionary_label }}</h2>
+  {% if active_dictionary_tab == 'combos' %}
+    <p class="muted" style="margin-top: 0;">Each combo can include up to 20 moves from beginner/intermediate/advanced/dynamic tricks.</p>
+    <table class="combo-list-table">
+      <thead>
+        <tr>
+          <th>Combo Name</th>
+          <th>Level</th>
+          <th>Combo Details</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for move in moves %}
+          <tr>
+            <td data-label="Combo Name">{{ move['name'] }}</td>
+            <td data-label="Level">{{ move['combo_level']|capitalize if move['combo_level'] else '-' }}</td>
+            <td data-label="Combo Details">{{ move['move_names'] }}</td>
+            <td data-label="Actions" class="actions">
+              <a href="{{ url_for('admin_pole_dictionary', category='combos', edit_combo_id=move['id']) }}" class="link-like">Edit</a>
+              <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this combo?');">
+                <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                <button type="submit" class="link-like">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr class="combo-empty-row"><td colspan="4">No combos yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if edit_combo %}
+    <section class="card" style="margin-top: 16px;">
+      <h3>Edit Combo</h3>
+      <form id="combo-edit-form" method="post" action="{{ url_for('update_pole_move', move_id=edit_combo['id']) }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="combos">
+        <input type="hidden" name="move_ids_ordered" value="{{ edit_combo['component_move_ids']|join(',') }}" id="combo-edit-form-order">
+        <label>Combo Name
+          <input type="text" name="name" value="{{ edit_combo['name'] }}" required>
+        </label>
+        <label>Level
+          <select name="combo_level" required>
+            {% for level in combo_levels %}
+              <option value="{{ level }}" {% if edit_combo['combo_level'] == level %}selected{% endif %}>{{ level|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="combo-builder" data-form-id="combo-edit-form">
+          <div class="combo-builder-grid">
+            <div>
+              <p class="moves-group-title">Checklist</p>
+              <input type="text" class="moves-search-input" placeholder="Search moves..." aria-label="Search combo moves" form="combo-edit-form">
+              <div class="moves-picker">
+                {% for source_category in combo_source_categories %}
+                  {% set source_moves = combo_source_moves_by_category.get(source_category['key'], []) %}
+                  {% if source_moves %}
+                  <div class="moves-group">
+                    <p class="moves-group-title">{{ source_category['label'] }}</p>
+                    {% for source_move in source_moves %}
+                      <label class="moves-item">
+                        <input type="checkbox" name="move_ids" value="{{ source_move['id'] }}" data-move-name="{{ source_move['name'] }}" form="combo-edit-form" {% if source_move['id'] in edit_combo['component_move_ids'] %}checked{% endif %}>
+                        <span>{{ source_move['name'] }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <p class="moves-group-title">Combo details</p>
+              <ul class="todo-moves-list combo-details-list"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="actions" style="justify-content: flex-start;">
+          <button type="submit">Save</button>
+          <a href="{{ url_for('admin_pole_dictionary', category='combos') }}">Cancel</a>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="card" style="margin-top: 16px;">
+      <h3>Add Combo</h3>
+      <form id="combo-add-form" method="post" action="{{ url_for('add_pole_move') }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+        <input type="hidden" name="move_ids_ordered" value="" id="combo-add-form-order">
+        <label>Combo Name
+          <input type="text" name="name" placeholder="New combo name" required>
+        </label>
+        <label>Level
+          <select name="combo_level" required>
+            <option value="">Level</option>
+            {% for level in combo_levels %}
+              <option value="{{ level }}">{{ level|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="combo-builder" data-form-id="combo-add-form">
+          <div class="combo-builder-grid">
+            <div>
+              <p class="moves-group-title">Checklist</p>
+              <input type="text" class="moves-search-input" placeholder="Search moves..." aria-label="Search combo moves" form="combo-add-form">
+              <div class="moves-picker">
+                {% for source_category in combo_source_categories %}
+                  {% set source_moves = combo_source_moves_by_category.get(source_category['key'], []) %}
+                  {% if source_moves %}
+                  <div class="moves-group">
+                    <p class="moves-group-title">{{ source_category['label'] }}</p>
+                    {% for source_move in source_moves %}
+                      <label class="moves-item">
+                        <input type="checkbox" name="move_ids" value="{{ source_move['id'] }}" data-move-name="{{ source_move['name'] }}" form="combo-add-form">
+                        <span>{{ source_move['name'] }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <p class="moves-group-title">Combo details</p>
+              <ul class="todo-moves-list combo-details-list"></ul>
+            </div>
+          </div>
+        </div>
+        <button type="submit">Add Combo</button>
+      </form>
+    </section>
+  {% elif active_dictionary_tab == 'transitions' %}
+    <p class="muted" style="margin-top: 0;">Each transition connects two moves from beginner, intermediate, or advanced level.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Transition</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for move in moves %}
+          <tr>
+            <td data-label="Transition">{{ move['name'] }}</td>
+            <td data-label="Actions" class="actions">
+              <a href="{{ url_for('admin_pole_dictionary', category='transitions', edit_transition_id=move['id']) }}" class="link-like">Edit</a>
+              <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this transition?');">
+                <input type="hidden" name="category" value="transitions">
+                <button type="submit" class="link-like">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2">No transitions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    {% if edit_transition %}
+    <section class="card" style="margin-top: 16px;">
+      <h3>Edit Transition</h3>
+      <form method="post" action="{{ url_for('update_pole_move', move_id=edit_transition['id']) }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="transitions">
+        <label>First Move
+          <select name="move_1_id" required>
+            <option value="">Select first move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}" {% if edit_transition['component_move_ids']|length > 0 and edit_transition['component_move_ids'][0] == source_move['id'] %}selected{% endif %}>{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label>Second Move
+          <select name="move_2_id" required>
+            <option value="">Select second move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}" {% if edit_transition['component_move_ids']|length > 1 and edit_transition['component_move_ids'][1] == source_move['id'] %}selected{% endif %}>{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <div class="actions" style="justify-content: flex-start;">
+          <button type="submit">Save</button>
+          <a href="{{ url_for('admin_pole_dictionary', category='transitions') }}">Cancel</a>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="card" style="margin-top: 16px;">
+      <h3>Add Transition</h3>
+      <form method="post" action="{{ url_for('add_pole_move') }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="transitions">
+        <label>First Move
+          <select name="move_1_id" required>
+            <option value="">Select first move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}">{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label>Second Move
+          <select name="move_2_id" required>
+            <option value="">Select second move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}">{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Add Transition</button>
+      </form>
+    </section>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Move Name</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for move in moves %}
+          <tr>
+            <td>
+              <input type="text" name="name" value="{{ move['name'] }}" required form="move-update-{{ move['id'] }}">
+            </td>
+            <td class="actions">
+              <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" style="display:inline;">
+                <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                <button type="submit" class="link-like">Save</button>
+              </form>
+              <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');">
+                <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                <button type="submit" class="link-like">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="2">No moves in this category yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% if active_dictionary_tab == 'combos' %}
+<script>
+  (function () {
+    var comboBuilders = document.querySelectorAll('.combo-builder');
+
+    comboBuilders.forEach(function (builder) {
+      var formId = builder.getAttribute('data-form-id');
+      var checkboxes;
+      if (formId) {
+        checkboxes = document.querySelectorAll('input[type="checkbox"][name="move_ids"][form="' + formId + '"]');
+      } else {
+        checkboxes = builder.querySelectorAll('input[type="checkbox"][name="move_ids"]');
+      }
+
+      var detailsList = builder.querySelector('.combo-details-list');
+      var orderedInput;
+      if (formId) {
+        orderedInput = document.querySelector('input[type="hidden"][name="move_ids_ordered"][form="' + formId + '"]') || document.getElementById(formId + '-order');
+      } else {
+        orderedInput = builder.querySelector('input[type="hidden"][name="move_ids_ordered"]');
+      }
+      var searchInput;
+      if (formId) {
+        searchInput = document.querySelector('.moves-search-input[form="' + formId + '"]');
+      } else {
+        searchInput = builder.querySelector('.moves-search-input');
+      }
+      var groups = builder.querySelectorAll('.moves-group');
+      if (!detailsList || checkboxes.length === 0) {
+        return;
+      }
+
+      var checkboxById = {};
+      checkboxes.forEach(function (checkbox) {
+        checkboxById[String(checkbox.value)] = checkbox;
+      });
+
+      var orderedIds = [];
+      if (orderedInput && orderedInput.value) {
+        orderedIds = orderedInput.value.split(',').map(function (value) {
+          return value.trim();
+        }).filter(function (value) {
+          return !!checkboxById[value] && checkboxById[value].checked;
+        });
+      } else {
+        checkboxes.forEach(function (checkbox) {
+          if (checkbox.checked) {
+            orderedIds.push(String(checkbox.value));
+          }
+        });
+      }
+
+      var syncOrderedInput = function () {
+        if (orderedInput) {
+          orderedInput.value = orderedIds.join(',');
+        }
+      };
+
+      var applySearchFilter = function () {
+        if (!searchInput) {
+          return;
+        }
+
+        var query = (searchInput.value || '').trim().toLowerCase();
+        groups.forEach(function (group) {
+          var visibleInGroup = 0;
+          var items = group.querySelectorAll('.moves-item');
+          items.forEach(function (item) {
+            var labelText = (item.textContent || '').trim().toLowerCase();
+            var visible = query.length === 0 || labelText.indexOf(query) !== -1;
+            item.style.display = visible ? '' : 'none';
+            if (visible) {
+              visibleInGroup += 1;
+            }
+          });
+          group.style.display = visibleInGroup > 0 ? '' : 'none';
+        });
+      };
+
+      var refreshDetails = function () {
+        detailsList.innerHTML = '';
+        if (orderedIds.length === 0) {
+          var emptyItem = document.createElement('li');
+          emptyItem.className = 'muted';
+          emptyItem.textContent = 'No moves selected yet.';
+          detailsList.appendChild(emptyItem);
+          return;
+        }
+
+        orderedIds.forEach(function (idValue) {
+          var checkbox = checkboxById[idValue];
+          if (!checkbox || !checkbox.checked) {
+            return;
+          }
+          var name = checkbox.getAttribute('data-move-name') || 'Move';
+          var item = document.createElement('li');
+          item.textContent = name;
+          detailsList.appendChild(item);
+        });
+      };
+
+      checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+          var idValue = String(checkbox.value);
+          if (checkbox.checked) {
+            if (orderedIds.indexOf(idValue) === -1) {
+              orderedIds.push(idValue);
+            }
+          } else {
+            orderedIds = orderedIds.filter(function (value) {
+              return value !== idValue;
+            });
+          }
+
+          if (orderedIds.length > 20) {
+            checkbox.checked = false;
+            orderedIds = orderedIds.filter(function (value) {
+              return value !== idValue;
+            });
+            alert('A combo can include at most 20 moves.');
+          }
+
+          syncOrderedInput();
+          refreshDetails();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applySearchFilter);
+      }
+
+      if (formId) {
+        var formElement = document.getElementById(formId);
+        if (formElement) {
+          formElement.addEventListener('submit', syncOrderedInput);
+        }
+      }
+
+      applySearchFilter();
+      syncOrderedInput();
+      refreshDetails();
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

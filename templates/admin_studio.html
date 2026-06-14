@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <h2>About the website</h2>
+  <form method="post" class="stack">
+    <label>Description
+      <textarea name="description" rows="4" required>{{ studio['description'] }}</textarea>
+    </label>
+    <label>Instructors
+      <input type="text" name="owners" value="{{ studio['owners'] }}" required>
+    </label>
+    <button type="submit">Save Studio Details</button>
+  </form>
+</section>
+
+<section class="card" id="announcements">
+  <h2>Announcements</h2>
+  <form method="post" action="{{ url_for('admin_add_announcement') }}" class="stack">
+    <label>Title
+      <input type="text" name="title" maxlength="120" required>
+    </label>
+    <label>Post
+      <textarea name="body" rows="4" required></textarea>
+    </label>
+    <button type="submit">Add Announcement</button>
+  </form>
+
+  <div class="announcements-panel announcements-panel--admin">
+    {% for announcement in announcements %}
+      <article class="announcement-item">
+        <div class="announcement-item__header">
+          <div>
+            <h3>{{ announcement['title'] }}</h3>
+            {% if announcement['created_label'] %}
+              <p class="announcement-item__meta">{{ announcement['created_label'] }}</p>
+            {% endif %}
+          </div>
+          <div class="announcement-item__actions">
+            <form method="post" action="{{ url_for('admin_move_announcement', announcement_id=announcement['id']) }}">
+              <input type="hidden" name="direction" value="up">
+              <button type="submit" class="button-secondary announcement-move-button">↑ Up</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_move_announcement', announcement_id=announcement['id']) }}">
+              <input type="hidden" name="direction" value="down">
+              <button type="submit" class="button-secondary announcement-move-button">↓ Down</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_delete_announcement', announcement_id=announcement['id']) }}" onsubmit="return confirm('Delete this announcement?');">
+              <button type="submit" class="link-like">Delete</button>
+            </form>
+          </div>
+        </div>
+        <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
+
+        <details class="announcement-edit-details">
+          <summary>Edit announcement</summary>
+          <form method="post" action="{{ url_for('admin_edit_announcement', announcement_id=announcement['id']) }}" class="stack announcement-edit-form">
+            <label>Title
+              <input type="text" name="title" maxlength="120" value="{{ announcement['title'] }}" required>
+            </label>
+            <label>Post
+              <textarea name="body" rows="4" required>{{ announcement['body'] }}</textarea>
+            </label>
+            <button type="submit">Save Changes</button>
+          </form>
+        </details>
+      </article>
+    {% else %}
+      <p class="announcement-empty">No announcements yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

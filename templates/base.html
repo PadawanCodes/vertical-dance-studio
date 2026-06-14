@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>#pdschedule</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260303d">
+</head>
+<body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %}">
+  <header class="site-header">
+    <div class="container">
+      <div class="header-main-row header-single-row">
+        <h1><a href="{{ url_for('home') }}">#pdschedule</a></h1>
+        <nav class="header-auth-nav">
+          {% if session.get('role') == 'admin' %}
+            <span>Logged in as: {{ session.get('admin_name') or session.get('admin_email') or 'Admin' }}</span>
+            <span class="header-sep">|</span>
+            <a href="{{ url_for('logout') }}">Log out</a>
+          {% elif session.get('user_id') %}
+            <span class="header-user-line">Logged in as: {{ session.get('user_name') or session.get('user_email') or 'User' }}</span>
+            <span class="header-sep">|</span>
+            <a href="{{ url_for('logout') }}">Log out</a>
+          {% else %}
+            <a href="{{ url_for('login') }}">Login</a>
+            <span class="header-sep">|</span>
+            <a href="{{ url_for('user_register') }}">Register</a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Main">
+    <div class="container main-nav__inner">
+      <a class="tab {% if request.endpoint == 'home' %}tab--active{% endif %}" href="{{ url_for('home') }}">
+        <span>Home</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if request.endpoint == 'schedule' %}tab--active{% endif %}" href="{{ url_for('schedule') }}">
+        <span>Schedule</span>
+        <span class="tab-underline"></span>
+      </a>
+      {% if session.get('role') == 'admin' %}
+      <a class="tab {% if request.endpoint == 'admin_dashboard' %}tab--active{% endif %}" href="{{ url_for('admin_dashboard') }}">
+        <span>Admin</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if request.endpoint == 'community' %}tab--active{% endif %}" href="{{ url_for('community') }}">
+        <span>Community</span>
+        <span class="tab-underline"></span>
+      </a>
+      {% elif session.get('user_id') %}
+      <a class="tab {% if request.endpoint in ['user_account', 'account_preview'] %}tab--active{% endif %}" href="{{ url_for('user_account') }}">
+        <span>My Account</span>
+        <span class="tab-underline"></span>
+      </a>
+      <a class="tab {% if request.endpoint == 'user_stats' %}tab--active{% endif %}" href="{{ url_for('user_stats') }}">
+        <span>Stats</span>
+        <span class="tab-underline"></span>
+      </a>
+      {% if show_community_nav %}
+      <a class="tab {% if request.endpoint == 'community' %}tab--active{% endif %}" href="{{ url_for('community') }}">
+        <span>Community</span>
+        <span class="tab-underline"></span>
+      </a>
+      {% endif %}
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class="flash-list">
+          {% for category, message in messages %}
+            <li class="flash {{ category }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    (function () {
+      var body = document.body;
+      if (!body || (!body.classList.contains('oracol-page') && !body.classList.contains('community-page'))) {
+        return;
+      }
+
+      var layer = document.createElement('div');
+      layer.className = 'oracol-hearts-layer';
+
+      var heartsCount = window.innerWidth < 640 ? 45 : 75;
+      for (var i = 0; i < heartsCount; i += 1) {
+        var heart = document.createElement('span');
+        heart.className = 'oracol-heart';
+        heart.textContent = '❤';
+        heart.style.left = (Math.random() * 100).toFixed(2) + '%';
+        heart.style.top = (Math.random() * 100).toFixed(2) + '%';
+
+        var size = 8 + Math.random() * 18;
+        heart.style.fontSize = size.toFixed(1) + 'px';
+        heart.style.opacity = (0.10 + Math.random() * 0.32).toFixed(2);
+
+        var rotate = -20 + Math.random() * 40;
+        heart.style.transform = 'rotate(' + rotate.toFixed(1) + 'deg)';
+
+        layer.appendChild(heart);
+      }
+
+      body.insertBefore(layer, body.firstChild);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+<section class="card">
+  {% if not is_past_class %}
+    <div class="admin-centered-action-row">
+      <button type="button" id="open-add-participant">Add Participant</button>
+    </div>
+  {% endif %}
+  <div class="row-between">
+    <h2>Attendance: {{ class_item['title'] }}</h2>
+  </div>
+  <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
+  <p><strong>When:</strong> {{ class_item['start_time'].replace('T', ' ')[:16] }}</p>
+  <p><strong>Class notes:</strong></p>
+  <p class="attendance-class-notes">{{ class_item['planning_notes'] if class_item['planning_notes'] else '-' }}</p>
+  {% if is_past_class %}
+  <p><strong>Class status:</strong> Past class (read-only)</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="mobile-view-tabs" role="tablist" aria-label="Attendance mobile view type">
+    <button type="button" id="attendance-view-current-btn" class="button-secondary mobile-view-tab is-active" role="tab" aria-selected="true">Current view</button>
+    <button type="button" id="attendance-view-accordion-btn" class="button-secondary mobile-view-tab" role="tab" aria-selected="false">Accordion view</button>
+  </div>
+
+  <div id="attendance-current-view" class="mobile-view-panel">
+  <table class="attendance-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Registered at</th>
+        <th>Status</th>
+        <th>Membership</th>
+        <th>Moves</th>
+        <th>User notes</th>
+        <th>Admin notes</th>
+        {% if not is_past_class %}
+        <th>Action</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for person in enrollments %}
+        <tr>
+          <td data-label="Name">{{ person['participant_name'] }}</td>
+          <td data-label="Registered at">{{ person['registered_at_label'] }}</td>
+          <td data-label="Status">{{ person['status'] }}</td>
+          <td data-label="Membership">
+            {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
+            {% if mem %}
+              {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} &mdash; last class{% endif %}
+            {% elif person['price_option_id'] %}
+              {{ (price_options_by_id.get(person['price_option_id']) or {}).get('name', '-') }}
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td data-label="Moves">
+            {{ person['assigned_moves_text'] if person['assigned_moves_text'] else '-' }}
+          </td>
+          <td data-label="User notes">
+            <span class="attendance-user-notes">{{ person['user_notes'] if person['user_notes'] else '-' }}</span>
+          </td>
+          <td data-label="Admin notes">
+            <span class="attendance-admin-notes">{{ person['admin_notes'] if person['admin_notes'] else '-' }}</span>
+          </td>
+          {% if not is_past_class %}
+          <td data-label="Action">
+            <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            {% if person['status'] == 'waiting' %}
+              <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" style="margin: 0;">
+                <button type="submit">Promote</button>
+              </form>
+            {% endif %}
+                <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" style="margin: 0;" onsubmit="return confirm('Remove this participant from the attendance list?');">
+                  <button type="submit" class="btn btn-small btn-danger">Remove</button>
+              </form>
+            </div>
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr class="attendance-empty-row"><td colspan="{{ 8 if not is_past_class else 7 }}">No participants yet.</td></tr>
+      {% endfor %}
+    </tbody>
+    {% if enrollments %}
+    <tfoot>
+      <tr>
+        <td colspan="3"><strong>Total</strong></td>
+        <td><strong>{{ class_total }} RON</strong></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        {% if not is_past_class %}
+        <td></td>
+        {% endif %}
+      </tr>
+    </tfoot>
+    {% endif %}
+  </table>
+  </div>
+
+  <div id="attendance-accordion-view" class="mobile-view-panel" hidden>
+  <div class="attendance-mobile-accordion" aria-label="Attendance list mobile">
+    {% for person in enrollments %}
+      {% set selected_option = price_options_by_id.get(person['price_option_id']) if person['price_option_id'] else None %}
+      <details class="attendance-mobile-item">
+        <summary class="attendance-mobile-summary">
+          <span class="attendance-mobile-name">{{ person['participant_name'] }}</span>
+          <span class="attendance-mobile-status">{{ person['status'] }}</span>
+        </summary>
+        <div class="attendance-mobile-panel">
+          <p><strong>Registered at:</strong> {{ person['registered_at_label'] }}</p>
+          <p><strong>Membership:</strong>
+            {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
+            {% if mem %}
+              {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} &mdash; last class{% endif %}
+            {% elif person['price_option_id'] %}
+              {{ (price_options_by_id.get(person['price_option_id']) or {}).get('name', '-') }}
+            {% else %}
+              -
+            {% endif %}
+          </p>
+          <p><strong>Moves:</strong> {{ person['assigned_moves_text'] if person['assigned_moves_text'] else '-' }}</p>
+          <p><strong>User notes:</strong> {{ person['user_notes'] if person['user_notes'] else '-' }}</p>
+          <p><strong>Admin notes:</strong> {{ person['admin_notes'] if person['admin_notes'] else '-' }}</p>
+          {% if not is_past_class %}
+            <div class="attendance-mobile-actions">
+              {% if person['status'] == 'waiting' %}
+                <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" style="margin: 0;">
+                  <button type="submit">Promote</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" style="margin: 0;" onsubmit="return confirm('Remove this participant from the attendance list?');">
+                <button type="submit" class="btn btn-small btn-danger">Remove</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </details>
+    {% else %}
+      <p class="muted">No participants yet.</p>
+    {% endfor %}
+
+    {% if enrollments %}
+      <p class="attendance-mobile-total"><strong>Total:</strong> {{ class_total }} RON</p>
+    {% endif %}
+  </div>
+  </div>
+</section>
+
+{% if not is_past_class %}
+<div id="add-participant-modal" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="row-between">
+      <h3>Add Participant</h3>
+      <button type="button" class="link-like" id="close-add-participant">Close</button>
+    </div>
+    <form method="post" action="{{ url_for('admin_add_participant', class_id=class_item['id']) }}" class="stack">
+      <div class="stack" style="gap: 6px;">
+        <label style="flex-direction: row; align-items: center; gap: 8px; font-weight: 500;">
+          <input type="radio" name="add_mode" value="existing" checked style="width: auto;">
+          choose existing user
+        </label>
+        <label style="flex-direction: row; align-items: center; gap: 8px; font-weight: 500;">
+          <input type="radio" name="add_mode" value="new" style="width: auto;">
+          add guest
+        </label>
+      </div>
+
+      <div id="existing-user-block" class="stack add-mode-block" style="gap: 6px;">
+        <label>Choose existing user
+          <select name="existing_user_id" id="existing-user-select" required>
+            <option value="" disabled selected>Select a user</option>
+            {% for user in available_users %}
+              <option value="{{ user['id'] }}">{{ user['full_name'] }} - {{ 'active' if user['membership_status'] == 'active' else 'not active' }}</option>
+            {% else %}
+              <option value="" disabled>No available users (all already in class)</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div id="new-participant-block" class="stack add-mode-block" style="gap: 6px;" hidden>
+        <label>Add guest
+          <input type="text" name="participant_name" id="new-participant-name" placeholder="Guest name">
+        </label>
+      </div>
+
+      <button type="submit">Add to Class</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if not is_past_class %}
+<script>
+  (function () {
+    var openButton = document.getElementById('open-add-participant');
+    var closeButton = document.getElementById('close-add-participant');
+    var modal = document.getElementById('add-participant-modal');
+    var addModeInputs = document.querySelectorAll('input[name="add_mode"]');
+    var existingUserBlock = document.getElementById('existing-user-block');
+    var newParticipantBlock = document.getElementById('new-participant-block');
+    var existingUserSelect = document.getElementById('existing-user-select');
+    var newParticipantName = document.getElementById('new-participant-name');
+
+    var syncAddMode = function () {
+      var selectedMode = 'existing';
+      addModeInputs.forEach(function (input) {
+        if (input.checked) {
+          selectedMode = input.value;
+        }
+      });
+
+      if (existingUserBlock && newParticipantBlock && existingUserSelect && newParticipantName) {
+        if (selectedMode === 'new') {
+          existingUserBlock.hidden = true;
+          newParticipantBlock.hidden = false;
+          existingUserSelect.required = false;
+          newParticipantName.required = true;
+        } else {
+          existingUserBlock.hidden = false;
+          newParticipantBlock.hidden = true;
+          existingUserSelect.required = true;
+          newParticipantName.required = false;
+        }
+      }
+    };
+
+    if (openButton && closeButton && modal) {
+      openButton.addEventListener('click', function () {
+        syncAddMode();
+        modal.hidden = false;
+      });
+
+      closeButton.addEventListener('click', function () {
+        modal.hidden = true;
+      });
+
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) {
+          modal.hidden = true;
+        }
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          modal.hidden = true;
+        }
+      });
+
+    }
+
+    addModeInputs.forEach(function (input) {
+      input.addEventListener('change', syncAddMode);
+    });
+    syncAddMode();
+  })();
+
+</script>
+{% endif %}
+
+<script>
+  (function () {
+    var currentButton = document.getElementById('attendance-view-current-btn');
+    var accordionButton = document.getElementById('attendance-view-accordion-btn');
+    var currentView = document.getElementById('attendance-current-view');
+    var accordionView = document.getElementById('attendance-accordion-view');
+
+    if (!currentButton || !accordionButton || !currentView || !accordionView) {
+      return;
+    }
+
+    var setAttendanceView = function (viewKey) {
+      var showCurrent = viewKey !== 'accordion';
+      currentView.hidden = !showCurrent;
+      accordionView.hidden = showCurrent;
+      currentButton.classList.toggle('is-active', showCurrent);
+      accordionButton.classList.toggle('is-active', !showCurrent);
+      currentButton.setAttribute('aria-selected', showCurrent ? 'true' : 'false');
+      accordionButton.setAttribute('aria-selected', showCurrent ? 'false' : 'true');
+    };
+
+    currentButton.addEventListener('click', function () {
+      setAttendanceView('current');
+    });
+    accordionButton.addEventListener('click', function () {
+      setAttendanceView('accordion');
+    });
+
+    setAttendanceView('current');
+  })();
+</script>
+{% endblock %}
