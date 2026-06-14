@@ -10,7 +10,7 @@ items = [
     "templates/class_attendance.html","templates/class_planning.html","templates/class_calculator.html","templates/class_form.html","templates/index.html","templates/schedule.html",
     "templates/user_login.html","templates/user_register.html","templates/user_account.html","templates/community.html","templates/login.html",
     "templates/forgot_password.html","templates/reset_password.html",
-    "templates/admin_stats.html"
+    "templates/admin_stats.html","templates/account.html"
 ]
 if os.path.exists(zip_path):
     os.remove(zip_path)

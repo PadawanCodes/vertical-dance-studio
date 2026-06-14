@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>#pdschedule</title>
+  <title>Name TBA</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260614e">
 </head>
 <body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %}">
   <header class="site-header">
     <div class="container">
       <div class="header-main-row header-single-row">
-        <h1><a href="{{ url_for('home') }}">#pdschedule</a></h1>
+        <h1><a href="{{ url_for('home') }}">Name TBA</a></h1>
         <nav class="header-auth-nav">
           {% if session.get('role') == 'admin' %}
             <span>Logged in as: {{ session.get('admin_name') or session.get('admin_email') or 'Admin' }}</span>
