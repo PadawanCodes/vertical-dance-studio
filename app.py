@@ -1631,6 +1631,8 @@ def add_response_headers(response):
 def home():
     db = get_db()
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
+    if session.get("role") != "admin":
+        return render_template("index_public.html", studio=studio)
     classes = [class_item for class_item in get_schedule_rows() if not class_item["is_past"]]
     announcements = get_announcements(db, limit=20)
     return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
@@ -1638,6 +1640,8 @@ def home():
 
 @app.route("/schedule")
 def schedule():
+    if session.get("role") != "admin":
+        return render_template("schedule_public.html")
     week_start = get_requested_week_start(request.args.get("week_start", ""))
     week_end = week_start + timedelta(days=7)
     db = get_db()
@@ -1770,9 +1774,56 @@ def schedule():
     previous_week = (week_start - timedelta(days=7)).isoformat()
     next_week = (week_start + timedelta(days=7)).isoformat()
 
+    # --- Extras for the redesigned schedule (week-grid + right rail) ---
+    # Build the union of time slots used this week, sorted chronologically
+    time_slot_set = set()
+    instructor_set = set()
+    for day in week_days:
+        for class_item in day["classes"]:
+            time_slot_set.add(class_item["time_label"])
+            if class_item.get("instructor"):
+                instructor_set.add(class_item["instructor"])
+
+            # Enrich for drawer / list / rail rendering
+            start_dt = parse_class_time(class_item["start_time"])
+            class_item["_short_weekday"] = start_dt.strftime("%a")
+            class_item["_short_date"] = start_dt.strftime("%b %d")
+            duration_minutes = class_item.get("duration_minutes")
+            if duration_minutes:
+                class_item["duration_label"] = f"{duration_minutes} min"
+            else:
+                class_item["duration_label"] = ""
+
+    time_slots = sorted(time_slot_set)
+    instructor_list = sorted(instructor_set)
+
+    # Today's classes (only if today falls within the displayed week)
+    today_date = get_current_time().date()
+    today_classes = []
+    today_label = ""
+    if week_start <= today_date < (week_start + timedelta(days=7)):
+        today_label = today_date.strftime("%A, %B %d")
+        today_classes = classes_by_day.get(today_date.isoformat(), [])
+
+    # Upcoming sessions (next 4 classes after today, across the displayed week)
+    upcoming_classes = []
+    for day in week_days:
+        if day["date"] > today_date:
+            for class_item in day["classes"]:
+                upcoming_classes.append(class_item)
+                if len(upcoming_classes) >= 4:
+                    break
+        if len(upcoming_classes) >= 4:
+            break
+
     return render_template(
         "schedule.html",
         week_days=week_days,
+        time_slots=time_slots,
+        instructor_list=instructor_list,
+        today_classes=today_classes,
+        today_label=today_label,
+        upcoming_classes=upcoming_classes,
         week_start=week_start,
         previous_week=previous_week,
         next_week=next_week,

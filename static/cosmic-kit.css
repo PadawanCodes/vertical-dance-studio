@@ -859,3 +859,1143 @@ body.va-redesign main.container {
   .va-about-card { grid-template-columns: 1fr; }
   .va-about-card__art { min-height: 180px; }
 }
+
+/* =============================================================================
+   Vertical Arts -- /schedule redesign (v1)
+   Calendar grid view + right rail + drawer + list-view fallback
+   ========================================================================== */
+
+/* Hide the legacy schedule css on this page */
+body.va-redesign .schedule-week-grid,
+body.va-redesign .schedule-week-nav { display: none !important; }
+
+/* Hero variant for schedule (shorter than home hero) */
+.va-hero--schedule { min-height: 220px; }
+.va-hero--schedule .va-hero__title { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+
+/* --- FILTER BAR --------------------------------------------------------- */
+.va-schedule-filters {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(140px, 200px) minmax(150px, 200px) minmax(180px, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+  margin-top: 18px;
+  padding: 14px 18px;
+  background: #ffffff;
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 14px;
+}
+.va-field { display: flex; flex-direction: column; gap: 4px; }
+.va-field label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(46, 58, 28, 0.65);
+}
+.va-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+}
+.va-select,
+.va-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(78, 93, 48, 0.25);
+  border-radius: 10px;
+  background: var(--cream-50);
+  color: var(--olive-900);
+}
+.va-select svg,
+.va-search svg { color: var(--olive-700); flex: 0 0 auto; }
+.va-select select,
+.va-search input {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.va-search input { cursor: text; }
+.va-select::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  width: 8px; height: 8px;
+  border-right: 2px solid var(--olive-700);
+  border-bottom: 2px solid var(--olive-700);
+  transform: rotate(45deg);
+  pointer-events: none;
+  margin-top: -4px;
+}
+
+.va-view-toggle {
+  display: inline-flex;
+  background: var(--cream-100);
+  border: 1px solid rgba(78, 93, 48, 0.25);
+  border-radius: 999px;
+  padding: 4px;
+  align-self: end;
+}
+.va-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--olive-700);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.va-view-btn.is-active {
+  background: var(--olive-900);
+  color: var(--mustard-500);
+}
+
+/* Booking rules disclosure */
+.va-rules {
+  margin-top: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.va-rules summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+  color: var(--olive-900);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.va-rules summary::-webkit-details-marker { display: none; }
+.va-rules__chev { margin-left: auto; transition: transform .15s ease; }
+.va-rules[open] .va-rules__chev { transform: rotate(180deg); }
+.va-rules__body { padding: 0 16px 14px; color: rgba(46, 58, 28, 0.85); font-size: 0.92rem; }
+.va-rules__body p { margin: 6px 0; }
+
+/* --- BODY LAYOUT (main grid + right rail) ------------------------------ */
+.va-schedule-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: start;
+}
+.va-schedule-main { min-width: 0; }
+.va-schedule-rail { display: flex; flex-direction: column; gap: 14px; }
+
+/* --- WEEK GRID --------------------------------------------------------- */
+.va-week-grid-wrap {
+  background: #ffffff;
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 14px;
+  padding: 12px;
+  overflow-x: auto;
+}
+.va-week-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+  table-layout: fixed;
+}
+.va-week-grid th,
+.va-week-grid td { vertical-align: top; }
+.va-week-grid__time-cell {
+  width: 78px;
+  padding: 10px 8px;
+  background: var(--cream-100);
+  border-radius: 8px;
+  color: var(--olive-900);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.va-week-grid thead .va-week-grid__time-cell {
+  background: transparent;
+  color: rgba(46, 58, 28, 0.55);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.va-week-grid__day-cell {
+  background: var(--cream-100);
+  border-radius: 8px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.va-day-label {
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: var(--olive-900);
+}
+.va-day-date {
+  font-size: 0.78rem;
+  color: rgba(46, 58, 28, 0.65);
+  margin-top: 2px;
+}
+.va-week-grid__cell {
+  background: transparent;
+  border-radius: 10px;
+  min-height: 78px;
+  padding: 0;
+}
+
+/* Class chip (cell content) */
+.va-class-chip {
+  width: 100%;
+  display: block;
+  text-align: left;
+  border: 1px solid rgba(78, 93, 48, 0.22);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--cream-50);
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .15s ease, background .15s ease;
+}
+.va-class-chip:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(46, 58, 28, 0.12);
+}
+.va-class-chip__title {
+  display: block;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--olive-900);
+  line-height: 1.2;
+}
+.va-class-chip__meta,
+.va-class-chip__spots {
+  display: block;
+  font-size: 0.76rem;
+  color: rgba(46, 58, 28, 0.7);
+  margin-top: 2px;
+}
+.va-class-chip--pole {
+  background: #e1e7d0;
+  border-color: rgba(78, 93, 48, 0.35);
+}
+.va-class-chip--open {
+  background: #fbecc6;
+  border-color: rgba(232, 181, 59, 0.55);
+}
+.va-class-chip--open .va-class-chip__title { color: var(--plum-700); }
+
+/* --- LEGEND ------------------------------------------------------------ */
+.va-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 14px 8px 6px;
+  margin-top: 8px;
+  border-top: 1px dashed rgba(78, 93, 48, 0.18);
+  color: rgba(46, 58, 28, 0.75);
+  font-size: 0.82rem;
+}
+.va-legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.va-legend__dot {
+  width: 10px; height: 10px;
+  border-radius: 999px;
+  background: var(--olive-700);
+  border: 1px solid rgba(0,0,0,0.1);
+}
+.va-legend__dot--pole { background: #8a9a5b; }
+.va-legend__dot--open { background: var(--mustard-500); }
+
+/* --- LIST VIEW --------------------------------------------------------- */
+.va-list-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.va-list-day {
+  background: #ffffff;
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 14px;
+  padding: 14px 18px;
+}
+.va-list-day__header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.va-list-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  background: var(--cream-50);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .15s ease;
+}
+.va-list-row:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(46, 58, 28, 0.1); }
+.va-list-row--pole { background: #eef1e3; }
+.va-list-row--open { background: #fbecc6; }
+.va-list-row__time { font-weight: 800; color: var(--olive-900); }
+.va-list-row__title { font-weight: 700; color: var(--olive-900); display: block; }
+.va-list-row__meta { color: rgba(46, 58, 28, 0.7); font-size: 0.85rem; display: block; margin-top: 2px; }
+.va-list-row__spots { color: rgba(46, 58, 28, 0.7); font-size: 0.85rem; white-space: nowrap; }
+.va-list-day__empty { color: rgba(46, 58, 28, 0.55); margin: 0; }
+
+/* --- RAIL --------------------------------------------------------------- */
+.va-rail-day {
+  margin: -4px 0 8px;
+  font-size: 0.85rem;
+  color: var(--plum-700);
+  font-weight: 600;
+}
+.va-rail-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.va-rail-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  background: var(--cream-100);
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.va-rail-row:hover { background: #f2eec0; }
+.va-rail-row__time { font-weight: 800; color: var(--olive-900); font-size: 0.85rem; }
+.va-rail-row__title { font-weight: 700; color: var(--olive-900); font-size: 0.88rem; display: block; }
+.va-rail-row__meta { color: rgba(46, 58, 28, 0.7); font-size: 0.78rem; display: block; }
+.va-rail-row__spots { color: rgba(46, 58, 28, 0.65); font-size: 0.75rem; white-space: nowrap; }
+.va-rail-row__cta {
+  background: var(--olive-900);
+  color: var(--mustard-500);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+/* Upcoming session row */
+.va-upcoming-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 1fr auto 16px;
+  gap: 10px;
+  align-items: center;
+  background: var(--cream-100);
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--olive-900);
+  transition: background .15s ease;
+}
+.va-upcoming-row:hover { background: #f2eec0; }
+.va-upcoming-row__date {
+  background: var(--olive-900);
+  color: var(--mustard-500);
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: center;
+  display: grid;
+  gap: 0;
+}
+.va-upcoming-row__date--plum { background: var(--plum-700); }
+.va-upcoming-row__weekday { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; opacity: 0.85; }
+.va-upcoming-row__day { font-size: 0.78rem; font-weight: 800; }
+.va-upcoming-row__title { display: block; font-weight: 700; color: var(--olive-900); font-size: 0.9rem; }
+.va-upcoming-row__meta { display: block; font-size: 0.75rem; color: rgba(46, 58, 28, 0.7); }
+.va-upcoming-row__spots { font-size: 0.75rem; color: rgba(46, 58, 28, 0.65); white-space: nowrap; }
+.va-upcoming-row__chev { color: var(--olive-700); }
+
+/* --- DRAWER ------------------------------------------------------------ */
+.va-drawer {
+  position: fixed; inset: 0;
+  z-index: 90;
+}
+.va-drawer__backdrop {
+  position: absolute; inset: 0;
+  background: rgba(46, 58, 28, 0.45);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.va-drawer.is-open .va-drawer__backdrop { opacity: 1; }
+.va-drawer__panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(420px, 92vw);
+  background: var(--cream-50);
+  box-shadow: -16px 0 40px rgba(46, 58, 28, 0.2);
+  transform: translateX(100%);
+  transition: transform .25s ease;
+  display: flex;
+  flex-direction: column;
+}
+.va-drawer.is-open .va-drawer__panel { transform: translateX(0); }
+.va-drawer__header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(78, 93, 48, 0.18);
+}
+.va-drawer__title {
+  margin: 0;
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--olive-900);
+}
+.va-drawer__close {
+  background: transparent; border: 0; cursor: pointer;
+  color: var(--olive-700);
+  padding: 6px;
+  border-radius: 999px;
+}
+.va-drawer__close:hover { background: rgba(78, 93, 48, 0.1); }
+.va-drawer__body {
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+.va-drawer__row {
+  display: flex; justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(78, 93, 48, 0.18);
+  color: rgba(46, 58, 28, 0.85);
+  font-size: 0.9rem;
+}
+.va-drawer__row span { color: rgba(46, 58, 28, 0.6); }
+.va-drawer__row strong { color: var(--olive-900); text-align: right; }
+.va-drawer__desc {
+  margin: 14px 0 4px;
+  padding: 12px 14px;
+  background: var(--cream-100);
+  border-radius: 10px;
+  color: rgba(46, 58, 28, 0.85);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.va-drawer__actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.va-drawer__actions .va-btn { justify-content: center; width: 100%; }
+.va-drawer__form { margin: 0; }
+.va-drawer__status {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.va-drawer__status--enrolled { background: #e1e7d0; color: var(--olive-900); }
+.va-drawer__status--waiting { background: #fbecc6; color: var(--plum-700); }
+
+/* Outline-olive button variant for drawer secondary actions */
+.va-btn--ghost-olive {
+  background: transparent;
+  color: var(--olive-900);
+  border-color: var(--olive-700);
+}
+.va-btn--ghost-olive:hover { background: rgba(78, 93, 48, 0.08); }
+
+/* --- MODALS (re-styled legacy) ----------------------------------------- */
+.va-modal-backdrop[hidden] { display: none !important; }
+.va-modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(46, 58, 28, 0.5);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.va-modal-card {
+  background: var(--cream-50);
+  border-radius: 14px;
+  padding: 20px;
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(46, 58, 28, 0.3);
+}
+.va-modal-card__header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.va-modal-card__header h3 {
+  margin: 0;
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--olive-900);
+}
+.va-modal-close {
+  background: transparent; border: 0; cursor: pointer; color: var(--olive-700);
+  padding: 6px; border-radius: 999px;
+}
+.va-modal-close:hover { background: rgba(78, 93, 48, 0.1); }
+.va-modal-label {
+  display: block;
+  font-weight: 600;
+  color: var(--olive-900);
+  margin-top: 6px;
+}
+.va-modal-label textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid rgba(78, 93, 48, 0.3);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  resize: vertical;
+}
+.va-modal-card__footer {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px;
+  gap: 12px;
+}
+.va-attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.va-attendance-table th,
+.va-attendance-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(78, 93, 48, 0.15);
+  color: var(--olive-900);
+  font-size: 0.9rem;
+}
+.va-attendance-table th { background: var(--cream-100); }
+.va-muted { color: rgba(46, 58, 28, 0.6); }
+.va-small { font-size: 0.82rem; }
+
+/* Membership floating chip */
+.va-membership-chip {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  background: var(--olive-900);
+  color: var(--mustard-500);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 24px rgba(46, 58, 28, 0.3);
+}
+.va-membership-chip strong { color: #ffffff; }
+
+/* --- RESPONSIVE -------------------------------------------------------- */
+@media (max-width: 1100px) {
+  .va-schedule-body { grid-template-columns: 1fr; }
+  .va-schedule-rail { order: -1; }
+}
+@media (max-width: 720px) {
+  .va-schedule-filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .va-field--search { grid-column: 1 / -1; }
+  .va-view-toggle { grid-column: 1 / -1; justify-content: center; }
+  .va-week-grid-wrap { overflow-x: auto; }
+  .va-week-grid { min-width: 720px; }
+}
+
+/* =============================================================================
+   Vertical Arts — Home v2 redesign (cream hero + photo + 3-card row)
+   ========================================================================== */
+
+/* ---- HERO (cream, with photo) ---- */
+.va-home-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  background: var(--cream-100);
+  border-radius: 28px;
+  overflow: hidden;
+  min-height: 460px;
+  box-shadow: 0 24px 48px rgba(46, 58, 28, 0.10);
+}.va-home-hero__content {
+  position: relative;
+  z-index: 2;
+  padding: 48px 56px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+.va-home-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--olive-700);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+.va-home-hero__title {
+  margin: 6px 0 8px;
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  color: var(--olive-900);
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.va-home-hero__title span { display: block; }
+.va-home-hero__text {
+  margin: 0;
+  color: rgba(46, 58, 28, 0.78);
+  font-size: 1rem;
+  line-height: 1.55;
+  max-width: 480px;
+}
+.va-home-hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.va-btn--olive {
+  background: var(--olive-900);
+  color: var(--cream-50);
+  border-color: var(--olive-900);
+}
+.va-btn--olive:hover { background: var(--olive-700); }
+/* va-btn--ghost-olive already defined in schedule block */
+
+.va-home-hero__deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.va-home-hero__deco svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.va-home-hero__photo {
+  position: relative;
+  overflow: hidden;
+  /* Pull the photo slightly left so the faded edge lands behind the headline */
+  margin-left: -80px;
+}
+.va-home-hero__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* Fade the left edge into the cream hero background */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.25) 12%, #000 32%);
+          mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.25) 12%, #000 32%);
+}
+
+/* ---- 3-CARD ROW (About / Upcoming / Start Here) ---- */
+.va-home-cards {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  align-items: stretch;
+}
+
+.va-home-card {
+  position: relative;
+  background: var(--cream-50);
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 18px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+}
+.va-home-card__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.va-home-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+.va-home-card__icon--plum  { background: var(--plum-700); }
+.va-home-card__icon--olive { background: var(--olive-900); }
+.va-home-card__title {
+  margin: 0;
+  flex: 1 1 auto;
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--olive-900);
+}
+.va-home-card__deco {
+  flex: 0 0 auto;
+}
+.va-home-card__body { flex: 1 1 auto; }
+.va-home-card__body p {
+  margin: 0 0 10px;
+  color: rgba(46, 58, 28, 0.82);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+.va-home-card__instructors {
+  color: var(--olive-900) !important;
+  font-size: 0.88rem !important;
+  margin-top: 8px !important;
+}
+.va-home-card__lead {
+  margin: 0 0 14px;
+  color: rgba(46, 58, 28, 0.78);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.va-home-card__empty {
+  color: rgba(46, 58, 28, 0.65);
+  margin: 0;
+}
+.va-home-card__footer {
+  margin-top: 12px;
+  padding-top: 6px;
+}
+.va-home-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--plum-700);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+.va-home-card__link:hover { color: var(--plum-500); }
+.va-home-card__link--inline {
+  margin-left: auto;
+  font-size: 0.78rem;
+}
+
+/* Upcoming Classes list inside the card */
+.va-class-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.va-class-list__item {
+  display: grid;
+  grid-template-columns: 36px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(78, 93, 48, 0.12);
+}
+.va-class-list__item:last-child { border-bottom: 0; }
+.va-class-list__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+.va-class-list__icon--pole { background: #dfe5cf; color: var(--olive-700); }
+.va-class-list__icon--open { background: #fbecc6; color: var(--plum-700); }
+.va-class-list__title {
+  font-weight: 700;
+  color: var(--olive-900);
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+.va-class-list__meta {
+  font-size: 0.78rem;
+  color: rgba(46, 58, 28, 0.65);
+  margin-top: 2px;
+}
+.va-class-list__when {
+  font-size: 0.82rem;
+  color: rgba(46, 58, 28, 0.75);
+  text-align: right;
+  white-space: nowrap;
+}
+.va-class-list__spots {
+  font-size: 0.78rem;
+  color: rgba(46, 58, 28, 0.65);
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Start Here rows */
+.va-start-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.va-start-row {
+  display: grid;
+  grid-template-columns: 36px 1fr 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--cream-100);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--olive-900);
+  transition: background .15s ease, transform .12s ease;
+}
+.va-start-row:hover { background: #f2eec0; transform: translateX(2px); }
+.va-start-row__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+.va-start-row__icon--olive { background: var(--olive-900); }
+.va-start-row__icon--plum  { background: var(--plum-700); }
+.va-start-row__title {
+  font-weight: 700;
+  color: var(--olive-900);
+  font-size: 0.92rem;
+}
+.va-start-row__meta {
+  font-size: 0.78rem;
+  color: rgba(46, 58, 28, 0.7);
+  margin-top: 2px;
+}
+.va-start-row__chev { color: var(--olive-700); }
+
+/* ---- ANNOUNCEMENTS (slimmer section below the 3 cards) ---- */
+.va-announcements-section { margin-top: 28px; }
+.va-announcements-section__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.va-announcements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.va-announcement-card {
+  background: var(--cream-50);
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.va-announcement-card h3 {
+  margin: 0 0 4px;
+  color: var(--olive-900);
+  font-size: 1rem;
+}
+.va-announcement-card__meta {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  color: rgba(46, 58, 28, 0.55);
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 1100px) {
+  .va-home-hero { grid-template-columns: 1fr; min-height: 0; }
+  .va-home-hero__photo {
+    min-height: 260px;
+    max-height: 360px;
+    margin-left: 0;
+    /* keep photo BELOW the text on mobile */
+  }
+  .va-home-hero__photo img {
+    /* fade the TOP edge into the cream content above */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.25) 12%, #000 32%);
+            mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.25) 12%, #000 32%);
+  }
+  .va-home-hero__content { padding: 36px 28px 20px; }
+  .va-home-cards { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .va-home-hero__title { font-size: clamp(2.1rem, 9vw, 3.2rem); }
+  .va-class-list__item {
+    grid-template-columns: 36px 1fr;
+    grid-template-rows: auto auto;
+  }
+  .va-class-list__when,
+  .va-class-list__spots {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+
+/* =============================================================================
+   Vertical Arts -- PUBLIC view (non-admin)
+   Yellow/black caution-stripe header + work-in-progress home/schedule
+   Scoped under body.va-public so it never leaks into the admin redesign.
+   ========================================================================== */
+
+body.va-public {
+  background: #fbf7e8;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1f1f1f;
+}
+
+/* Hide the legacy site-header/main-nav from styles.css when in public mode */
+body.va-public .site-header,
+body.va-public .main-nav { display: none !important; }
+
+/* --- HEADER (caution stripes) ----------------------------------------- */
+.va-pub-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: #f6c700;
+  background-image:
+    repeating-linear-gradient(135deg, #1f1f1f 0 14px, #f6c700 14px 28px),
+    repeating-linear-gradient(135deg, #1f1f1f 0 14px, #f6c700 14px 28px);
+  background-position: left center, right center;
+  background-size: 28px 100%, 28px 100%;
+  background-repeat: no-repeat, no-repeat;
+  border-bottom: 3px solid #1f1f1f;
+  box-shadow: 0 6px 14px rgba(16, 24, 40, 0.18);
+}
+.va-pub-header__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 60px; /* 60px = leave room for the stripe column */
+  min-height: 88px;
+}
+.va-pub-header__brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  text-decoration: none;
+}
+.va-pub-header__wordmark {
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  color: #ffffff;
+  font-size: 2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow:
+    -2px -2px 0 #1f1f1f,
+     2px -2px 0 #1f1f1f,
+    -2px  2px 0 #1f1f1f,
+     2px  2px 0 #1f1f1f,
+     0 3px 6px rgba(0, 0, 0, 0.4);
+}
+.va-pub-header__logo {
+  display: block;
+  height: 72px;
+  width: auto;
+}
+.va-pub-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+}
+.va-pub-nav__item {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-shadow:
+    -1px -1px 0 #1f1f1f,
+     1px -1px 0 #1f1f1f,
+    -1px  1px 0 #1f1f1f,
+     1px  1px 0 #1f1f1f;
+}
+.va-pub-nav__item.is-active { text-decoration: underline; text-underline-offset: 4px; }
+.va-pub-nav__sep {
+  color: rgba(255, 255, 255, 0.65);
+  font-weight: 800;
+  text-shadow:
+    -1px -1px 0 #1f1f1f,
+     1px -1px 0 #1f1f1f,
+    -1px  1px 0 #1f1f1f,
+     1px  1px 0 #1f1f1f;
+}
+.va-pub-nav__user {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-shadow:
+    -1px -1px 0 #1f1f1f,
+     1px -1px 0 #1f1f1f,
+    -1px  1px 0 #1f1f1f,
+     1px  1px 0 #1f1f1f;
+}
+
+/* --- MAIN CONTAINER --------------------------------------------------- */
+body.va-public main.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+/* --- BANNER ----------------------------------------------------------- */
+.va-pub-banner {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  margin: 0 0 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff8d6;
+  border: 2px solid #1f1f1f;
+  box-shadow: 0 10px 24px rgba(16, 24, 40, 0.12);
+}
+.va-pub-banner__stripes {
+  flex: 0 0 22px;
+  background-image: repeating-linear-gradient(135deg, #f6c700 0 14px, #1f1f1f 14px 28px);
+}
+.va-pub-banner__body {
+  flex: 1 1 auto;
+  padding: 16px 24px;
+  text-align: center;
+}
+.va-pub-banner__badge {
+  display: inline-block;
+  background: #1f1f1f;
+  color: #f6c700;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+  padding: 4px 12px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+.va-pub-banner__title {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1f1f;
+}
+.va-pub-banner__text {
+  margin: 0;
+  color: #2a2a2a;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+/* --- CAUTION SIGNS ROW ------------------------------------------------ */
+.va-pub-signs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin: 18px 0 32px;
+}
+.va-pub-sign {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #1f1f1f;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 22px 20px;
+  background: #f6c700;
+  border: 3px solid #1f1f1f;
+  border-radius: 6px;
+  min-height: 120px;
+  box-shadow: 0 8px 18px rgba(16, 24, 40, 0.12);
+}
+.va-pub-sign__label {
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+.va-pub-sign__sub {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+/* --- MESSAGE BLOCK ---------------------------------------------------- */
+.va-pub-message {
+  margin: 24px auto 0;
+  max-width: 720px;
+  text-align: center;
+  padding: 0 12px;
+}
+.va-pub-message h1 {
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  color: #1f1f1f;
+  font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.va-pub-message p {
+  color: rgba(31, 31, 31, 0.78);
+  font-size: 1rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* --- RESPONSIVE ------------------------------------------------------- */
+@media (max-width: 720px) {
+  .va-pub-header__inner { padding: 6px 36px; min-height: 72px; }
+  .va-pub-header__logo { height: 54px; }
+  .va-pub-header__wordmark { font-size: 1.5rem; }
+  .va-pub-nav { gap: 14px; }
+  .va-pub-nav__item { font-size: 0.9rem; }
+  .va-pub-signs { flex-direction: column; }
+  .va-pub-sign { min-height: 90px; }
+}

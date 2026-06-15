@@ -1,329 +1,571 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="card">
-  <h2>Booking rules</h2>
-  <p>Bookings open by instructors only. You can book a class only after it’s been released on the schedule.</p>
-  <p>Free cancellation up to 4 hours before class.<br>Cancel later than that → it will be marked as attended / used (no refund / no credit).</p>
-  <p>Pole sharing: Poles are shared during class.</p>
-</section>
 
-<section class="card">
-  <div class="schedule-week-nav schedule-week-nav-centered">
-    <a class="button" href="{{ url_for('schedule', week_start=previous_week) }}">←</a>
-    <span class="schedule-week-label">Week of {{ week_start.strftime('%d %b %Y') }}</span>
-    <a class="button" href="{{ url_for('schedule', week_start=next_week) }}">→</a>
+{# ============ HERO ============ #}
+<section class="va-hero va-hero--schedule">
+  <div class="va-hero__content">
+    <span class="va-eyebrow">
+      <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--plum-700);"></span>
+      Weekly Schedule
+    </span>
+    <h1 class="va-hero__title">
+      <span class="va-hero__title-line va-hero__title-line--cream">Class Schedule</span>
+    </h1>
+    <p class="va-hero__text">Find your next session and reserve your spot.</p>
+  </div>
+  <div class="va-hero__art" aria-hidden="true">
+    <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="va-sched-dots" x="0" y="0" width="11" height="11" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.6" fill="#e8b53b"/>
+        </pattern>
+      </defs>
+      {# Big mustard star centerpiece #}
+      <g transform="translate(220 180)">
+        <path d="M 0,-115 L 22,-30 L 115,0 L 22,30 L 0,115 L -22,30 L -115,0 L -22,-30 Z" fill="#e8b53b"/>
+        <path d="M 0,-115 L 22,-30 L 115,0 L 22,30 L 0,115 L -22,30 L -115,0 L -22,-30 Z" fill="none" stroke="#fdfaea" stroke-width="2" opacity="0.45"/>
+      </g>
+      {# Dot grid panel #}
+      <rect x="350" y="80" width="120" height="120" fill="url(#va-sched-dots)" opacity="0.85"/>
+      {# Concentric arcs lower right #}
+      <g transform="translate(620 360)" fill="none" stroke="#fdfaea" stroke-width="2">
+        <circle r="110" opacity="0.85"/>
+        <circle r="160" opacity="0.6"/>
+        <circle r="210" opacity="0.4"/>
+        <circle r="260" opacity="0.25"/>
+      </g>
+      {# Small accent stars #}
+      <g transform="translate(450 290)"><path d="M 0,-12 L 4,-4 L 12,0 L 4,4 L 0,12 L -4,4 L -12,0 L -4,-4 Z" fill="#e8b53b" opacity="0.9"/></g>
+      <g transform="translate(510 50)"><path d="M 0,-10 L 4,-4 L 10,0 L 4,4 L 0,10 L -4,4 L -10,0 L -4,-4 Z" fill="#fdfaea" opacity="0.8"/></g>
+    </svg>
   </div>
 </section>
 
-<div class="schedule-week-grid">
-  {% for day in week_days %}
-    <section class="schedule-day-column card">
-      <h3>{{ day['weekday_label'] }}</h3>
-      <p class="muted" style="margin-top: -6px;">{{ day['date_label'] }}</p>
-
-      {% for class_item in day['classes'] %}
-        <article class="class-card schedule-class-card">
-          <h3>{{ class_item['title'] }}</h3>
-          <p><strong>Time:</strong> {{ class_item['date_time_label'] }}</p>
-          {% if class_item['description'] %}
-          <p>{{ class_item['description'] }}</p>
-          {% endif %}
-          <p><strong>Type:</strong> {{ class_item['class_type'] }} | <strong>Level:</strong> {{ class_item['class_level']|capitalize }}</p>
-          <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
-          <p><strong>Enrollment:</strong> {{ class_item['enrollment_status']|capitalize }}</p>
-          <p><strong>Capacity:</strong> {{ class_item['capacity'] }} | <strong>Enrolled:</strong> {{ class_item['enrolled_count'] }} | <strong>Waiting:</strong> {{ class_item['waiting_count'] }}</p>
-          {% if class_item.get('can_view_attendance_list') %}
-          <p><strong>Your status:</strong> {{ class_item['user_participation_status'] }}</p>
-          <div class="class-action-row" style="margin-top: 8px;">
-            <button
-              type="button"
-              class="button-secondary attendance-open-button"
-              data-attendance='{{ class_item.get("attendance_list", []) | tojson | forceescape }}'
-            >
-              Attendance
-            </button>
-            <button
-              type="button"
-              class="button-secondary notes-open-button"
-              data-enrollment-id="{{ class_item.get('user_enrollment_id') }}"
-              data-user-note='{{ (class_item.get("user_note") or "") | forceescape }}'
-              data-source="schedule"
-              data-week-start="{{ week_start.isoformat() }}"
-            >
-              Leave notes for instructors
-            </button>
-            {% if class_item.get('user_enrollment_id') %}
-              <form method="post" action="{{ url_for('drop_user_class', enrollment_id=class_item['user_enrollment_id']) }}" onsubmit="return confirm('Drop this class?');">
-                <input type="hidden" name="source" value="schedule">
-                <input type="hidden" name="week_start" value="{{ week_start.isoformat() }}">
-                <button type="submit" class="link-like">Drop Class</button>
-              </form>
-            {% endif %}
-          </div>
-          {% endif %}
-
-          {% if session.get('role') != 'admin' %}
-            {% if session.get('user_id') and session.get('role') == 'user' and schedule_membership_classes_left %}
-            <p><strong>Classes left:</strong> {{ schedule_membership_classes_left }}</p>
-            {% endif %}
-            {% if class_item.get('user_participation_status') in ['enrolled', 'waiting'] %}
-              {% if not class_item.get('can_drop') %}
-              <p class="muted">If you drop now (less than 4 hours before start), 1 class will still be consumed from your membership.</p>
-              {% endif %}
-            {% elif class_item['is_open'] %}
-            <form method="post" action="{{ url_for('join_class', class_id=class_item['id']) }}" class="join-form">
-              <input type="hidden" name="week_start" value="{{ week_start.isoformat() }}">
-              {% if class_item['is_full'] %}
-                {% if not (session.get('user_id') and session.get('role') == 'user') %}
-                  <button type="button" class="open-login-required">Join Waiting List</button>
-                {% else %}
-                  <button type="submit">Join Waiting List</button>
-                {% endif %}
-              {% else %}
-                {% if not (session.get('user_id') and session.get('role') == 'user') %}
-                  <button type="button" class="open-login-required">Join Class</button>
-                {% else %}
-                  <button type="submit">Join Class</button>
-                {% endif %}
-              {% endif %}
-            </form>
-            {% else %}
-            <p class="muted">This class is currently closed by admin.</p>
-            <form method="post" action="{{ url_for('request_class_open_notification', class_id=class_item['id']) }}" class="join-form">
-              <input type="hidden" name="week_start" value="{{ week_start.isoformat() }}">
-              {% if not (session.get('user_id') and session.get('role') == 'user') %}
-                <button type="button" class="open-login-required">Notify Me When Open</button>
-              {% else %}
-                <button type="submit">Notify Me When Open</button>
-              {% endif %}
-            </form>
-            {% endif %}
-          {% endif %}
-        </article>
-      {% else %}
-        <p class="muted">No classes.</p>
-      {% endfor %}
-    </section>
-  {% endfor %}
-</div>
-
-<div id="attendance-modal" class="modal-backdrop" hidden>
-  <div class="modal-card modal-card--attendance">
-    <div class="row-between">
-      <h3>Attendance</h3>
-      <button type="button" class="link-like" id="attendance-close">Close</button>
+{# ============ FILTER BAR ============ #}
+<section class="va-schedule-filters" id="va-schedule-filters">
+  <div class="va-field">
+    <label for="va-filter-week">Week</label>
+    <div class="va-select va-select--week">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <select id="va-filter-week" onchange="window.location=this.value;">
+        <option value="{{ url_for('schedule', week_start=previous_week) }}">&laquo; Previous week</option>
+        <option value="{{ url_for('schedule', week_start=week_start.isoformat()) }}" selected>Week of {{ week_start.strftime('%d %b %Y') }}</option>
+        <option value="{{ url_for('schedule', week_start=next_week) }}">Next week &raquo;</option>
+      </select>
     </div>
-    <table class="attendance-modal-table">
+  </div>
+
+  <div class="va-field">
+    <label for="va-filter-type">Class Type</label>
+    <div class="va-select">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <select id="va-filter-type">
+        <option value="">All Classes</option>
+        <option value="Pole tricks &amp; Flows">Pole tricks &amp; Flows</option>
+        <option value="Open training">Open training</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="va-field">
+    <label for="va-filter-instructor">Instructor</label>
+    <div class="va-select">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      <select id="va-filter-instructor">
+        <option value="">All Instructors</option>
+        {% for instructor in instructor_list %}
+          <option value="{{ instructor }}">{{ instructor }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="va-field va-field--search">
+    <label for="va-filter-search" class="va-sr-only">Search classes</label>
+    <div class="va-search">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="va-filter-search" placeholder="Search classes...">
+    </div>
+  </div>
+
+  <div class="va-view-toggle" role="tablist" aria-label="Schedule view">
+    <button type="button" class="va-view-btn is-active" data-view="week" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Week View
+    </button>
+    <button type="button" class="va-view-btn" data-view="list" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      List View
+    </button>
+  </div>
+</section>
+
+{# ============ BOOKING RULES (collapsible) ============ #}
+<details class="va-rules">
+  <summary>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    Booking rules
+    <span class="va-rules__chev" aria-hidden="true">&#9662;</span>
+  </summary>
+  <div class="va-rules__body">
+    <p>Bookings open by instructors only. You can book a class only after it's been released on the schedule.</p>
+    <p>Free cancellation up to 4 hours before class. Cancel later than that &rarr; it will be marked as attended / used (no refund / no credit).</p>
+    <p>Pole sharing: Poles are shared during class.</p>
+  </div>
+</details>
+
+{# ============ BODY: grid (week view) + right rail ============ #}
+<section class="va-schedule-body" id="va-schedule-body">
+
+  {# === MAIN: WEEK GRID === #}
+  <div class="va-schedule-main">
+
+    {# WEEK GRID #}
+    <div class="va-week-grid-wrap" data-view-content="week">
+      <table class="va-week-grid">
+        <thead>
+          <tr>
+            <th class="va-week-grid__time-cell">Time</th>
+            {% for day in week_days %}
+              <th class="va-week-grid__day-cell">
+                <div class="va-day-label">{{ day['weekday_label']|upper }}</div>
+                <div class="va-day-date">{{ day['date_label'] }}</div>
+              </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for time_slot in time_slots %}
+            <tr>
+              <th scope="row" class="va-week-grid__time-cell">{{ time_slot }}</th>
+              {% for day in week_days %}
+                <td class="va-week-grid__cell">
+                  {% for class_item in day['classes'] %}
+                    {% if class_item['time_label'] == time_slot %}
+                      <button type="button"
+                        class="va-class-chip va-class-chip--{{ 'pole' if 'pole' in class_item['class_type']|lower else 'open' }}"
+                        data-class='{{ class_item|tojson|forceescape }}'
+                        data-class-type="{{ class_item['class_type'] }}"
+                        data-instructor="{{ class_item['instructor'] }}"
+                        data-search="{{ class_item['title']|lower }} {{ class_item['instructor']|lower }} {{ class_item['class_type']|lower }}">
+                        <span class="va-class-chip__title">{{ class_item['title'] }}</span>
+                        <span class="va-class-chip__meta">{{ class_item['instructor'] }}</span>
+                        <span class="va-class-chip__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots</span>
+                      </button>
+                    {% endif %}
+                  {% endfor %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {# LEGEND #}
+      <div class="va-legend">
+        <span class="va-legend__item"><span class="va-legend__dot va-legend__dot--pole"></span> Pole tricks &amp; Flows</span>
+        <span class="va-legend__item"><span class="va-legend__dot va-legend__dot--open"></span> Open training</span>
+      </div>
+    </div>
+
+    {# LIST VIEW #}
+    <div class="va-list-view" data-view-content="list" hidden>
+      {% for day in week_days %}
+        <article class="va-list-day">
+          <header class="va-list-day__header">
+            <div class="va-day-label">{{ day['weekday_label']|upper }}</div>
+            <div class="va-day-date">{{ day['date_label'] }}</div>
+          </header>
+          {% for class_item in day['classes'] %}
+            <button type="button"
+              class="va-list-row va-list-row--{{ 'pole' if 'pole' in class_item['class_type']|lower else 'open' }}"
+              data-class='{{ class_item|tojson|forceescape }}'
+              data-class-type="{{ class_item['class_type'] }}"
+              data-instructor="{{ class_item['instructor'] }}"
+              data-search="{{ class_item['title']|lower }} {{ class_item['instructor']|lower }} {{ class_item['class_type']|lower }}">
+              <span class="va-list-row__time">{{ class_item['time_label'] }}</span>
+              <span class="va-list-row__body">
+                <span class="va-list-row__title">{{ class_item['title'] }}</span>
+                <span class="va-list-row__meta">{{ class_item['instructor'] }} &middot; {{ class_item['class_type'] }} &middot; {{ class_item['class_level']|capitalize }}</span>
+              </span>
+              <span class="va-list-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots</span>
+            </button>
+          {% else %}
+            <p class="va-list-day__empty">No classes.</p>
+          {% endfor %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# === RIGHT RAIL === #}
+  <aside class="va-schedule-rail">
+    {# TODAY'S CLASSES #}
+    <section class="va-info-card">
+      <span class="va-info-card__icon va-info-card__icon--olive" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      <div class="va-info-card__body">
+        <div class="va-info-card__header-row">
+          <h3 class="va-info-card__title">Today's Classes</h3>
+        </div>
+        {% if today_label %}
+          <p class="va-rail-day">{{ today_label }}</p>
+        {% endif %}
+        {% if today_classes %}
+          <ul class="va-rail-list">
+            {% for class_item in today_classes %}
+              <li>
+                <button type="button"
+                  class="va-rail-row"
+                  data-class='{{ class_item|tojson|forceescape }}'>
+                  <span class="va-rail-row__time">{{ class_item['time_label'] }}</span>
+                  <span class="va-rail-row__body">
+                    <span class="va-rail-row__title">{{ class_item['title'] }}</span>
+                    <span class="va-rail-row__meta">{{ class_item['instructor'] }}</span>
+                  </span>
+                  <span class="va-rail-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots left</span>
+                  <span class="va-rail-row__cta">Book now</span>
+                </button>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="va-info-card__empty">No classes today.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {# UPCOMING SESSIONS #}
+    <section class="va-info-card">
+      <span class="va-info-card__icon va-info-card__icon--plum" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="19 12 12 19 5 12"/></svg>
+      </span>
+      <div class="va-info-card__body">
+        <div class="va-info-card__header-row">
+          <h3 class="va-info-card__title">Upcoming Sessions</h3>
+        </div>
+        {% if upcoming_classes %}
+          <ul class="va-rail-list">
+            {% for class_item in upcoming_classes %}
+              <li>
+                <button type="button"
+                  class="va-upcoming-row"
+                  data-class='{{ class_item|tojson|forceescape }}'>
+                  <span class="va-upcoming-row__date va-upcoming-row__date--{{ 'olive' if loop.index is odd else 'plum' }}">
+                    <span class="va-upcoming-row__weekday">{{ class_item['_short_weekday']|upper }}</span>
+                    <span class="va-upcoming-row__day">{{ class_item['_short_date']|upper }}</span>
+                  </span>
+                  <span class="va-upcoming-row__body">
+                    <span class="va-upcoming-row__title">{{ class_item['title'] }}</span>
+                    <span class="va-upcoming-row__meta">{{ class_item['instructor'] }} &middot; {{ class_item['duration_label'] or '' }}</span>
+                  </span>
+                  <span class="va-upcoming-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-upcoming-row__chev"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="va-info-card__empty">No upcoming sessions.</p>
+        {% endif %}
+      </div>
+    </section>
+  </aside>
+</section>
+
+{# ============ DRAWER (booking + actions) ============ #}
+<aside class="va-drawer" id="va-drawer" hidden aria-hidden="true" aria-label="Class details">
+  <div class="va-drawer__backdrop" data-drawer-close></div>
+  <div class="va-drawer__panel" role="dialog" aria-modal="true">
+    <header class="va-drawer__header">
+      <h3 id="va-drawer-title" class="va-drawer__title">Class details</h3>
+      <button type="button" class="va-drawer__close" data-drawer-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="va-drawer__body" id="va-drawer-body">
+      {# Filled by JS #}
+    </div>
+  </div>
+</aside>
+
+{# === MODALS (preserved from legacy) === #}
+<div id="attendance-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card">
+    <div class="va-modal-card__header">
+      <h3>Attendance</h3>
+      <button type="button" class="va-modal-close" id="attendance-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <table class="va-attendance-table">
       <thead>
-        <tr>
-          <th>Name</th>
-          <th>Status</th>
-        </tr>
+        <tr><th>Name</th><th>Status</th></tr>
       </thead>
       <tbody id="attendance-modal-body"></tbody>
     </table>
   </div>
 </div>
 
-<div id="enrollment-notes-modal" class="modal-backdrop" hidden>
-  <div class="modal-card modal-card--notes">
-    <div class="row-between">
+<div id="enrollment-notes-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card">
+    <div class="va-modal-card__header">
       <h3>Notes for instructors</h3>
-      <button type="button" class="link-like" id="enrollment-notes-close">Close</button>
+      <button type="button" class="va-modal-close" id="enrollment-notes-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <div class="stack" style="margin-top: 10px;">
-      <label>
-        What would you like to work on in class?
-        <textarea id="enrollment-notes-textarea" rows="4" maxlength="1200" placeholder="Add anything you want your instructors to know for this class."></textarea>
-      </label>
-      <div class="row-between">
-        <small class="muted">Saved for this class only.</small>
-        <button type="button" id="enrollment-notes-save">Save</button>
-      </div>
+    <label class="va-modal-label">
+      What would you like to work on in class?
+      <textarea id="enrollment-notes-textarea" rows="5" maxlength="1200" placeholder="Add anything you want your instructors to know for this class."></textarea>
+    </label>
+    <div class="va-modal-card__footer">
+      <small class="va-muted">Saved for this class only.</small>
+      <button type="button" class="va-btn va-btn--primary" id="enrollment-notes-save">Save</button>
     </div>
   </div>
 </div>
 
+{# Membership counter (small floating chip if user has membership) #}
+{% if schedule_membership_classes_left %}
+  <div class="va-membership-chip">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    Classes left: <strong>{{ schedule_membership_classes_left }}</strong>
+  </div>
+{% endif %}
+
 <script>
-  (function () {
-    var joinForms = document.querySelectorAll('.join-form');
-    if (!joinForms.length) {
-      return;
+(function () {
+  // ========== CONFIG injected from server ==========
+  var IS_USER  = {{ 'true' if (session.get('user_id') and session.get('role') == 'user') else 'false' }};
+  var IS_ADMIN = {{ 'true' if (session.get('role') == 'admin') else 'false' }};
+  var LOGIN_URL = "{{ url_for('login', next=url_for('schedule', week_start=week_start.isoformat())) }}";
+  var WEEK_START = "{{ week_start.isoformat() }}";
+
+  // ========== FILTERS ==========
+  var typeFilter = document.getElementById('va-filter-type');
+  var instFilter = document.getElementById('va-filter-instructor');
+  var searchFilter = document.getElementById('va-filter-search');
+
+  function applyFilters() {
+    var typeVal = (typeFilter && typeFilter.value || '').toLowerCase();
+    var instVal = (instFilter && instFilter.value || '').toLowerCase();
+    var qVal = (searchFilter && searchFilter.value || '').toLowerCase().trim();
+
+    var matchers = document.querySelectorAll('[data-class-type]');
+    matchers.forEach(function (el) {
+      var t = (el.getAttribute('data-class-type') || '').toLowerCase();
+      var i = (el.getAttribute('data-instructor') || '').toLowerCase();
+      var s = (el.getAttribute('data-search') || '');
+      var ok = true;
+      if (typeVal && t !== typeVal) ok = false;
+      if (ok && instVal && i !== instVal) ok = false;
+      if (ok && qVal && s.indexOf(qVal) === -1) ok = false;
+      el.style.visibility = ok ? '' : 'hidden';
+      el.style.opacity = ok ? '' : '0';
+      el.style.pointerEvents = ok ? '' : 'none';
+    });
+  }
+  [typeFilter, instFilter].forEach(function (el) { if (el) el.addEventListener('change', applyFilters); });
+  if (searchFilter) searchFilter.addEventListener('input', applyFilters);
+
+  // ========== VIEW TOGGLE ==========
+  var viewBtns = document.querySelectorAll('.va-view-btn');
+  viewBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var v = btn.getAttribute('data-view');
+      viewBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-view-content]').forEach(function (sec) {
+        sec.hidden = sec.getAttribute('data-view-content') !== v;
+      });
+    });
+  });
+
+  // ========== DRAWER ==========
+  var drawer = document.getElementById('va-drawer');
+  var drawerTitle = document.getElementById('va-drawer-title');
+  var drawerBody = document.getElementById('va-drawer-body');
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function openDrawer(cls) {
+    drawerTitle.textContent = cls.title || 'Class details';
+    drawerBody.innerHTML = renderDrawer(cls);
+    drawer.hidden = false;
+    drawer.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(function () { drawer.classList.add('is-open'); });
+    document.body.style.overflow = 'hidden';
+    wireDrawerActions(cls);
+  }
+  function closeDrawer() {
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    setTimeout(function () { drawer.hidden = true; drawerBody.innerHTML = ''; }, 200);
+  }
+  drawer.querySelectorAll('[data-drawer-close]').forEach(function (el) {
+    el.addEventListener('click', closeDrawer);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
+  });
+
+  function renderDrawer(c) {
+    var spotsLeft = (c.capacity || 0) - (c.enrolled_count || 0);
+    var status = (c.user_participation_status || '').toLowerCase();
+    var isFull = c.is_full;
+    var isOpen = c.is_open;
+    var canDrop = c.can_drop;
+
+    var actions = '';
+    if (IS_ADMIN) {
+      actions = '<p class="va-muted">Admins cannot join classes.</p>';
+    } else if (status === 'enrolled' || status === 'waiting') {
+      actions += '<div class="va-drawer__status va-drawer__status--' + status + '">You are <strong>' + status + '</strong> for this class.</div>';
+      if (c.user_enrollment_id) {
+        actions += '<form method="post" action="/user/enrollments/' + c.user_enrollment_id + '/drop" class="va-drawer__form" onsubmit="return confirm(\'Drop this class?\');">'
+                + '<input type="hidden" name="source" value="schedule">'
+                + '<input type="hidden" name="week_start" value="' + WEEK_START + '">'
+                + '<button type="submit" class="va-btn va-btn--ghost va-btn--ghost-olive">Drop class</button>'
+                + '</form>';
+        if (!canDrop) {
+          actions += '<p class="va-muted va-small">If you drop now (less than 4 hours before start), 1 class will still be consumed from your membership.</p>';
+        }
+      }
+      if (c.attendance_list && c.attendance_list.length) {
+        actions += '<button type="button" class="va-btn va-btn--ghost va-btn--ghost-olive" data-drawer-action="attendance">View attendance</button>';
+      }
+      if (c.user_enrollment_id) {
+        actions += '<button type="button" class="va-btn va-btn--ghost va-btn--ghost-olive" data-drawer-action="notes">Leave notes for instructors</button>';
+      }
+    } else if (isOpen) {
+      var label = isFull ? 'Join waiting list' : 'Book now';
+      if (IS_USER) {
+        actions += '<form method="post" action="/classes/' + c.id + '/join" class="va-drawer__form join-form">'
+                + '<input type="hidden" name="week_start" value="' + WEEK_START + '">'
+                + '<button type="submit" class="va-btn va-btn--primary">' + label + '</button>'
+                + '</form>';
+      } else {
+        actions += '<button type="button" class="va-btn va-btn--primary" data-drawer-action="login">' + label + '</button>';
+      }
+    } else {
+      actions += '<p class="va-muted">This class is currently closed by admin.</p>';
+      if (IS_USER) {
+        actions += '<form method="post" action="/classes/' + c.id + '/notify" class="va-drawer__form">'
+                + '<input type="hidden" name="week_start" value="' + WEEK_START + '">'
+                + '<button type="submit" class="va-btn va-btn--ghost va-btn--ghost-olive">Notify me when open</button>'
+                + '</form>';
+      } else {
+        actions += '<button type="button" class="va-btn va-btn--ghost va-btn--ghost-olive" data-drawer-action="login">Notify me when open</button>';
+      }
     }
 
-    joinForms.forEach(function (form) {
+    var membership = '';
+    if (IS_USER && {{ 'true' if schedule_membership_classes_left else 'false' }}) {
+      membership = '<p class="va-drawer__row"><span>Classes left</span><strong>{{ schedule_membership_classes_left or "" }}</strong></p>';
+    }
+
+    return ''
+      + '<p class="va-drawer__row"><span>Date &amp; time</span><strong>' + escapeHtml(c.date_time_label) + '</strong></p>'
+      + '<p class="va-drawer__row"><span>Instructor</span><strong>' + escapeHtml(c.instructor) + '</strong></p>'
+      + '<p class="va-drawer__row"><span>Type</span><strong>' + escapeHtml(c.class_type) + '</strong></p>'
+      + '<p class="va-drawer__row"><span>Level</span><strong>' + escapeHtml((c.class_level || '').replace(/^\w/, function(m){return m.toUpperCase();})) + '</strong></p>'
+      + '<p class="va-drawer__row"><span>Capacity</span><strong>' + (c.enrolled_count || 0) + ' / ' + (c.capacity || 0) + (c.waiting_count ? ' (' + c.waiting_count + ' waiting)' : '') + '</strong></p>'
+      + '<p class="va-drawer__row"><span>Spots left</span><strong>' + Math.max(0, spotsLeft) + '</strong></p>'
+      + (c.description ? '<p class="va-drawer__desc">' + escapeHtml(c.description) + '</p>' : '')
+      + membership
+      + '<div class="va-drawer__actions">' + actions + '</div>';
+  }
+
+  function wireDrawerActions(cls) {
+    var attBtn = drawerBody.querySelector('[data-drawer-action="attendance"]');
+    if (attBtn) {
+      attBtn.addEventListener('click', function () { showAttendance(cls.attendance_list || []); });
+    }
+    var notesBtn = drawerBody.querySelector('[data-drawer-action="notes"]');
+    if (notesBtn) {
+      notesBtn.addEventListener('click', function () { openNotes(cls.user_enrollment_id, cls.user_note || ''); });
+    }
+    var loginBtns = drawerBody.querySelectorAll('[data-drawer-action="login"]');
+    loginBtns.forEach(function (b) { b.addEventListener('click', function () { window.location.href = LOGIN_URL; }); });
+
+    // Disable submit + show spinner
+    drawerBody.querySelectorAll('.join-form, .va-drawer__form').forEach(function (form) {
       form.addEventListener('submit', function () {
-        var submitButton = form.querySelector('button[type="submit"]');
-        if (!submitButton || submitButton.disabled) {
-          return;
+        var btn = form.querySelector('button[type="submit"]');
+        if (btn && !btn.disabled) {
+          btn.disabled = true;
+          var orig = btn.textContent;
+          btn.dataset.origLabel = orig;
+          btn.textContent = 'Submitting...';
         }
-
-        submitButton.disabled = true;
-        submitButton.setAttribute('data-original-label', submitButton.textContent || 'Submit');
-        submitButton.textContent = 'Submitting...';
       });
     });
-  })();
+  }
 
-  (function () {
-    var loginButtons = document.querySelectorAll('.open-login-required');
-    if (!loginButtons.length) {
-      return;
+  // ========== ATTENDANCE MODAL ==========
+  var attModal = document.getElementById('attendance-modal');
+  var attBody = document.getElementById('attendance-modal-body');
+  function showAttendance(list) {
+    if (!list.length) {
+      attBody.innerHTML = '<tr><td colspan="2">No attendees yet.</td></tr>';
+    } else {
+      attBody.innerHTML = list.map(function (p) {
+        return '<tr><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.status) + '</td></tr>';
+      }).join('');
     }
+    attModal.hidden = false;
+  }
+  document.getElementById('attendance-close').addEventListener('click', function () {
+    attModal.hidden = true; attBody.innerHTML = '';
+  });
+  attModal.addEventListener('click', function (e) { if (e.target === attModal) { attModal.hidden = true; attBody.innerHTML = ''; } });
 
-    var loginUrl = "{{ url_for('login', next=url_for('schedule', week_start=week_start.isoformat())) }}";
-    loginButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        window.location.href = loginUrl;
-      });
+  // ========== NOTES MODAL ==========
+  var notesModal = document.getElementById('enrollment-notes-modal');
+  var notesTA = document.getElementById('enrollment-notes-textarea');
+  var notesSave = document.getElementById('enrollment-notes-save');
+  var notesClose = document.getElementById('enrollment-notes-close');
+  var activeEnrollmentId = null;
+  function openNotes(enrollmentId, text) {
+    activeEnrollmentId = enrollmentId;
+    notesTA.value = text || '';
+    notesModal.hidden = false;
+    notesTA.focus();
+  }
+  function closeNotes() { notesModal.hidden = true; activeEnrollmentId = null; notesTA.value = ''; }
+  notesClose.addEventListener('click', closeNotes);
+  notesModal.addEventListener('click', function (e) { if (e.target === notesModal) closeNotes(); });
+  notesSave.addEventListener('click', function () {
+    if (!activeEnrollmentId) return;
+    var fd = new FormData();
+    fd.set('user_notes', notesTA.value);
+    fd.set('source', 'schedule');
+    fd.set('week_start', WEEK_START);
+    notesSave.disabled = true;
+    fetch('/user/enrollments/' + activeEnrollmentId + '/notes', { method: 'POST', body: fd, credentials: 'same-origin' })
+      .then(function () { closeNotes(); notesSave.disabled = false; })
+      .catch(function () { notesSave.disabled = false; });
+  });
+
+  // ========== OPEN DRAWER ON CHIP/ROW CLICK ==========
+  document.querySelectorAll('[data-class]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      try {
+        var c = JSON.parse(el.getAttribute('data-class'));
+        openDrawer(c);
+      } catch (_e) {}
     });
-  })();
-
-  (function () {
-    var modal = document.getElementById('attendance-modal');
-    var closeButton = document.getElementById('attendance-close');
-    var modalBody = document.getElementById('attendance-modal-body');
-    var openButtons = document.querySelectorAll('.attendance-open-button');
-
-    if (!modal || !closeButton || !modalBody || !openButtons.length) {
-      return;
-    }
-
-    var closeModal = function () {
-      modal.hidden = true;
-      modalBody.innerHTML = '';
-    };
-
-    openButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        var attendanceRaw = button.getAttribute('data-attendance') || '[]';
-        var attendance = [];
-        try {
-          attendance = JSON.parse(attendanceRaw);
-        } catch (_error) {
-          attendance = [];
-        }
-
-        if (!attendance.length) {
-          modalBody.innerHTML = '<tr><td colspan="2">No attendees yet.</td></tr>';
-        } else {
-          modalBody.innerHTML = attendance
-            .map(function (person) {
-              return '<tr><td>' + person.name + '</td><td>' + person.status + '</td></tr>';
-            })
-            .join('');
-        }
-
-        modal.hidden = false;
-      });
-    });
-
-    closeButton.addEventListener('click', closeModal);
-
-    modal.addEventListener('click', function (event) {
-      if (event.target === modal) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        closeModal();
-      }
-    });
-  })();
-
-  (function () {
-    var modal = document.getElementById('enrollment-notes-modal');
-    var closeButton = document.getElementById('enrollment-notes-close');
-    var saveButton = document.getElementById('enrollment-notes-save');
-    var textarea = document.getElementById('enrollment-notes-textarea');
-    var openButtons = document.querySelectorAll('.notes-open-button');
-
-    if (!modal || !closeButton || !saveButton || !textarea || !openButtons.length) {
-      return;
-    }
-
-    var activeEnrollmentId = null;
-    var activeSource = 'schedule';
-    var activeWeekStart = '';
-
-    var closeModal = function () {
-      modal.hidden = true;
-      activeEnrollmentId = null;
-      textarea.value = '';
-    };
-
-    openButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        activeEnrollmentId = button.getAttribute('data-enrollment-id');
-        activeSource = button.getAttribute('data-source') || 'schedule';
-        activeWeekStart = button.getAttribute('data-week-start') || '';
-        textarea.value = button.getAttribute('data-user-note') || '';
-        modal.hidden = false;
-        textarea.focus();
-      });
-    });
-
-    closeButton.addEventListener('click', closeModal);
-
-    modal.addEventListener('click', function (event) {
-      if (event.target === modal) {
-        closeModal();
-      }
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && !modal.hidden) {
-        closeModal();
-      }
-    });
-
-    saveButton.addEventListener('click', function () {
-      if (!activeEnrollmentId) {
-        return;
-      }
-
-      var formData = new FormData();
-      formData.set('user_notes', textarea.value);
-      formData.set('source', activeSource);
-      if (activeWeekStart) {
-        formData.set('week_start', activeWeekStart);
-      }
-
-      saveButton.disabled = true;
-      fetch('/user/enrollments/' + activeEnrollmentId + '/notes', {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          'Accept': 'application/json'
-        }
-      })
-        .then(function (response) {
-          return response.json().then(function (data) {
-            return { ok: response.ok, data: data };
-          });
-        })
-        .then(function (result) {
-          if (!result.ok || !result.data || !result.data.ok) {
-            throw new Error((result.data && result.data.message) || 'Could not save notes.');
-          }
-
-          document.querySelectorAll('.notes-open-button[data-enrollment-id="' + activeEnrollmentId + '"]').forEach(function (button) {
-            button.setAttribute('data-user-note', result.data.user_notes || '');
-          });
-
-          closeModal();
-        })
-        .catch(function (error) {
-          alert(error.message || 'Could not save notes.');
-        })
-        .finally(function () {
-          saveButton.disabled = false;
-        });
-    });
-  })();
-
+  });
+})();
 </script>
 {% endblock %}
