@@ -7,76 +7,118 @@
     Classes
     <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
   </h1>
-  <p class="va-admin-header__subtitle">Manage upcoming and past classes, attendance and bookings.</p>
+  <p class="va-admin-header__subtitle">Manage schedule, attendance and bookings.</p>
 </header>
 
 {# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
-{# === UPCOMING CLASSES === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Upcoming Classes</h2>
-    <a class="va-btn va-btn--olive va-admin-card__action" href="{{ url_for('admin_new_class') }}">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      Add class
-    </a>
-  </header>
+{# === ADD CLASS bar === #}
+<a class="va-add-class-bar" href="{{ url_for('admin_new_class') }}">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add class
+</a>
 
-  {% if upcoming_classes %}
-    <div class="va-admin-table-wrap">
-      <table class="va-admin-table">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>When</th>
-            <th>Capacity</th>
-            <th>Enrolled</th>
-            <th>Waiting</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for class_item in upcoming_classes %}
-            <tr>
-              <td>
-                <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
-                {{ class_item['title'] }}
-              </td>
-              <td>{{ class_item['formatted_time'] }}</td>
-              <td>{{ class_item['capacity'] }}</td>
-              <td>{{ class_item['enrolled_count'] }}</td>
-              <td>{{ class_item['waiting_count'] }}</td>
-              <td>
-                {% if class_item['enrollment_status'] == 'open' %}
-                  <span class="va-admin-pill va-admin-pill--ok">Open</span>
-                {% else %}
-                  <span class="va-admin-pill va-admin-pill--muted">{{ class_item['enrollment_status']|capitalize }}</span>
-                {% endif %}
-              </td>
-              <td class="va-admin-row-actions">
-                <a class="va-admin-action" href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">Edit</a>
-                <a class="va-admin-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
-                <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');" class="va-admin-action-form">
-                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
-                </form>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+{# === FILTER ROW (client-side only) === #}
+<div class="va-class-filters" id="va-class-filters">
+  <div class="va-class-filter va-class-filter--search">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="search" id="va-class-search" placeholder="Search">
+  </div>
+
+  <div class="va-class-filter va-class-filter--select">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <select id="va-class-week">
+      <option value="all">All upcoming</option>
+      <option value="this-week" selected>This week</option>
+      <option value="next-week">Next week</option>
+      <option value="past">Past classes</option>
+    </select>
+  </div>
+
+  <div class="va-class-filter va-class-filter--select">
+    <span class="va-class-filter__dot" aria-hidden="true"></span>
+    <select id="va-class-status">
+      <option value="all">All status</option>
+      <option value="open">Open</option>
+      <option value="closed">Closed</option>
+    </select>
+  </div>
+</div>
+
+{# === UPCOMING CLASSES (cards) === #}
+<section class="va-class-cards" id="va-upcoming-cards">
+  {% for class_item in upcoming_classes %}
+    {% set is_open = class_item['enrollment_status'] == 'open' %}
+    {% set start_str = class_item['start_time'] %}
+    <article class="va-class-card"
+      data-class-status="{{ class_item['enrollment_status'] }}"
+      data-class-date="{{ start_str[:10] }}"
+      data-class-search="{{ (class_item['title'] ~ ' ' ~ (class_item['instructor'] or ''))|lower }}"
+      data-bucket="upcoming">
+      <header class="va-class-card__head">
+        <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
+        <div class="va-class-card__title-block">
+          <h3 class="va-class-card__title">{{ class_item['title'] }}</h3>
+          <p class="va-class-card__meta">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            {{ class_item['formatted_time'] }}
+          </p>
+        </div>
+        {% if is_open %}
+          <span class="va-admin-pill va-admin-pill--ok">Open</span>
+        {% else %}
+          <span class="va-admin-pill va-admin-pill--muted">{{ class_item['enrollment_status']|capitalize }}</span>
+        {% endif %}
+        <button type="button" class="va-class-card__toggle" aria-label="Toggle details" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </header>
+
+      <div class="va-class-card__stats">
+        <div><span class="va-class-card__stat-label">Capacity</span><span class="va-class-card__stat-value">{{ class_item['capacity'] }}</span></div>
+        <div><span class="va-class-card__stat-label">Enrolled</span><span class="va-class-card__stat-value">{{ class_item['enrolled_count'] }}</span></div>
+        <div><span class="va-class-card__stat-label">Waiting</span><span class="va-class-card__stat-value">{{ class_item['waiting_count'] }}</span></div>
+      </div>
+
+      <div class="va-class-card__details" hidden>
+        {% if class_item['waiting_count'] == 0 %}
+          <p class="va-class-card__note">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            No waiting list
+          </p>
+        {% else %}
+          <p class="va-class-card__note">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            {{ class_item['waiting_count'] }} on waiting list
+          </p>
+        {% endif %}
+      </div>
+
+      <div class="va-class-card__actions">
+        <a class="va-class-action" href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </a>
+        <a class="va-class-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
+          Attendance
+        </a>
+        <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');" class="va-class-action-form">
+          <button type="submit" class="va-class-action va-class-action--danger">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+            Delete
+          </button>
+        </form>
+      </div>
+    </article>
   {% else %}
-    <p class="va-admin-card__empty">No upcoming classes. <a href="{{ url_for('admin_new_class') }}">Add the first one →</a></p>
-  {% endif %}
+    <p class="va-admin-card__empty va-class-empty">No upcoming classes. <a href="{{ url_for('admin_new_class') }}">Add the first one →</a></p>
+  {% endfor %}
 </section>
 
 {# === PAST CLASSES === #}
-<section class="va-admin-card">
+<section class="va-admin-card" id="va-past-section">
   <header class="va-admin-card__header">
     <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -93,51 +135,112 @@
     </div>
   {% endif %}
 
-  {% if past_classes %}
-    <div class="va-admin-table-wrap">
-      <table class="va-admin-table">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>When</th>
-            <th>Capacity</th>
-            <th>Enrolled</th>
-            <th>Waiting</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for class_item in past_classes %}
-            <tr>
-              <td>
-                <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
-                {{ class_item['title'] }}
-              </td>
-              <td>{{ class_item['formatted_time'] }}</td>
-              <td>{{ class_item['capacity'] }}</td>
-              <td>{{ class_item['enrolled_count'] }}</td>
-              <td>{{ class_item['waiting_count'] }}</td>
-              <td>
-                <span class="va-admin-pill va-admin-pill--muted">{{ class_item['enrollment_status']|capitalize }}</span>
-              </td>
-              <td class="va-admin-row-actions">
-                <a class="va-admin-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="va-admin-card__empty">
-      {% if selected_past_month == 'all' %}
-        No past classes found.
-      {% else %}
-        No past classes found for {{ selected_past_month_label }}.
-      {% endif %}
-    </p>
-  {% endif %}
+  <div class="va-class-cards va-class-cards--past">
+    {% for class_item in past_classes %}
+      <article class="va-class-card va-class-card--past" data-bucket="past">
+        <header class="va-class-card__head">
+          <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
+          <div class="va-class-card__title-block">
+            <h3 class="va-class-card__title">{{ class_item['title'] }}</h3>
+            <p class="va-class-card__meta">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              {{ class_item['formatted_time'] }}
+            </p>
+          </div>
+          <span class="va-admin-pill va-admin-pill--muted">Past</span>
+        </header>
+        <div class="va-class-card__stats">
+          <div><span class="va-class-card__stat-label">Capacity</span><span class="va-class-card__stat-value">{{ class_item['capacity'] }}</span></div>
+          <div><span class="va-class-card__stat-label">Enrolled</span><span class="va-class-card__stat-value">{{ class_item['enrolled_count'] }}</span></div>
+          <div><span class="va-class-card__stat-label">Waiting</span><span class="va-class-card__stat-value">{{ class_item['waiting_count'] }}</span></div>
+        </div>
+        <div class="va-class-card__actions">
+          <a class="va-class-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+            Attendance
+          </a>
+        </div>
+      </article>
+    {% else %}
+      <p class="va-admin-card__empty">
+        {% if selected_past_month == 'all' %}
+          No past classes found.
+        {% else %}
+          No past classes found for {{ selected_past_month_label }}.
+        {% endif %}
+      </p>
+    {% endfor %}
+  </div>
 </section>
+
+<script>
+(function () {
+  // Toggle expand/collapse for each class card
+  document.querySelectorAll('.va-class-card').forEach(function (card) {
+    var toggle = card.querySelector('.va-class-card__toggle');
+    var details = card.querySelector('.va-class-card__details');
+    if (!toggle || !details) return;
+    toggle.addEventListener('click', function () {
+      var open = card.classList.toggle('is-open');
+      details.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var svg = toggle.querySelector('svg');
+      if (svg) svg.style.transform = open ? 'rotate(180deg)' : '';
+    });
+  });
+
+  // ===== Client-side filters =====
+  var search = document.getElementById('va-class-search');
+  var weekSel = document.getElementById('va-class-week');
+  var statusSel = document.getElementById('va-class-status');
+
+  function startOfWeek(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var dow = (x.getDay() + 6) % 7; // Mon=0
+    x.setDate(x.getDate() - dow);
+    return x;
+  }
+  function fmtISO(d) { return d.toISOString().slice(0, 10); }
+  function dateInRange(iso, from, to) {
+    return iso >= from && iso < to;
+  }
+
+  function apply() {
+    var q = (search && search.value || '').toLowerCase().trim();
+    var wk = (weekSel && weekSel.value) || 'this-week';
+    var st = (statusSel && statusSel.value) || 'all';
+    var now = new Date();
+    var monThis = startOfWeek(now);
+    var monNext = new Date(monThis); monNext.setDate(monThis.getDate() + 7);
+    var monAfter = new Date(monNext); monAfter.setDate(monNext.getDate() + 7);
+    var thisFrom = fmtISO(monThis), thisTo = fmtISO(monNext);
+    var nextFrom = fmtISO(monNext), nextTo = fmtISO(monAfter);
+
+    var pastSection = document.getElementById('va-past-section');
+    if (pastSection) pastSection.style.display = (wk === 'past') ? '' : 'none';
+
+    document.querySelectorAll('#va-upcoming-cards .va-class-card').forEach(function (card) {
+      var s = card.getAttribute('data-class-search') || '';
+      var d = card.getAttribute('data-class-date') || '';
+      var status = card.getAttribute('data-class-status') || '';
+      var show = true;
+      if (q && s.indexOf(q) === -1) show = false;
+      if (show && st !== 'all' && status !== st) show = false;
+      if (show) {
+        if (wk === 'this-week') show = dateInRange(d, thisFrom, thisTo);
+        else if (wk === 'next-week') show = dateInRange(d, nextFrom, nextTo);
+        else if (wk === 'past') show = false;
+        // 'all' = leave as upcoming
+      }
+      card.style.display = show ? '' : 'none';
+    });
+  }
+  [search, weekSel, statusSel].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', apply);
+  });
+  apply();
+})();
+</script>
 
 {% endblock %}

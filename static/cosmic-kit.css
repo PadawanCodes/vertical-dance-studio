@@ -2708,3 +2708,227 @@ body.va-public main.container {
 @media (max-width: 720px) {
   .va-attendance-notes { max-width: 140px; }
 }
+
+/* =============================================================================
+   Vertical Arts — Admin Classes (card-per-class layout)
+   ========================================================================== */
+
+.va-add-class-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 22px;
+  margin: 4px 0 14px;
+  background: var(--olive-900);
+  color: var(--cream-50);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.02rem;
+  transition: transform .12s ease, background .15s ease;
+}
+.va-add-class-bar:hover { background: var(--olive-700); transform: translateY(-1px); }
+
+.va-class-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.va-class-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--cream-50);
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 999px;
+  position: relative;
+  color: var(--olive-900);
+}
+.va-class-filter svg { color: var(--olive-700); flex: 0 0 auto; }
+.va-class-filter input,
+.va-class-filter select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.va-class-filter input { cursor: text; }
+.va-class-filter--select::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  width: 7px; height: 7px;
+  border-right: 2px solid var(--olive-700);
+  border-bottom: 2px solid var(--olive-700);
+  transform: rotate(45deg);
+  pointer-events: none;
+  margin-top: -3px;
+}
+.va-class-filter__dot {
+  width: 8px; height: 8px;
+  border-radius: 999px;
+  background: var(--olive-700);
+  flex: 0 0 auto;
+}
+
+/* Class cards list */
+.va-class-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.va-class-cards--past { gap: 8px; }
+.va-class-empty { margin: 0; }
+
+.va-class-card {
+  background: var(--cream-50);
+  border: 1px solid rgba(78, 93, 48, 0.18);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: background .15s ease;
+}
+.va-class-card.is-open { background: #e1e7d0; }
+.va-class-card--past { background: var(--cream-100); }
+
+.va-class-card__head {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+}
+.va-class-card__title-block { min-width: 0; }
+.va-class-card__title {
+  margin: 0;
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: var(--olive-900);
+  text-transform: none;
+}
+.va-class-card__meta {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: rgba(46, 58, 28, 0.7);
+}
+.va-class-card__toggle {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--olive-700);
+  padding: 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.va-class-card__toggle:hover { background: rgba(78, 93, 48, 0.1); }
+.va-class-card__toggle svg { transition: transform .15s ease; }
+
+.va-class-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(78, 93, 48, 0.16);
+}
+.va-class-card__stat-label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(46, 58, 28, 0.6);
+  margin-top: 6px;
+}
+.va-class-card__stat-value {
+  display: block;
+  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 400;
+  font-size: 1.35rem;
+  color: var(--olive-900);
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.va-class-card__details {
+  border-top: 1px dashed rgba(78, 93, 48, 0.16);
+  padding-top: 8px;
+}
+.va-class-card__note {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--plum-700);
+  font-size: 0.85rem;
+}
+
+.va-class-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(78, 93, 48, 0.16);
+}
+.va-class-action,
+.va-class-action-form {
+  display: block;
+  margin: 0;
+}
+.va-class-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--cream-50);
+  color: var(--olive-900);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid rgba(78, 93, 48, 0.2);
+  cursor: pointer;
+  font-family: inherit;
+  width: 100%;
+}
+.va-class-card.is-open .va-class-action { background: var(--cream-50); }
+.va-class-action:hover { background: var(--mustard-500); }
+.va-class-action--danger {
+  color: var(--plum-700);
+  border-color: rgba(156, 40, 88, 0.3);
+  background: var(--cream-50);
+}
+.va-class-action--danger:hover { background: var(--plum-700); color: #fff; border-color: var(--plum-700); }
+
+/* Past classes are simpler */
+.va-class-card--past .va-class-card__actions { grid-template-columns: 1fr; }
+
+@media (max-width: 540px) {
+  .va-class-filters { grid-template-columns: 1fr; }
+  .va-class-card__head {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+  }
+  .va-class-card__title-block { grid-column: 2 / 3; grid-row: 1 / 2; }
+  .va-class-card__head > .va-admin-pill { grid-column: 3 / 4; grid-row: 1 / 2; }
+  .va-class-card__toggle { grid-column: 3 / 4; grid-row: 2 / 3; justify-self: end; }
+}
+
+@media (min-width: 760px) {
+  /* On wider screens, lay the cards in 2 columns to use space */
+  .va-class-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
