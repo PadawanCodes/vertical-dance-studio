@@ -1,297 +1,301 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Attendance
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">{{ class_item['title'] }}</p>
+</header>
+
+{# === Tab strip === #}
 {% include '_admin_tabs.html' %}
-<section class="card">
-  {% if not is_past_class %}
-    <div class="admin-centered-action-row">
-      <button type="button" id="open-add-participant">Add Participant</button>
+
+{# === CLASS INFO === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Class Details</h2>
+    <a class="va-admin-card__link" href="{{ url_for('admin_classes') }}">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to classes
+    </a>
+  </header>
+
+  <dl class="va-admin-defs">
+    <div><dt>Title</dt><dd>{{ class_item['title'] }}</dd></div>
+    <div><dt>Instructor</dt><dd>{{ class_item['instructor'] }}</dd></div>
+    <div><dt>When</dt><dd>{{ class_item['start_time'].replace('T', ' ')[:16] }}</dd></div>
+    <div>
+      <dt>Status</dt>
+      <dd>
+        {% if is_past_class %}
+          <span class="va-admin-pill va-admin-pill--muted">Past class · read-only</span>
+        {% else %}
+          <span class="va-admin-pill va-admin-pill--ok">Upcoming</span>
+        {% endif %}
+      </dd>
     </div>
-  {% endif %}
-  <div class="row-between">
-    <h2>Attendance: {{ class_item['title'] }}</h2>
-  </div>
-  <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
-  <p><strong>When:</strong> {{ class_item['start_time'].replace('T', ' ')[:16] }}</p>
-  <p><strong>Class notes:</strong></p>
-  <p class="attendance-class-notes">{{ class_item['planning_notes'] if class_item['planning_notes'] else '-' }}</p>
-  {% if is_past_class %}
-  <p><strong>Class status:</strong> Past class (read-only)</p>
-  {% endif %}
+    <div class="va-admin-defs__full">
+      <dt>Class notes</dt>
+      <dd class="va-admin-defs__notes">{{ class_item['planning_notes'] if class_item['planning_notes'] else '—' }}</dd>
+    </div>
+  </dl>
 </section>
 
-<section class="card">
-  <div class="mobile-view-tabs" role="tablist" aria-label="Attendance mobile view type">
-    <button type="button" id="attendance-view-current-btn" class="button-secondary mobile-view-tab is-active" role="tab" aria-selected="true">Current view</button>
-    <button type="button" id="attendance-view-accordion-btn" class="button-secondary mobile-view-tab" role="tab" aria-selected="false">Accordion view</button>
-  </div>
-
-  <div id="attendance-current-view" class="mobile-view-panel">
-  <table class="attendance-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Registered at</th>
-        <th>Status</th>
-        <th>Membership</th>
-        <th>Moves</th>
-        <th>User notes</th>
-        <th>Admin notes</th>
-        {% if not is_past_class %}
-        <th>Action</th>
-        {% endif %}
-      </tr>
-    </thead>
-    <tbody>
-      {% for person in enrollments %}
-        <tr>
-          <td data-label="Name">{{ person['participant_name'] }}</td>
-          <td data-label="Registered at">{{ person['registered_at_label'] }}</td>
-          <td data-label="Status">{{ person['status'] }}</td>
-          <td data-label="Membership">
-            {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
-            {% if mem %}
-              {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} &mdash; last class{% endif %}
-            {% elif person['price_option_id'] %}
-              {{ (price_options_by_id.get(person['price_option_id']) or {}).get('name', '-') }}
-            {% else %}
-              -
-            {% endif %}
-          </td>
-          <td data-label="Moves">
-            {{ person['assigned_moves_text'] if person['assigned_moves_text'] else '-' }}
-          </td>
-          <td data-label="User notes">
-            <span class="attendance-user-notes">{{ person['user_notes'] if person['user_notes'] else '-' }}</span>
-          </td>
-          <td data-label="Admin notes">
-            <span class="attendance-admin-notes">{{ person['admin_notes'] if person['admin_notes'] else '-' }}</span>
-          </td>
-          {% if not is_past_class %}
-          <td data-label="Action">
-            <div style="display: inline-flex; align-items: center; gap: 0.5rem;">
-            {% if person['status'] == 'waiting' %}
-              <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" style="margin: 0;">
-                <button type="submit">Promote</button>
-              </form>
-            {% endif %}
-                <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" style="margin: 0;" onsubmit="return confirm('Remove this participant from the attendance list?');">
-                  <button type="submit" class="btn btn-small btn-danger">Remove</button>
-              </form>
-            </div>
-          </td>
-          {% endif %}
-        </tr>
-      {% else %}
-        <tr class="attendance-empty-row"><td colspan="{{ 8 if not is_past_class else 7 }}">No participants yet.</td></tr>
-      {% endfor %}
-    </tbody>
-    {% if enrollments %}
-    <tfoot>
-      <tr>
-        <td colspan="3"><strong>Total</strong></td>
-        <td><strong>{{ class_total }} RON</strong></td>
-        <td></td>
-        <td></td>
-        <td></td>
-        {% if not is_past_class %}
-        <td></td>
-        {% endif %}
-      </tr>
-    </tfoot>
+{# === PARTICIPANTS === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Participants</h2>
+    {% if not is_past_class %}
+      <button type="button" class="va-btn va-btn--olive va-admin-card__action" id="open-add-participant">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add participant
+      </button>
     {% endif %}
-  </table>
+  </header>
+
+  {# Mobile view toggle #}
+  <div class="va-admin-view-toggle" role="tablist" aria-label="Attendance view">
+    <button type="button" class="va-view-btn is-active" id="attendance-view-current-btn" role="tab" aria-selected="true" data-view="table">
+      Table
+    </button>
+    <button type="button" class="va-view-btn" id="attendance-view-accordion-btn" role="tab" aria-selected="false" data-view="accordion">
+      Cards
+    </button>
   </div>
 
-  <div id="attendance-accordion-view" class="mobile-view-panel" hidden>
-  <div class="attendance-mobile-accordion" aria-label="Attendance list mobile">
+  <div id="attendance-current-view" class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Registered</th>
+          <th>Status</th>
+          <th>Membership</th>
+          <th>Moves</th>
+          <th>User notes</th>
+          <th>Admin notes</th>
+          {% if not is_past_class %}<th>Actions</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for person in enrollments %}
+          <tr>
+            <td>{{ person['participant_name'] }}</td>
+            <td>{{ person['registered_at_label'] }}</td>
+            <td>
+              {% if person['status'] == 'enrolled' %}
+                <span class="va-admin-pill va-admin-pill--ok">Enrolled</span>
+              {% else %}
+                <span class="va-admin-pill va-admin-pill--warn">Waiting</span>
+              {% endif %}
+            </td>
+            <td>
+              {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
+              {% if mem %}
+                {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} · last class{% endif %}
+              {% elif person['price_option_id'] %}
+                {{ (price_options_by_id.get(person['price_option_id']) or {}).get('name', '—') }}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td>{{ person['assigned_moves_text'] if person['assigned_moves_text'] else '—' }}</td>
+            <td><span class="va-attendance-notes">{{ person['user_notes'] if person['user_notes'] else '—' }}</span></td>
+            <td><span class="va-attendance-notes">{{ person['admin_notes'] if person['admin_notes'] else '—' }}</span></td>
+            {% if not is_past_class %}
+              <td class="va-admin-row-actions">
+                {% if person['status'] == 'waiting' %}
+                  <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" class="va-admin-action-form">
+                    <button type="submit" class="va-admin-action">Promote</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Remove this participant from the attendance list?');">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Remove</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ 8 if not is_past_class else 7 }}" class="va-admin-card__empty" style="text-align:center;">No participants yet.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% if enrollments %}
+        <tfoot>
+          <tr class="va-admin-total-row">
+            <td colspan="3"><strong>Total</strong></td>
+            <td><strong>{{ class_total }} RON</strong></td>
+            <td colspan="{{ 4 if not is_past_class else 3 }}"></td>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
+
+  <div id="attendance-accordion-view" class="va-attendance-cards" hidden>
     {% for person in enrollments %}
-      {% set selected_option = price_options_by_id.get(person['price_option_id']) if person['price_option_id'] else None %}
-      <details class="attendance-mobile-item">
-        <summary class="attendance-mobile-summary">
-          <span class="attendance-mobile-name">{{ person['participant_name'] }}</span>
-          <span class="attendance-mobile-status">{{ person['status'] }}</span>
+      {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
+      <details class="va-attendance-card">
+        <summary class="va-attendance-card__summary">
+          <span class="va-attendance-card__name">{{ person['participant_name'] }}</span>
+          {% if person['status'] == 'enrolled' %}
+            <span class="va-admin-pill va-admin-pill--ok">Enrolled</span>
+          {% else %}
+            <span class="va-admin-pill va-admin-pill--warn">Waiting</span>
+          {% endif %}
         </summary>
-        <div class="attendance-mobile-panel">
-          <p><strong>Registered at:</strong> {{ person['registered_at_label'] }}</p>
+        <div class="va-attendance-card__body">
+          <p><strong>Registered:</strong> {{ person['registered_at_label'] }}</p>
           <p><strong>Membership:</strong>
-            {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
             {% if mem %}
-              {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} &mdash; last class{% endif %}
+              {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} · last class{% endif %}
             {% elif person['price_option_id'] %}
-              {{ (price_options_by_id.get(person['price_option_id']) or {}).get('name', '-') }}
+              {{ (price_options_by_id.get(person['price_option_id']) or {}).get('name', '—') }}
             {% else %}
-              -
+              —
             {% endif %}
           </p>
-          <p><strong>Moves:</strong> {{ person['assigned_moves_text'] if person['assigned_moves_text'] else '-' }}</p>
-          <p><strong>User notes:</strong> {{ person['user_notes'] if person['user_notes'] else '-' }}</p>
-          <p><strong>Admin notes:</strong> {{ person['admin_notes'] if person['admin_notes'] else '-' }}</p>
+          <p><strong>Moves:</strong> {{ person['assigned_moves_text'] if person['assigned_moves_text'] else '—' }}</p>
+          <p><strong>User notes:</strong> {{ person['user_notes'] if person['user_notes'] else '—' }}</p>
+          <p><strong>Admin notes:</strong> {{ person['admin_notes'] if person['admin_notes'] else '—' }}</p>
           {% if not is_past_class %}
-            <div class="attendance-mobile-actions">
+            <div class="va-admin-row-actions">
               {% if person['status'] == 'waiting' %}
-                <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" style="margin: 0;">
-                  <button type="submit">Promote</button>
+                <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" class="va-admin-action-form">
+                  <button type="submit" class="va-admin-action">Promote</button>
                 </form>
               {% endif %}
-              <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" style="margin: 0;" onsubmit="return confirm('Remove this participant from the attendance list?');">
-                <button type="submit" class="btn btn-small btn-danger">Remove</button>
+              <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Remove this participant from the attendance list?');">
+                <button type="submit" class="va-admin-action va-admin-action--danger">Remove</button>
               </form>
             </div>
           {% endif %}
         </div>
       </details>
     {% else %}
-      <p class="muted">No participants yet.</p>
+      <p class="va-admin-card__empty">No participants yet.</p>
     {% endfor %}
-
     {% if enrollments %}
-      <p class="attendance-mobile-total"><strong>Total:</strong> {{ class_total }} RON</p>
+      <p class="va-attendance-total"><strong>Total:</strong> {{ class_total }} RON</p>
     {% endif %}
-  </div>
   </div>
 </section>
 
+{# === ADD PARTICIPANT MODAL === #}
 {% if not is_past_class %}
-<div id="add-participant-modal" class="modal-backdrop" hidden>
-  <div class="modal-card">
-    <div class="row-between">
-      <h3>Add Participant</h3>
-      <button type="button" class="link-like" id="close-add-participant">Close</button>
-    </div>
-    <form method="post" action="{{ url_for('admin_add_participant', class_id=class_item['id']) }}" class="stack">
-      <div class="stack" style="gap: 6px;">
-        <label style="flex-direction: row; align-items: center; gap: 8px; font-weight: 500;">
-          <input type="radio" name="add_mode" value="existing" checked style="width: auto;">
-          choose existing user
-        </label>
-        <label style="flex-direction: row; align-items: center; gap: 8px; font-weight: 500;">
-          <input type="radio" name="add_mode" value="new" style="width: auto;">
-          add guest
-        </label>
+  <div id="add-participant-modal" class="va-modal-backdrop" hidden>
+    <div class="va-modal-card">
+      <div class="va-modal-card__header">
+        <h3>Add participant</h3>
+        <button type="button" class="va-modal-close" id="close-add-participant" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
       </div>
+      <form method="post" action="{{ url_for('admin_add_participant', class_id=class_item['id']) }}" class="va-add-form">
+        <fieldset class="va-add-form__choice">
+          <legend class="va-sr-only">Participant source</legend>
+          <label>
+            <input type="radio" name="add_mode" value="existing" checked>
+            <span>Choose existing user</span>
+          </label>
+          <label>
+            <input type="radio" name="add_mode" value="new">
+            <span>Add guest</span>
+          </label>
+        </fieldset>
 
-      <div id="existing-user-block" class="stack add-mode-block" style="gap: 6px;">
-        <label>Choose existing user
+        <div id="existing-user-block" class="va-modal-label">
+          Choose existing user
           <select name="existing_user_id" id="existing-user-select" required>
             <option value="" disabled selected>Select a user</option>
             {% for user in available_users %}
-              <option value="{{ user['id'] }}">{{ user['full_name'] }} - {{ 'active' if user['membership_status'] == 'active' else 'not active' }}</option>
+              <option value="{{ user['id'] }}">{{ user['full_name'] }} — {{ 'active' if user['membership_status'] == 'active' else 'not active' }}</option>
             {% else %}
               <option value="" disabled>No available users (all already in class)</option>
             {% endfor %}
           </select>
-        </label>
-      </div>
+        </div>
 
-      <div id="new-participant-block" class="stack add-mode-block" style="gap: 6px;" hidden>
-        <label>Add guest
+        <div id="new-participant-block" class="va-modal-label" hidden>
+          Guest name
           <input type="text" name="participant_name" id="new-participant-name" placeholder="Guest name">
-        </label>
-      </div>
+        </div>
 
-      <button type="submit">Add to Class</button>
-    </form>
+        <div class="va-modal-card__footer">
+          <button type="button" class="va-btn va-btn--ghost-olive" id="close-add-participant-bottom">Cancel</button>
+          <button type="submit" class="va-btn va-btn--olive">Add to class</button>
+        </div>
+      </form>
+    </div>
   </div>
-</div>
-{% endif %}
-
-{% if not is_past_class %}
-<script>
-  (function () {
-    var openButton = document.getElementById('open-add-participant');
-    var closeButton = document.getElementById('close-add-participant');
-    var modal = document.getElementById('add-participant-modal');
-    var addModeInputs = document.querySelectorAll('input[name="add_mode"]');
-    var existingUserBlock = document.getElementById('existing-user-block');
-    var newParticipantBlock = document.getElementById('new-participant-block');
-    var existingUserSelect = document.getElementById('existing-user-select');
-    var newParticipantName = document.getElementById('new-participant-name');
-
-    var syncAddMode = function () {
-      var selectedMode = 'existing';
-      addModeInputs.forEach(function (input) {
-        if (input.checked) {
-          selectedMode = input.value;
-        }
-      });
-
-      if (existingUserBlock && newParticipantBlock && existingUserSelect && newParticipantName) {
-        if (selectedMode === 'new') {
-          existingUserBlock.hidden = true;
-          newParticipantBlock.hidden = false;
-          existingUserSelect.required = false;
-          newParticipantName.required = true;
-        } else {
-          existingUserBlock.hidden = false;
-          newParticipantBlock.hidden = true;
-          existingUserSelect.required = true;
-          newParticipantName.required = false;
-        }
-      }
-    };
-
-    if (openButton && closeButton && modal) {
-      openButton.addEventListener('click', function () {
-        syncAddMode();
-        modal.hidden = false;
-      });
-
-      closeButton.addEventListener('click', function () {
-        modal.hidden = true;
-      });
-
-      modal.addEventListener('click', function (event) {
-        if (event.target === modal) {
-          modal.hidden = true;
-        }
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-          modal.hidden = true;
-        }
-      });
-
-    }
-
-    addModeInputs.forEach(function (input) {
-      input.addEventListener('change', syncAddMode);
-    });
-    syncAddMode();
-  })();
-
-</script>
 {% endif %}
 
 <script>
-  (function () {
-    var currentButton = document.getElementById('attendance-view-current-btn');
-    var accordionButton = document.getElementById('attendance-view-accordion-btn');
-    var currentView = document.getElementById('attendance-current-view');
-    var accordionView = document.getElementById('attendance-accordion-view');
+(function () {
+  // ===== Add participant modal =====
+  var openBtn  = document.getElementById('open-add-participant');
+  var closeBtn = document.getElementById('close-add-participant');
+  var cancelBtn = document.getElementById('close-add-participant-bottom');
+  var modal    = document.getElementById('add-participant-modal');
+  var addModeInputs = document.querySelectorAll('input[name="add_mode"]');
+  var existingBlock = document.getElementById('existing-user-block');
+  var newBlock = document.getElementById('new-participant-block');
+  var existingSel = document.getElementById('existing-user-select');
+  var newName = document.getElementById('new-participant-name');
 
-    if (!currentButton || !accordionButton || !currentView || !accordionView) {
-      return;
+  function syncAddMode() {
+    var mode = 'existing';
+    addModeInputs.forEach(function (i) { if (i.checked) mode = i.value; });
+    if (!existingBlock || !newBlock || !existingSel || !newName) return;
+    if (mode === 'new') {
+      existingBlock.hidden = true;
+      newBlock.hidden = false;
+      existingSel.required = false;
+      newName.required = true;
+    } else {
+      existingBlock.hidden = false;
+      newBlock.hidden = true;
+      existingSel.required = true;
+      newName.required = false;
     }
+  }
+  function closeModal() { if (modal) modal.hidden = true; }
 
-    var setAttendanceView = function (viewKey) {
-      var showCurrent = viewKey !== 'accordion';
-      currentView.hidden = !showCurrent;
-      accordionView.hidden = showCurrent;
-      currentButton.classList.toggle('is-active', showCurrent);
-      accordionButton.classList.toggle('is-active', !showCurrent);
-      currentButton.setAttribute('aria-selected', showCurrent ? 'true' : 'false');
-      accordionButton.setAttribute('aria-selected', showCurrent ? 'false' : 'true');
-    };
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', function () { syncAddMode(); modal.hidden = false; });
+  }
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+  if (modal) {
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+  addModeInputs.forEach(function (i) { i.addEventListener('change', syncAddMode); });
+  syncAddMode();
 
-    currentButton.addEventListener('click', function () {
-      setAttendanceView('current');
-    });
-    accordionButton.addEventListener('click', function () {
-      setAttendanceView('accordion');
-    });
-
-    setAttendanceView('current');
-  })();
+  // ===== Table / Cards view toggle =====
+  var tableBtn = document.getElementById('attendance-view-current-btn');
+  var cardsBtn = document.getElementById('attendance-view-accordion-btn');
+  var tableView = document.getElementById('attendance-current-view');
+  var cardsView = document.getElementById('attendance-accordion-view');
+  function setView(name) {
+    var isTable = name === 'table';
+    if (tableView) tableView.hidden = !isTable;
+    if (cardsView) cardsView.hidden = isTable;
+    if (tableBtn) { tableBtn.classList.toggle('is-active', isTable); tableBtn.setAttribute('aria-selected', isTable ? 'true' : 'false'); }
+    if (cardsBtn) { cardsBtn.classList.toggle('is-active', !isTable); cardsBtn.setAttribute('aria-selected', !isTable ? 'true' : 'false'); }
+  }
+  if (tableBtn) tableBtn.addEventListener('click', function () { setView('table'); });
+  if (cardsBtn) cardsBtn.addEventListener('click', function () { setView('accordion'); });
+})();
 </script>
+
 {% endblock %}

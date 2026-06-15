@@ -1,98 +1,143 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Classes
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Manage upcoming and past classes, attendance and bookings.</p>
+</header>
+
+{# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
-<section class="card">
-  <div class="admin-centered-action-row">
-    <a class="button" href="{{ url_for('admin_new_class') }}">Add Class</a>
-  </div>
-  <h2 class="admin-mobile-centered-title">Upcoming Classes</h2>
+{# === UPCOMING CLASSES === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Upcoming Classes</h2>
+    <a class="va-btn va-btn--olive va-admin-card__action" href="{{ url_for('admin_new_class') }}">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add class
+    </a>
+  </header>
 
-  <table class="classes-admin-table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>When</th>
-        <th>Capacity</th>
-        <th>Enrollment</th>
-        <th>Enrolled</th>
-        <th>Waiting</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for class_item in upcoming_classes %}
-        <tr>
-          <td data-label="Title">{{ class_item['title'] }}</td>
-          <td data-label="When">{{ class_item['formatted_time'] }}</td>
-          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
-          <td data-label="Enrollment">{{ class_item['enrollment_status']|capitalize }}</td>
-          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
-          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
-          <td data-label="Actions" class="actions">
-            <a href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">Edit</a>
-            <a href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
-            <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');">
-              <button type="submit" class="link-like">Delete</button>
-            </form>
-          </td>
-        </tr>
-      {% else %}
-        <tr class="classes-empty-row"><td colspan="7">No upcoming classes found.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {% if upcoming_classes %}
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>When</th>
+            <th>Capacity</th>
+            <th>Enrolled</th>
+            <th>Waiting</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for class_item in upcoming_classes %}
+            <tr>
+              <td>
+                <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
+                {{ class_item['title'] }}
+              </td>
+              <td>{{ class_item['formatted_time'] }}</td>
+              <td>{{ class_item['capacity'] }}</td>
+              <td>{{ class_item['enrolled_count'] }}</td>
+              <td>{{ class_item['waiting_count'] }}</td>
+              <td>
+                {% if class_item['enrollment_status'] == 'open' %}
+                  <span class="va-admin-pill va-admin-pill--ok">Open</span>
+                {% else %}
+                  <span class="va-admin-pill va-admin-pill--muted">{{ class_item['enrollment_status']|capitalize }}</span>
+                {% endif %}
+              </td>
+              <td class="va-admin-row-actions">
+                <a class="va-admin-action" href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">Edit</a>
+                <a class="va-admin-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
+                <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');" class="va-admin-action-form">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No upcoming classes. <a href="{{ url_for('admin_new_class') }}">Add the first one →</a></p>
+  {% endif %}
 </section>
 
-<section class="card">
-  <h2>Past Classes</h2>
+{# === PAST CLASSES === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Past Classes</h2>
+  </header>
 
   {% if past_class_months %}
-    <div class="admin-tabs" style="margin: 0 0 14px;">
-      <a href="{{ url_for('admin_classes') }}" class="{% if selected_past_month == 'all' %}active{% endif %}">All</a>
+    <div class="va-admin-month-filter">
+      <a href="{{ url_for('admin_classes') }}" class="va-admin-pill-link {% if selected_past_month == 'all' %}is-active{% endif %}">All</a>
       {% for month in past_class_months %}
-        <a href="{{ url_for('admin_classes', past_month=month['key']) }}" class="{% if selected_past_month == month['key'] %}active{% endif %}">{{ month['label'] }}</a>
+        <a href="{{ url_for('admin_classes', past_month=month['key']) }}" class="va-admin-pill-link {% if selected_past_month == month['key'] %}is-active{% endif %}">{{ month['label'] }}</a>
       {% endfor %}
     </div>
   {% endif %}
 
-  <table class="classes-admin-table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>When</th>
-        <th>Capacity</th>
-        <th>Enrollment</th>
-        <th>Enrolled</th>
-        <th>Waiting</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for class_item in past_classes %}
-        <tr>
-          <td data-label="Title">{{ class_item['title'] }}</td>
-          <td data-label="When">{{ class_item['formatted_time'] }}</td>
-          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
-          <td data-label="Enrollment">{{ class_item['enrollment_status']|capitalize }}</td>
-          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
-          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
-          <td data-label="Actions" class="actions">
-            <a href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
-          </td>
-        </tr>
+  {% if past_classes %}
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>When</th>
+            <th>Capacity</th>
+            <th>Enrolled</th>
+            <th>Waiting</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for class_item in past_classes %}
+            <tr>
+              <td>
+                <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
+                {{ class_item['title'] }}
+              </td>
+              <td>{{ class_item['formatted_time'] }}</td>
+              <td>{{ class_item['capacity'] }}</td>
+              <td>{{ class_item['enrolled_count'] }}</td>
+              <td>{{ class_item['waiting_count'] }}</td>
+              <td>
+                <span class="va-admin-pill va-admin-pill--muted">{{ class_item['enrollment_status']|capitalize }}</span>
+              </td>
+              <td class="va-admin-row-actions">
+                <a class="va-admin-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">Attendance</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">
+      {% if selected_past_month == 'all' %}
+        No past classes found.
       {% else %}
-        <tr class="classes-empty-row">
-          <td colspan="7">
-            {% if selected_past_month == 'all' %}
-              No past classes found.
-            {% else %}
-              No past classes found for {{ selected_past_month_label }}.
-            {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+        No past classes found for {{ selected_past_month_label }}.
+      {% endif %}
+    </p>
+  {% endif %}
 </section>
+
 {% endblock %}

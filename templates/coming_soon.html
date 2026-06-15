@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="va-hero va-hero--schedule va-coming-soon">
+  <div class="va-hero__content">
+    <span class="va-eyebrow">
+      <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--plum-700);"></span>
+      Coming Soon
+    </span>
+    <h1 class="va-hero__title">
+      <span class="va-hero__title-line va-hero__title-line--cream">{{ page_title }}</span>
+    </h1>
+    {% if page_subtitle %}
+      <p class="va-hero__text">{{ page_subtitle }}</p>
+    {% endif %}
+    <div class="va-hero__ctas">
+      <a class="va-btn va-btn--primary" href="{{ url_for('home') }}">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to home
+      </a>
+    </div>
+  </div>
+  <div class="va-hero__art" aria-hidden="true">
+    <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="va-cs-dots" x="0" y="0" width="11" height="11" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.6" fill="#e8b53b"/>
+        </pattern>
+      </defs>
+      <g transform="translate(240 180)">
+        <path d="M 0,-110 L 20,-30 L 110,0 L 20,30 L 0,110 L -20,30 L -110,0 L -20,-30 Z" fill="#e8b53b"/>
+      </g>
+      <rect x="380" y="80" width="120" height="120" fill="url(#va-cs-dots)" opacity="0.85"/>
+      <g transform="translate(620 360)" fill="none" stroke="#fdfaea" stroke-width="2">
+        <circle r="120" opacity="0.85"/>
+        <circle r="170" opacity="0.6"/>
+        <circle r="220" opacity="0.4"/>
+      </g>
+      <g transform="translate(560 110)"><path d="M 0,-50 L 9,-18 L 50,0 L 9,18 L 0,50 L -9,18 L -50,0 L -9,-18 Z" fill="#9c2858"/></g>
+    </svg>
+  </div>
+</section>
+
+{% endblock %}

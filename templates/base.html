@@ -5,21 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if session.get('role') == 'admin' %}Vertical Arts{% else %}Name TBA{% endif %}</title>
   {% if session.get('role') == 'admin' %}
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}?v=20260615b">
   {% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260614e">
-  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260615g">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260615r">
 </head>
 <body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign{% else %}va-public{% endif %}">
 {% if session.get('role') == 'admin' %}
   {# ============ ADMIN HEADER (redesign) ============ #}
   <header class="va-header">
     <div class="va-header__inner">
+      {# Mobile-only: hamburger #}
+      <button type="button" class="va-mobile-btn va-mobile-btn--menu" id="va-open-nav" aria-label="Open navigation" aria-controls="va-nav-drawer">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
       <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-        <img src="{{ url_for('static', filename='logo.svg') }}" alt="Vertical Arts" class="va-header__logo">
+        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-header__logo">
       </a>
 
       <nav class="va-nav" aria-label="Main">
@@ -41,8 +46,70 @@
           Log out
         </a>
       </div>
+
+      {# Mobile-only: Admin quick pill + avatar trigger #}
+      <a class="va-mobile-admin-pill" href="{{ url_for('admin_dashboard') }}" aria-label="Admin dashboard">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Admin
+      </a>
+      <button type="button" class="va-mobile-btn va-mobile-btn--avatar" id="va-open-account" aria-label="Open account menu" aria-controls="va-account-drawer">
+        <span class="va-mobile-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+        </span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
     </div>
   </header>
+
+  {# ============ MOBILE LEFT DRAWER — Main nav ============ #}
+  <aside class="va-mobile-drawer va-mobile-drawer--left" id="va-nav-drawer" hidden aria-hidden="true" aria-label="Main navigation">
+    <div class="va-mobile-drawer__backdrop" data-drawer-close></div>
+    <div class="va-mobile-drawer__panel">
+      <header class="va-mobile-drawer__header">
+        <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
+          <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-header__logo" style="height:54px;">
+        </a>
+        <button type="button" class="va-mobile-drawer__close" data-drawer-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+      <nav class="va-drawer-nav" aria-label="Main">
+        <a class="va-drawer-nav__item {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'schedule' %}is-active{% endif %}" href="{{ url_for('schedule') }}">Schedule</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'classes_events' %}is-active{% endif %}" href="{{ url_for('classes_events') }}">Classes &amp; Events</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'memberships_page' %}is-active{% endif %}" href="{{ url_for('memberships_page') }}">Memberships</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
+      </nav>
+      <a class="va-drawer-cta" href="{{ url_for('admin_dashboard') }}">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Admin Dashboard
+      </a>
+    </div>
+  </aside>
+
+  {# ============ MOBILE RIGHT DRAWER — Account menu ============ #}
+  <aside class="va-mobile-drawer va-mobile-drawer--right" id="va-account-drawer" hidden aria-hidden="true" aria-label="Account menu">
+    <div class="va-mobile-drawer__backdrop" data-drawer-close></div>
+    <div class="va-mobile-drawer__panel">
+      <header class="va-mobile-drawer__header va-mobile-drawer__header--user">
+        <span class="va-mobile-drawer__avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+        </span>
+        <span class="va-mobile-drawer__hello">Hi, {{ session.get('admin_name') or session.get('user_name') or 'there' }}</span>
+        <button type="button" class="va-mobile-drawer__close" data-drawer-close aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+      <nav class="va-drawer-nav va-drawer-nav--account" aria-label="Account">
+        <a class="va-drawer-nav__item {% if request.endpoint in ['user_account', 'account_preview'] %}is-active{% endif %}" href="{{ url_for('user_account') }}">My Account</a>
+        <a class="va-drawer-nav__item" href="{{ url_for('user_account') }}#my-classes">My Classes</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'my_diary' %}is-active{% endif %}" href="{{ url_for('my_diary') }}">My Pole Diary</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'memberships_page' %}is-active{% endif %}" href="{{ url_for('memberships_page') }}">Membership</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'my_settings' %}is-active{% endif %}" href="{{ url_for('my_settings') }}">Settings</a>
+      </nav>
+      <a class="va-drawer-logout" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </aside>
 {% else %}
   {# ============ PUBLIC HEADER (caution stripes, work-in-progress) ============ #}
   <header class="va-pub-header" role="banner">
@@ -115,5 +182,46 @@
       body.insertBefore(layer, body.firstChild);
     })();
   </script>
+
+  {# Mobile drawer behaviour (admin only) #}
+  {% if session.get('role') == 'admin' %}
+  <script>
+    (function () {
+      var navDrawer = document.getElementById('va-nav-drawer');
+      var accountDrawer = document.getElementById('va-account-drawer');
+      var openNav = document.getElementById('va-open-nav');
+      var openAccount = document.getElementById('va-open-account');
+
+      function openDrawer(d) {
+        if (!d) return;
+        d.hidden = false;
+        d.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(function () { d.classList.add('is-open'); });
+        document.body.style.overflow = 'hidden';
+      }
+      function closeDrawer(d) {
+        if (!d) return;
+        d.classList.remove('is-open');
+        d.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        setTimeout(function () { d.hidden = true; }, 220);
+      }
+      function closeAll() { closeDrawer(navDrawer); closeDrawer(accountDrawer); }
+
+      if (openNav) openNav.addEventListener('click', function () { closeDrawer(accountDrawer); openDrawer(navDrawer); });
+      if (openAccount) openAccount.addEventListener('click', function () { closeDrawer(navDrawer); openDrawer(accountDrawer); });
+
+      [navDrawer, accountDrawer].forEach(function (d) {
+        if (!d) return;
+        d.querySelectorAll('[data-drawer-close]').forEach(function (el) {
+          el.addEventListener('click', function () { closeDrawer(d); });
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAll();
+      });
+    })();
+  </script>
+  {% endif %}
 </body>
 </html>

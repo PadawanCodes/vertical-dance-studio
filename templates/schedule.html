@@ -41,6 +41,42 @@
   </div>
 </section>
 
+{# ============ TODAY'S CLASSES (moved up, under hero) ============ #}
+<section class="va-info-card va-today-card">
+  <span class="va-info-card__icon va-info-card__icon--olive" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+  </span>
+  <div class="va-info-card__body">
+    <div class="va-info-card__header-row">
+      <h3 class="va-info-card__title">Today's Classes</h3>
+    </div>
+    {% if today_label %}
+      <p class="va-rail-day">{{ today_label }}</p>
+    {% endif %}
+    {% if today_classes %}
+      <ul class="va-rail-list va-today-grid">
+        {% for class_item in today_classes %}
+          <li>
+            <button type="button"
+              class="va-rail-row"
+              data-class='{{ class_item|tojson|forceescape }}'>
+              <span class="va-rail-row__time">{{ class_item['time_label'] }}</span>
+              <span class="va-rail-row__body">
+                <span class="va-rail-row__title">{{ class_item['title'] }}</span>
+                <span class="va-rail-row__meta">{{ class_item['instructor'] }}</span>
+              </span>
+              <span class="va-rail-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots left</span>
+              <span class="va-rail-row__cta">Book now</span>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="va-info-card__empty">No classes today.</p>
+    {% endif %}
+  </div>
+</section>
+
 {# ============ FILTER BAR ============ #}
 <section class="va-schedule-filters" id="va-schedule-filters">
   <div class="va-field">
@@ -200,43 +236,7 @@
 
   {# === RIGHT RAIL === #}
   <aside class="va-schedule-rail">
-    {# TODAY'S CLASSES #}
-    <section class="va-info-card">
-      <span class="va-info-card__icon va-info-card__icon--olive" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      </span>
-      <div class="va-info-card__body">
-        <div class="va-info-card__header-row">
-          <h3 class="va-info-card__title">Today's Classes</h3>
-        </div>
-        {% if today_label %}
-          <p class="va-rail-day">{{ today_label }}</p>
-        {% endif %}
-        {% if today_classes %}
-          <ul class="va-rail-list">
-            {% for class_item in today_classes %}
-              <li>
-                <button type="button"
-                  class="va-rail-row"
-                  data-class='{{ class_item|tojson|forceescape }}'>
-                  <span class="va-rail-row__time">{{ class_item['time_label'] }}</span>
-                  <span class="va-rail-row__body">
-                    <span class="va-rail-row__title">{{ class_item['title'] }}</span>
-                    <span class="va-rail-row__meta">{{ class_item['instructor'] }}</span>
-                  </span>
-                  <span class="va-rail-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots left</span>
-                  <span class="va-rail-row__cta">Book now</span>
-                </button>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="va-info-card__empty">No classes today.</p>
-        {% endif %}
-      </div>
-    </section>
-
-    {# UPCOMING SESSIONS #}
+    {# UPCOMING SESSIONS — temporarily hidden, kept in code for later
     <section class="va-info-card">
       <span class="va-info-card__icon va-info-card__icon--plum" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="19 12 12 19 5 12"/></svg>
@@ -271,6 +271,7 @@
         {% endif %}
       </div>
     </section>
+    #}
   </aside>
 </section>
 

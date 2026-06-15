@@ -2472,6 +2472,47 @@ def user_account():
     )
 
 
+# --- Placeholder pages for upcoming sections ---------------------------------
+# Each requires login (any role). Renders the shared "Coming Soon" template.
+
+def _placeholder_or_login(title, subtitle=""):
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next=request.path))
+    return render_template("coming_soon.html", page_title=title, page_subtitle=subtitle)
+
+
+@app.get("/classes-events")
+def classes_events():
+    return _placeholder_or_login(
+        "Classes & Events",
+        "Workshops, themed sessions and special events will live here. Coming soon.",
+    )
+
+
+@app.get("/memberships")
+def memberships_page():
+    return _placeholder_or_login(
+        "Memberships",
+        "Browse and manage membership plans. Coming soon.",
+    )
+
+
+@app.get("/diary")
+def my_diary():
+    return _placeholder_or_login(
+        "My Pole Diary",
+        "Track your moves, progress and personal notes. Coming soon.",
+    )
+
+
+@app.get("/settings")
+def my_settings():
+    return _placeholder_or_login(
+        "Settings",
+        "Manage your profile, notifications and preferences. Coming soon.",
+    )
+
+
 @app.get("/community")
 def community():
     db = get_db()
@@ -3194,9 +3235,73 @@ def admin_logout():
     return redirect(url_for("logout"))
 
 
-@app.route("/admin", methods=["GET", "POST"])
+@app.route("/admin", methods=["GET"])
 @admin_required
 def admin_dashboard():
+    """New Overview landing page for admins."""
+    db = get_db()
+
+    # --- Real stats ---------------------------------------------------------
+    active_members = db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0]
+
+    upcoming_classes_count = 0
+    today_classes = []
+    try:
+        schedule_rows = get_schedule_rows()
+    except Exception:
+        schedule_rows = []
+    now_date = get_current_time().date()
+    for class_item in schedule_rows:
+        if class_item.get("is_past"):
+            continue
+        upcoming_classes_count += 1
+        try:
+            class_date = parse_class_time(class_item["start_time"]).date()
+        except Exception:
+            continue
+        if class_date == now_date:
+            today_classes.append(class_item)
+
+    # Recent members (last 5 created)
+    recent_members = db.execute(
+        """
+        SELECT id, full_name, email, membership_status, created_at
+        FROM users
+        WHERE role = 'user'
+        ORDER BY datetime(created_at) DESC
+        LIMIT 5
+        """
+    ).fetchall()
+
+    # Memberships / offers
+    price_options = db.execute(
+        "SELECT id, name, label, amount_ron, classes_count, availability_window FROM price_options ORDER BY sort_order, id"
+    ).fetchall()
+
+    # Class types (we only have 2 for now)
+    class_types = CLASS_TYPE_OPTIONS
+
+    return render_template(
+        "admin_overview.html",
+        active_admin_tab="overview",
+        # stats
+        stats={
+            "active_members": active_members,
+            "upcoming_classes": upcoming_classes_count,
+            "monthly_revenue": None,   # placeholder
+            "trial_bookings": None,    # placeholder
+        },
+        today_classes=today_classes,
+        recent_members=recent_members,
+        price_options=price_options,
+        class_types=class_types,
+    )
+
+
+@app.route("/admin/studio", methods=["GET", "POST"])
+@admin_required
+def admin_studio():
+    """Studio info + announcements editor (used to live on /admin)."""
     db = get_db()
     if request.method == "POST":
         description = request.form.get("description", "").strip()
@@ -3207,7 +3312,7 @@ def admin_dashboard():
         )
         db.commit()
         flash("Studio information updated.", "success")
-        return redirect(url_for("admin_dashboard"))
+        return redirect(url_for("admin_studio"))
 
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
     announcements = get_announcements(db)
@@ -3226,7 +3331,7 @@ def admin_add_announcement():
     body = request.form.get("body", "").strip()
     if not title or not body:
         flash("Announcement title and text are required.", "error")
-        return redirect(f"{url_for('admin_dashboard')}#announcements")
+        return redirect(f"{url_for('admin_studio')}#announcements")
 
     db = get_db()
     next_sort_order = db.execute(
@@ -3238,7 +3343,7 @@ def admin_add_announcement():
     )
     db.commit()
     flash("Announcement added.", "success")
-    return redirect(f"{url_for('admin_dashboard')}#announcements")
+    return redirect(f"{url_for('admin_studio')}#announcements")
 
 
 @app.post("/admin/announcements/<int:announcement_id>/edit")
@@ -3248,7 +3353,7 @@ def admin_edit_announcement(announcement_id):
     body = request.form.get("body", "").strip()
     if not title or not body:
         flash("Announcement title and text are required.", "error")
-        return redirect(f"{url_for('admin_dashboard')}#announcements")
+        return redirect(f"{url_for('admin_studio')}#announcements")
 
     db = get_db()
     updated_rows = db.execute(
@@ -3260,7 +3365,7 @@ def admin_edit_announcement(announcement_id):
         flash("Announcement updated.", "success")
     else:
         flash("Announcement not found.", "error")
-    return redirect(f"{url_for('admin_dashboard')}#announcements")
+    return redirect(f"{url_for('admin_studio')}#announcements")
 
 
 @app.post("/admin/announcements/<int:announcement_id>/move")
@@ -3269,7 +3374,7 @@ def admin_move_announcement(announcement_id):
     direction = (request.form.get("direction") or "").strip().lower()
     if direction not in {"up", "down"}:
         flash("Invalid move direction.", "error")
-        return redirect(f"{url_for('admin_dashboard')}#announcements")
+        return redirect(f"{url_for('admin_studio')}#announcements")
 
     db = get_db()
     announcements = db.execute(
@@ -3282,18 +3387,18 @@ def admin_move_announcement(announcement_id):
     announcement_ids = [row["id"] for row in announcements]
     if announcement_id not in announcement_ids:
         flash("Announcement not found.", "error")
-        return redirect(f"{url_for('admin_dashboard')}#announcements")
+        return redirect(f"{url_for('admin_studio')}#announcements")
 
     current_index = announcement_ids.index(announcement_id)
     if direction == "up":
         if current_index == 0:
             flash("Announcement is already at the top.", "info")
-            return redirect(f"{url_for('admin_dashboard')}#announcements")
+            return redirect(f"{url_for('admin_studio')}#announcements")
         swap_index = current_index - 1
     else:
         if current_index == len(announcements) - 1:
             flash("Announcement is already at the bottom.", "info")
-            return redirect(f"{url_for('admin_dashboard')}#announcements")
+            return redirect(f"{url_for('admin_studio')}#announcements")
         swap_index = current_index + 1
 
     current_item = announcements[current_index]
@@ -3302,7 +3407,7 @@ def admin_move_announcement(announcement_id):
     db.execute("UPDATE announcements SET sort_order = ? WHERE id = ?", (current_item["sort_order"], swap_item["id"]))
     db.commit()
     flash("Announcement order updated.", "success")
-    return redirect(f"{url_for('admin_dashboard')}#announcements")
+    return redirect(f"{url_for('admin_studio')}#announcements")
 
 
 @app.post("/admin/announcements/<int:announcement_id>/delete")
@@ -3318,7 +3423,7 @@ def admin_delete_announcement(announcement_id):
         flash("Announcement deleted.", "info")
     else:
         flash("Announcement not found.", "error")
-    return redirect(f"{url_for('admin_dashboard')}#announcements")
+    return redirect(f"{url_for('admin_studio')}#announcements")
 
 
 @app.get("/admin/price-options")
