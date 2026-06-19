@@ -1,74 +1,159 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Studio
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Studio information and announcements shown to members.</p>
+</header>
+
+{# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
-<section class="card">
-  <h2>About the website</h2>
-  <form method="post" class="stack">
-    <label>Description
-      <textarea name="description" rows="4" required>{{ studio['description'] }}</textarea>
+{# === STUDIO INFO === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">About the studio</h2>
+  </header>
+  <form method="post" class="va-add-form">
+    <label class="va-modal-label">Description
+      <textarea name="description" rows="5" required>{{ studio['description'] }}</textarea>
     </label>
-    <label>Instructors
-      <input type="text" name="owners" value="{{ studio['owners'] }}" required>
+    <label class="va-modal-label">Instructors
+      <input type="text" name="owners" value="{{ studio['owners'] }}" placeholder="e.g. Ana Popescu, Darius Marin" required>
     </label>
-    <button type="submit">Save Studio Details</button>
+    <div class="va-modal-card__footer" style="border-top:none; padding-top:4px;">
+      <button type="submit" class="va-btn va-btn--olive">Save changes</button>
+    </div>
   </form>
 </section>
 
-<section class="card" id="announcements">
-  <h2>Announcements</h2>
-  <form method="post" action="{{ url_for('admin_add_announcement') }}" class="stack">
-    <label>Title
-      <input type="text" name="title" maxlength="120" required>
-    </label>
-    <label>Post
-      <textarea name="body" rows="4" required></textarea>
-    </label>
-    <button type="submit">Add Announcement</button>
-  </form>
+{# === ANNOUNCEMENTS === #}
+<h2 class="va-section-h" id="announcements">
+  <span class="va-section-h__title">Announcements</span>
+  <span class="va-section-h__rule" aria-hidden="true"></span>
+</h2>
+<p class="va-section-sub">Short updates shown to all members on the home page.</p>
 
-  <div class="announcements-panel announcements-panel--admin">
-    {% for announcement in announcements %}
-      <article class="announcement-item">
-        <div class="announcement-item__header">
-          <div>
-            <h3>{{ announcement['title'] }}</h3>
-            {% if announcement['created_label'] %}
-              <p class="announcement-item__meta">{{ announcement['created_label'] }}</p>
-            {% endif %}
-          </div>
-          <div class="announcement-item__actions">
-            <form method="post" action="{{ url_for('admin_move_announcement', announcement_id=announcement['id']) }}">
-              <input type="hidden" name="direction" value="up">
-              <button type="submit" class="button-secondary announcement-move-button">↑ Up</button>
-            </form>
-            <form method="post" action="{{ url_for('admin_move_announcement', announcement_id=announcement['id']) }}">
-              <input type="hidden" name="direction" value="down">
-              <button type="submit" class="button-secondary announcement-move-button">↓ Down</button>
-            </form>
-            <form method="post" action="{{ url_for('admin_delete_announcement', announcement_id=announcement['id']) }}" onsubmit="return confirm('Delete this announcement?');">
-              <button type="submit" class="link-like">Delete</button>
-            </form>
-          </div>
+<button type="button" id="va-open-new-announcement" class="va-add-class-bar">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add announcement
+</button>
+
+<section class="va-deals-feed">
+  {% for announcement in announcements %}
+    <article class="va-deal-post">
+      <header class="va-deal-post__head">
+        <span class="va-deal-post__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+        </span>
+        <div class="va-deal-post__title-block">
+          <h3 class="va-deal-post__title">{{ announcement['title'] }}</h3>
+          {% if announcement['created_label'] %}
+            <p class="va-deal-post__meta">{{ announcement['created_label'] }}</p>
+          {% endif %}
         </div>
-        <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
+      </header>
+      <div class="va-deal-post__body">{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer')|replace('\n', '<br>')|safe }}</div>
+      <div class="va-deal-post__actions">
+        <form method="post" action="{{ url_for('admin_move_announcement', announcement_id=announcement['id']) }}" class="va-class-action-form">
+          <input type="hidden" name="direction" value="up">
+          <button type="submit" class="va-class-action" title="Move up">↑</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_move_announcement', announcement_id=announcement['id']) }}" class="va-class-action-form">
+          <input type="hidden" name="direction" value="down">
+          <button type="submit" class="va-class-action" title="Move down">↓</button>
+        </form>
+        <button type="button" class="va-class-action" data-open-announcement-modal="announcement-edit-modal-{{ announcement['id'] }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
+        <form method="post" action="{{ url_for('admin_delete_announcement', announcement_id=announcement['id']) }}" onsubmit="return confirm('Delete this announcement?');" class="va-class-action-form">
+          <button type="submit" class="va-class-action va-class-action--danger">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+            Delete
+          </button>
+        </form>
+      </div>
+    </article>
 
-        <details class="announcement-edit-details">
-          <summary>Edit announcement</summary>
-          <form method="post" action="{{ url_for('admin_edit_announcement', announcement_id=announcement['id']) }}" class="stack announcement-edit-form">
-            <label>Title
-              <input type="text" name="title" maxlength="120" value="{{ announcement['title'] }}" required>
-            </label>
-            <label>Post
-              <textarea name="body" rows="4" required>{{ announcement['body'] }}</textarea>
-            </label>
-            <button type="submit">Save Changes</button>
-          </form>
-        </details>
-      </article>
-    {% else %}
-      <p class="announcement-empty">No announcements yet.</p>
-    {% endfor %}
-  </div>
+    <div class="va-modal-backdrop" id="announcement-edit-modal-{{ announcement['id'] }}" hidden>
+      <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="announcement-edit-title-{{ announcement['id'] }}">
+        <div class="va-modal-card__header">
+          <h3 id="announcement-edit-title-{{ announcement['id'] }}">Edit announcement</h3>
+          <button type="button" class="va-modal-close" data-close-announcement-modal="announcement-edit-modal-{{ announcement['id'] }}" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form method="post" action="{{ url_for('admin_edit_announcement', announcement_id=announcement['id']) }}" class="va-add-form">
+          <label class="va-modal-label">Title
+            <input type="text" name="title" maxlength="120" value="{{ announcement['title'] }}" required>
+          </label>
+          <label class="va-modal-label">Post
+            <textarea name="body" rows="5" required>{{ announcement['body'] }}</textarea>
+          </label>
+          <div class="va-modal-card__footer">
+            <button type="button" class="va-btn va-btn--ghost-olive" data-close-announcement-modal="announcement-edit-modal-{{ announcement['id'] }}">Cancel</button>
+            <button type="submit" class="va-btn va-btn--olive">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty va-class-empty">No announcements yet. Click <strong>Add announcement</strong> above to post your first one.</p>
+  {% endfor %}
 </section>
+
+{# === NEW ANNOUNCEMENT modal === #}
+<div class="va-modal-backdrop" id="va-new-announcement-modal" hidden>
+  <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="va-new-announcement-title">
+    <div class="va-modal-card__header">
+      <h3 id="va-new-announcement-title">New announcement</h3>
+      <button type="button" class="va-modal-close" data-close-announcement-modal="va-new-announcement-modal" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form method="post" action="{{ url_for('admin_add_announcement') }}" class="va-add-form">
+      <label class="va-modal-label">Title
+        <input type="text" name="title" maxlength="120" placeholder="e.g. Studio closed July 1" required>
+      </label>
+      <label class="va-modal-label">Post
+        <textarea name="body" rows="5" placeholder="Share the news..." required></textarea>
+      </label>
+      <div class="va-modal-card__footer">
+        <button type="button" class="va-btn va-btn--ghost-olive" data-close-announcement-modal="va-new-announcement-modal">Cancel</button>
+        <button type="submit" class="va-btn va-btn--olive">Publish announcement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  function open(id) { var m = document.getElementById(id); if (m) m.hidden = false; }
+  function close(id) { var m = document.getElementById(id); if (m) m.hidden = true; }
+  document.querySelectorAll('[data-open-announcement-modal]').forEach(function (b) {
+    b.addEventListener('click', function () { open(b.getAttribute('data-open-announcement-modal')); });
+  });
+  document.querySelectorAll('[data-close-announcement-modal]').forEach(function (b) {
+    b.addEventListener('click', function () { close(b.getAttribute('data-close-announcement-modal')); });
+  });
+  document.querySelectorAll('.va-modal-backdrop[id^="announcement-edit-modal-"], #va-new-announcement-modal').forEach(function (modal) {
+    modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.va-modal-backdrop:not([hidden])').forEach(function (m) { m.hidden = true; });
+  });
+  var addBtn = document.getElementById('va-open-new-announcement');
+  if (addBtn) addBtn.addEventListener('click', function () { open('va-new-announcement-modal'); });
+})();
+</script>
+
 {% endblock %}

@@ -1,31 +1,72 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="card narrow">
-  <h2>Login</h2>
-  <p>Use your account email and password.</p>
 
-  <form method="post" class="stack">
-    <input type="hidden" name="next" value="{{ next_path }}">
+<section class="va-auth">
+  <div class="va-auth__art" aria-hidden="true">
+    <span class="cosmic-star" style="--star-size:18px; --star-color:var(--mustard-500); top: 12%; left: 12%;"></span>
+    <span class="cosmic-star" style="--star-size:10px; --star-color:var(--olive-700); top: 22%; right: 18%; opacity:.7;"></span>
+    <span class="cosmic-star" style="--star-size:14px; --star-color:var(--plum-500); bottom: 26%; left: 16%;"></span>
+    <span class="cosmic-star" style="--star-size:8px;  --star-color:var(--mustard-500); bottom: 18%; right: 22%;"></span>
+    <span class="cosmic-star" style="--star-size:12px; --star-color:var(--mustard-500); top: 48%; left: 6%;"></span>
+    <div class="va-auth__moon">
+      <svg viewBox="0 0 32 32" width="42" height="42" fill="#e8b53b"><path d="M20 4a12 12 0 1 0 8.5 20.5A10 10 0 0 1 20 4z"/></svg>
+    </div>
+  </div>
 
-    <label>Email
-      <input
-        type="email"
-        name="identifier"
-        value=""
-        placeholder="Your email"
-        required
-      >
-    </label>
+  <div class="va-auth__card">
+    <a class="va-auth__brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-auth__logo">
+    </a>
 
-    <label>Password
-      <input type="password" name="password" required>
-    </label>
+    <h1 class="va-auth__title">Welcome back</h1>
+    <p class="va-auth__subtitle">Log in to book classes, share wins, and check your bingo board.</p>
 
-    <button type="submit">Sign in</button>
-  </form>
+    <form method="post" class="va-auth__form" autocomplete="on">
+      <input type="hidden" name="next" value="{{ next_path }}">
 
-  <p><a href="{{ url_for('forgot_password') }}">Forgot password?</a></p>
+      <label class="va-auth__field">
+        <span>Email</span>
+        <input
+          type="email"
+          name="identifier"
+          value=""
+          placeholder="you@example.com"
+          autocomplete="email"
+          required
+        >
+      </label>
 
-  <p>New member? <a href="{{ url_for('user_register') }}">Create an account</a></p>
+      <label class="va-auth__field">
+        <span>Password</span>
+        <input
+          type="password"
+          name="password"
+          placeholder="Your password"
+          autocomplete="current-password"
+          required
+        >
+      </label>
+
+      <div class="va-auth__row">
+        <a class="va-auth__link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="va-btn va-btn--olive va-auth__submit">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+        Sign in
+      </button>
+    </form>
+
+    <div class="va-auth__divider"><span>or</span></div>
+
+    <p class="va-auth__cta">
+      New here?
+      <a class="va-btn va-btn--ghost-olive" href="{{ url_for('user_register') }}">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create an account
+      </a>
+    </p>
+  </div>
 </section>
+
 {% endblock %}

@@ -1,60 +1,99 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Pole Dictionary
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Moves, combos, transitions and choreography catalog.</p>
+</header>
+
+{# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
-<section class="card">
-  <nav class="admin-sub-nav" aria-label="Pole dictionary categories">
-    {% for category in pole_categories %}
-      <a href="{{ url_for('admin_pole_dictionary', category=category['key']) }}" class="tab {% if active_dictionary_tab == category['key'] %}active{% endif %}">
-        <span>{{ category['label'] }}</span>
-        <span class="tab-underline"></span>
-      </a>
-    {% endfor %}
-  </nav>
-</section>
+{# === CATEGORY FILTER === #}
+<div class="va-admin-month-filter" style="margin: 14px 0;">
+  {% for category in pole_categories %}
+    <a href="{{ url_for('admin_pole_dictionary', category=category['key']) }}" class="va-admin-pill-link {% if active_dictionary_tab == category['key'] %}is-active{% endif %}">{{ category['label'] }}</a>
+  {% endfor %}
+</div>
 
-<section class="card">
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">{{ active_dictionary_label }}</h2>
+  </header>
+
   {% if active_dictionary_tab not in ['combos', 'transitions'] %}
-    <div style="margin-bottom: 12px;">
-      <form method="post" action="{{ url_for('add_pole_move') }}" class="admin-add-move-form">
-        <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-        <input type="text" name="name" placeholder="New move name" required>
-        <button type="submit">Add Move</button>
-      </form>
-    </div>
+    <form method="post" action="{{ url_for('add_pole_move') }}" class="va-pole-add-form">
+      <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+      <input type="text" name="name" placeholder="New move name" required>
+      <button type="submit" class="va-btn va-btn--olive">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add move
+      </button>
+    </form>
   {% endif %}
 
-  <h2>Pole Dictionary: {{ active_dictionary_label }}</h2>
   {% if active_dictionary_tab == 'combos' %}
-    <p class="muted" style="margin-top: 0;">Each combo can include up to 20 moves from beginner/intermediate/advanced/dynamic tricks.</p>
-    <table class="combo-list-table">
-      <thead>
-        <tr>
-          <th>Combo Name</th>
-          <th>Level</th>
-          <th>Combo Details</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for move in moves %}
+    <p class="va-section-sub" style="margin-top: 4px;">Each combo can include up to 20 moves from beginner/intermediate/advanced/dynamic tricks.</p>
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
           <tr>
-            <td data-label="Combo Name">{{ move['name'] }}</td>
-            <td data-label="Level">{{ move['combo_level']|capitalize if move['combo_level'] else '-' }}</td>
-            <td data-label="Combo Details">{{ move['move_names'] }}</td>
-            <td data-label="Actions" class="actions">
-              <a href="{{ url_for('admin_pole_dictionary', category='combos', edit_combo_id=move['id']) }}" class="link-like">Edit</a>
-              <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this combo?');">
-                <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-                <button type="submit" class="link-like">Delete</button>
-              </form>
-            </td>
+            <th>Combo</th>
+            <th>Level</th>
+            <th>Details</th>
+            <th>Media</th>
+            <th>Actions</th>
           </tr>
-        {% else %}
-          <tr class="combo-empty-row"><td colspan="4">No combos yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for move in moves %}
+            <tr id="move-{{ move['id'] }}">
+              <td>
+                <div class="va-pole-move-cell">
+                  {% if move['official_image_url'] %}
+                    <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-pole-thumb">
+                  {% endif %}
+                  <div>
+                    <strong>{{ move['name'] }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if move['combo_level'] %}
+                  <span class="va-admin-pill va-admin-pill--ok">{{ move['combo_level']|capitalize }}</span>
+                {% else %}
+                  <span class="va-admin-pill va-admin-pill--muted">—</span>
+                {% endif %}
+              </td>
+              <td>{{ move['move_names'] }}</td>
+              <td>
+                <div class="va-pole-meta-stack">
+                  <span>{{ move['like_count'] }} likes</span>
+                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                </div>
+              </td>
+              <td class="va-admin-row-actions">
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='combos', edit_combo_id=move['id']) }}">Edit</a>
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='combos', edit_move_id=move['id']) }}#move-{{ move['id'] }}">Photo</a>
+                <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this combo?');" class="va-admin-action-form">
+                  <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="va-admin-card__empty" style="text-align:center;">No combos yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     {% if edit_combo %}
     <section class="card" style="margin-top: 16px;">
@@ -156,31 +195,50 @@
       </form>
     </section>
   {% elif active_dictionary_tab == 'transitions' %}
-    <p class="muted" style="margin-top: 0;">Each transition connects two moves from beginner, intermediate, or advanced level.</p>
-    <table>
-      <thead>
-        <tr>
-          <th>Transition</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for move in moves %}
+    <p class="va-section-sub" style="margin-top: 4px;">Each transition connects two moves from beginner, intermediate, or advanced level.</p>
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
           <tr>
-            <td data-label="Transition">{{ move['name'] }}</td>
-            <td data-label="Actions" class="actions">
-              <a href="{{ url_for('admin_pole_dictionary', category='transitions', edit_transition_id=move['id']) }}" class="link-like">Edit</a>
-              <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this transition?');">
-                <input type="hidden" name="category" value="transitions">
-                <button type="submit" class="link-like">Delete</button>
-              </form>
-            </td>
+            <th>Transition</th>
+            <th>Media</th>
+            <th>Actions</th>
           </tr>
-        {% else %}
-          <tr><td colspan="2">No transitions yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for move in moves %}
+            <tr id="move-{{ move['id'] }}">
+              <td>
+                <div class="va-pole-move-cell">
+                  {% if move['official_image_url'] %}
+                    <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-pole-thumb">
+                  {% endif %}
+                  <div>
+                    <strong>{{ move['name'] }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="va-pole-meta-stack">
+                  <span>{{ move['like_count'] }} likes</span>
+                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                </div>
+              </td>
+              <td class="va-admin-row-actions">
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='transitions', edit_transition_id=move['id']) }}">Edit</a>
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='transitions', edit_move_id=move['id']) }}#move-{{ move['id'] }}">Photo</a>
+                <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this transition?');" class="va-admin-action-form">
+                  <input type="hidden" name="category" value="transitions">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="va-admin-card__empty" style="text-align:center;">No transitions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
 
     {% if edit_transition %}
     <section class="card" style="margin-top: 16px;">
@@ -263,35 +321,125 @@
       </form>
     </section>
   {% else %}
-    <table>
-      <thead>
-        <tr>
-          <th>Move Name</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for move in moves %}
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
           <tr>
-            <td>
-              <input type="text" name="name" value="{{ move['name'] }}" required form="move-update-{{ move['id'] }}">
-            </td>
-            <td class="actions">
-              <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" style="display:inline;">
-                <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-                <button type="submit" class="link-like">Save</button>
-              </form>
-              <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');">
-                <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-                <button type="submit" class="link-like">Delete</button>
-              </form>
-            </td>
+            <th>Move name</th>
+            <th>Media</th>
+            <th>Actions</th>
           </tr>
-        {% else %}
-          <tr><td colspan="2">No moves in this category yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for move in moves %}
+            <tr id="move-{{ move['id'] }}">
+              <td>
+                <div class="va-pole-move-cell">
+                  {% if move['official_image_url'] %}
+                    <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-pole-thumb">
+                  {% endif %}
+                  <input type="text" name="name" value="{{ move['name'] }}" required form="move-update-{{ move['id'] }}" class="va-pole-inline-input">
+                </div>
+              </td>
+              <td>
+                <div class="va-pole-meta-stack">
+                  <span>{{ move['like_count'] }} likes</span>
+                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                  {% if move['official_image_url'] %}
+                    <span class="va-admin-pill va-admin-pill--ok">Live photo</span>
+                  {% else %}
+                    <span class="va-admin-pill va-admin-pill--muted">No photo</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="va-admin-row-actions">
+                <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" class="va-admin-action-form">
+                  <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                  <button type="submit" class="va-admin-action">Save</button>
+                </form>
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab, edit_move_id=move['id']) }}#move-{{ move['id'] }}">Edit</a>
+                <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');" class="va-admin-action-form">
+                  <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="va-admin-card__empty" style="text-align:center;">No moves in this category yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  {% if edit_move %}
+    <section class="va-pole-media-editor">
+      <header class="va-pole-media-editor__header">
+        <div>
+          <h3>Photo for {{ edit_move['name'] }}</h3>
+          <p>Upload an official image or review member proposals.</p>
+        </div>
+        <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab) }}">Close</a>
+      </header>
+
+      <div class="va-pole-media-editor__grid">
+        <article class="va-pole-media-card">
+          <h4>Official photo</h4>
+          {% if edit_move['official_image_url'] %}
+            <img src="{{ edit_move['official_image_url'] }}" alt="{{ edit_move['name'] }}" class="va-pole-media-preview">
+          {% else %}
+            <div class="va-pole-media-empty">No official photo yet.</div>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin_upload_pole_move_photo', move_id=edit_move['id']) }}" enctype="multipart/form-data" class="va-pole-media-form">
+            <label>
+              Upload photo
+              <input type="file" name="photo" accept="image/*" required>
+            </label>
+            <button type="submit" class="va-btn va-btn--olive">Save official photo</button>
+          </form>
+        </article>
+
+        <article class="va-pole-media-card">
+          <h4>Photo proposals</h4>
+          <p class="va-section-sub">Approve one proposal to make it the live image.</p>
+          <div class="va-pole-proposals-list">
+            {% for proposal in edit_move.get('photo_proposals', []) %}
+              <div class="va-pole-proposal-card">
+                {% if proposal['image_url'] %}
+                  <img src="{{ proposal['image_url'] }}" alt="Proposal for {{ edit_move['name'] }}" class="va-pole-proposal-thumb">
+                {% endif %}
+                <div class="va-pole-proposal-card__body">
+                  <div class="va-pole-proposal-card__meta">
+                    <strong>{{ proposal['proposer_name'] or proposal['proposer_email'] or 'Member' }}</strong>
+                    <span class="va-admin-pill {% if proposal['status'] == 'approved' %}va-admin-pill--ok{% elif proposal['status'] == 'rejected' %}va-admin-pill--muted{% else %}va-admin-pill--warn{% endif %}">{{ proposal['status']|capitalize }}</span>
+                  </div>
+                  {% if proposal['note'] %}
+                    <p>{{ proposal['note'] }}</p>
+                  {% endif %}
+                  {% if proposal['reviewed_by_name'] %}
+                    <small class="muted">Reviewed by {{ proposal['reviewed_by_name'] }}</small>
+                  {% endif %}
+                  <div class="va-admin-row-actions">
+                    {% if proposal['status'] != 'approved' %}
+                      <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=proposal['id']) }}" class="va-admin-action-form">
+                        <button type="submit" class="va-admin-action">Approve & publish</button>
+                      </form>
+                    {% endif %}
+                    {% if proposal['status'] == 'pending' %}
+                      <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=proposal['id']) }}" class="va-admin-action-form">
+                        <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="va-pole-media-empty">No proposals yet for this move.</div>
+            {% endfor %}
+          </div>
+        </article>
+      </div>
+    </section>
   {% endif %}
 </section>
 {% if active_dictionary_tab == 'combos' %}

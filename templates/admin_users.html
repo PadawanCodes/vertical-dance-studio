@@ -1,102 +1,131 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Members
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">{{ total_members }} member{{ '' if total_members == 1 else 's' }} · {{ total_active_memberships }} with an active membership</p>
+</header>
+
+{# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
-<section class="card">
-  <div class="admin-centered-action-row">
-    <button type="button" id="open-add-user">Add User</button>
-  </div>
-  <h2 class="admin-mobile-centered-title">Registered Users</h2>
-  <p><strong>Total members:</strong> {{ total_members }} · <strong>Total active memberships:</strong> {{ total_active_memberships }}</p>
-  <div class="mobile-view-tabs" role="tablist" aria-label="Members mobile view type">
-    <button type="button" id="members-view-table-btn" class="button-secondary mobile-view-tab is-active" role="tab" aria-selected="true">Current view</button>
-    <button type="button" id="members-view-accordion-btn" class="button-secondary mobile-view-tab" role="tab" aria-selected="false">Accordion view</button>
-  </div>
-  <div class="admin-search-row">
-    <input type="text" id="users-search-input" placeholder="Search users by name" aria-label="Search users by name">
-  </div>
-  <div id="members-table-view" class="members-view-panel">
-  <table class="users-admin-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Role</th>
-        <th>Membership</th>
-        <th>Membership type</th>
-        <th>Classes left</th>
-        <th>Registered</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for user in users %}
-        <tr data-user-name="{{ (user['full_name'] or '')|lower }}">
-          {% set active_membership = active_membership_by_user.get(user['id']) %}
-          <td data-label="Name">{{ user['full_name'] }}</td>
-          <td data-label="Email">{{ user['email'] }}</td>
-          <td data-label="Role">{{ user['role'] }}</td>
-          <td data-label="Membership">{{ 'active' if active_membership or user['membership_status'] == 'active' else 'not active' }}</td>
-          <td data-label="Membership type">{{ active_membership['membership_name'] if active_membership else '-' }}</td>
-          <td data-label="Classes left">{{ classes_left_by_user.get(user['id'], '-') if active_membership else '-' }}</td>
-          <td data-label="Registered">{{ user['created_at'].replace('T', ' ')[:16] if user['created_at'] else '-' }}</td>
-          <td data-label="Actions" class="actions">
-            <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Info" data-template-id="profile-panel-{{ user['id'] }}">Info</button>
-            <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">Pole Diary</button>
-            <button type="button" class="button-secondary open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">Membership</button>
-            <button type="button" class="button-secondary open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">Attendance history</button>
-            {% if user['role'] != 'admin' %}
-              <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');">
-                <button type="submit" class="link-like">Delete</button>
-              </form>
-            {% else %}
-              -
-            {% endif %}
-          </td>
-        </tr>
-      {% else %}
-        <tr class="users-empty-row"><td colspan="8">No users registered yet.</td></tr>
-      {% endfor %}
-      <tr id="users-search-empty-row" class="users-empty-row" hidden><td colspan="8">No users match your search.</td></tr>
-    </tbody>
-  </table>
-  </div>
+{# === ADD MEMBER bar === #}
+<button type="button" id="open-add-user" class="va-add-class-bar">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add member
+</button>
 
-  <div id="members-accordion-view" class="members-view-panel" hidden>
-    <div class="members-accordion-list">
-      {% for user in users %}
-        {% set active_membership = active_membership_by_user.get(user['id']) %}
-        <details class="members-accordion-item" data-user-name="{{ (user['full_name'] or '')|lower }}">
-          <summary class="members-accordion-summary">
-            <span class="members-accordion-name">{{ user['full_name'] }}</span>
-            <span class="members-accordion-meta">{{ user['role'] }}</span>
-          </summary>
-          <div class="members-accordion-panel">
-            <p><strong>Email:</strong> {{ user['email'] }}</p>
-            <p><strong>Membership:</strong> {{ 'active' if active_membership or user['membership_status'] == 'active' else 'not active' }}</p>
-            <p><strong>Membership type:</strong> {{ active_membership['membership_name'] if active_membership else '-' }}</p>
-            <p><strong>Classes left:</strong> {{ classes_left_by_user.get(user['id'], '-') if active_membership else '-' }}</p>
-            <p><strong>Registered:</strong> {{ user['created_at'].replace('T', ' ')[:16] if user['created_at'] else '-' }}</p>
-            <div class="actions members-accordion-actions">
-              <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Info" data-template-id="profile-panel-{{ user['id'] }}">Info</button>
-              <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">Pole Diary</button>
-              <button type="button" class="button-secondary open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">Membership</button>
-              <button type="button" class="button-secondary open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">Attendance history</button>
-              {% if user['role'] != 'admin' %}
-                <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');">
-                  <button type="submit" class="link-like">Delete</button>
-                </form>
-              {% endif %}
-            </div>
-          </div>
-        </details>
-      {% else %}
-        <p class="muted">No users registered yet.</p>
-      {% endfor %}
-    </div>
-    <p id="users-search-empty-accordion" class="muted" hidden>No users match your search.</p>
+{# === FILTER ROW === #}
+<div class="va-class-filters" id="va-members-filters">
+  <div class="va-class-filter va-class-filter--search">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="search" id="users-search-input" placeholder="Search by name or email">
   </div>
+  <div class="va-class-filter va-class-filter--select">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+    <select id="va-members-membership">
+      <option value="all">All memberships</option>
+      <option value="active">Active membership</option>
+      <option value="inactive">No membership</option>
+    </select>
+  </div>
+  <div class="va-class-filter va-class-filter--select">
+    <span class="va-class-filter__dot" aria-hidden="true"></span>
+    <select id="va-members-role">
+      <option value="all">All roles</option>
+      <option value="user">Users</option>
+      <option value="admin">Admins</option>
+    </select>
+  </div>
+</div>
+
+{# === MEMBER CARDS === #}
+<section class="va-class-cards" id="va-member-cards">
+  {% for user in users %}
+    {% set active_membership = active_membership_by_user.get(user['id']) %}
+    {% set has_active = active_membership or user['membership_status'] == 'active' %}
+    {% set classes_label = classes_left_by_user.get(user['id']) %}
+    {% set classes_num = classes_left_numeric_by_user.get(user['id']) %}
+    <article class="va-class-card"
+      data-user-name="{{ (user['full_name'] or '')|lower }}"
+      data-user-email="{{ (user['email'] or '')|lower }}"
+      data-user-role="{{ user['role'] }}"
+      data-user-membership="{{ 'active' if has_active else 'inactive' }}">
+      <header class="va-class-card__head">
+        <span class="va-admin-dot va-admin-dot--{{ 'open' if user['role'] == 'admin' else 'pole' }}" aria-hidden="true"></span>
+        <div class="va-class-card__title-block">
+          <h3 class="va-class-card__title">{{ user['full_name'] or user['email'] }}</h3>
+          <p class="va-class-card__meta">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            {{ user['email'] }}
+          </p>
+        </div>
+        {% if has_active %}
+          <span class="va-admin-pill va-admin-pill--ok">Active</span>
+        {% else %}
+          <span class="va-admin-pill va-admin-pill--muted">Inactive</span>
+        {% endif %}
+        <button type="button" class="va-class-card__toggle" aria-label="Toggle details" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </header>
+
+      <div class="va-class-card__stats">
+        <div><span class="va-class-card__stat-label">Role</span><span class="va-class-card__stat-value va-stat-text">{{ user['role']|capitalize }}</span></div>
+        <div><span class="va-class-card__stat-label">Plan</span><span class="va-class-card__stat-value va-stat-text">{{ active_membership['membership_name'] if active_membership else '—' }}</span></div>
+        <div><span class="va-class-card__stat-label">Classes left</span><span class="va-class-card__stat-value">{{ classes_label if classes_label else '—' }}</span></div>
+      </div>
+
+      <div class="va-class-card__details" hidden>
+        <p class="va-class-card__note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Joined {{ user['created_at'].replace('T', ' ')[:10] if user['created_at'] else '—' }}
+        </p>
+      </div>
+
+      <div class="va-class-card__actions va-member-card__actions">
+        <button type="button" class="va-class-action open-profile-modal" data-modal-title="{{ user['full_name'] }} · Info" data-template-id="profile-panel-{{ user['id'] }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          Info
+        </button>
+        <button type="button" class="va-class-action open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Diary
+        </button>
+        <button type="button" class="va-class-action open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          Membership
+        </button>
+        <button type="button" class="va-class-action open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Attendance
+        </button>
+        {% if user['role'] != 'admin' %}
+          <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');" class="va-class-action-form">
+            <button type="submit" class="va-class-action va-class-action--danger">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+              Delete
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    <p class="va-admin-card__empty va-class-empty">No users registered yet.</p>
+  {% endfor %}
+  <p id="va-members-empty" class="va-admin-card__empty va-class-empty" hidden>No members match your filters.</p>
 </section>
+
+{# Legacy table view kept hidden — accessibility / fallback, JS toggle removed but the modals reference these wrappers #}
+<div id="members-table-view" hidden></div>
+<div id="members-accordion-view" hidden></div>
+<tr id="users-search-empty-row" hidden></tr>
+<p id="users-search-empty-accordion" hidden></p>
+
 
 {% for user in users %}
   {% set active_membership = active_membership_by_user.get(user['id']) %}
@@ -228,6 +257,7 @@
     <div class="membership-modal-tabs">
       <button type="button" class="button-secondary membership-tab-button is-active" data-membership-tab="add">Add</button>
       <button type="button" class="button-secondary membership-tab-button" data-membership-tab="edit">Edit</button>
+      <button type="button" class="button-secondary membership-tab-button" data-membership-tab="past">Past</button>
     </div>
 
     <div class="membership-tab-panel" data-membership-panel="add">
@@ -296,61 +326,102 @@
         <p class="muted" style="margin-top: 0;">No active membership to edit.</p>
       {% endif %}
     </div>
+
+    <div class="membership-tab-panel" data-membership-panel="past" hidden>
+      {% set past_list = past_memberships_by_user.get(user['id'], []) %}
+      {% if past_list %}
+        <table class="va-admin-table" style="margin-top: 4px;">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Availability</th>
+              <th>Classes</th>
+              <th>Start</th>
+              <th>End</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for past in past_list %}
+              <tr>
+                <td>{{ past['membership_name'] }}</td>
+                <td>{{ past['availability_window'] or '—' }}</td>
+                <td>{{ past['classes_count'] }}</td>
+                <td>{{ past['start_date'] if past['start_date'] else '—' }}</td>
+                <td>{{ past['end_date'] if past['end_date'] else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="muted" style="margin-top: 0;">No past memberships.</p>
+      {% endif %}
+    </div>
   </div>
 {% endfor %}
 
-<div id="attendance-history-modal" class="modal-backdrop" hidden>
-  <div class="modal-card modal-card--scrollable">
-    <div class="row-between">
-      <h3 id="attendance-history-title">Attendance History</h3>
-      <button type="button" class="link-like" id="close-attendance-history">Close</button>
+<div id="attendance-history-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card va-modal-card--scrollable">
+    <div class="va-modal-card__header">
+      <h3 id="attendance-history-title">Attendance history</h3>
+      <button type="button" class="va-modal-close" id="close-attendance-history" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <div id="attendance-history-content"><p class="muted">Loading&hellip;</p></div>
+    <div id="attendance-history-content"><p class="va-muted">Loading&hellip;</p></div>
   </div>
 </div>
 
-<div id="add-user-modal" class="modal-backdrop" hidden>
-  <div class="modal-card">
-    <div class="row-between">
-      <h3>Add User</h3>
-      <button type="button" class="link-like" id="close-add-user">Close</button>
+<div id="add-user-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card">
+    <div class="va-modal-card__header">
+      <h3>Add member</h3>
+      <button type="button" class="va-modal-close" id="close-add-user" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <form method="post" action="{{ url_for('admin_add_user') }}" class="stack">
-      <label>Full Name
+    <form method="post" action="{{ url_for('admin_add_user') }}" class="va-add-form">
+      <label class="va-modal-label">Full name
         <input type="text" name="full_name" required>
       </label>
-      <label>Email
+      <label class="va-modal-label">Email
         <input type="email" name="email" required>
       </label>
-      <label>Password
+      <label class="va-modal-label">Password
         <input type="password" name="password" minlength="6" required>
       </label>
-      <label>Membership
+      <label class="va-modal-label">Membership
         <select name="membership_status" required>
-          <option value="active">active</option>
-          <option value="not_active" selected>not active</option>
+          <option value="active">Active</option>
+          <option value="not_active" selected>Not active</option>
         </select>
       </label>
-      <button type="submit">Create User</button>
+      <div class="va-modal-card__footer">
+        <button type="button" class="va-btn va-btn--ghost-olive" onclick="document.getElementById('add-user-modal').hidden = true">Cancel</button>
+        <button type="submit" class="va-btn va-btn--olive">Create member</button>
+      </div>
     </form>
   </div>
 </div>
 
-<div id="profile-view-modal" class="modal-backdrop" hidden>
-  <div class="modal-card modal-card--scrollable">
-    <div class="row-between">
-      <h3 id="profile-view-title">User details</h3>
-      <button type="button" class="link-like" id="close-profile-view">Close</button>
+<div id="profile-view-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card va-modal-card--scrollable">
+    <div class="va-modal-card__header">
+      <h3 id="profile-view-title">Member details</h3>
+      <button type="button" class="va-modal-close" id="close-profile-view" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div id="profile-view-content"></div>
   </div>
 </div>
 
-<div id="membership-assign-modal" class="modal-backdrop" hidden>
-  <div class="modal-card">
-    <div class="row-between">
+<div id="membership-assign-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card">
+    <div class="va-modal-card__header">
       <h3 id="membership-assign-title">Assign membership</h3>
-      <button type="button" class="link-like" id="close-membership-assign">Close</button>
+      <button type="button" class="va-modal-close" id="close-membership-assign" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
     <div id="membership-assign-content"></div>
   </div>
@@ -537,75 +608,50 @@
       });
     }
 
-    var isTableViewActive = function () {
-      return !!(membersTableView && !membersTableView.hidden);
-    };
+    // ===== Member card filtering + expand =====
+    var memberCards = document.querySelectorAll('#va-member-cards .va-class-card');
+    var emptyHint = document.getElementById('va-members-empty');
+    var membershipSel = document.getElementById('va-members-membership');
+    var roleSel = document.getElementById('va-members-role');
 
-    var setMembersView = function (viewKey) {
-      if (!membersTableView || !membersAccordionView || !membersTableTabButton || !membersAccordionTabButton) {
-        return;
-      }
-
-      var showTable = viewKey !== 'accordion';
-      membersTableView.hidden = !showTable;
-      membersAccordionView.hidden = showTable;
-      membersTableTabButton.classList.toggle('is-active', showTable);
-      membersAccordionTabButton.classList.toggle('is-active', !showTable);
-      membersTableTabButton.setAttribute('aria-selected', showTable ? 'true' : 'false');
-      membersAccordionTabButton.setAttribute('aria-selected', showTable ? 'false' : 'true');
-    };
-
-    if (membersTableTabButton && membersAccordionTabButton) {
-      membersTableTabButton.addEventListener('click', function () {
-        setMembersView('table');
-        if (usersSearchInput) {
-          usersSearchInput.dispatchEvent(new Event('input'));
-        }
+    function applyMemberFilters() {
+      var q = (usersSearchInput && usersSearchInput.value || '').trim().toLowerCase();
+      var memSel = (membershipSel && membershipSel.value) || 'all';
+      var rSel = (roleSel && roleSel.value) || 'all';
+      var visible = 0;
+      memberCards.forEach(function (card) {
+        var name = card.getAttribute('data-user-name') || '';
+        var email = card.getAttribute('data-user-email') || '';
+        var role = card.getAttribute('data-user-role') || '';
+        var mem = card.getAttribute('data-user-membership') || '';
+        var show = true;
+        if (q && name.indexOf(q) === -1 && email.indexOf(q) === -1) show = false;
+        if (show && memSel !== 'all' && mem !== memSel) show = false;
+        if (show && rSel !== 'all' && role !== rSel) show = false;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
       });
-      membersAccordionTabButton.addEventListener('click', function () {
-        setMembersView('accordion');
-        if (usersSearchInput) {
-          usersSearchInput.dispatchEvent(new Event('input'));
-        }
+      if (emptyHint) emptyHint.hidden = visible > 0 || memberCards.length === 0;
+    }
+    [usersSearchInput, membershipSel, roleSel].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', applyMemberFilters);
+    });
+    applyMemberFilters();
+
+    // Expand/collapse the member card details (chevron)
+    memberCards.forEach(function (card) {
+      var toggle = card.querySelector('.va-class-card__toggle');
+      var details = card.querySelector('.va-class-card__details');
+      if (!toggle || !details) return;
+      toggle.addEventListener('click', function () {
+        var open = card.classList.toggle('is-open');
+        details.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var svg = toggle.querySelector('svg');
+        if (svg) svg.style.transform = open ? 'rotate(180deg)' : '';
       });
-    }
-
-    if (usersSearchInput && userRows.length) {
-      var filterUsers = function () {
-        var query = (usersSearchInput.value || '').trim().toLowerCase();
-        var visibleCount = 0;
-
-        userRows.forEach(function (row) {
-          var name = row.getAttribute('data-user-name') || '';
-          var isVisible = !query || name.indexOf(query) !== -1;
-          row.style.display = isVisible ? '' : 'none';
-          if (isVisible) {
-            visibleCount += 1;
-          }
-        });
-
-        accordionItems.forEach(function (item) {
-          var name = item.getAttribute('data-user-name') || '';
-          var isVisible = !query || name.indexOf(query) !== -1;
-          item.style.display = isVisible ? '' : 'none';
-          if (!isVisible) {
-            item.open = false;
-          }
-        });
-
-        if (usersSearchEmptyRow) {
-          usersSearchEmptyRow.hidden = !isTableViewActive() || visibleCount > 0;
-        }
-
-        if (usersSearchEmptyAccordion) {
-          usersSearchEmptyAccordion.hidden = isTableViewActive() || visibleCount > 0;
-        }
-      };
-
-      usersSearchInput.addEventListener('input', filterUsers);
-      setMembersView('table');
-      filterUsers();
-    }
+    });
 
     var computeEndDate = function (startDateValue, availabilityValue) {
       if (!startDateValue || !availabilityValue) {

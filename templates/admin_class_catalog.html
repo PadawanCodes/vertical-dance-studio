@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Class Catalog
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">The class types your studio offers. Use these as templates when scheduling classes.</p>
+</header>
+
+{# === Tab strip === #}
+{% include '_admin_tabs.html' %}
+
+{# === ADD NEW CLASS TYPE === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Add a class type</h2>
+  </header>
+  <form method="post" action="{{ url_for('admin_add_catalog_item') }}" class="va-add-form va-catalog-form">
+    <div class="va-user-form__grid">
+      <label class="va-user-form__field">
+        <span>Class name</span>
+        <input type="text" name="name" maxlength="120" placeholder="e.g. Pole Tricks · Beginner" required>
+      </label>
+      <label class="va-user-form__field">
+        <span>Class type</span>
+        <select name="class_type">
+          {% for option in class_type_options %}
+            <option value="{{ option }}">{{ option }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="va-user-form__field">
+        <span>Level</span>
+        <select name="level">
+          {% for option in class_level_options %}
+            <option value="{{ option }}">{{ option|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="va-user-form__field">
+        <span>Default duration (minutes)</span>
+        <input type="number" name="default_duration_minutes" min="15" max="240" step="5" value="60">
+      </label>
+      <label class="va-user-form__field">
+        <span>Default capacity</span>
+        <input type="number" name="default_capacity" min="1" max="40" step="1" value="8">
+      </label>
+      <label class="va-user-form__field">
+        <span>Color tone</span>
+        <select name="color_tone">
+          {% for tone in color_tone_options %}
+            <option value="{{ tone }}">{{ tone|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <label class="va-user-form__field va-user-form__field--wide">
+      <span>Description</span>
+      <textarea name="description" rows="3" maxlength="500" placeholder="What is this class about? Who is it for?"></textarea>
+    </label>
+    <div class="va-user-form__actions">
+      <button type="submit" class="va-btn va-btn--olive">Add to catalog</button>
+    </div>
+  </form>
+</section>
+
+{# === CATALOG LIST === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">All class types</h2>
+    <span class="va-admin-pill va-admin-pill--ok">{{ catalog_items|length }}</span>
+  </header>
+
+  {% if catalog_items %}
+    <div class="va-catalog-grid">
+      {% for item in catalog_items %}
+        <article class="va-catalog-card va-catalog-card--{{ item['color_tone'] or 'olive' }}">
+          <header class="va-catalog-card__head">
+            <h3>{{ item['name'] }}</h3>
+            {% if item['is_active'] %}
+              <span class="va-admin-pill va-admin-pill--ok">Active</span>
+            {% else %}
+              <span class="va-admin-pill va-admin-pill--muted">Inactive</span>
+            {% endif %}
+          </header>
+          <p class="va-catalog-card__meta">
+            {% if item['class_type'] %}{{ item['class_type'] }}{% endif %}
+            {% if item['level'] %} · {{ item['level']|capitalize }}{% endif %}
+            {% if item['default_duration_minutes'] %} · {{ item['default_duration_minutes'] }} min{% endif %}
+            {% if item['default_capacity'] %} · cap {{ item['default_capacity'] }}{% endif %}
+          </p>
+          {% if item['description'] %}
+            <p class="va-catalog-card__desc">{{ item['description'] }}</p>
+          {% endif %}
+          <details class="va-catalog-card__edit">
+            <summary>Edit</summary>
+            <form method="post" action="{{ url_for('admin_edit_catalog_item', item_id=item['id']) }}" class="va-add-form va-catalog-form">
+              <div class="va-user-form__grid">
+                <label class="va-user-form__field">
+                  <span>Class name</span>
+                  <input type="text" name="name" value="{{ item['name'] }}" maxlength="120" required>
+                </label>
+                <label class="va-user-form__field">
+                  <span>Class type</span>
+                  <select name="class_type">
+                    {% for option in class_type_options %}
+                      <option value="{{ option }}" {% if item['class_type'] == option %}selected{% endif %}>{{ option }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label class="va-user-form__field">
+                  <span>Level</span>
+                  <select name="level">
+                    {% for option in class_level_options %}
+                      <option value="{{ option }}" {% if item['level'] == option %}selected{% endif %}>{{ option|capitalize }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label class="va-user-form__field">
+                  <span>Duration (min)</span>
+                  <input type="number" name="default_duration_minutes" min="15" max="240" step="5" value="{{ item['default_duration_minutes'] or 60 }}">
+                </label>
+                <label class="va-user-form__field">
+                  <span>Capacity</span>
+                  <input type="number" name="default_capacity" min="1" max="40" step="1" value="{{ item['default_capacity'] or 8 }}">
+                </label>
+                <label class="va-user-form__field">
+                  <span>Color tone</span>
+                  <select name="color_tone">
+                    {% for tone in color_tone_options %}
+                      <option value="{{ tone }}" {% if (item['color_tone'] or 'olive') == tone %}selected{% endif %}>{{ tone|capitalize }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+              </div>
+              <label class="va-user-form__field va-user-form__field--wide">
+                <span>Description</span>
+                <textarea name="description" rows="3" maxlength="500">{{ item['description'] or '' }}</textarea>
+              </label>
+              <label class="va-terms-modal__check">
+                <input type="checkbox" name="is_active" {% if item['is_active'] %}checked{% endif %}>
+                <span>Active (show in catalog)</span>
+              </label>
+              <div class="va-user-form__actions">
+                <button type="submit" class="va-btn va-btn--olive">Save changes</button>
+              </div>
+            </form>
+            <form method="post" action="{{ url_for('admin_delete_catalog_item', item_id=item['id']) }}" onsubmit="return confirm('Delete this class type?');" class="va-admin-action-form" style="margin-top: 8px;">
+              <button type="submit" class="va-btn va-btn--ghost-olive">Delete</button>
+            </form>
+          </details>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No class types yet. Add your first one above.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

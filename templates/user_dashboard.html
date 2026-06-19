@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{% macro dashboard_icon(name) -%}
+  {% if name == 'home' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+  {% elif name == 'calendar' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+  {% elif name == 'card' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+  {% elif name == 'star' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 L14.8 8.3 22 9.2 16.7 14 18.2 21 12 17.4 5.8 21 7.3 14 2 9.2 9.2 8.3 Z"/></svg>
+  {% elif name == 'chart' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+  {% elif name == 'settings' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  {% elif name == 'logout' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+  {% elif name == 'ticket' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12"/></svg>
+  {% elif name == 'user' %}
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+  {% endif %}
+{%- endmacro %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Welcome back, {{ dashboard_display_name }}!
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">You've got this. Let's flow!</p>
+</header>
+
+{# === Tab strip === #}
+{% set active_user_tab = 'dashboard' %}
+{% include '_user_tabs.html' %}
+
+{# === STAT CARDS === #}
+<section class="va-stat-grid">
+  <a class="va-stat-card" href="{{ url_for('user_account', tab='classes') }}">
+    <span class="va-stat-card__icon va-stat-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Upcoming classes</div>
+      <div class="va-stat-card__value">{{ dashboard_upcoming_enrollments|length }}</div>
+      <div class="va-stat-card__delta">Booked &amp; waitlisted</div>
+    </div>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-stat-card__arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+  </a>
+
+  <a class="va-stat-card" href="{{ url_for('user_account', tab='membership') }}">
+    <span class="va-stat-card__icon va-stat-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Classes remaining</div>
+      <div class="va-stat-card__value">{% if dashboard_membership %}{{ dashboard_membership['classes_remaining'] }}{% else %}&mdash;{% endif %}</div>
+      <div class="va-stat-card__delta">{% if dashboard_membership %}{{ dashboard_membership['name'] }}{% else %}No active membership{% endif %}</div>
+    </div>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-stat-card__arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+  </a>
+
+  <a class="va-stat-card" href="{{ url_for('user_account', tab='dictionary') }}">
+    <span class="va-stat-card__icon va-stat-card__icon--mustard" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="#1f2a0d"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Moves completed</div>
+      <div class="va-stat-card__value">{{ dashboard_total_completed_moves }}</div>
+      <div class="va-stat-card__delta">Across all categories</div>
+    </div>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-stat-card__arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+  </a>
+
+  <a class="va-stat-card" href="{{ url_for('schedule') }}">
+    <span class="va-stat-card__icon va-stat-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Book a class</div>
+      <div class="va-stat-card__value">Schedule</div>
+      <div class="va-stat-card__delta">Open the full week</div>
+    </div>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-stat-card__arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+  </a>
+</section>
+
+{# === UPCOMING CLASSES === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Upcoming classes</h2>
+    <a class="va-admin-card__link" href="{{ url_for('user_account', tab='classes') }}">
+      View all
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if dashboard_upcoming_enrollments %}
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Instructor</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in dashboard_upcoming_enrollments %}
+            <tr>
+              <td>
+                <span class="va-admin-dot va-admin-dot--pole" aria-hidden="true"></span>
+                {{ item['title'] }}
+              </td>
+              <td>{{ item['instructor'] }}</td>
+              <td>{{ item['date_label'] }}</td>
+              <td>{{ item['time_label'] }}</td>
+              <td>
+                {% if item['class_badge_tone'] == 'waitlist' %}
+                  <span class="va-admin-pill va-admin-pill--warn">{{ item['class_badge'] }}</span>
+                {% else %}
+                  <span class="va-admin-pill va-admin-pill--ok">{{ item['class_badge'] }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No upcoming classes booked yet.</p>
+  {% endif %}
+</section>
+
+{# === MEMBERSHIP === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">My membership</h2>
+    <a class="va-admin-card__link" href="{{ url_for('user_account', tab='membership') }}">
+      View details
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if dashboard_membership %}
+    <div class="va-member-membership-row">
+      <div>
+        <div class="va-member-membership-row__name">{{ dashboard_membership['name'] }}</div>
+        <div class="va-member-membership-row__meta">
+          {{ dashboard_membership['classes_total'] }} classes total
+          {% if dashboard_membership['expiry_label'] %} · Expires on {{ dashboard_membership['expiry_label'] }}{% endif %}
+        </div>
+      </div>
+      <div class="va-member-membership-row__stats">
+        <div>
+          <strong>{{ dashboard_membership['classes_used'] }}</strong>
+          <span>Used</span>
+        </div>
+        <div>
+          <strong>{{ dashboard_membership['classes_remaining'] }}</strong>
+          <span>Remaining</span>
+        </div>
+      </div>
+    </div>
+    <div class="va-member-progressbar" aria-hidden="true">
+      <span class="va-member-progressbar__fill" data-inline-width="{{ dashboard_membership['usage_percent'] }}"></span>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No active membership yet. <a href="{{ url_for('memberships_page') }}">Explore memberships →</a></p>
+  {% endif %}
+</section>
+
+{# === PROGRESS === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Your progress</h2>
+    <a class="va-admin-card__link" href="{{ url_for('user_stats') }}">
+      View progress
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if dashboard_progress_stats %}
+    <ul class="va-member-metric-list">
+      {% for item in dashboard_progress_stats %}
+        <li>
+          <span>{{ item['label'] }}</span>
+          <div class="va-member-metric-list__bar"><span class="va-member-metric-list__fill" data-inline-width="{{ item['percentage'] }}"></span></div>
+          <strong>{{ item['percentage'] }}%</strong>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="va-admin-card__empty">No progress tracked yet.</p>
+  {% endif %}
+</section>
+
+{# === QUICK ACTIONS === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Quick actions</h2>
+  </header>
+  <div class="va-member-quick-actions">
+    {% for item in dashboard_quick_actions %}
+      <a class="va-member-action-card" href="{{ item['href'] }}">
+        <span class="va-member-action-card__icon">{{ dashboard_icon(item['icon']) }}</span>
+        <span>{{ item['label'] }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{# === RECENT ACTIVITY + STUDIO NEWS === #}
+<section class="va-admin-grid-2">
+  <div class="va-admin-card">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Recent activity</h2>
+    </header>
+    {% if dashboard_recent_activity %}
+      <ul class="va-offer-list">
+        {% for item in dashboard_recent_activity %}
+          <li class="va-offer-list__item">
+            <span class="va-offer-list__dot va-offer-list__dot--{{ 'mustard' if item['tone'] == 'membership' else ('plum' if item['tone'] == 'waitlist' else 'olive') }}" aria-hidden="true"></span>
+            <span class="va-offer-list__name">{{ item['title'] }}</span>
+            <a class="va-admin-card__link" href="{{ item['href'] }}">{{ item['action_label'] }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="va-admin-card__empty">No recent activity yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="va-admin-card">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Studio news</h2>
+      <a class="va-admin-card__link" href="{{ url_for('home') }}">
+        See updates
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </header>
+    {% if dashboard_announcements %}
+      <ul class="va-offer-list">
+        {% for announcement in dashboard_announcements[:4] %}
+          <li class="va-offer-list__item">
+            <span class="va-offer-list__dot va-offer-list__dot--mustard" aria-hidden="true"></span>
+            <span class="va-offer-list__name">{{ announcement['title'] }}</span>
+            {% if announcement.get('created_label') %}
+              <span class="va-offer-list__price">{{ announcement['created_label'] }}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="va-admin-card__empty">No studio news yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<script>
+  (function () {
+    document.querySelectorAll('[data-inline-width]').forEach(function (node) {
+      var raw = parseFloat(node.getAttribute('data-inline-width') || '0');
+      var safe = Math.max(0, Math.min(100, isNaN(raw) ? 0 : raw));
+      node.style.width = safe + '%';
+    });
+  })();
+</script>
+
+{% endblock %}

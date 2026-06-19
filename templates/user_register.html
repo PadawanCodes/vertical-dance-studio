@@ -1,19 +1,55 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="card narrow">
-  <h2>Create User Account</h2>
-  <form method="post" class="stack">
-    <label>Full name
-      <input type="text" name="full_name" required>
-    </label>
-    <label>Email
-      <input type="email" name="email" required>
-    </label>
-    <label>Password
-      <input type="password" name="password" minlength="6" required>
-    </label>
-    <button type="submit">Create account</button>
-  </form>
-  <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+
+<section class="va-auth">
+  <div class="va-auth__art" aria-hidden="true">
+    <span class="cosmic-star" style="--star-size:18px; --star-color:var(--mustard-500); top: 14%; left: 10%;"></span>
+    <span class="cosmic-star" style="--star-size:10px; --star-color:var(--olive-700); top: 24%; right: 16%; opacity:.7;"></span>
+    <span class="cosmic-star" style="--star-size:14px; --star-color:var(--plum-500); bottom: 26%; left: 18%;"></span>
+    <span class="cosmic-star" style="--star-size:8px;  --star-color:var(--mustard-500); bottom: 16%; right: 20%;"></span>
+    <span class="cosmic-star" style="--star-size:12px; --star-color:var(--mustard-500); top: 46%; left: 8%;"></span>
+    <div class="va-auth__moon">
+      <svg viewBox="0 0 32 32" width="42" height="42" fill="#e8b53b"><path d="M20 4a12 12 0 1 0 8.5 20.5A10 10 0 0 1 20 4z"/></svg>
+    </div>
+  </div>
+
+  <div class="va-auth__card">
+    <a class="va-auth__brand" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-auth__logo">
+    </a>
+
+    <h1 class="va-auth__title">Create your account</h1>
+    <p class="va-auth__subtitle">Join the studio, book classes, and join the community.</p>
+
+    <form method="post" class="va-auth__form" autocomplete="on">
+      <label class="va-auth__field">
+        <span>Full name</span>
+        <input type="text" name="full_name" placeholder="Ana Popescu" autocomplete="name" required>
+      </label>
+
+      <label class="va-auth__field">
+        <span>Email</span>
+        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+      </label>
+
+      <label class="va-auth__field">
+        <span>Password</span>
+        <input type="password" name="password" minlength="6" placeholder="At least 6 characters" autocomplete="new-password" required>
+      </label>
+
+      <button type="submit" class="va-btn va-btn--olive va-auth__submit">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+        Create account
+      </button>
+    </form>
+
+    <div class="va-auth__divider"><span>or</span></div>
+
+    <p class="va-auth__cta">
+      Already have an account?
+      <a class="va-btn va-btn--ghost-olive" href="{{ url_for('login') }}">Sign in</a>
+    </p>
+  </div>
 </section>
+
 {% endblock %}

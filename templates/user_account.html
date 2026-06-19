@@ -1,7 +1,22 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="account-main">
+
+{% if active_user_tab in ('classes', 'membership', 'dictionary', 'myinfo', 'bingo') %}
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    {% if active_user_tab == 'classes' %}My Classes{% elif active_user_tab == 'membership' %}My Membership{% elif active_user_tab == 'myinfo' %}My Info{% elif active_user_tab == 'bingo' %}Vertical Bingo{% else %}My Pole Diary{% endif %}
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">
+    {% if active_user_tab == 'classes' %}Your upcoming bookings and class history.{% elif active_user_tab == 'membership' %}Your active plan, options, and past memberships.{% elif active_user_tab == 'myinfo' %}The essentials your instructors need to know.{% elif active_user_tab == 'bingo' %}Complete fun pole goals and track your progress.{% else %}Track your wishlist, progress, and achievements.{% endif %}
+  </p>
+</header>
+{% include '_user_tabs.html' %}
+{% else %}
 <h1 class="page-title">My Account</h1>
+{% endif %}
 {% if active_user_tab == 'info' %}
 <section class="card account-section-card user-account-info-shell {% if info_view == 'oracol' %}oracol-theme{% endif %}">
   <div class="user-account-info-shell__tabs">
@@ -252,7 +267,7 @@
 </section>
 {% endif %}
 
-  {% if active_user_tab != 'info' %}
+  {% if active_user_tab not in ('info', 'classes', 'membership', 'dictionary', 'myinfo', 'bingo') %}
   <section class="card account-section-card user-account-tabs-shell">
     <div class="account-section-card__tabs">
       <nav class="tabs tabs--account" aria-label="Account sections">
@@ -278,14 +293,355 @@
   </section>
   {% endif %}
 
-{% if active_user_tab == 'dictionary' %}
-<section class="card">
-  <h2>My Pole Diary</h2>
-  <p>Cuz a good list just takes the edge off.</p>
+{% if active_user_tab == 'bingo' %}
+<section class="va-bingo">
+  <div class="va-bingo__top">
+    <div class="va-admin-card va-bingo-summary">
+      <div class="va-bingo-summary__ring va-member-progress-ring" data-bingo-ring data-inline-progress="{{ (bingo_completed * 100 / bingo_total) if bingo_total else 0 }}">
+        <div class="va-member-progress-ring__inner">
+          <strong data-bingo-ring-count>{{ bingo_completed }}</strong>
+          <span>of {{ bingo_total }}</span>
+        </div>
+      </div>
+      <div class="va-bingo-summary__text">
+        <strong><span data-bingo-completed>{{ bingo_completed }}</span> of {{ bingo_total }} completed</strong>
+        <p>Keep going, you're doing great!</p>
+      </div>
+    </div>
 
-  <div class="grid diary-snapshot-grid">
-    <article class="class-card">
-      <h3>Wishlist</h3>
+    <div class="va-admin-card va-bingo-reward" data-bingo-reward {% if bingo_has_bingo %}data-active{% endif %}>
+      <span class="va-bingo-reward__gift" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9c2858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </span>
+      <div>
+        <strong><span data-bingo-reward-line>{% if bingo_has_bingo %}Bingo! You won a surprise reward 🎉{% else %}Complete 4 in a row{% endif %}</span></strong>
+        <p>{% if bingo_has_bingo %}Ask your instructor next class!{% else %}to win a <strong>surprise reward!</strong>{% endif %}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="va-bingo__layout">
+    <div class="va-bingo-board" data-bingo-total="{{ bingo_total }}">
+      {% for square in bingo_squares %}
+        <form method="post" action="{{ url_for('toggle_user_bingo_square') }}" class="va-bingo-cell-form">
+          <input type="hidden" name="square_index" value="{{ square['index'] }}">
+          <button type="submit" class="va-bingo-cell {% if square['is_completed'] %}is-completed{% endif %}" data-bingo-cell data-square-index="{{ square['index'] }}" aria-pressed="{{ 'true' if square['is_completed'] else 'false' }}">
+            <span class="va-bingo-cell__num">{{ square['number'] }}</span>
+            <span class="va-bingo-cell__check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+            <span class="va-bingo-cell__label">{{ square['label'] }}</span>
+          </button>
+        </form>
+      {% endfor %}
+    </div>
+
+    <aside class="va-bingo-side">
+      <article class="va-admin-card va-bingo-side__card">
+        <header class="va-admin-card__header">
+          <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+          </span>
+          <h2 class="va-admin-card__title">How it works</h2>
+        </header>
+        <ul class="va-bingo-list">
+          <li>Tap any square once you've achieved the goal.</li>
+          <li>Get 4 in a row — horizontally, vertically, or diagonally.</li>
+          <li>Earn your reward and bragging rights!</li>
+        </ul>
+      </article>
+
+      <article class="va-admin-card va-bingo-side__card">
+        <header class="va-admin-card__header">
+          <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          </span>
+          <h2 class="va-admin-card__title">Your progress</h2>
+        </header>
+        <ul class="va-bingo-progress-list">
+          <li>
+            <span class="va-bingo-progress-list__dot va-bingo-progress-list__dot--done"></span>
+            Completed
+            <strong data-bingo-completed-count>{{ bingo_completed }}</strong>
+          </li>
+          <li>
+            <span class="va-bingo-progress-list__dot va-bingo-progress-list__dot--remaining"></span>
+            Remaining
+            <strong data-bingo-remaining-count>{{ bingo_remaining }}</strong>
+          </li>
+        </ul>
+      </article>
+
+      <article class="va-admin-card va-bingo-side__card">
+        <header class="va-admin-card__header">
+          <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          </span>
+          <h2 class="va-admin-card__title">Potential reward</h2>
+        </header>
+        <p class="va-bingo-reward-text">A surprise treat just for you when you get 4 in a row!</p>
+      </article>
+    </aside>
+  </div>
+
+  <form method="post" action="{{ url_for('reset_user_bingo') }}" class="va-bingo-reset" onsubmit="return confirm('Reset your bingo board?');">
+    <div class="va-bingo-reset__text">
+      <span class="va-bingo-reset__icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9c2858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.6-6.3"/><path d="M21 5v4h-4"/><path d="M21 12a9 9 0 0 1-15.6 6.3"/><path d="M3 19v-4h4"/></svg>
+      </span>
+      <div>
+        <strong>Reset your board anytime</strong>
+        <p>New goals, same fun. Keep challenging yourself!</p>
+      </div>
+    </div>
+    <button type="submit" class="va-btn va-btn--ghost-olive">Reset board</button>
+  </form>
+</section>
+
+<script>
+  (function () {
+    var cells = document.querySelectorAll('[data-bingo-cell]');
+    if (!cells.length) return;
+
+    var completedEls = document.querySelectorAll('[data-bingo-completed], [data-bingo-completed-count], [data-bingo-ring-count]');
+    var remainingEls = document.querySelectorAll('[data-bingo-remaining-count]');
+    var ring = document.querySelector('[data-bingo-ring]');
+    var rewardCard = document.querySelector('[data-bingo-reward]');
+    var rewardLine = document.querySelector('[data-bingo-reward-line]');
+    var total = parseInt((document.querySelector('[data-bingo-total]') || {}).getAttribute && document.querySelector('[data-bingo-total]').getAttribute('data-bingo-total') || '0', 10) || 0;
+
+    function setRing(pct) {
+      if (!ring) return;
+      ring.style.setProperty('--progress', pct);
+    }
+
+    setRing(Math.round((parseInt(ring && ring.getAttribute('data-inline-progress') || '0', 10)) || 0));
+
+    cells.forEach(function (button) {
+      var form = button.closest('form');
+      if (!form) return;
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        button.disabled = true;
+        var formData = new FormData(form);
+        fetch(form.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        })
+          .then(function (resp) {
+            return resp.json().then(function (data) { return { ok: resp.ok, data: data }; });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.data || !result.data.ok) {
+              throw new Error((result.data && result.data.message) || 'Could not update square.');
+            }
+            var data = result.data;
+            button.classList.toggle('is-completed', !!data.is_completed);
+            button.setAttribute('aria-pressed', data.is_completed ? 'true' : 'false');
+            completedEls.forEach(function (node) { node.textContent = data.completed; });
+            remainingEls.forEach(function (node) { node.textContent = data.remaining; });
+            setRing(Math.round((data.completed * 100) / Math.max(total, 1)));
+            if (rewardCard) {
+              if (data.has_bingo) {
+                rewardCard.setAttribute('data-active', '');
+                if (rewardLine) rewardLine.textContent = 'Bingo! You won a surprise reward 🎉';
+              } else {
+                rewardCard.removeAttribute('data-active');
+                if (rewardLine) rewardLine.textContent = 'Complete 4 in a row';
+              }
+            }
+          })
+          .catch(function (err) {
+            alert(err.message || 'Could not update square.');
+          })
+          .finally(function () {
+            button.disabled = false;
+          });
+      });
+    });
+  })();
+</script>
+{% endif %}
+
+{% if active_user_tab == 'myinfo' %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Personal details</h2>
+  </header>
+
+  <form method="post" action="{{ url_for('update_user_my_info') }}" class="va-user-form">
+    <div class="va-user-form__grid">
+      <label class="va-user-form__field">
+        <span>Nickname</span>
+        <input type="text" name="preferred_name" maxlength="80" value="{{ my_info_profile['preferred_name'] or '' }}" placeholder="What should we call you?">
+      </label>
+
+      <label class="va-user-form__field">
+        <span>Email</span>
+        <input type="email" value="{{ my_info_profile['email'] }}" readonly>
+      </label>
+
+      <label class="va-user-form__field">
+        <span>Date of birth</span>
+        <input type="date" name="date_of_birth" value="{{ my_info_profile['date_of_birth'] or '' }}">
+      </label>
+
+      <label class="va-user-form__field">
+        <span>Gender</span>
+        <select name="gender">
+          <option value="">Prefer not to say</option>
+          {% for option in gender_options %}
+            <option value="{{ option }}" {% if (my_info_profile['gender'] or '') == option %}selected{% endif %}>{{ option|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="va-user-form__field">
+        <span>When did you start pole?</span>
+        <input type="date" name="pole_start_date" value="{{ my_info_profile['pole_start_date'] or '' }}">
+      </label>
+
+      <label class="va-user-form__field">
+        <span>When did you join the studio?</span>
+        <input type="date" name="studio_start_date" value="{{ my_info_profile['studio_start_date'] or '' }}">
+      </label>
+    </div>
+
+    <label class="va-user-form__field va-user-form__field--wide">
+      <span>Previous aerial experience</span>
+      <textarea name="aerial_experience" rows="3" maxlength="600" placeholder="Share any past pole, aerial, dance, or movement background.">{{ my_info_profile['aerial_experience'] or '' }}</textarea>
+    </label>
+
+    <label class="va-user-form__field va-user-form__field--wide">
+      <span>Anything the instructors should know</span>
+      <textarea name="instructor_attention_notes" rows="4" maxlength="800" placeholder="Injuries, sensitivities, fears, body limits, anything that helps us tailor your class.">{{ my_info_profile['instructor_attention_notes'] or '' }}</textarea>
+    </label>
+
+    <div class="va-user-form__actions">
+      <button type="submit" class="va-btn va-btn--olive">Save changes</button>
+    </div>
+  </form>
+</section>
+
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Terms &amp; conditions</h2>
+  </header>
+
+  <div class="va-terms-list">
+    {% for kind, item in terms_status.items() %}
+      <article class="va-terms-row">
+        <div class="va-terms-row__main">
+          <strong>{{ item['label'] }}</strong>
+          {% if item['is_accepted'] %}
+            <span class="va-admin-pill va-admin-pill--ok">Accepted {% if item['accepted_label'] %}· {{ item['accepted_label'] }}{% endif %}</span>
+          {% else %}
+            <span class="va-admin-pill va-admin-pill--warn">Action required</span>
+          {% endif %}
+          <p class="va-terms-row__desc">{{ item['description'] }}</p>
+        </div>
+        <button type="button" class="va-btn {% if item['is_accepted'] %}va-btn--ghost-olive{% else %}va-btn--olive{% endif %}" data-open-terms-modal="terms-modal-{{ kind }}">
+          {% if item['is_accepted'] %}Review{% else %}Read &amp; accept{% endif %}
+        </button>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{% for kind, item in terms_status.items() %}
+  <div class="va-modal-backdrop va-terms-modal" id="terms-modal-{{ kind }}" hidden>
+    <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title-{{ kind }}">
+      <div class="va-modal-card__header">
+        <h3 id="terms-modal-title-{{ kind }}">{{ item['label'] }}</h3>
+        <button type="button" class="va-modal-close" data-close-terms-modal="terms-modal-{{ kind }}" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="va-terms-modal__body">
+        {% for paragraph in item['text'].split('\n\n') %}
+          <p>{{ paragraph }}</p>
+        {% endfor %}
+      </div>
+      <form method="post" action="{{ url_for('accept_user_terms', terms_kind=kind) }}" class="va-terms-modal__footer">
+        {% if item['is_accepted'] %}
+          <p class="va-terms-modal__note">You accepted these terms on <strong>{{ item['accepted_label'] }}</strong>.</p>
+        {% else %}
+          <label class="va-terms-modal__check">
+            <input type="checkbox" data-terms-confirm required>
+            <span>I have read and accept the {{ item['label']|lower }}.</span>
+          </label>
+        {% endif %}
+        <div class="va-modal-card__footer">
+          <button type="button" class="va-btn va-btn--ghost-olive" data-close-terms-modal="terms-modal-{{ kind }}">Close</button>
+          <button type="submit" class="va-btn va-btn--olive" data-terms-submit {% if not item['is_accepted'] %}disabled{% endif %}>
+            {% if item['is_accepted'] %}Re-confirm{% else %}Accept terms{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endfor %}
+
+<script>
+  (function () {
+    function open(id) { var m = document.getElementById(id); if (m) m.hidden = false; }
+    function close(id) { var m = document.getElementById(id); if (m) m.hidden = true; }
+    document.querySelectorAll('[data-open-terms-modal]').forEach(function (btn) {
+      btn.addEventListener('click', function () { open(btn.getAttribute('data-open-terms-modal')); });
+    });
+    document.querySelectorAll('[data-close-terms-modal]').forEach(function (btn) {
+      btn.addEventListener('click', function () { close(btn.getAttribute('data-close-terms-modal')); });
+    });
+    document.querySelectorAll('.va-terms-modal').forEach(function (modal) {
+      modal.addEventListener('click', function (event) {
+        if (event.target === modal) modal.hidden = true;
+      });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        document.querySelectorAll('.va-terms-modal:not([hidden])').forEach(function (m) { m.hidden = true; });
+      }
+    });
+    document.querySelectorAll('.va-terms-modal').forEach(function (modal) {
+      var checkbox = modal.querySelector('[data-terms-confirm]');
+      var submit = modal.querySelector('[data-terms-submit]');
+      if (!checkbox || !submit) return;
+      checkbox.addEventListener('change', function () {
+        submit.disabled = !checkbox.checked;
+      });
+    });
+  })();
+</script>
+{% endif %}
+
+{% if active_user_tab == 'dictionary' %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">My Pole Diary</h2>
+  </header>
+  <p class="va-admin-card__empty" style="margin-bottom:12px;">Cuz a good list just takes the edge off.</p>
+
+  <div class="va-diary-snapshot-grid">
+    <article class="va-diary-snapshot va-diary-snapshot--wishlist">
+      <header class="va-diary-snapshot__header">
+        <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </span>
+        <h3>Wishlist</h3>
+      </header>
       <ul class="diary-status-list" data-diary-status="wishlist" data-empty-text="No wishlist moves yet.">
         {% for move in status_lists['wishlist'] %}
           <li data-move-id="{{ move['id'] }}"><span class="status-pill wishlist">{{ move['name'] }}</span></li>
@@ -295,8 +651,13 @@
       </ul>
     </article>
 
-    <article class="class-card">
-      <h3>In Progress</h3>
+    <article class="va-diary-snapshot va-diary-snapshot--progress">
+      <header class="va-diary-snapshot__header">
+        <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </span>
+        <h3>In Progress</h3>
+      </header>
       <ul class="diary-status-list" data-diary-status="in_progress" data-empty-text="No moves in progress yet.">
         {% for move in status_lists['in_progress'] %}
           <li data-move-id="{{ move['id'] }}"><span class="status-pill in_progress">{{ move['name'] }}</span></li>
@@ -306,8 +667,13 @@
       </ul>
     </article>
 
-    <article class="class-card">
-      <h3>Achieved</h3>
+    <article class="va-diary-snapshot va-diary-snapshot--achieved">
+      <header class="va-diary-snapshot__header">
+        <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+        </span>
+        <h3>Achieved</h3>
+      </header>
       <ul class="diary-status-list" data-diary-status="achieved" data-empty-text="No achieved moves yet.">
         {% for move in status_lists['achieved'] %}
           <li data-move-id="{{ move['id'] }}"><span class="status-pill achieved">{{ move['name'] }}</span></li>
@@ -317,23 +683,34 @@
       </ul>
     </article>
   </div>
-
-  <div class="diary-stats-panel">
-    <h3>Stats of Achieved</h3>
-    <ul class="diary-stats-list">
-      {% for stat in diary_stats %}
-        <li>
-          <strong>{{ stat['label'] }}</strong>
-          <span>{{ stat['percentage'] }}% ({{ stat['achieved'] }}/{{ stat['total'] }})</span>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
 </section>
 
-<section class="card">
-  <h2>Pole Dictionary</h2>
-  <p>Filter by difficulty and update move status for that category.</p>
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Stats of Achieved</h2>
+  </header>
+  <ul class="va-member-metric-list">
+    {% for stat in diary_stats %}
+      <li>
+        <span>{{ stat['label'] }}</span>
+        <div class="va-member-metric-list__bar"><span class="va-member-metric-list__fill" data-inline-width="{{ stat['percentage'] }}"></span></div>
+        <strong>{{ stat['percentage'] }}% ({{ stat['achieved'] }}/{{ stat['total'] }})</strong>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Pole Dictionary</h2>
+  </header>
+  <p class="va-admin-card__empty" style="margin-bottom:12px;">Filter by difficulty and update move status for that category.</p>
 
   <div class="moves-toolbar">
     <input id="move_search_input" type="search" placeholder="Search move..." aria-label="Search move by name">
@@ -362,45 +739,76 @@
   {% for category in pole_categories %}
     {% set moves = pole_moves_by_category.get(category['key'], []) %}
     <div class="difficulty-panel" data-category="{{ category['key'] }}" {% if not loop.first %}hidden{% endif %}>
-      <table class="moves-table-compact">
-        <thead>
-          <tr>
-            <th>Move</th>
-            <th>Current</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for move in moves %}
-            {% set current_status = move_status_map.get(move['id']) %}
-            <tr>
-              <td data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}">
-                <div>{{ move['name'] }}</div>
-                {% if category['key'] == 'combos' and move.get('combo_details') %}
-                  <small class="muted">{{ move['combo_details'] }}</small>
-                {% endif %}
-              </td>
-              <td>
+      <div class="va-user-move-grid">
+        {% for move in moves %}
+          {% set current_status = move_status_map.get(move['id']) %}
+          <article class="va-user-move-card" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}">
+            <div class="va-user-move-card__media">
+              {% if move['official_image_url'] %}
+                <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-user-move-thumb">
+              {% else %}
+                <div class="va-user-move-placeholder">No photo yet</div>
+              {% endif %}
+            </div>
+
+            <div class="va-user-move-card__body">
+              <div class="va-user-move-card__top">
+                <div>
+                  <h3 class="va-user-move-card__title">{{ move['name'] }}</h3>
+                  {% if category['key'] == 'combos' and move.get('combo_details') %}
+                    <p class="va-user-move-card__meta">{{ move['combo_details'] }}</p>
+                  {% endif %}
+                </div>
                 <span class="move-status-chip {{ current_status or 'none' }}">{{ (current_status or 'none')|replace('_', ' ')|title }}</span>
-              </td>
-              <td class="move-status-cell">
-                <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form">
-                  <button type="submit" name="status" value="wishlist" class="status-pill wishlist {% if current_status == 'wishlist' %}is-active{% endif %}">Wishlist</button>
-                  <button type="submit" name="status" value="in_progress" class="status-pill in_progress {% if current_status == 'in_progress' %}is-active{% endif %}">In Progress</button>
-                  <button type="submit" name="status" value="achieved" class="status-pill achieved {% if current_status == 'achieved' %}is-active{% endif %}">Achieved</button>
-                  <button type="submit" name="status" value="none" class="status-pill none {% if not current_status %}is-active{% endif %}">Clear</button>
-                </form>
-              </td>
-            </tr>
-          {% else %}
-            <tr><td colspan="3">No moves available in this category.</td></tr>
-          {% endfor %}
-          <tr class="no-moves-match" hidden><td colspan="3">No moves match your filters.</td></tr>
-        </tbody>
-      </table>
+              </div>
+
+              <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-user-move-status-form">
+                <button type="submit" name="status" value="wishlist" class="status-pill wishlist {% if current_status == 'wishlist' %}is-active{% endif %}">Wishlist</button>
+                <button type="submit" name="status" value="in_progress" class="status-pill in_progress {% if current_status == 'in_progress' %}is-active{% endif %}">In Progress</button>
+                <button type="submit" name="status" value="achieved" class="status-pill achieved {% if current_status == 'achieved' %}is-active{% endif %}">Achieved</button>
+                <button type="submit" name="status" value="none" class="status-pill none {% if not current_status %}is-active{% endif %}">Clear</button>
+              </form>
+
+              <div class="va-user-move-actions">
+                <button type="button" class="va-user-like-button {% if move['viewer_has_liked'] %}is-liked{% endif %}" data-move-like="{{ move['id'] }}" aria-pressed="{{ 'true' if move['viewer_has_liked'] else 'false' }}">
+                  <span>Like</span>
+                  <span class="va-user-like-count">{{ move['like_count'] }}</span>
+                </button>
+                <button type="button" class="button-secondary va-proposal-open-button" data-proposal-move-id="{{ move['id'] }}" data-proposal-move-name="{{ move['name']|e }}">Propose a photo</button>
+                {% if move['proposal_counts']['pending'] %}
+                  <small class="muted">{{ move['proposal_counts']['pending'] }} pending</small>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% else %}
+          <div class="va-user-move-empty">No moves available in this category.</div>
+        {% endfor %}
+        <div class="va-user-move-empty no-moves-match" hidden>No moves match your filters.</div>
+      </div>
     </div>
   {% endfor %}
 </section>
+
+<div id="move-photo-proposal-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--notes">
+    <div class="row-between">
+      <h3 id="move-photo-proposal-title">Propose a photo</h3>
+      <button type="button" class="link-like" id="move-photo-proposal-close">Close</button>
+    </div>
+    <form id="move-photo-proposal-form" method="post" enctype="multipart/form-data" class="stack" style="margin-top: 12px; gap: 10px;">
+      <label>
+        Photo
+        <input type="file" name="photo" accept="image/*" required>
+      </label>
+      <label>
+        Note for instructors
+        <textarea name="note" rows="3" maxlength="500" placeholder="Optional context about the photo."></textarea>
+      </label>
+      <button type="submit">Send proposal</button>
+    </form>
+  </div>
+</div>
 
 <script>
   (function () {
@@ -425,20 +833,19 @@
       var sortMode = sortSelect ? sortSelect.value : 'name_asc';
 
       panels.forEach(function (panel) {
-        var rows = Array.prototype.slice.call(panel.querySelectorAll('tbody tr td[data-move-row="1"]')).map(function (cell) {
-          return cell.parentElement;
-        });
+        var rows = Array.prototype.slice.call(panel.querySelectorAll('[data-move-row="1"]'));
         var noMatchRow = panel.querySelector('.no-moves-match');
+        var grid = panel.querySelector('.va-user-move-grid');
 
         var filteredRows = rows.filter(function (row) {
-          var moveCell = row.querySelector('td[data-move-row="1"]');
+          var moveCell = row;
           var moveName = (moveCell ? moveCell.getAttribute('data-move-name') : '') || '';
           return !query || moveName.indexOf(query) !== -1;
         });
 
         filteredRows.sort(function (rowA, rowB) {
-          var cellA = rowA.querySelector('td[data-move-row="1"]');
-          var cellB = rowB.querySelector('td[data-move-row="1"]');
+          var cellA = rowA;
+          var cellB = rowB;
           var nameA = ((cellA && cellA.getAttribute('data-move-name')) || '').toLowerCase();
           var nameB = ((cellB && cellB.getAttribute('data-move-name')) || '').toLowerCase();
           var statusA = (cellA && cellA.getAttribute('data-current-status')) || 'none';
@@ -460,10 +867,11 @@
           row.hidden = true;
         });
 
-        var tbody = panel.querySelector('tbody');
         filteredRows.forEach(function (row) {
           row.hidden = false;
-          tbody.appendChild(row);
+          if (grid) {
+            grid.appendChild(row);
+          }
         });
 
         if (noMatchRow) {
@@ -503,6 +911,12 @@
       in_progress: document.querySelector('.diary-status-list[data-diary-status="in_progress"]'),
       achieved: document.querySelector('.diary-status-list[data-diary-status="achieved"]')
     };
+    var likeButtons = document.querySelectorAll('[data-move-like]');
+    var proposalButtons = document.querySelectorAll('.va-proposal-open-button');
+    var proposalModal = document.getElementById('move-photo-proposal-modal');
+    var proposalClose = document.getElementById('move-photo-proposal-close');
+    var proposalTitle = document.getElementById('move-photo-proposal-title');
+    var proposalForm = document.getElementById('move-photo-proposal-form');
 
     var ensureDiaryEmptyState = function (list) {
       if (!list) {
@@ -596,11 +1010,11 @@
             }
 
             var selectedStatus = result.data.status || 'none';
-            var row = form.closest('tr');
-            var moveCell = row ? row.querySelector('td[data-move-row="1"]') : null;
+            var row = form.closest('[data-move-row="1"]');
+            var moveCell = row;
             var chip = row ? row.querySelector('.move-status-chip') : null;
             var moveId = moveCell ? moveCell.getAttribute('data-move-id') : '';
-            var moveNameNode = moveCell ? moveCell.querySelector('div') : null;
+            var moveNameNode = moveCell ? moveCell.querySelector('.va-user-move-card__title') : null;
             var moveName = moveNameNode ? moveNameNode.textContent.trim() : '';
 
             if (moveCell) {
@@ -632,6 +1046,81 @@
       });
     });
 
+    likeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var moveId = button.getAttribute('data-move-like');
+        if (!moveId) {
+          return;
+        }
+
+        button.disabled = true;
+        fetch('/user/moves/' + moveId + '/like', {
+          method: 'POST',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+          }
+        })
+          .then(function (response) {
+            return response.json().then(function (data) {
+              return { ok: response.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok || !result.data || !result.data.ok) {
+              throw new Error((result.data && result.data.message) || 'Could not update like.');
+            }
+
+            button.classList.toggle('is-liked', !!result.data.liked);
+            button.setAttribute('aria-pressed', result.data.liked ? 'true' : 'false');
+            var countNode = button.querySelector('.va-user-like-count');
+            if (countNode) {
+              countNode.textContent = result.data.like_count;
+            }
+          })
+          .catch(function (error) {
+            alert(error.message || 'Could not update like.');
+          })
+          .finally(function () {
+            button.disabled = false;
+          });
+      });
+    });
+
+    var closeProposalModal = function () {
+      if (proposalModal) {
+        proposalModal.hidden = true;
+      }
+      if (proposalForm) {
+        proposalForm.reset();
+      }
+    };
+
+    proposalButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        if (!proposalModal || !proposalForm || !proposalTitle) {
+          return;
+        }
+        var moveId = button.getAttribute('data-proposal-move-id');
+        var moveName = button.getAttribute('data-proposal-move-name') || 'this move';
+        proposalForm.action = '/user/moves/' + moveId + '/proposals';
+        proposalTitle.textContent = 'Propose a photo for ' + moveName;
+        proposalModal.hidden = false;
+      });
+    });
+
+    if (proposalClose) {
+      proposalClose.addEventListener('click', closeProposalModal);
+    }
+
+    if (proposalModal) {
+      proposalModal.addEventListener('click', function (event) {
+        if (event.target === proposalModal) {
+          closeProposalModal();
+        }
+      });
+    }
+
     var activeButton = document.querySelector('.difficulty-filter.active');
     activateCategory(activeButton ? activeButton.getAttribute('data-category') : buttons[0].getAttribute('data-category'));
   })();
@@ -639,82 +1128,170 @@
 {% endif %}
 
 {% if active_user_tab == 'classes' %}
-<section class="card">
-  <h2>Upcoming Classes</h2>
-  <table class="user-classes-table">
-    <thead>
-      <tr>
-        <th>Class</th>
-        <th>When</th>
-        <th>Status</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for item in upcoming_enrollments %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Upcoming Classes</h2>
+    <a class="va-admin-card__link" href="{{ url_for('schedule') }}">
+      Book a class
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if upcoming_enrollments %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
         <tr>
-          <td data-label="Class">{{ item['title'] }}</td>
-          <td data-label="When">{{ item['formatted_time'] }}</td>
-          <td data-label="Status">{{ item['status'] }}</td>
-          <td data-label="Action">
-            <div class="class-action-row">
-              <button
-                type="button"
-                class="button-secondary attendance-open-button"
-                data-enrollment-id="{{ item['id'] }}"
-                data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'
-              >
-                Attendance
-              </button>
-              <button
-                type="button"
-                class="button-secondary notes-open-button"
-                data-enrollment-id="{{ item['id'] }}"
-                data-user-note='{{ (item.get("user_notes") or "") | forceescape }}'
-                data-source="classes"
-              >
-                Leave notes for instructors
-              </button>
-              <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('Drop this class?');">
-                <button type="submit" class="link-like">Drop Class</button>
-              </form>
-              {% if not item.get('can_drop') %}
-              <span class="muted">Late drop: 1 class will still be consumed.</span>
-              {% endif %}
-            </div>
-          </td>
+          <th>Class</th>
+          <th>When</th>
+          <th>Status</th>
+          <th>Action</th>
         </tr>
-      {% else %}
-        <tr class="user-classes-empty-row"><td colspan="4">No upcoming classes.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {% for item in upcoming_enrollments %}
+          <tr>
+            <td data-label="Class">
+              <span class="va-admin-dot va-admin-dot--pole" aria-hidden="true"></span>
+              {{ item['title'] }}
+            </td>
+            <td data-label="When">{{ item['formatted_time'] }}</td>
+            <td data-label="Status">
+              {% if item['status'] == 'enrolled' %}
+                <span class="va-admin-pill va-admin-pill--ok">Booked</span>
+              {% else %}
+                <span class="va-admin-pill va-admin-pill--warn">{{ item['status']|capitalize }}</span>
+              {% endif %}
+            </td>
+            <td data-label="Action">
+              <div class="va-admin-row-actions">
+                <button
+                  type="button"
+                  class="va-admin-action attendance-open-button"
+                  data-enrollment-id="{{ item['id'] }}"
+                  data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'
+                >
+                  Attendance
+                </button>
+                <button
+                  type="button"
+                  class="va-admin-action notes-open-button"
+                  data-enrollment-id="{{ item['id'] }}"
+                  data-user-note='{{ (item.get("user_notes") or "") | forceescape }}'
+                  data-source="classes"
+                >
+                  Notes
+                </button>
+                <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('Drop this class?');" class="va-admin-action-form">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Drop</button>
+                </form>
+              </div>
+              {% if not item.get('can_drop') %}
+                <small class="muted" style="display:block; margin-top:6px;">Late drop: 1 class will still be consumed.</small>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="va-admin-card__empty">No upcoming classes.</p>
+  {% endif %}
 </section>
 
-<section class="card">
-  <h2>Past Classes</h2>
-  <table class="user-classes-table">
-    <thead>
-      <tr>
-        <th>Class</th>
-        <th>When</th>
-        <th>Status</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for item in past_enrollments %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Training requests</h2>
+    <a class="va-admin-card__link" href="{{ url_for('schedule') }}">
+      Request a slot
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if training_requests %}
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>When</th>
+            <th>Participants</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for req in training_requests %}
+            <tr>
+              <td data-label="Type">
+                <span class="va-admin-dot va-admin-dot--open" aria-hidden="true"></span>
+                Open training
+              </td>
+              <td data-label="When">{{ req['date_label'] }} · {{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</td>
+              <td data-label="Participants">
+                <strong>You</strong>{% for p in req['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}
+                {% if req['notes'] %}<div class="muted" style="font-size:0.82rem;">“{{ req['notes'] }}”</div>{% endif %}
+              </td>
+              <td data-label="Status">
+                {% if req['status'] == 'approved' %}
+                  <span class="va-admin-pill va-admin-pill--ok">Approved</span>
+                {% elif req['status'] == 'rejected' %}
+                  <span class="va-admin-pill va-admin-pill--muted">Rejected</span>
+                {% else %}
+                  <span class="va-admin-pill va-admin-pill--warn">Pending</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No training requests yet. <a href="{{ url_for('schedule') }}">Request an open training slot →</a></p>
+  {% endif %}
+</section>
+
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Past Classes</h2>
+  </header>
+  {% if past_enrollments %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
         <tr>
-          <td data-label="Class">{{ item['title'] }}</td>
-          <td data-label="When">{{ item['formatted_time'] }}</td>
-          <td data-label="Status">{{ item['status'] }}</td>
-          <td data-label="Action">-</td>
+          <th>Class</th>
+          <th>When</th>
+          <th>Status</th>
         </tr>
-      {% else %}
-        <tr class="user-classes-empty-row"><td colspan="4">No past classes.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {% for item in past_enrollments %}
+          <tr>
+            <td data-label="Class">{{ item['title'] }}</td>
+            <td data-label="When">{{ item['formatted_time'] }}</td>
+            <td data-label="Status">
+              {% if item['status'] == 'enrolled' %}
+                <span class="va-admin-pill va-admin-pill--ok">Attended</span>
+              {% else %}
+                <span class="va-admin-pill va-admin-pill--muted">{{ item['status']|capitalize }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="va-admin-card__empty">No past classes yet.</p>
+  {% endif %}
 </section>
 
 <div id="attendance-modal" class="modal-backdrop" hidden>
@@ -900,10 +1477,16 @@
 {% endif %}
 
 {% if active_user_tab == 'membership' %}
-<section class="card">
-  <h2>Active membership</h2>
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Active Membership</h2>
+  </header>
   {% if active_membership %}
-    <table class="membership-table">
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
       <thead>
         <tr>
           <th>Name</th>
@@ -914,70 +1497,85 @@
       </thead>
       <tbody>
         <tr>
-          <td data-label="Name">{{ active_membership['membership_name'] }}</td>
+          <td data-label="Name">
+            <span class="va-admin-dot va-admin-dot--open" aria-hidden="true"></span>
+            {{ active_membership['membership_name'] }}
+          </td>
           <td data-label="Availability">{{ active_membership['availability_window'] }}</td>
-          <td data-label="Classes left">{{ active_membership_classes_left }}</td>
+          <td data-label="Classes left">
+            <span class="va-admin-pill va-admin-pill--ok">{{ active_membership_classes_left }}</span>
+          </td>
           <td data-label="End date">{{ active_membership['end_date'] if active_membership['end_date'] else '-' }}</td>
         </tr>
       </tbody>
     </table>
+  </div>
   {% else %}
-    <p>No active membership.</p>
+    <p class="va-admin-card__empty">No active membership yet.</p>
   {% endif %}
 </section>
 
-<section class="card">
-  <h2>Membership options</h2>
-  <div class="membership-options-grid">
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Membership Options</h2>
+    <a class="va-admin-card__link" href="{{ url_for('memberships_page') }}">
+      See all options
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if membership_options %}
+  <div class="va-user-membership-grid">
     {% for option in membership_options %}
-      {% set option_name_lower = (option['name'] or '')|lower %}
-      {% set membership_color_class = '' %}
-      {% if 'genie pass' in option_name_lower %}
-        {% set membership_color_class = 'membership-option-card--genie' %}
-      {% elif 'butterfly pass' in option_name_lower %}
-        {% set membership_color_class = 'membership-option-card--butterfly' %}
-      {% elif 'gargoyle' in option_name_lower %}
-        {% set membership_color_class = 'membership-option-card--gargoyle' %}
-      {% elif 'iron x' in option_name_lower %}
-        {% set membership_color_class = 'membership-option-card--ironx' %}
-      {% endif %}
-      <article class="membership-option-card {{ membership_color_class }}">
-        <h3>{{ option['name'] }}</h3>
-        <p>{{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}</p>
-        <p class="membership-option-price">{{ option['amount_ron'] }} RON</p>
+      <article class="va-user-membership-card">
+        <h3 class="va-user-membership-card__title">{{ option['name'] }}</h3>
+        <p class="va-user-membership-card__meta">{{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}</p>
+        <p class="va-user-membership-card__price">{{ option['amount_ron'] }} <span>RON</span></p>
       </article>
-    {% else %}
-      <p class="muted">No membership options available.</p>
     {% endfor %}
   </div>
+  {% else %}
+    <p class="va-admin-card__empty">No membership options available.</p>
+  {% endif %}
 </section>
 
-<section class="card">
-  <h2>Past memberships</h2>
-  <table class="membership-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Availability</th>
-        <th>Nr of classes</th>
-        <th>Start date</th>
-        <th>End date</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for membership in past_memberships %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Past Memberships</h2>
+  </header>
+  {% if past_memberships %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
         <tr>
-          <td data-label="Name">{{ membership['membership_name'] }}</td>
-          <td data-label="Availability">{{ membership['availability_window'] }}</td>
-          <td data-label="Nr of classes">{{ membership['classes_count'] }}</td>
-          <td data-label="Start date">{{ membership['start_date'] if membership['start_date'] else '-' }}</td>
-          <td data-label="End date">{{ membership['end_date'] if membership['end_date'] else '-' }}</td>
+          <th>Name</th>
+          <th>Availability</th>
+          <th>Classes</th>
+          <th>Start</th>
+          <th>End</th>
         </tr>
-      {% else %}
-        <tr class="membership-empty-row"><td colspan="5">No past memberships.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {% for membership in past_memberships %}
+          <tr>
+            <td data-label="Name">{{ membership['membership_name'] }}</td>
+            <td data-label="Availability">{{ membership['availability_window'] }}</td>
+            <td data-label="Classes">{{ membership['classes_count'] }}</td>
+            <td data-label="Start">{{ membership['start_date'] if membership['start_date'] else '-' }}</td>
+            <td data-label="End">{{ membership['end_date'] if membership['end_date'] else '-' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="va-admin-card__empty">No past memberships.</p>
+  {% endif %}
 </section>
 {% endif %}
  </div>

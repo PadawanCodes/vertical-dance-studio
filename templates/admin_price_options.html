@@ -1,200 +1,409 @@
 {% extends 'base.html' %}
 {% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Memberships &amp; Offers
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Pricing plans, drop-ins and special offers.</p>
+</header>
+
+{# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
-<div class="membership-insights-grid">
-
-  <section class="card">
-    <h2>Expiring this week</h2>
+{# === INSIGHTS ROW === #}
+<section class="va-mem-insights">
+  <article class="va-admin-card va-mem-insight">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Expiring this week</h2>
+    </header>
     {% if expiring_soon %}
-      <ul class="membership-insights-list">
+      <ul class="va-mem-insight-list">
         {% for row in expiring_soon %}
           <li>
-            <span class="membership-insight-name">{{ row['full_name'] }}</span>
-            <span class="membership-insight-meta">{{ row['membership_name'] }} &mdash; expires {{ row['end_date'] }}</span>
+            <span class="va-mem-insight__name">{{ row['full_name'] }}</span>
+            <span class="va-mem-insight__meta">{{ row['membership_name'] }} · expires {{ row['end_date'] }}</span>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="muted">No memberships expiring in the next 7 days.</p>
+      <p class="va-admin-card__empty">Nothing expiring in the next 7 days.</p>
     {% endif %}
-  </section>
+  </article>
 
-  <section class="card">
-    <h2>Recently activated</h2>
+  <article class="va-admin-card va-mem-insight">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Recently activated</h2>
+    </header>
     {% if recently_activated %}
-      <ul class="membership-insights-list">
+      <ul class="va-mem-insight-list">
         {% for row in recently_activated %}
           <li>
-            <span class="membership-insight-name">{{ row['full_name'] }}</span>
-            <span class="membership-insight-meta">{{ row['membership_name'] }} &mdash; activated {{ row['created_at'][:10] }}</span>
+            <span class="va-mem-insight__name">{{ row['full_name'] }}</span>
+            <span class="va-mem-insight__meta">{{ row['membership_name'] }} · {{ row['created_at'][:10] }}</span>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="muted">No memberships activated in the last 7 days.</p>
+      <p class="va-admin-card__empty">No new memberships this week.</p>
     {% endif %}
-  </section>
+  </article>
 
-  <section class="card">
-    <h2>Membership stats</h2>
+  <article class="va-admin-card va-mem-insight">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Plan breakdown</h2>
+    </header>
     {% if membership_stats %}
-      <ul class="membership-insights-list">
+      <ul class="va-mem-insight-list">
         {% for row in membership_stats %}
           <li>
-            <span class="membership-insight-name">{{ row['membership_name'] }}</span>
-            <span class="membership-insight-meta">{{ row['count'] }} active member{{ 's' if row['count'] != 1 else '' }}</span>
+            <span class="va-mem-insight__name">{{ row['membership_name'] }}</span>
+            <span class="va-mem-insight__meta">{{ row['count'] }} active member{{ '' if row['count'] == 1 else 's' }}</span>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="muted">No active memberships.</p>
+      <p class="va-admin-card__empty">No active memberships yet.</p>
     {% endif %}
-  </section>
-
-</div>
-
-<section class="card">
-  <h2>Memberships</h2>
-  <div class="grid membership-options-grid-admin">
-    {% for option in price_options %}
-      <article class="class-card membership-option-admin-card">
-        <h3>{{ option['name'] }}</h3>
-        <ul class="membership-readonly-list">
-          <li><strong>Description:</strong> <span>{{ option['label'] }}</span></li>
-          <li><strong>Amount:</strong> <span>{{ option['amount_ron'] }} RON</span></li>
-          <li><strong>Number of classes:</strong> <span>{{ option['classes_count'] }}</span></li>
-          <li><strong>Availability:</strong> <span>{{ option['availability_window'] }}</span></li>
-          <li><strong>Is membership?</strong> <span>{% if option['is_membership'] %}Yes{% else %}No{% endif %}</span></li>
-          <li><strong>Price / Class:</strong> <span>{{ '%.2f'|format(option['price_per_class_ron']) }} RON</span></li>
-        </ul>
-        <div class="membership-card-actions">
-          <button type="button" class="link-like" data-open-membership-modal="membership-edit-modal-{{ option['id'] }}">Edit</button>
-          <form method="post" action="{{ url_for('delete_price_option', option_id=option['id']) }}" onsubmit="return confirm('Delete this price option?');">
-            <button type="submit" class="link-like">Delete</button>
-          </form>
-        </div>
-      </article>
-
-      <div class="modal-backdrop" id="membership-edit-modal-{{ option['id'] }}" hidden>
-        <div class="modal-card modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="membership-edit-title-{{ option['id'] }}">
-          <h3 id="membership-edit-title-{{ option['id'] }}">Edit {{ option['name'] }}</h3>
-          <form method="post" action="{{ url_for('update_price_option', option_id=option['id']) }}" class="stack membership-option-form" style="margin-top: 12px;">
-            <label>Name
-              <input type="text" name="name" value="{{ option['name'] }}" required>
-            </label>
-            <label>Description
-              <input type="text" name="label" value="{{ option['label'] }}" required>
-            </label>
-            <label class="membership-checkbox-inline">
-              <input type="checkbox" name="is_membership" {% if option['is_membership'] %}checked{% endif %}>
-              <span>Is membership?</span>
-            </label>
-            <label>Amount (RON)
-              <input type="number" name="amount_ron" min="0" step="1" value="{{ option['amount_ron'] }}" required>
-            </label>
-            <label>Number of Classes
-              <input type="number" name="classes_count" min="1" step="1" value="{{ option['classes_count'] }}" required>
-            </label>
-            <label>Availability
-              <select name="availability_window" required>
-                {% for availability in availability_options %}
-                  <option value="{{ availability }}" {% if option['availability_window'] == availability %}selected{% endif %}>{{ availability }}</option>
-                {% endfor %}
-              </select>
-            </label>
-            <div class="actions" style="justify-content: flex-end; margin-top: 4px;">
-              <button type="button" class="link-like" data-close-membership-modal="membership-edit-modal-{{ option['id'] }}">Cancel</button>
-              <button type="submit">Save changes</button>
-            </div>
-          </form>
-        </div>
-      </div>
-    {% else %}
-      <article class="class-card">
-        <p class="muted" style="margin: 0;">No memberships defined.</p>
-      </article>
-    {% endfor %}
-
-    <article class="class-card membership-option-admin-card">
-      <h3 style="margin: 0 0 8px;">Create new membership option</h3>
-      <form method="post" action="{{ url_for('add_price_option') }}" class="stack membership-option-form">
-        <label>Name
-          <input type="text" name="name" placeholder="Membership name" required>
-        </label>
-        <label>Description
-          <input type="text" name="label" placeholder="Description" required>
-        </label>
-        <label class="membership-checkbox-inline">
-          <input type="checkbox" name="is_membership" id="new-is-membership">
-          <span>Is membership?</span>
-        </label>
-        <label>Amount (RON)
-          <input type="number" name="amount_ron" min="0" step="1" placeholder="Amount (RON)" required>
-        </label>
-        <label>Number of classes
-          <input type="number" name="classes_count" min="1" step="1" placeholder="Number of classes" required>
-        </label>
-        <label>Availability
-          <select name="availability_window" required>
-            <option value="" disabled selected>Availability</option>
-            {% for availability in availability_options %}
-              <option value="{{ availability }}">{{ availability }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <button type="submit">Add Membership</button>
-      </form>
-    </article>
-  </div>
+  </article>
 </section>
 
+{# === VERTICAL PLANS section === #}
+<h2 class="va-section-h" id="plans">
+  <span class="va-section-h__title">Vertical Plans</span>
+  <span class="va-section-h__rule" aria-hidden="true"></span>
+</h2>
+
+{# === ADD PLAN bar === #}
+<button type="button" id="va-open-new-membership" class="va-add-class-bar">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add plan
+</button>
+
+{# === PRICE OPTION CARDS === #}
+<section class="va-class-cards" id="va-mem-cards">
+  {% for option in price_options %}
+    <article class="va-class-card va-mem-card"
+      data-mem-name="{{ (option['name'] or '')|lower }}">
+      <header class="va-class-card__head">
+        <span class="va-admin-dot va-admin-dot--{{ 'open' if option['is_membership'] else 'pole' }}" aria-hidden="true"></span>
+        <div class="va-class-card__title-block">
+          <h3 class="va-class-card__title">{{ option['name'] }}</h3>
+          <p class="va-class-card__meta">
+            {% if option['label'] %}{{ option['label'] }}{% endif %}
+            {% if option['availability_window'] %}
+              {% if option['label'] %} · {% endif %}
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              available for {{ option['availability_window'] }}
+            {% endif %}
+          </p>
+        </div>
+        {% if option['is_membership'] %}
+          <span class="va-admin-pill va-admin-pill--ok">Membership</span>
+        {% else %}
+          <span class="va-admin-pill va-admin-pill--warn">Drop-in</span>
+        {% endif %}
+        <button type="button" class="va-class-card__toggle" aria-label="Toggle details" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </header>
+
+      <div class="va-class-card__stats">
+        <div><span class="va-class-card__stat-label">Price</span><span class="va-class-card__stat-value">{{ option['amount_ron'] }}<span class="va-mem-unit"> RON</span></span></div>
+        <div><span class="va-class-card__stat-label">Classes</span><span class="va-class-card__stat-value">{{ option['classes_count'] }}</span></div>
+        <div><span class="va-class-card__stat-label">Per class</span><span class="va-class-card__stat-value">{{ '%.0f'|format(option['price_per_class_ron']) }}<span class="va-mem-unit"> RON</span></span></div>
+      </div>
+
+      <div class="va-class-card__details" hidden>
+        <p class="va-class-card__note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Available for {{ option['availability_window'] }}
+        </p>
+      </div>
+
+      <div class="va-class-card__actions">
+        <button type="button" class="va-class-action" data-open-membership-modal="membership-edit-modal-{{ option['id'] }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
+        <form method="post" action="{{ url_for('delete_price_option', option_id=option['id']) }}" onsubmit="return confirm('Delete this price option?');" class="va-class-action-form">
+          <button type="submit" class="va-class-action va-class-action--danger">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
+            Delete
+          </button>
+        </form>
+      </div>
+    </article>
+
+    {# Edit modal for this option #}
+    <div class="va-modal-backdrop" id="membership-edit-modal-{{ option['id'] }}" hidden>
+      <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="membership-edit-title-{{ option['id'] }}">
+        <div class="va-modal-card__header">
+          <h3 id="membership-edit-title-{{ option['id'] }}">Edit &mdash; {{ option['name'] }}</h3>
+          <button type="button" class="va-modal-close" data-close-membership-modal="membership-edit-modal-{{ option['id'] }}" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form method="post" action="{{ url_for('update_price_option', option_id=option['id']) }}" class="va-add-form">
+          <label class="va-modal-label">Name
+            <input type="text" name="name" value="{{ option['name'] }}" required>
+          </label>
+          <label class="va-modal-label">Description
+            <input type="text" name="label" value="{{ option['label'] }}" required>
+          </label>
+          <label class="va-modal-checkbox">
+            <input type="checkbox" name="is_membership" {% if option['is_membership'] %}checked{% endif %}>
+            <span>This is a membership (not a drop-in)</span>
+          </label>
+          <label class="va-modal-label">Amount (RON)
+            <input type="number" name="amount_ron" min="0" step="1" value="{{ option['amount_ron'] }}" required>
+          </label>
+          <label class="va-modal-label">Number of classes
+            <input type="number" name="classes_count" min="1" step="1" value="{{ option['classes_count'] }}" required>
+          </label>
+          <label class="va-modal-label">Availability
+            <select name="availability_window" required>
+              {% for availability in availability_options %}
+                <option value="{{ availability }}" {% if option['availability_window'] == availability %}selected{% endif %}>{{ availability }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <div class="va-modal-card__footer">
+            <button type="button" class="va-btn va-btn--ghost-olive" data-close-membership-modal="membership-edit-modal-{{ option['id'] }}">Cancel</button>
+            <button type="submit" class="va-btn va-btn--olive">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty va-class-empty">No plans yet. Click <strong>Add plan</strong> above to create the first one.</p>
+  {% endfor %}
+</section>
+
+{# === VERTICAL DEALS section === #}
+<h2 class="va-section-h" id="deals">
+  <span class="va-section-h__title">Vertical Deals</span>
+  <span class="va-section-h__rule" aria-hidden="true"></span>
+</h2>
+<p class="va-section-sub">Limited-time offers and promotions, shown like posts on the home page.</p>
+
+<button type="button" id="va-open-new-deal" class="va-add-class-bar">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add deal
+</button>
+
+<section class="va-deals-feed">
+  {% for deal in deals %}
+    <article class="va-deal-post{% if deal['is_expired'] %} va-deal-post--expired{% endif %}">
+      <header class="va-deal-post__head">
+        <span class="va-deal-post__badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+        </span>
+        <div class="va-deal-post__title-block">
+          <h3 class="va-deal-post__title">{{ deal['title'] }}</h3>
+          <p class="va-deal-post__meta">
+            {{ deal['created_label'] }}
+            {% if deal['availability_window'] %}
+              <span class="va-admin-pill va-admin-pill--ok" style="margin-left:6px;">{{ deal['availability_window'] }}</span>
+            {% endif %}
+            {% if deal['valid_until'] %}
+              · valid until {{ deal['valid_until'] }}
+              {% if deal['is_expired'] %}
+                <span class="va-admin-pill va-admin-pill--muted" style="margin-left:6px;">Expired</span>
+              {% endif %}
+            {% endif %}
+          </p>
+        </div>
+      </header>
+      <div class="va-deal-post__body">{{ deal['body']|urlize(target='_blank', rel='noopener noreferrer')|replace('\n', '<br>')|safe }}</div>
+      <div class="va-deal-post__actions">
+        <form method="post" action="{{ url_for('admin_move_deal', deal_id=deal['id']) }}" class="va-class-action-form">
+          <input type="hidden" name="direction" value="up">
+          <button type="submit" class="va-class-action" title="Move up">↑</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_move_deal', deal_id=deal['id']) }}" class="va-class-action-form">
+          <input type="hidden" name="direction" value="down">
+          <button type="submit" class="va-class-action" title="Move down">↓</button>
+        </form>
+        <button type="button" class="va-class-action"
+          data-open-membership-modal="deal-edit-modal-{{ deal['id'] }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit
+        </button>
+        <form method="post" action="{{ url_for('admin_delete_deal', deal_id=deal['id']) }}" onsubmit="return confirm('Delete this deal?');" class="va-class-action-form">
+          <button type="submit" class="va-class-action va-class-action--danger">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+            Delete
+          </button>
+        </form>
+      </div>
+    </article>
+
+    <div class="va-modal-backdrop" id="deal-edit-modal-{{ deal['id'] }}" hidden>
+      <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="deal-edit-title-{{ deal['id'] }}">
+        <div class="va-modal-card__header">
+          <h3 id="deal-edit-title-{{ deal['id'] }}">Edit deal</h3>
+          <button type="button" class="va-modal-close" data-close-membership-modal="deal-edit-modal-{{ deal['id'] }}" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form method="post" action="{{ url_for('admin_edit_deal', deal_id=deal['id']) }}" class="va-add-form">
+          <label class="va-modal-label">Title
+            <input type="text" name="title" maxlength="120" value="{{ deal['title'] }}" required>
+          </label>
+          <label class="va-modal-label">Post text
+            <textarea name="body" rows="5" maxlength="2000" required>{{ deal['body'] }}</textarea>
+          </label>
+          <label class="va-modal-label">Availability (optional)
+            <select name="availability_window">
+              <option value="">No specific window</option>
+              {% for availability in deal_availability_options %}
+                <option value="{{ availability }}" {% if deal['availability_window'] == availability %}selected{% endif %}>{{ availability }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="va-modal-label">Valid until (optional)
+            <input type="date" name="valid_until" value="{{ deal['valid_until'] or '' }}">
+          </label>
+          <div class="va-modal-card__footer">
+            <button type="button" class="va-btn va-btn--ghost-olive" data-close-membership-modal="deal-edit-modal-{{ deal['id'] }}">Cancel</button>
+            <button type="submit" class="va-btn va-btn--olive">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty va-class-empty">No deals yet. Click <strong>Add deal</strong> above to publish your first one.</p>
+  {% endfor %}
+</section>
+
+{# === ADD NEW DEAL modal === #}
+<div class="va-modal-backdrop" id="va-new-deal-modal" hidden>
+  <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="va-new-deal-title">
+    <div class="va-modal-card__header">
+      <h3 id="va-new-deal-title">New deal</h3>
+      <button type="button" class="va-modal-close" data-close-membership-modal="va-new-deal-modal" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form method="post" action="{{ url_for('admin_add_deal') }}" class="va-add-form">
+      <label class="va-modal-label">Title
+        <input type="text" name="title" maxlength="120" placeholder="e.g. Summer Beginner Special" required>
+      </label>
+      <label class="va-modal-label">Post text
+        <textarea name="body" rows="5" maxlength="2000" placeholder="Describe the deal, eligibility, how to claim it..." required></textarea>
+      </label>
+      <label class="va-modal-label">Availability (optional)
+        <select name="availability_window">
+          <option value="" selected>No specific window</option>
+          {% for availability in deal_availability_options %}
+            <option value="{{ availability }}">{{ availability }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="va-modal-label">Valid until (optional)
+        <input type="date" name="valid_until">
+      </label>
+      <div class="va-modal-card__footer">
+        <button type="button" class="va-btn va-btn--ghost-olive" data-close-membership-modal="va-new-deal-modal">Cancel</button>
+        <button type="submit" class="va-btn va-btn--olive">Publish deal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# === ADD NEW MEMBERSHIP modal === #}
+<div class="va-modal-backdrop" id="va-new-membership-modal" hidden>
+  <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="va-new-membership-title">
+    <div class="va-modal-card__header">
+      <h3 id="va-new-membership-title">New plan</h3>
+      <button type="button" class="va-modal-close" data-close-membership-modal="va-new-membership-modal" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form method="post" action="{{ url_for('add_price_option') }}" class="va-add-form">
+      <label class="va-modal-label">Name
+        <input type="text" name="name" placeholder="e.g. Beginner Pass" required>
+      </label>
+      <label class="va-modal-label">Description
+        <input type="text" name="label" placeholder="Short description" required>
+      </label>
+      <label class="va-modal-checkbox">
+        <input type="checkbox" name="is_membership">
+        <span>This is a membership (not a drop-in)</span>
+      </label>
+      <label class="va-modal-label">Amount (RON)
+        <input type="number" name="amount_ron" min="0" step="1" placeholder="0" required>
+      </label>
+      <label class="va-modal-label">Number of classes
+        <input type="number" name="classes_count" min="1" step="1" placeholder="1" required>
+      </label>
+      <label class="va-modal-label">Availability
+        <select name="availability_window" required>
+          <option value="" disabled selected>Choose availability</option>
+          {% for availability in availability_options %}
+            <option value="{{ availability }}">{{ availability }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="va-modal-card__footer">
+        <button type="button" class="va-btn va-btn--ghost-olive" data-close-membership-modal="va-new-membership-modal">Cancel</button>
+        <button type="submit" class="va-btn va-btn--olive">Add plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
-  (function () {
-    var closeModal = function (modalId) {
-      var modal = document.getElementById(modalId);
-      if (!modal) {
-        return;
-      }
-      modal.hidden = true;
-    };
+(function () {
+  function open(id) { var m = document.getElementById(id); if (m) m.hidden = false; }
+  function close(id) { var m = document.getElementById(id); if (m) m.hidden = true; }
 
-    var openModal = function (modalId) {
-      var modal = document.getElementById(modalId);
-      if (!modal) {
-        return;
-      }
-      modal.hidden = false;
-    };
+  document.querySelectorAll('[data-open-membership-modal]').forEach(function (b) {
+    b.addEventListener('click', function () { open(b.getAttribute('data-open-membership-modal')); });
+  });
+  document.querySelectorAll('[data-close-membership-modal]').forEach(function (b) {
+    b.addEventListener('click', function () { close(b.getAttribute('data-close-membership-modal')); });
+  });
+  document.querySelectorAll('.va-modal-backdrop[id^="membership-edit-modal-"], #va-new-membership-modal').forEach(function (modal) {
+    modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.va-modal-backdrop:not([hidden])').forEach(function (m) { m.hidden = true; });
+  });
 
-    document.querySelectorAll('[data-open-membership-modal]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        openModal(button.getAttribute('data-open-membership-modal'));
-      });
+  // Add-pill buttons -> open their respective create modals
+  var addPlanBtn = document.getElementById('va-open-new-membership');
+  if (addPlanBtn) addPlanBtn.addEventListener('click', function () { open('va-new-membership-modal'); });
+  var addDealBtn = document.getElementById('va-open-new-deal');
+  if (addDealBtn) addDealBtn.addEventListener('click', function () { open('va-new-deal-modal'); });
+
+  // Expand/collapse card details
+  document.querySelectorAll('.va-mem-card').forEach(function (card) {
+    var toggle = card.querySelector('.va-class-card__toggle');
+    var details = card.querySelector('.va-class-card__details');
+    if (!toggle || !details) return;
+    toggle.addEventListener('click', function () {
+      var openNow = card.classList.toggle('is-open');
+      details.hidden = !openNow;
+      toggle.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+      var svg = toggle.querySelector('svg');
+      if (svg) svg.style.transform = openNow ? 'rotate(180deg)' : '';
     });
-
-    document.querySelectorAll('[data-close-membership-modal]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        closeModal(button.getAttribute('data-close-membership-modal'));
-      });
-    });
-
-    document.querySelectorAll('.modal-backdrop[id^="membership-edit-modal-"]').forEach(function (modal) {
-      modal.addEventListener('click', function (event) {
-        if (event.target === modal) {
-          modal.hidden = true;
-        }
-      });
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key !== 'Escape') {
-        return;
-      }
-      document.querySelectorAll('.modal-backdrop[id^="membership-edit-modal-"]').forEach(function (modal) {
-        modal.hidden = true;
-      });
-    });
-  })();
+  });
+})();
 </script>
+
 {% endblock %}

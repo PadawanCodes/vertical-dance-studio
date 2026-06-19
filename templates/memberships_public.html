@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{# === Title === #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Memberships &amp; Offers
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Plans, drop-in passes and current studio deals.</p>
+</header>
+
+{# === MEMBERSHIPS === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Vertical Plans</h2>
+    {% if session.get('role') == 'user' %}
+      <a class="va-admin-card__link" href="{{ url_for('user_account', tab='membership') }}">
+        My membership
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    {% endif %}
+  </header>
+
+  {% if membership_options %}
+    <div class="va-user-membership-grid">
+      {% for option in membership_options %}
+        <article class="va-user-membership-card">
+          <h3 class="va-user-membership-card__title">{{ option['name'] }}</h3>
+          <p class="va-user-membership-card__meta">
+            {{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}
+          </p>
+          <p class="va-user-membership-card__price">{{ option['amount_ron'] }} <span>RON</span></p>
+          {% if option['price_per_class_ron'] %}
+            <p class="va-user-membership-card__sub">
+              <span class="va-admin-pill va-admin-pill--muted">{{ '%.0f'|format(option['price_per_class_ron']) }} RON / class</span>
+            </p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No membership plans available right now.</p>
+  {% endif %}
+</section>
+
+{# === DROP-IN PASSES === #}
+{% if drop_in_options %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Drop-in passes</h2>
+  </header>
+  <div class="va-user-membership-grid">
+    {% for option in drop_in_options %}
+      <article class="va-user-membership-card">
+        <h3 class="va-user-membership-card__title">{{ option['name'] }}</h3>
+        <p class="va-user-membership-card__meta">
+          {{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}
+        </p>
+        <p class="va-user-membership-card__price">{{ option['amount_ron'] }} <span>RON</span></p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# === DEALS === #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Vertical Deals</h2>
+  </header>
+
+  {% if deals %}
+    <ul class="va-offer-list">
+      {% for deal in deals %}
+        <li class="va-offer-list__item">
+          <span class="va-offer-list__dot va-offer-list__dot--{{ loop.cycle('mustard', 'plum', 'olive') }}" aria-hidden="true"></span>
+          <span class="va-offer-list__name">
+            <strong>{{ deal['title'] }}</strong>
+            {% if deal['body'] %}
+              <span class="va-offer-list__sub">{{ deal['body'] }}</span>
+            {% endif %}
+          </span>
+          <span class="va-offer-list__price">
+            {% if deal['availability_window'] %}
+              <span class="va-admin-pill va-admin-pill--warn">{{ deal['availability_window'] }}</span>
+            {% endif %}
+            {% if deal['valid_until'] %}
+              <small>until {{ deal['valid_until'] }}</small>
+            {% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="va-admin-card__empty">No active deals at the moment. Check back soon.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

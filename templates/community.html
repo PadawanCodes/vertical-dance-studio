@@ -1,92 +1,318 @@
 {% extends 'base.html' %}
 {% block content %}
-<section class="card">
-  <h2>Community</h2>
-  <p>See Oracol answers shared by users.</p>
 
-  <div class="community-pages-grid">
-    {% for entry in community_entries %}
-      <button type="button" class="community-page-card" data-popup-id="community-popup-{{ loop.index0 }}">
-        <span class="community-page-title">{{ entry['display_name'] }}</span>
-        {% if entry['values'] %}
-          <ul class="community-page-tiny-content">
-            {% for item in entry['values'] %}
-              <li>
-                <strong>{{ item['label'] }}</strong>
-                <span>{{ item['value'] }}</span>
-              </li>
-            {% endfor %}
+{# === Title === #}
+<header class="va-admin-header va-community-header">
+  <div>
+    <h1 class="va-admin-header__title">
+      Vertical Community
+      <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+    </h1>
+    <p class="va-admin-header__subtitle">Connect. Inspire. Celebrate.</p>
+  </div>
+  <span class="va-community-moon" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="42" height="42" fill="#e8b53b"><path d="M20 4a12 12 0 1 0 8.5 20.5A10 10 0 0 1 20 4z"/></svg>
+  </span>
+</header>
+
+{# === ORACOL CORNER === #}
+<section class="va-admin-card va-community-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Oracol Corner</h2>
+    <a class="va-admin-card__link" href="{{ url_for('user_account', tab='myinfo') }}">View all
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  <p class="va-admin-card__empty" style="margin:0 0 12px;">Get to know each other beyond the studio.</p>
+
+  {% if oracol_entries %}
+    <div class="va-community-oracol-grid">
+      {% for entry in oracol_entries %}
+        <article class="va-community-oracol-card">
+          <header class="va-community-oracol-card__head">
+            <span class="va-community-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </span>
+            <div>
+              <strong>{{ entry['display_name'] }}</strong>
+              <small>{{ entry['handle'] }}</small>
+            </div>
+          </header>
+          <ul class="va-community-oracol-card__list">
+            <li><span>🎵 Favorite song</span><strong>{{ entry['favorite_song'] or '—' }}</strong></li>
+            <li><span>🍫 Guilty pleasure</span><strong>{{ entry['guilty_pleasure'] or '—' }}</strong></li>
+            <li><span>🌟 Current obsession</span><strong>{{ entry['current_obsession'] or '—' }}</strong></li>
           </ul>
-        {% else %}
-          <span class="community-page-empty">No Oracol details yet.</span>
-        {% endif %}
-      </button>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">No one is sharing their Oracol yet.</p>
+  {% endif %}
 
-      <div class="community-popup" id="community-popup-{{ loop.index0 }}" hidden>
-        <div class="community-popup-backdrop" data-close-popup="community-popup-{{ loop.index0 }}"></div>
-        <div class="community-popup-panel" role="dialog" aria-modal="true" aria-label="{{ entry['display_name'] }} Oracol page">
-          <div class="community-popup-header">
-            <h3>{{ entry['display_name'] }}</h3>
-            <button type="button" class="community-popup-close" data-close-popup="community-popup-{{ loop.index0 }}">Close</button>
+  {% if viewer_is_user %}
+    <a class="va-btn va-btn--olive va-community-cta" href="{{ url_for('user_account', tab='myinfo') }}">
+      Share my oracol ✦
+    </a>
+  {% endif %}
+</section>
+
+{# === CELEBRATIONS === #}
+<section class="va-admin-card va-community-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Celebrations</h2>
+    <a class="va-admin-card__link" href="#celebrations">View all</a>
+  </header>
+  <p class="va-admin-card__empty" style="margin:0 0 12px;">What are you celebrating today? Big or small, it all matters. ✨</p>
+
+  {% if celebration_entries %}
+    <ul class="va-community-feed" id="celebrations">
+      {% for entry in celebration_entries %}
+        <li class="va-community-feed__item">
+          <span class="va-community-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          </span>
+          <div class="va-community-feed__body">
+            <div class="va-community-feed__head">
+              <strong>{{ entry['display_name'] }}</strong>
+              {% if entry['ago_label'] %}<span>{{ entry['ago_label'] }}</span>{% endif %}
+            </div>
+            <p>{{ entry['body'] }}</p>
           </div>
-          <div class="community-popup-content">
-            {% if entry['values'] %}
-              <ul>
-                {% for item in entry['values'] %}
-                  <li>
-                    <strong>{{ item['label'] }}</strong>
-                    <span>{{ item['value'] }}</span>
-                  </li>
-                {% endfor %}
-              </ul>
-            {% else %}
-              <p>This user shared Oracol access but has no saved details yet.</p>
-            {% endif %}
-          </div>
-        </div>
-      </div>
+          <form method="post" action="{{ url_for('like_community_celebration', celebration_id=entry['id']) }}" class="va-community-like-form">
+            <button type="submit" class="va-community-like {% if entry['viewer_has_liked'] %}is-liked{% endif %}" aria-label="Like">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="{% if entry['viewer_has_liked'] %}#9c2858{% else %}none{% endif %}" stroke="#9c2858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              <span>{{ entry['like_count'] }}</span>
+            </button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="va-admin-card__empty">No celebrations yet — be the first!</p>
+  {% endif %}
+
+  {% if viewer_is_user %}
+    <form method="post" action="{{ url_for('post_community_celebration') }}" class="va-community-share">
+      <label class="va-sr-only" for="celebration-body">Share a celebration</label>
+      <input type="text" id="celebration-body" name="body" maxlength="280" placeholder="What are you celebrating today?" required>
+      <button type="submit" class="va-btn va-btn--olive">Share a celebration ✨</button>
+    </form>
+  {% endif %}
+</section>
+
+{# === SIDE-BY-SIDE: Wins + Buddy === #}
+<section class="va-admin-grid-2">
+  {# WINS OF THE WEEK #}
+  <div class="va-admin-card">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M21 5h-4v4a4 4 0 0 0 4-4z"/><path d="M3 5h4v4a4 4 0 0 1-4-4z"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Wins of the week</h2>
+      <a class="va-admin-card__link" href="#wins">View all</a>
+    </header>
+    {% if wins_entries %}
+      <ul class="va-community-wins" id="wins">
+        {% for win in wins_entries %}
+          <li>
+            <span class="va-community-win-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="#9c2858"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+            </span>
+            <div>
+              <strong>{{ win['display_name'] }}</strong>
+              <span>{{ win['title'] }}</span>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
     {% else %}
-      <p>No shared Oracol entries yet.</p>
-    {% endfor %}
+      <p class="va-admin-card__empty">No wins shared this week yet.</p>
+    {% endif %}
+
+    {% if viewer_is_user %}
+      <form method="post" action="{{ url_for('post_community_win') }}" class="va-community-share">
+        <input type="text" name="title" maxlength="160" placeholder="What's your win this week?" required>
+        <button type="submit" class="va-btn va-btn--olive">Celebrate a win ✨</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {# TRAINING BUDDY BOARD #}
+  <div class="va-admin-card">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <h2 class="va-admin-card__title">Training buddy board</h2>
+      <a class="va-admin-card__link" href="#buddies">View all</a>
+    </header>
+    {% if buddy_entries %}
+      <ul class="va-community-buddies" id="buddies">
+        {% for buddy in buddy_entries %}
+          <li>
+            <span class="va-community-avatar va-community-avatar--small" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+            </span>
+            <div class="va-community-buddies__body">
+              <strong>{{ buddy['display_name'] }}</strong>
+              <span>{{ buddy['level'] }}</span>
+              <small>Looking for {{ buddy['looking_for'] }}</small>
+            </div>
+            {% if buddy['availability'] %}
+              <span class="va-admin-pill va-admin-pill--warn">{{ buddy['availability'] }}</span>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="va-admin-card__empty">No buddy requests yet.</p>
+    {% endif %}
+
+    {% if viewer_is_user %}
+      <form method="post" action="{{ url_for('post_community_buddy_post') }}" class="va-community-share va-community-share--grid">
+        <select name="level" required>
+          <option value="">Your level</option>
+          {% for lvl in buddy_levels %}
+            <option value="{{ lvl }}">{{ lvl }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="looking_for" maxlength="80" placeholder="Looking for…" required>
+        <input type="text" name="availability" maxlength="40" placeholder="When? e.g. Tue/Thu">
+        <button type="submit" class="va-btn va-btn--olive">Post a request</button>
+      </form>
+    {% endif %}
   </div>
 </section>
 
-<script>
-  (function () {
-    var pageButtons = document.querySelectorAll('.community-page-card[data-popup-id]');
-    var closeButtons = document.querySelectorAll('[data-close-popup]');
+{# === UPCOMING STUDIO EVENTS === #}
+<section class="va-admin-card va-community-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Upcoming studio events</h2>
+    <a class="va-admin-card__link" href="{{ url_for('schedule') }}">See all
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if upcoming_events %}
+    <ul class="va-community-events">
+      {% for ev in upcoming_events %}
+        <li>
+          <div class="va-community-events__date">
+            <span>{{ ev['month_label'] }}</span>
+            <strong>{{ ev['day_label'] }}</strong>
+            <small>{{ ev['weekday_label'] }}</small>
+          </div>
+          <div class="va-community-events__body">
+            <strong>{{ ev['title'] }}</strong>
+            <p>{{ ev['description'] or ev['class_type'] }}</p>
+            <span>
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              {{ ev['time_label'] }}
+            </span>
+            <span class="va-admin-pill va-admin-pill--warn">{{ ev['class_type'] }}</span>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="va-admin-card__empty">No upcoming studio events.</p>
+  {% endif %}
+</section>
 
-    pageButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        var popupId = button.getAttribute('data-popup-id');
-        var popup = document.getElementById(popupId);
-        if (!popup) {
-          return;
-        }
-        popup.hidden = false;
-      });
-    });
+{# === EVENT SUGGESTIONS === #}
+<section class="va-admin-card va-community-card" id="event-suggestions">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">{% if viewer_is_admin %}Event suggestions from members{% else %}Suggest a studio event{% endif %}</h2>
+  </header>
+  <p class="va-admin-card__empty" style="margin:0 0 12px;">
+    {% if viewer_is_admin %}
+      Members submit ideas for workshops, social events, or themed classes. Review below.
+    {% else %}
+      Got an idea for a workshop, social night, or themed class? Share it — the studio team reviews every suggestion.
+    {% endif %}
+  </p>
 
-    closeButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        var popupId = button.getAttribute('data-close-popup');
-        var popup = document.getElementById(popupId);
-        if (!popup) {
-          return;
-        }
-        popup.hidden = true;
-      });
-    });
+  {% if viewer_is_user %}
+    <form method="post" action="{{ url_for('post_community_event_suggestion') }}" class="va-community-share va-community-share--grid">
+      <input type="text" name="title" maxlength="120" placeholder="Event idea (e.g. Floorwork workshop)" required>
+      <input type="date" name="preferred_date" placeholder="Preferred date">
+      <input type="text" name="preferred_time" maxlength="40" placeholder="Time / format (e.g. evening, weekend)">
+      <input type="text" name="description" maxlength="400" placeholder="Optional: short description">
+      <button type="submit" class="va-btn va-btn--olive">Suggest event ✦</button>
+    </form>
+  {% endif %}
 
-    document.addEventListener('keydown', function (event) {
-      if (event.key !== 'Escape') {
-        return;
-      }
-      var visiblePopups = document.querySelectorAll('.community-popup:not([hidden])');
-      visiblePopups.forEach(function (popup) {
-        popup.hidden = true;
-      });
-    });
-  })();
-</script>
+  {% if event_suggestions %}
+    <div class="va-admin-table-wrap" style="margin-top: 14px;">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Idea</th>
+            {% if viewer_is_admin %}<th>From</th>{% endif %}
+            <th>When</th>
+            <th>Status</th>
+            {% if viewer_is_admin %}<th>Actions</th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for suggestion in event_suggestions %}
+            <tr>
+              <td>
+                <strong>{{ suggestion['title'] }}</strong>
+                {% if suggestion['description'] %}
+                  <div class="muted" style="font-size:0.84rem;">{{ suggestion['description'] }}</div>
+                {% endif %}
+              </td>
+              {% if viewer_is_admin %}<td>{{ suggestion['display_name'] }}</td>{% endif %}
+              <td>
+                {% if suggestion['preferred_date'] %}{{ suggestion['preferred_date'] }}{% else %}<span class="muted">Flexible</span>{% endif %}
+                {% if suggestion['preferred_time'] %}<div class="muted" style="font-size:0.82rem;">{{ suggestion['preferred_time'] }}</div>{% endif %}
+              </td>
+              <td>
+                {% if suggestion['status'] == 'reviewed' %}
+                  <span class="va-admin-pill va-admin-pill--ok">Reviewed</span>
+                {% elif suggestion['status'] == 'rejected' %}
+                  <span class="va-admin-pill va-admin-pill--muted">Not this time</span>
+                {% else %}
+                  <span class="va-admin-pill va-admin-pill--warn">Pending</span>
+                {% endif %}
+              </td>
+              {% if viewer_is_admin %}
+                <td>
+                  <div class="va-admin-row-actions">
+                    {% if suggestion['status'] != 'reviewed' %}
+                      <form method="post" action="{{ url_for('admin_decide_event_suggestion', suggestion_id=suggestion['id'], decision='reviewed') }}" class="va-admin-action-form">
+                        <button type="submit" class="va-admin-action">Mark reviewed</button>
+                      </form>
+                    {% endif %}
+                    {% if suggestion['status'] != 'rejected' %}
+                      <form method="post" action="{{ url_for('admin_decide_event_suggestion', suggestion_id=suggestion['id'], decision='rejected') }}" class="va-admin-action-form" onsubmit="return confirm('Mark this suggestion as not happening?');">
+                        <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="va-admin-card__empty">{% if viewer_is_admin %}No suggestions yet.{% else %}You haven't suggested anything yet.{% endif %}</p>
+  {% endif %}
+</section>
+
 {% endblock %}

@@ -1,313 +1,161 @@
 {% extends 'base.html' %}
 {% block content %}
-{% if show_admin_tabs %}{% include '_admin_tabs.html' %}{% endif %}
 
+{# === Title === #}
+{% if show_admin_tabs %}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Reports
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Studio activity, attendance, and member achievements.</p>
+</header>
+{% include '_admin_tabs.html' %}
+{% else %}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Studio Stats
+    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
+  </h1>
+  <p class="va-admin-header__subtitle">Community achievements and trending moves.</p>
+</header>
+{% endif %}
+
+{# === STAT CARDS (admin only) === #}
 {% if show_overview %}
-<section class="card">
-  <h2>Studio Stats</h2>
-  <div class="stats-overview-grid">
-    <div class="stats-overview-card">
-      <span class="stats-overview-number">{{ total_classes_held }}</span>
-      <span class="stats-overview-label">Classes held</span>
+<section class="va-stat-grid">
+  <div class="va-stat-card va-stat-card--placeholder">
+    <span class="va-stat-card__icon va-stat-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Classes held</div>
+      <div class="va-stat-card__value">{{ total_classes_held }}</div>
     </div>
-    <div class="stats-overview-card">
-      <span class="stats-overview-number">{{ total_attendances }}</span>
-      <span class="stats-overview-label">Total attendances</span>
+  </div>
+  <div class="va-stat-card va-stat-card--placeholder">
+    <span class="va-stat-card__icon va-stat-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Total attendances</div>
+      <div class="va-stat-card__value">{{ total_attendances }}</div>
     </div>
-    <div class="stats-overview-card">
-      <span class="stats-overview-number">{{ total_unique_attendees }}</span>
-      <span class="stats-overview-label">Unique attendees</span>
+  </div>
+  <div class="va-stat-card va-stat-card--placeholder">
+    <span class="va-stat-card__icon va-stat-card__icon--mustard" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1f2a0d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Unique attendees</div>
+      <div class="va-stat-card__value">{{ total_unique_attendees }}</div>
     </div>
-    <div class="stats-overview-card">
-      <span class="stats-overview-number">{{ total_moves_achieved }}</span>
-      <span class="stats-overview-label">Moves achieved (all members)</span>
+  </div>
+  <div class="va-stat-card va-stat-card--placeholder">
+    <span class="va-stat-card__icon va-stat-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <div class="va-stat-card__body">
+      <div class="va-stat-card__label">Moves achieved</div>
+      <div class="va-stat-card__value">{{ total_moves_achieved }}</div>
     </div>
   </div>
 </section>
 {% endif %}
 
-<div class="stats-grid">
-
-  <section class="card">
-    <h3>🏆 Top Attendees</h3>
-    <p class="muted" style="margin: 0 0 12px;">Most past classes attended</p>
-    {% if top_attendees %}
-      <ol class="stats-list">
-        {% for row in top_attendees %}
+{# === LEADERBOARDS === #}
+{% macro leaderboard(icon_svg, title, subtitle, rows, label_key, count_key, count_suffix, category_key=None, empty_text='No data yet.', tone='olive') %}
+  <article class="va-leaderboard va-admin-card">
+    <header class="va-admin-card__header">
+      <span class="va-admin-card__icon va-admin-card__icon--{{ tone }}" aria-hidden="true">{{ icon_svg|safe }}</span>
+      <div style="flex:1 1 auto; min-width:0;">
+        <h3 class="va-admin-card__title">{{ title }}</h3>
+        {% if subtitle %}<p class="va-leaderboard__sub">{{ subtitle }}</p>{% endif %}
+      </div>
+    </header>
+    {% if rows %}
+      <ol class="va-leaderboard__list">
+        {% for row in rows %}
           <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} class{{ 'es' if row['count'] != 1 else '' }}</span>
+            <span class="va-leaderboard__rank">{{ loop.index }}</span>
+            <span class="va-leaderboard__name">
+              {{ row[label_key] }}
+              {% if category_key and row[category_key] %}
+                <span class="va-leaderboard__cat">{{ row[category_key] }}</span>
+              {% endif %}
+            </span>
+            <span class="va-leaderboard__count">{{ row[count_key] }}{% if count_suffix %} {{ count_suffix }}{% endif %}</span>
           </li>
         {% endfor %}
       </ol>
     {% else %}
-      <p class="muted">No data yet.</p>
+      <p class="va-admin-card__empty">{{ empty_text }}</p>
     {% endif %}
-  </section>
+  </article>
+{% endmacro %}
 
-  <section class="card">
-    <h3>⏳ Waiting List Warriors</h3>
-    <p class="muted" style="margin: 0 0 12px;">Most times on the waiting list</p>
-    {% if waiting_list_warriors %}
-      <ol class="stats-list">
-        {% for row in waiting_list_warriors %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} time{{ 's' if row['count'] != 1 else '' }}</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No data yet.</p>
-    {% endif %}
-  </section>
+<section class="va-leaderboards-grid">
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+    'Top attendees', 'Most past classes attended',
+    top_attendees, 'name', 'count', 'classes', tone='olive') }}
 
-  <section class="card">
-    <h3>⚡ Early Birds</h3>
-    <p class="muted" style="margin: 0 0 12px;">Most often in the first 3 to book a class</p>
-    {% if early_birds %}
-      <ol class="stats-list">
-        {% for row in early_birds %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} time{{ 's' if row['count'] != 1 else '' }}</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    'Waiting list warriors', 'Most times on the waiting list',
+    waiting_list_warriors, 'name', 'count', 'times', tone='plum') }}
 
-  <section class="card">
-    <h3>💪 Hard Workers</h3>
-    <p class="muted" style="margin: 0 0 12px;">Most moves currently in progress</p>
-    {% if hard_workers %}
-      <ol class="stats-list">
-        {% for row in hard_workers %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} move{{ 's' if row['count'] != 1 else '' }}</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No pole diary data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    'Early birds', 'Most often in the first 3 to book',
+    early_birds, 'name', 'count', 'times', tone='olive') }}
 
-  <section class="card">
-    <h3>🌟 Top Achievers</h3>
-    <p class="muted" style="margin: 0 0 12px;">Most moves marked as achieved</p>
-    {% if top_achievers %}
-      <ol class="stats-list">
-        {% for row in top_achievers %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} move{{ 's' if row['count'] != 1 else '' }}</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No pole diary data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11v11h-11z"/><path d="M21 12h-3"/><path d="M3 12h3"/><path d="M12 3v3"/><path d="M12 18v3"/></svg>',
+    'Hard workers', 'Most moves currently in progress',
+    hard_workers, 'name', 'count', 'moves', empty_text='No pole diary data yet.', tone='plum') }}
 
-  <section class="card">
-    <h3>🔥 Longest Streak</h3>
-    <p class="muted" style="margin: 0 0 12px;">Most consecutive classes attended in a row</p>
-    {% if longest_streaks %}
-      <ol class="stats-list">
-        {% for row in longest_streaks %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['longest_streak'] }} in a row</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>',
+    'Top achievers', 'Most moves marked as achieved',
+    top_achievers, 'name', 'count', 'moves', empty_text='No pole diary data yet.', tone='olive') }}
 
-  <section class="card">
-    <h3>🌙 Dreamers</h3>
-    <p class="muted" style="margin: 0 0 12px;">Students with the most moves on their wishlist</p>
-    {% if dreamers %}
-      <ol class="stats-list">
-        {% for row in dreamers %}
-          <li>
-            <span class="stats-list-name">{{ row['full_name'] or row['email'] }}</span>
-            <span class="stats-list-count">{{ row['wishlist_count'] }} moves</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No wishlist data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 6 12 9 4 15 20 18 12 21 12"/></svg>',
+    'Longest streak', 'Most consecutive classes attended',
+    longest_streaks, 'name', 'longest_streak', 'in a row', tone='plum') }}
 
-  <section class="card">
-    <h3>💃 Trending Moves (last 30 days)</h3>
-    <p class="muted" style="margin: 0 0 12px;">Moves practised the most across all recent classes</p>
-    {% if popular_moves_30d %}
-      <ol class="stats-list">
-        {% for row in popular_moves_30d %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}<span class="stats-tag">{{ row['category'] }}</span></span>
-            <span class="stats-list-count">{{ row['count'] }}×</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No move data in the last 30 days.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    'Dreamers', 'Most moves on their wishlist',
+    dreamers, 'full_name', 'wishlist_count', 'moves', empty_text='No wishlist data yet.', tone='olive') }}
 
-  <section class="card">
-    <h3>� Most Achieved — Beginner</h3>
-    <p class="muted" style="margin: 0 0 12px;">Beginner moves achieved by the most students</p>
-    {% if most_achieved_moves_beginner %}
-      <ol class="stats-list">
-        {% for row in most_achieved_moves_beginner %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} students</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+    'Trending moves', 'Most practised in the last 30 days',
+    popular_moves_30d, 'name', 'count', '×', category_key='category',
+    empty_text='No move data in the last 30 days.', tone='plum') }}
 
-  <section class="card">
-    <h3>🏅 Most Achieved — Intermediate</h3>
-    <p class="muted" style="margin: 0 0 12px;">Intermediate moves achieved by the most students</p>
-    {% if most_achieved_moves_intermediate %}
-      <ol class="stats-list">
-        {% for row in most_achieved_moves_intermediate %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} students</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+    'Most achieved · beginner', 'Beginner moves achieved by the most students',
+    most_achieved_moves_beginner, 'name', 'count', 'students', tone='olive') }}
 
-  <section class="card">
-    <h3>🏅 Most Achieved — Advanced</h3>
-    <p class="muted" style="margin: 0 0 12px;">Advanced moves achieved by the most students</p>
-    {% if most_achieved_moves_advanced %}
-      <ol class="stats-list">
-        {% for row in most_achieved_moves_advanced %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}</span>
-            <span class="stats-list-count">{{ row['count'] }} students</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+    'Most achieved · intermediate', 'Intermediate moves achieved by the most students',
+    most_achieved_moves_intermediate, 'name', 'count', 'students', tone='plum') }}
 
-  <section class="card">
-    <h3>✨ Most Wanted Moves</h3>
-    <p class="muted" style="margin: 0 0 12px;">Moves that the most students have on their wishlist</p>
-    {% if most_wanted_moves %}
-      <ol class="stats-list">
-        {% for row in most_wanted_moves %}
-          <li>
-            <span class="stats-list-name">{{ row['name'] }}<span class="stats-tag">{{ row['category'] }}</span></span>
-            <span class="stats-list-count">{{ row['count'] }} students</span>
-          </li>
-        {% endfor %}
-      </ol>
-    {% else %}
-      <p class="muted">No wishlist data yet.</p>
-    {% endif %}
-  </section>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+    'Most achieved · advanced', 'Advanced moves achieved by the most students',
+    most_achieved_moves_advanced, 'name', 'count', 'students', tone='olive') }}
 
-</div>
+  {{ leaderboard(
+    '<svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>',
+    'Most wanted moves', 'Top wishlist moves across the studio',
+    most_wanted_moves, 'name', 'count', 'students', category_key='category',
+    empty_text='No wishlist data yet.', tone='plum') }}
+</section>
 
-<style>
-  .stats-overview-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 16px;
-    margin-top: 12px;
-  }
-  .stats-overview-card {
-    background: var(--color-bg-secondary, #f4f6fb);
-    border-radius: 10px;
-    padding: 18px 12px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .stats-overview-number {
-    font-size: 2rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .stats-overview-label {
-    font-size: 0.82rem;
-    color: var(--color-text-muted, #888);
-  }
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 0;
-  }
-  .stats-grid .card {
-    margin: 0;
-  }
-  .stats-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .stats-list li {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 0.93rem;
-  }
-  .stats-list li::before {
-    content: counter(list-item) ".";
-    counter-increment: list-item;
-    font-weight: 600;
-    min-width: 20px;
-    color: var(--color-text-muted, #888);
-  }
-  ol.stats-list { counter-reset: list-item; }
-  .stats-list-name {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .stats-list-count {
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--color-primary, #5b3fa6);
-  }
-  .stats-tag {
-    font-size: 0.75em;
-    background: #ede9f7;
-    color: #5b3fa6;
-    border-radius: 8px;
-    padding: 1px 7px;
-  }
-</style>
 {% endblock %}
