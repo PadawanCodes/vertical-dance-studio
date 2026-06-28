@@ -45,6 +45,7 @@
             <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">Pole Diary</button>
             <button type="button" class="button-secondary open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">Membership</button>
             <button type="button" class="button-secondary open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">Attendance history</button>
+            <button type="button" class="button-secondary open-memberships-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Memberships">Memberships</button>
             {% if user['role'] != 'admin' %}
               <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');">
                 <button type="submit" class="link-like">Delete</button>
@@ -82,6 +83,7 @@
               <button type="button" class="button-secondary open-profile-modal" data-modal-title="{{ user['full_name'] }} · Pole Diary" data-template-id="pole-diary-{{ user['id'] }}">Pole Diary</button>
               <button type="button" class="button-secondary open-membership-modal" data-template-id="membership-panel-{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Membership">Membership</button>
               <button type="button" class="button-secondary open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">Attendance history</button>
+              <button type="button" class="button-secondary open-memberships-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Memberships">Memberships</button>
               {% if user['role'] != 'admin' %}
                 <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');">
                   <button type="submit" class="link-like">Delete</button>
@@ -298,6 +300,16 @@
     </div>
   </div>
 {% endfor %}
+
+<div id="memberships-modal" class="modal-backdrop" hidden>
+  <div class="modal-card modal-card--scrollable">
+    <div class="row-between">
+      <h3 id="memberships-modal-title">Memberships</h3>
+      <button type="button" class="link-like" id="close-memberships-modal">Close</button>
+    </div>
+    <div id="memberships-modal-content"><p class="muted">Loading&hellip;</p></div>
+  </div>
+</div>
 
 <div id="attendance-history-modal" class="modal-backdrop" hidden>
   <div class="modal-card modal-card--scrollable">
@@ -738,6 +750,101 @@
         }
       });
     }
+
+    // Memberships modal
+    var membershipsModal = document.getElementById('memberships-modal');
+    var membershipsTitle = document.getElementById('memberships-modal-title');
+    var membershipsContent = document.getElementById('memberships-modal-content');
+    var closeMembershipsBtn = document.getElementById('close-memberships-modal');
+
+    function closeMembershipsView() {
+      if (membershipsModal) {
+        membershipsModal.hidden = true;
+      }
+    }
+
+    document.querySelectorAll('.open-memberships-modal').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var userId = button.getAttribute('data-user-id');
+        var title = button.getAttribute('data-modal-title') || 'Memberships';
+        if (!membershipsModal || !membershipsTitle || !membershipsContent) { return; }
+        membershipsTitle.textContent = title;
+        membershipsContent.innerHTML = '<p class="muted">Loading&hellip;</p>';
+        membershipsModal.hidden = false;
+
+        fetch('/admin/users/' + userId + '/memberships')
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var list = data.memberships || [];
+            if (!list.length) {
+              membershipsContent.innerHTML = '<p class="muted">No memberships on record.</p>';
+              return;
+            }
+            var html = '<table class="memberships-history-table">';
+            html += '<thead><tr><th>Name</th><th>Classes</th><th>Remaining</th><th>Start</th><th>End</th><th>Status</th><th>Created</th></tr></thead><tbody>';
+            list.forEach(function (m) {
+              var statusClass = m.status === 'active' ? 'mem-status--active' : 'mem-status--past';
+              html += '<tr>';
+              html += '<td><strong>' + m.name + '</strong></td>';
+              html += '<td>' + m.classes_count + '</td>';
+              html += '<td>' + (m.status === 'active' ? m.classes_remaining : '-') + '</td>';
+              html += '<td>' + (m.start_date || '-') + '</td>';
+              html += '<td>' + (m.end_date || '-') + '</td>';
+              html += '<td><span class="mem-status ' + statusClass + '">' + m.status + '</span></td>';
+              html += '<td class="muted">' + m.created_at + '</td>';
+              html += '</tr>';
+            });
+            html += '</tbody></table>';
+            membershipsContent.innerHTML = html;
+          })
+          .catch(function () {
+            membershipsContent.innerHTML = '<p class="muted">Could not load memberships.</p>';
+          });
+      });
+    });
+
+    if (closeMembershipsBtn) {
+      closeMembershipsBtn.addEventListener('click', closeMembershipsView);
+    }
+    if (membershipsModal) {
+      membershipsModal.addEventListener('click', function (event) {
+        if (event.target === membershipsModal) { closeMembershipsView(); }
+      });
+    }
   })();
 </script>
+
+<style>
+  .memberships-history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 4px;
+  }
+  .memberships-history-table th {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 2px solid #ecdfb8;
+    color: #6f6f6f;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .memberships-history-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #f0e8d0;
+    vertical-align: middle;
+  }
+  .memberships-history-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .mem-status {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .mem-status--active { background: #d4edda; color: #1a6030; }
+  .mem-status--past   { background: #f0ece0; color: #7a6040; }
+</style>
 {% endblock %}

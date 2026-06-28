@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="beta-home">
+  <header class="beta-hero">
+    <span class="beta-hero__badge">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="#fff" aria-hidden="true"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+      BETA HOME
+    </span>
+    <h1 class="beta-hero__title">Hang in there! We're prepping<br>some cool things for you.</h1>
+    <p class="beta-hero__sub">More updates are on the way. But no worries &mdash;<br>while you wait, you can help us shape the studio experience.</p>
+    <div class="beta-hero__deco" aria-hidden="true">
+      <span class="beta-deco beta-deco--dots"></span>
+      <span class="beta-deco beta-deco--dot-large"></span>
+      <span class="beta-deco beta-deco--circle"></span>
+      <span class="beta-deco beta-deco--blob"></span>
+    </div>
+  </header>
+
+  <section class="beta-cta-grid">
+    <article class="beta-card beta-card--vibe">
+      <div class="beta-card__icon">
+        <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <circle cx="32" cy="32" r="22" fill="#3a4d1a" opacity="0.18"/>
+          <path d="M20 20h18a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-8l-10 6V20z" fill="#3a4d1a"/>
+          <path d="M30 28c-2 0-3 1-3 3s2 4 5 6c3-2 5-4 5-6s-1-3-3-3c-1 0-2 .6-2 1.6-.4-1-1.2-1.6-2-1.6z" fill="#fff"/>
+          <circle cx="45" cy="44" r="8" fill="#f3c400"/>
+          <circle cx="42" cy="44" r="1.2" fill="#3a4d1a"/>
+          <circle cx="46" cy="44" r="1.2" fill="#3a4d1a"/>
+          <circle cx="50" cy="44" r="1.2" fill="#3a4d1a"/>
+        </svg>
+      </div>
+      <div class="beta-card__body">
+        <h2>Vibe Check</h2>
+        <p>Answer a few quick questions and tell us what you want from the new studio.</p>
+        <a class="beta-card__btn beta-card__btn--olive" href="{{ url_for('vibe_check') }}">
+          Go to Vibe Check
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </article>
+
+    <article class="beta-card beta-card--polibrary">
+      <div class="beta-card__icon">
+        <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+          <path d="M10 18h22v32H10z" fill="#fff" stroke="#3a4d1a" stroke-width="2"/>
+          <path d="M32 18h22v32H32z" fill="#fff" stroke="#3a4d1a" stroke-width="2"/>
+          <path d="M32 16v34" stroke="#f3c400" stroke-width="3"/>
+          <path d="M32 12 34 18 40 19 35 23 36 29 32 26 28 29 29 23 24 19 30 18 z" fill="#f3c400"/>
+        </svg>
+      </div>
+      <div class="beta-card__body">
+        <h2>Help us build<br>the Polibrary</h2>
+        <p>Share ideas, moves, resources, and things you'd love to find in our pole library.</p>
+        <a class="beta-card__btn beta-card__btn--mustard" href="{{ url_for('polibrary') }}">
+          Go to Polibrary
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </article>
+  </section>
+
+  <section class="beta-footer">
+    <div class="beta-footer__icon">
+      <svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" fill="#f6d97d" opacity="0.5"/>
+        <path d="M22 38c0-3 2-5 5-5h10c3 0 5 2 5 5v6H22z" fill="none" stroke="#3a4d1a" stroke-width="2"/>
+        <circle cx="32" cy="28" r="4" fill="none" stroke="#3a4d1a" stroke-width="2"/>
+        <circle cx="20" cy="38" r="3" fill="none" stroke="#3a4d1a" stroke-width="2"/>
+        <circle cx="44" cy="38" r="3" fill="none" stroke="#3a4d1a" stroke-width="2"/>
+        <path d="M32 14l3 4 4-2-2 4 4 3-4 2 0 0c-2-1-4-2-5-2s-3 1-5 2l0 0-4-2 4-3-2-4 4 2z" fill="#f3c400"/>
+      </svg>
+    </div>
+    <div class="beta-footer__body">
+      <h3>Your feedback is helping us build something amazing.</h3>
+      <p>The more you share, the better we can make your pole studio experience.</p>
+      <div class="beta-footer__chips">
+        <a class="beta-chip" href="{{ url_for('vibe_check') }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1 .8-2 1.2-2 2.5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+          Questions
+        </a>
+        <a class="beta-chip beta-chip--mustard" href="{{ url_for('polibrary') }}">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6l-1 4h-4z"/><path d="M12 2a7 7 0 0 0-4 13c.7.5 1 1.4 1 2v1h6v-1c0-.6.3-1.5 1-2a7 7 0 0 0-4-13z"/></svg>
+          Ideas
+        </a>
+        <span class="beta-chip beta-chip--ghost">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M3 21c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 21c0-2.5 2-4.5 4.5-4.5S23 18.5 23 21"/></svg>
+          Community
+        </span>
+        <span class="beta-chip beta-chip--ghost">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5l8 4 8-4v14l-8-4z"/></svg>
+          Resources
+        </span>
+      </div>
+    </div>
+  </section>
+</section>
+
+<style>
+  body { background: #f8f1d9; }
+
+  .beta-home {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .beta-hero {
+    position: relative;
+    background: linear-gradient(180deg, #fff6d8 0%, #fdeac0 100%);
+    border-radius: 22px;
+    padding: 32px 28px 36px;
+    text-align: center;
+    overflow: hidden;
+    border: 1px solid rgba(243, 196, 0, 0.25);
+  }
+  .beta-hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f3c400;
+    color: #2b3a14;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    box-shadow: 0 6px 14px rgba(243, 196, 0, 0.35);
+  }
+  .beta-hero__title {
+    margin: 14px 0 8px;
+    color: #1f3a13;
+    font-size: clamp(1.4rem, 3.4vw, 2rem);
+    line-height: 1.2;
+  }
+  .beta-hero__sub {
+    margin: 0;
+    color: #4a4a4a;
+    line-height: 1.5;
+  }
+  .beta-hero__deco {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .beta-deco { position: absolute; }
+  .beta-deco--dots {
+    top: 18px; left: 22px;
+    width: 70px; height: 60px;
+    background-image: radial-gradient(circle, #f3c400 1.5px, transparent 2px);
+    background-size: 9px 9px;
+    opacity: 0.45;
+  }
+  .beta-deco--dot-large {
+    top: 120px; left: 38px;
+    width: 18px; height: 18px;
+    border-radius: 999px;
+    background: #f3c400;
+  }
+  .beta-deco--circle {
+    top: 80px; right: 28px;
+    width: 48px; height: 48px;
+    border: 2px solid #f3c400;
+    border-radius: 999px;
+    opacity: 0.7;
+  }
+  .beta-deco--blob {
+    bottom: -50px; right: -40px;
+    width: 220px; height: 160px;
+    background: #f8d76a;
+    border-radius: 60% 40% 50% 50%;
+    opacity: 0.4;
+  }
+
+  .beta-cta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .beta-card {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 22px 22px 20px;
+    border-radius: 22px;
+    border: 1px solid rgba(58, 77, 26, 0.12);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .beta-card--vibe {
+    background: linear-gradient(180deg, #ecf0d8 0%, #d9e3b2 100%);
+  }
+  .beta-card--polibrary {
+    background: linear-gradient(180deg, #fdf0d0 0%, #f8d76a 100%);
+  }
+
+  .beta-card__icon { display: flex; align-items: center; justify-content: center; }
+  .beta-card__body h2 {
+    margin: 0;
+    color: #243a0e;
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+  .beta-card__body p {
+    margin: 6px 0 14px;
+    color: #4a4a4a;
+    line-height: 1.4;
+    font-size: 0.92rem;
+  }
+  .beta-card__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-weight: 800;
+    text-decoration: none;
+    border: 0;
+    font-size: 0.92rem;
+  }
+  .beta-card__btn--olive { background: #3a4d1a; color: #fff; }
+  .beta-card__btn--olive:hover { background: #2d3c14; }
+  .beta-card__btn--mustard { background: #f3c400; color: #2b3a14; }
+  .beta-card__btn--mustard:hover { background: #e3b800; }
+
+  .beta-footer {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 20px;
+    border: 1px solid rgba(58, 77, 26, 0.08);
+    box-shadow: 0 12px 24px rgba(46, 58, 28, 0.05);
+  }
+  .beta-footer__icon {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .beta-footer__body h3 {
+    margin: 0;
+    color: #243a0e;
+    font-size: 1.05rem;
+  }
+  .beta-footer__body p {
+    margin: 4px 0 10px;
+    color: #6f6f6f;
+    font-size: 0.92rem;
+  }
+  .beta-footer__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .beta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ecf0d8;
+    color: #3a4d1a;
+    border-radius: 999px;
+    padding: 6px 12px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .beta-chip--mustard { background: #fdeac0; color: #6b4d00; }
+  .beta-chip--ghost {
+    background: transparent;
+    border: 1px solid #cdd6b3;
+    color: #4a5a2f;
+  }
+
+  @media (max-width: 600px) {
+    .beta-card { grid-template-columns: 64px minmax(0, 1fr); padding: 18px; }
+    .beta-card__icon svg { width: 48px; height: 48px; }
+    .beta-footer { grid-template-columns: 1fr; text-align: center; }
+    .beta-footer__chips { justify-content: center; }
+  }
+</style>
+
+{% endblock %}

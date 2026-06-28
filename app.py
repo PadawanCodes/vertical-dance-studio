@@ -4,6 +4,7 @@ import sqlite3
 import smtplib
 import threading
 import time
+import uuid
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from functools import wraps
@@ -13,10 +14,69 @@ try:
 except ImportError:
     ZoneInfo = None
 
-from flask import Flask, flash, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+INTERMEDIARY_SURVEY_QUESTIONS = [
+    {
+        "title": "What do you think the name of the new studio is?",
+        "subtitle": "We're curious what you're thinking about.",
+        "placeholder": "Type your answer here…",
+        "tone": "plum",
+        "icon": "help",
+    },
+    {
+        "title": "What do you wish to find in the new studio?",
+        "subtitle": "Think classes, amenities, vibes, anything!",
+        "placeholder": "Type your answer here…",
+        "tone": "mustard",
+        "icon": "sparkle",
+    },
+    {
+        "title": "What has been missing from your pole workouts lately?",
+        "subtitle": "We want to grow in the right way.",
+        "placeholder": "Type your answer here…",
+        "tone": "lilac",
+        "icon": "star",
+    },
+    {
+        "title": "What makes you show up at the studio everyday?",
+        "subtitle": "We love what keeps you coming back.",
+        "placeholder": "Type your answer here…",
+        "tone": "olive",
+        "icon": "heart",
+    },
+    {
+        "title": "What makes a class feel truly worth it for you?",
+        "subtitle": "Tell us what makes you leave happy.",
+        "placeholder": "Type your answer here…",
+        "tone": "plum",
+        "icon": "sparkle",
+    },
+    {
+        "title": "What makes you feel comfortable in a studio?",
+        "subtitle": "Vibe, people, space, music — anything.",
+        "placeholder": "Type your answer here…",
+        "tone": "mustard",
+        "icon": "heart",
+    },
+    {
+        "title": "How many classes per week would you ideally attend?",
+        "subtitle": "A realistic number works best.",
+        "placeholder": "Type your answer here…",
+        "tone": "lilac",
+        "icon": "star",
+    },
+    {
+        "title": "Anything you wish to tell us?",
+        "subtitle": "Open floor — share whatever's on your mind.",
+        "placeholder": "Type your answer here…",
+        "tone": "mustard",
+        "icon": "heart",
+    },
+]
 DEFAULT_PRICE_OPTIONS = [
     ("First Class", "First class", 50, 1, "3 weeks", 1),
     ("One Class", "One class", 80, 1, "5 weeks", 2),
@@ -409,7 +469,8 @@ def init_db():
             name TEXT NOT NULL,
             category TEXT NOT NULL,
             combo_level TEXT,
-            sort_order INTEGER NOT NULL DEFAULT 0
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            official_image_path TEXT
         );
 
         CREATE TABLE IF NOT EXISTS combo_move_items (
@@ -476,6 +537,49 @@ def init_db():
         CREATE UNIQUE INDEX IF NOT EXISTS idx_user_memberships_one_active
         ON user_memberships(user_id)
         WHERE status = 'active';
+
+        CREATE TABLE IF NOT EXISTS intermediary_survey_responses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            question_index INTEGER NOT NULL,
+            answer TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS pole_move_photo_proposals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            pole_move_id INTEGER NOT NULL,
+            user_id INTEGER,
+            proposer_name TEXT,
+            proposer_email TEXT,
+            image_path TEXT NOT NULL,
+            note TEXT,
+            status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+            created_at TEXT NOT NULL,
+            reviewed_at TEXT,
+            reviewed_by_user_id INTEGER,
+            FOREIGN KEY (pole_move_id) REFERENCES pole_moves(id),
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (reviewed_by_user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS pole_move_new_proposals (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            proposer_name TEXT,
+            proposer_email TEXT,
+            move_name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            image_path TEXT,
+            note TEXT,
+            status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+            created_at TEXT NOT NULL,
+            reviewed_at TEXT,
+            reviewed_by_user_id INTEGER,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (reviewed_by_user_id) REFERENCES users(id)
+        );
 
         CREATE TABLE IF NOT EXISTS late_drop_membership_charges (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -610,6 +714,8 @@ def init_db():
     move_columns = {column["name"] for column in db.execute("PRAGMA table_info(pole_moves)").fetchall()}
     if "combo_level" not in move_columns:
         db.execute("ALTER TABLE pole_moves ADD COLUMN combo_level TEXT")
+    if "official_image_path" not in move_columns:
+        db.execute("ALTER TABLE pole_moves ADD COLUMN official_image_path TEXT")
     combo_level_placeholders = ",".join("?" for _ in COMBO_LEVEL_OPTIONS)
     db.execute(
         f"UPDATE pole_moves SET combo_level = NULL WHERE combo_level IS NOT NULL AND lower(combo_level) NOT IN ({combo_level_placeholders})",
@@ -1393,6 +1499,434 @@ def get_pole_categories():
     return [{"key": key, "label": label} for key, label in POLE_MOVE_CATEGORIES]
 
 
+ALLOWED_POLE_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+
+
+def resolve_upload_root():
+    configured = os.getenv("STUDIO_UPLOADS_PATH", "").strip()
+    if configured:
+        os.makedirs(configured, exist_ok=True)
+        return configured
+    configured_db = os.getenv("STUDIO_DB_PATH", "").strip()
+    if configured_db:
+        parent = os.path.dirname(configured_db)
+        if parent:
+            target = os.path.join(parent, "pole_move_uploads")
+            os.makedirs(target, exist_ok=True)
+            return target
+    if os.getenv("WEBSITE_SITE_NAME"):
+        target = "/home/data/pole_move_uploads"
+    else:
+        target = os.path.join(BASE_DIR, "uploads", "pole_move_uploads")
+    os.makedirs(target, exist_ok=True)
+    return target
+
+
+UPLOAD_ROOT = resolve_upload_root()
+MOVE_UPLOAD_DIR = os.path.join(UPLOAD_ROOT, "moves")
+PROPOSAL_UPLOAD_DIR = os.path.join(UPLOAD_ROOT, "proposals")
+os.makedirs(MOVE_UPLOAD_DIR, exist_ok=True)
+os.makedirs(PROPOSAL_UPLOAD_DIR, exist_ok=True)
+
+
+def is_allowed_pole_image(filename):
+    if not filename:
+        return False
+    ext = os.path.splitext(filename)[1].lower()
+    return ext in ALLOWED_POLE_IMAGE_EXTS
+
+
+def save_pole_image(file_storage, move_id, proposal=False):
+    if not file_storage or not file_storage.filename:
+        raise ValueError("missing_file")
+    if not is_allowed_pole_image(file_storage.filename):
+        raise ValueError("invalid_extension")
+    base_name = secure_filename(file_storage.filename) or "image"
+    ext = os.path.splitext(base_name)[1].lower()
+    prefix = "proposal" if proposal else "move"
+    filename = f"{prefix}_{move_id}_{uuid.uuid4().hex}{ext}"
+    target_dir = PROPOSAL_UPLOAD_DIR if proposal else MOVE_UPLOAD_DIR
+    rel_dir = "proposals" if proposal else "moves"
+    file_storage.save(os.path.join(target_dir, filename))
+    return f"{rel_dir}/{filename}"
+
+
+def build_move_image_url(relative_path):
+    if not relative_path:
+        return None
+    normalized = relative_path.replace("\\", "/").strip("/")
+    return url_for("pole_move_media", path=normalized)
+
+
+@app.get("/media/pole-moves/<path:path>")
+def pole_move_media(path):
+    safe = (path or "").replace("\\", "/").strip("/")
+    if not safe:
+        abort(404)
+    normalized = os.path.normpath(safe)
+    if normalized.startswith("..") or os.path.isabs(normalized):
+        abort(404)
+    parent = os.path.dirname(normalized)
+    name = os.path.basename(normalized)
+    base_dir = os.path.join(UPLOAD_ROOT, parent) if parent else UPLOAD_ROOT
+    if not os.path.isfile(os.path.join(base_dir, name)):
+        abort(404)
+    return send_from_directory(base_dir, name)
+
+
+def get_pole_move_official_images():
+    db = get_db()
+    rows = db.execute(
+        "SELECT id, official_image_path FROM pole_moves WHERE official_image_path IS NOT NULL"
+    ).fetchall()
+    return {row["id"]: build_move_image_url(row["official_image_path"]) for row in rows}
+
+
+def get_pole_move_proposals(status=None):
+    db = get_db()
+    sql = """
+        SELECT p.id, p.pole_move_id, p.user_id, p.proposer_name, p.proposer_email,
+               p.image_path, p.note, p.status, p.created_at,
+               m.name AS move_name, m.category AS move_category,
+               m.official_image_path AS current_image_path
+        FROM pole_move_photo_proposals p
+        JOIN pole_moves m ON m.id = p.pole_move_id
+    """
+    params = []
+    if status:
+        sql += " WHERE p.status = ?"
+        params.append(status)
+    sql += " ORDER BY datetime(p.created_at) DESC, p.id DESC"
+    rows = db.execute(sql, params).fetchall()
+    items = []
+    for row in rows:
+        item = dict(row)
+        item["image_url"] = build_move_image_url(item["image_path"])
+        item["current_image_url"] = build_move_image_url(item.get("current_image_path"))
+        items.append(item)
+    return items
+
+
+@app.get("/polibrary")
+def polibrary():
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next="/polibrary"))
+    moves_by_category = get_pole_moves_by_category()
+    images_by_move_id = get_pole_move_official_images()
+    pending_by_move_id = {}
+    if session.get("user_id"):
+        db = get_db()
+        rows = db.execute(
+            "SELECT pole_move_id FROM pole_move_photo_proposals WHERE user_id = ? AND status = 'pending'",
+            (session.get("user_id"),),
+        ).fetchall()
+        for row in rows:
+            pending_by_move_id[row["pole_move_id"]] = True
+    return render_template(
+        "polibrary.html",
+        pole_categories=get_pole_categories(),
+        pole_moves_by_category=moves_by_category,
+        images_by_move_id=images_by_move_id,
+        pending_by_move_id=pending_by_move_id,
+    )
+
+
+@app.post("/polibrary/<int:move_id>/propose")
+def polibrary_propose_photo(move_id):
+    if not session.get("user_id"):
+        return redirect(url_for("login", next="/polibrary"))
+    db = get_db()
+    move = db.execute("SELECT id, name FROM pole_moves WHERE id = ?", (move_id,)).fetchone()
+    if not move:
+        flash("Move not found.", "error")
+        return redirect(url_for("polibrary"))
+    file_storage = request.files.get("photo")
+    note = (request.form.get("note") or "").strip()[:400] or None
+    try:
+        rel_path = save_pole_image(file_storage, move_id, proposal=True)
+    except ValueError as exc:
+        if str(exc) == "missing_file":
+            flash("Choose a photo before submitting.", "error")
+        else:
+            flash("Please upload a JPG, PNG, GIF, or WEBP image.", "error")
+        return redirect(url_for("polibrary"))
+    db.execute(
+        """
+        INSERT INTO pole_move_photo_proposals
+            (pole_move_id, user_id, proposer_name, proposer_email, image_path, note, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+        """,
+        (
+            move_id,
+            session.get("user_id"),
+            (session.get("user_name") or "").strip() or None,
+            (session.get("user_email") or "").strip().lower() or None,
+            rel_path,
+            note,
+            datetime.utcnow().isoformat(),
+        ),
+    )
+    db.commit()
+    flash(f"Photo proposed for {move['name']}. The studio team will review it.", "success")
+    return redirect(url_for("polibrary"))
+
+
+@app.post("/admin/polibrary/proposals/<int:proposal_id>/approve")
+@admin_required
+def admin_approve_pole_photo(proposal_id):
+    db = get_db()
+    proposal = db.execute(
+        "SELECT id, pole_move_id, image_path, status FROM pole_move_photo_proposals WHERE id = ?",
+        (proposal_id,),
+    ).fetchone()
+    if not proposal:
+        flash("Proposal not found.", "error")
+        return redirect(url_for("admin_pole_dictionary"))
+    if proposal["status"] != "pending":
+        flash("That proposal has already been decided.", "info")
+        return redirect(url_for("admin_pole_dictionary"))
+    now_iso = datetime.utcnow().isoformat()
+    db.execute(
+        "UPDATE pole_moves SET official_image_path = ? WHERE id = ?",
+        (proposal["image_path"], proposal["pole_move_id"]),
+    )
+    db.execute(
+        """
+        UPDATE pole_move_photo_proposals
+        SET status = 'approved', reviewed_at = ?, reviewed_by_user_id = ?
+        WHERE id = ?
+        """,
+        (now_iso, session.get("admin_user_id") or session.get("user_id"), proposal_id),
+    )
+    db.execute(
+        """
+        UPDATE pole_move_photo_proposals
+        SET status = 'rejected', reviewed_at = ?, reviewed_by_user_id = ?
+        WHERE pole_move_id = ? AND id != ? AND status = 'pending'
+        """,
+        (now_iso, session.get("admin_user_id") or session.get("user_id"), proposal["pole_move_id"], proposal_id),
+    )
+    db.commit()
+    flash("Photo approved and published.", "success")
+    return redirect(request.form.get("return_to") or request.referrer or url_for("admin_polibrary_review"))
+
+
+@app.post("/admin/polibrary/proposals/<int:proposal_id>/reject")
+@admin_required
+def admin_reject_pole_photo(proposal_id):
+    db = get_db()
+    updated = db.execute(
+        """
+        UPDATE pole_move_photo_proposals
+        SET status = 'rejected', reviewed_at = ?, reviewed_by_user_id = ?
+        WHERE id = ? AND status = 'pending'
+        """,
+        (datetime.utcnow().isoformat(), session.get("admin_user_id") or session.get("user_id"), proposal_id),
+    ).rowcount
+    db.commit()
+    if updated:
+        flash("Proposal rejected.", "info")
+    else:
+        flash("Proposal not found or already decided.", "error")
+    return redirect(request.form.get("return_to") or request.referrer or url_for("admin_polibrary_review"))
+
+
+@app.post("/polibrary/propose-move")
+def polibrary_propose_move():
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next="/polibrary"))
+    move_name = (request.form.get("move_name") or "").strip()[:200]
+    category = (request.form.get("category") or "").strip()
+    note = (request.form.get("note") or "").strip()[:400] or None
+    valid_categories = {key for key, _ in POLE_MOVE_CATEGORIES}
+    if not move_name:
+        flash("Please enter a move name.", "error")
+        return redirect(url_for("polibrary"))
+    if category not in valid_categories:
+        flash("Please choose a valid difficulty.", "error")
+        return redirect(url_for("polibrary"))
+    file_storage = request.files.get("photo")
+    image_path = None
+    if file_storage and file_storage.filename:
+        try:
+            image_path = save_pole_image(file_storage, 0, proposal=True)
+        except ValueError:
+            flash("Please upload a JPG, PNG, GIF, or WEBP image.", "error")
+            return redirect(url_for("polibrary"))
+    db = get_db()
+    db.execute(
+        """
+        INSERT INTO pole_move_new_proposals
+            (user_id, proposer_name, proposer_email, move_name, category, image_path, note, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)
+        """,
+        (
+            session.get("user_id"),
+            (session.get("user_name") or "").strip() or None,
+            (session.get("user_email") or "").strip().lower() or None,
+            move_name,
+            category,
+            image_path,
+            note,
+            datetime.utcnow().isoformat(),
+        ),
+    )
+    db.commit()
+    flash(f"Thanks! \u201c{move_name}\u201d has been submitted for review.", "success")
+    return redirect(url_for("polibrary"))
+
+
+@app.post("/admin/polibrary/new-move-proposals/<int:proposal_id>/approve")
+@admin_required
+def admin_approve_new_move_proposal(proposal_id):
+    db = get_db()
+    proposal = db.execute(
+        "SELECT id, move_name, category, image_path, status FROM pole_move_new_proposals WHERE id = ?",
+        (proposal_id,),
+    ).fetchone()
+    if not proposal or proposal["status"] != "pending":
+        flash("Proposal not found or already decided.", "error")
+        return redirect(url_for("admin_polibrary_review"))
+    # Insert into pole_moves
+    max_sort = db.execute(
+        "SELECT COALESCE(MAX(sort_order), 0) FROM pole_moves WHERE category = ?",
+        (proposal["category"],),
+    ).fetchone()[0]
+    db.execute(
+        "INSERT INTO pole_moves (name, category, sort_order, official_image_path) VALUES (?, ?, ?, ?)",
+        (proposal["move_name"], proposal["category"], max_sort + 1, proposal["image_path"]),
+    )
+    now_iso = datetime.utcnow().isoformat()
+    db.execute(
+        """
+        UPDATE pole_move_new_proposals
+        SET status = 'approved', reviewed_at = ?, reviewed_by_user_id = ?
+        WHERE id = ?
+        """,
+        (now_iso, session.get("admin_user_id") or session.get("user_id"), proposal_id),
+    )
+    db.commit()
+    flash(f"\u201c{proposal['move_name']}\u201d added to the Polibrary.", "success")
+    return redirect(request.form.get("return_to") or url_for("admin_polibrary_review"))
+
+
+@app.post("/admin/polibrary/new-move-proposals/<int:proposal_id>/reject")
+@admin_required
+def admin_reject_new_move_proposal(proposal_id):
+    db = get_db()
+    updated = db.execute(
+        """
+        UPDATE pole_move_new_proposals
+        SET status = 'rejected', reviewed_at = ?, reviewed_by_user_id = ?
+        WHERE id = ? AND status = 'pending'
+        """,
+        (datetime.utcnow().isoformat(), session.get("admin_user_id") or session.get("user_id"), proposal_id),
+    ).rowcount
+    db.commit()
+    if updated:
+        flash("Move proposal rejected.", "info")
+    else:
+        flash("Proposal not found or already decided.", "error")
+    return redirect(request.form.get("return_to") or url_for("admin_polibrary_review"))
+
+
+@app.get("/admin/polibrary")
+@admin_required
+def admin_polibrary_review():
+    db = get_db()
+    pending = get_pole_move_proposals(status="pending")
+    approved = get_pole_move_proposals(status="approved")
+    rejected = get_pole_move_proposals(status="rejected")
+    new_move_pending = db.execute(
+        """
+        SELECT id, move_name, category, image_path, note, proposer_name, proposer_email, created_at
+        FROM pole_move_new_proposals
+        WHERE status = 'pending'
+        ORDER BY datetime(created_at) ASC, id ASC
+        """
+    ).fetchall()
+    new_move_pending_list = []
+    for row in new_move_pending:
+        item = dict(row)
+        item["image_url"] = build_move_image_url(item["image_path"]) if item["image_path"] else None
+        new_move_pending_list.append(item)
+    return render_template(
+        "admin_polibrary_review.html",
+        active_admin_tab="polibrary",
+        pending_proposals=pending,
+        approved_proposals=approved[:30],
+        rejected_proposals=rejected[:30],
+        new_move_pending=new_move_pending_list,
+        pole_categories=get_pole_categories(),
+    )
+
+
+@app.get("/admin/vibe-check")
+@admin_required
+def admin_vibe_check():
+    db = get_db()
+    rows = db.execute(
+        """
+        SELECT r.id, r.user_id, r.question_index, r.answer, r.created_at,
+               u.full_name, u.email
+        FROM intermediary_survey_responses r
+        LEFT JOIN users u ON u.id = r.user_id
+        ORDER BY datetime(r.created_at) DESC, r.id DESC
+        """
+    ).fetchall()
+    responses_by_question = {index: [] for index, _ in enumerate(INTERMEDIARY_SURVEY_QUESTIONS)}
+    responses_by_member = {}   # keyed by user_id (or "anon_<id>")
+    responders = set()
+    for row in rows:
+        if row["question_index"] not in responses_by_question:
+            continue
+        try:
+            created_label = datetime.fromisoformat(row["created_at"]).strftime("%d %b %Y · %H:%M")
+        except ValueError:
+            created_label = (row["created_at"] or "")[:16].replace("T", " ")
+        entry = {
+            "answer": row["answer"],
+            "name": (row["full_name"] or row["email"] or "Member").strip(),
+            "email": row["email"],
+            "created_label": created_label,
+            "question_index": row["question_index"],
+        }
+        responses_by_question[row["question_index"]].append(entry)
+        responders.add(row["user_id"])
+        member_key = row["user_id"] if row["user_id"] is not None else f"anon_{row['id']}"
+        if member_key not in responses_by_member:
+            responses_by_member[member_key] = {
+                "name": entry["name"],
+                "email": row["email"],
+                "answers": [],
+            }
+        responses_by_member[member_key]["answers"].append(entry)
+    questions_view = []
+    for index, question in enumerate(INTERMEDIARY_SURVEY_QUESTIONS):
+        questions_view.append(
+            {
+                "index": index,
+                "title": question["title"],
+                "subtitle": question["subtitle"],
+                "responses": responses_by_question.get(index, []),
+            }
+        )
+    # Sort members so those with most answers appear first
+    members_view = sorted(
+        responses_by_member.values(),
+        key=lambda m: len(m["answers"]),
+        reverse=True,
+    )
+    return render_template(
+        "admin_vibe_check.html",
+        active_admin_tab="vibe_check",
+        questions=questions_view,
+        members_view=members_view,
+        total_responses=len(rows),
+        total_responders=len(responders),
+    )
+
+
 def get_valid_pole_category(category_key):
     valid = {key for key, _label in POLE_MOVE_CATEGORIES}
     if category_key in valid:
@@ -1629,15 +2163,25 @@ def add_response_headers(response):
 
 @app.route("/")
 def home():
-    db = get_db()
-    studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
-    classes = [class_item for class_item in get_schedule_rows() if not class_item["is_past"]]
-    announcements = get_announcements(db, limit=20)
-    return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
+    if not session.get("role"):
+        return redirect(url_for("login", next="/"))
+    return render_template("beta_home.html")
+
+
+@app.route("/vibe-check")
+def vibe_check():
+    if not session.get("role"):
+        return redirect(url_for("login", next="/vibe-check"))
+    return render_template(
+        "index.html",
+        intermediary_survey_questions=INTERMEDIARY_SURVEY_QUESTIONS,
+    )
 
 
 @app.route("/schedule")
 def schedule():
+    if not session.get("role"):
+        return redirect(url_for("login", next="/schedule"))
     week_start = get_requested_week_start(request.args.get("week_start", ""))
     week_end = week_start + timedelta(days=7)
     db = get_db()
@@ -2078,6 +2622,7 @@ def get_user_membership_header_summary(db, user_id, user_email):
 def inject_navigation_flags():
     show_community_nav = False
     header_membership_summary = None
+    polibrary_pending_count = 0
     if session.get("role") == "user" and session.get("user_id"):
         db = get_db()
         show_community_nav = user_has_enabled_community(db, session.get("user_id"))
@@ -2086,9 +2631,19 @@ def inject_navigation_flags():
             session.get("user_id"),
             session.get("user_email"),
         )
+    if session.get("role") == "admin":
+        db = get_db()
+        row = db.execute(
+            "SELECT COUNT(*) AS cnt FROM pole_move_photo_proposals WHERE status = 'pending'"
+        ).fetchone()
+        new_row = db.execute(
+            "SELECT COUNT(*) AS cnt FROM pole_move_new_proposals WHERE status = 'pending'"
+        ).fetchone()
+        polibrary_pending_count = (row["cnt"] if row else 0) + (new_row["cnt"] if new_row else 0)
     return {
         "show_community_nav": show_community_nav,
         "header_membership_summary": header_membership_summary,
+        "polibrary_pending_count": polibrary_pending_count,
     }
 
 
@@ -2201,6 +2756,32 @@ def reset_password(token):
 def logout():
     clear_user_session()
     clear_admin_session()
+    return redirect(url_for("home"))
+
+
+@app.post("/intermediary-survey/submit")
+def submit_intermediary_survey():
+    if not session.get("user_id"):
+        return redirect(url_for("login", next="/"))
+    answers_collected = []
+    for index, question in enumerate(INTERMEDIARY_SURVEY_QUESTIONS):
+        raw = (request.form.get(f"q{index}") or "").strip()
+        if raw:
+            answers_collected.append((index, raw[:2000]))
+    if not answers_collected:
+        flash("Please answer at least one question before submitting.", "error")
+        return redirect(url_for("home"))
+    db = get_db()
+    now_iso = datetime.utcnow().isoformat()
+    db.executemany(
+        """
+        INSERT INTO intermediary_survey_responses (user_id, question_index, answer, created_at)
+        VALUES (?, ?, ?, ?)
+        """,
+        [(session.get("user_id"), index, answer, now_iso) for index, answer in answers_collected],
+    )
+    db.commit()
+    flash("Thank you! Your answers are saved.", "success")
     return redirect(url_for("home"))
 
 
@@ -3350,6 +3931,8 @@ def admin_pole_dictionary():
     if category == "transitions" and edit_transition_id.isdigit():
         target_id = int(edit_transition_id)
         edit_transition = next((item for item in moves if item["id"] == target_id), None)
+    pending_photo_proposals = get_pole_move_proposals(status="pending")
+    images_by_move_id = get_pole_move_official_images()
     return render_template(
         "admin_pole_dictionary.html",
         active_admin_tab="pole_dictionary",
@@ -3364,6 +3947,8 @@ def admin_pole_dictionary():
         edit_transition=edit_transition,
         transition_source_categories=transition_source_categories,
         transition_source_moves_by_category=transition_source_moves_by_category,
+        pending_photo_proposals=pending_photo_proposals,
+        images_by_move_id=images_by_move_id,
     )
 
 
@@ -3972,6 +4557,40 @@ def admin_edit_user_membership(user_id):
 
     flash("Active membership updated.", "success")
     return redirect(url_for("admin_users"))
+
+
+@app.get("/admin/users/<int:user_id>/memberships")
+@admin_required
+def admin_user_memberships(user_id):
+    db = get_db()
+    user = db.execute("SELECT id FROM users WHERE id = ?", (user_id,)).fetchone()
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+    rows = db.execute(
+        """
+        SELECT id, membership_name, classes_count, classes_used_offset,
+               start_date, end_date, status, created_at, availability_window
+        FROM user_memberships
+        WHERE user_id = ?
+        ORDER BY created_at DESC, id DESC
+        """,
+        (user_id,),
+    ).fetchall()
+    memberships = []
+    for row in rows:
+        memberships.append({
+            "id": row["id"],
+            "name": row["membership_name"],
+            "classes_count": row["classes_count"],
+            "classes_used_offset": row["classes_used_offset"],
+            "classes_remaining": row["classes_count"] - row["classes_used_offset"],
+            "start_date": (row["start_date"] or "")[:10],
+            "end_date": (row["end_date"] or "")[:10],
+            "status": row["status"],
+            "created_at": (row["created_at"] or "")[:16].replace("T", " "),
+            "availability_window": row["availability_window"],
+        })
+    return jsonify({"memberships": memberships})
 
 
 @app.get("/admin/users/<int:user_id>/attendance-history")

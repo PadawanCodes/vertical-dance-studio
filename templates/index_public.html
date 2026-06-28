@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="va-landing">
+  <div class="va-landing__hero">
+    <div class="va-landing__copy">
+      <span class="va-landing__eyebrow">
+        <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--mustard-500);"></span>
+        Welcome to Vertical Arts
+      </span>
+      <h1 class="va-landing__title">Where strength flows.</h1>
+      <p class="va-landing__text">
+        Pole, movement and creative classes for every level — a welcoming
+        space to learn, train and express yourself.
+      </p>
+      <div class="va-landing__ctas">
+        <a class="va-btn va-btn--olive" href="{{ url_for('login') }}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+          Sign in
+        </a>
+        <a class="va-btn va-btn--ghost-olive" href="{{ url_for('user_register') }}">Create an account</a>
+      </div>
+
+      <ul class="va-landing__highlights">
+        <li><span aria-hidden="true">📅</span> Browse the weekly schedule</li>
+        <li><span aria-hidden="true">✨</span> Track your pole moves &amp; wins</li>
+        <li><span aria-hidden="true">🤝</span> Find a training buddy in the community</li>
+      </ul>
+    </div>
+
+    <div class="va-landing__art" aria-hidden="true">
+      <span class="cosmic-star" style="--star-size:18px; --star-color:var(--mustard-500); top: 10%; left: 18%;"></span>
+      <span class="cosmic-star" style="--star-size:10px; --star-color:var(--olive-700); top: 28%; right: 16%; opacity:.7;"></span>
+      <span class="cosmic-star" style="--star-size:14px; --star-color:var(--plum-500); bottom: 30%; left: 14%;"></span>
+      <span class="cosmic-star" style="--star-size:8px;  --star-color:var(--mustard-500); bottom: 18%; right: 18%;"></span>
+      <span class="cosmic-star" style="--star-size:12px; --star-color:var(--mustard-500); top: 50%; left: 8%;"></span>
+      <div class="va-landing__moon">
+        <svg viewBox="0 0 32 32" width="48" height="48" fill="#e8b53b"><path d="M20 4a12 12 0 1 0 8.5 20.5A10 10 0 0 1 20 4z"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <section class="va-landing__features">
+    <article class="va-landing__feature">
+      <span class="va-landing__feature-icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </span>
+      <h3>Schedule</h3>
+      <p>See the full week of classes, book in seconds, and manage your spot.</p>
+    </article>
+    <article class="va-landing__feature">
+      <span class="va-landing__feature-icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+      </span>
+      <h3>Pole Diary</h3>
+      <p>Track wishlist, in-progress, and achieved moves so progress is visible.</p>
+    </article>
+    <article class="va-landing__feature">
+      <span class="va-landing__feature-icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+      <h3>Community</h3>
+      <p>Celebrate wins, post buddy requests, and share what you're working on.</p>
+    </article>
+  </section>
+</section>
+
+{% endblock %}

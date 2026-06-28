@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<section class="card">
+  <div class="vibe-header">
+    <h2 style="margin:0">Vibe Check responses</h2>
+    <p class="muted" style="margin:4px 0 0">
+      {{ total_responses }} answer{{ '' if total_responses == 1 else 's' }} from {{ total_responders }} member{{ '' if total_responders == 1 else 's' }}.
+    </p>
+  </div>
+
+  <!-- View toggle -->
+  <div class="vibe-toggle" role="tablist" aria-label="View mode">
+    <button type="button" class="vibe-toggle__btn is-active" role="tab" aria-selected="true" data-vibe-tab="questions">By question</button>
+    <button type="button" class="vibe-toggle__btn" role="tab" aria-selected="false" data-vibe-tab="members">By member</button>
+  </div>
+
+  <!-- BY QUESTION VIEW -->
+  <div id="vibe-panel-questions" class="vibe-panel">
+    {% for question in questions %}
+      <section class="vibe-block">
+        <header class="vibe-block__head">
+          <h3 class="vibe-block__title">{{ loop.index }}. {{ question['title'] }}</h3>
+          <span class="vibe-block__count">{{ question['responses']|length }} response{{ '' if question['responses']|length == 1 else 's' }}</span>
+        </header>
+        <p class="vibe-block__sub">{{ question['subtitle'] }}</p>
+        {% if question['responses'] %}
+          <ul class="vibe-block__list">
+            {% for response in question['responses'] %}
+              <li class="vibe-block__item">
+                <div class="vibe-block__answer">{{ response['answer'] }}</div>
+                <div class="vibe-block__meta">
+                  <strong>{{ response['name'] }}</strong>
+                  {% if response['created_label'] %}
+                    · <span class="muted">{{ response['created_label'] }}</span>
+                  {% endif %}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="vibe-block__empty">No responses yet.</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+
+  <!-- BY MEMBER VIEW -->
+  <div id="vibe-panel-members" class="vibe-panel" hidden>
+    {% if members_view %}
+      {% for member in members_view %}
+        <details class="vibe-member">
+          <summary class="vibe-member__summary">
+            <span class="vibe-member__name">{{ member['name'] }}</span>
+            {% if member['email'] and member['email'] != member['name'] %}
+              <span class="muted vibe-member__email">{{ member['email'] }}</span>
+            {% endif %}
+            <span class="vibe-block__count">{{ member['answers']|length }} answer{{ '' if member['answers']|length == 1 else 's' }}</span>
+          </summary>
+          <ul class="vibe-block__list vibe-member__list">
+            {% for ans in member['answers'] %}
+              <li class="vibe-block__item">
+                <div class="vibe-block__meta vibe-member__q">Q{{ ans['question_index'] + 1 }}: {{ questions[ans['question_index']]['title'] }}</div>
+                <div class="vibe-block__answer">{{ ans['answer'] }}</div>
+                {% if ans['created_label'] %}
+                  <div class="vibe-block__meta"><span class="muted">{{ ans['created_label'] }}</span></div>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endfor %}
+    {% else %}
+      <p class="vibe-block__empty">No responses yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  .vibe-header { margin-bottom: 14px; }
+
+  .vibe-toggle {
+    display: flex;
+    gap: 0;
+    margin-bottom: 18px;
+    border: 1px solid #ecdfb8;
+    border-radius: 10px;
+    overflow: hidden;
+    width: fit-content;
+  }
+  .vibe-toggle__btn {
+    background: #fff;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 7px 18px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #6f6f6f;
+    cursor: pointer;
+  }
+  .vibe-toggle__btn + .vibe-toggle__btn {
+    border-left: 1px solid #ecdfb8;
+  }
+  .vibe-toggle__btn.is-active {
+    background: #3a4d1a;
+    color: #fff;
+  }
+
+  .vibe-panel[hidden] { display: none; }
+
+  .vibe-block {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #ecdfb8;
+  }
+  .vibe-block:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .vibe-block__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .vibe-block__title {
+    margin: 0;
+    color: #1f1f1f;
+    font-size: 1.05rem;
+  }
+  .vibe-block__count {
+    color: #b08300;
+    font-weight: 700;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .vibe-block__sub {
+    margin: 4px 0 10px;
+    color: #6f6f6f;
+    font-size: 0.9rem;
+  }
+  .vibe-block__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .vibe-block__item {
+    background: #fbf7e8;
+    border: 1px solid #ecdfb8;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .vibe-block__answer {
+    color: #1f1f1f;
+    line-height: 1.4;
+  }
+  .vibe-block__meta {
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: #4a4a4a;
+  }
+  .vibe-block__empty {
+    margin: 4px 0 0;
+    color: #6f6f6f;
+    font-style: italic;
+  }
+
+  /* By-member styles */
+  .vibe-member {
+    border-top: 1px solid #ecdfb8;
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .vibe-member:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+  }
+  .vibe-member__summary {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    cursor: pointer;
+    list-style: none;
+    padding: 6px 2px;
+  }
+  .vibe-member__summary::-webkit-details-marker { display: none; }
+  .vibe-member__summary::before {
+    content: '▶';
+    font-size: 0.7rem;
+    color: #b08300;
+    flex: 0 0 auto;
+    transition: transform 0.15s;
+  }
+  details[open] .vibe-member__summary::before {
+    transform: rotate(90deg);
+  }
+  .vibe-member__name {
+    font-weight: 700;
+    color: #1f1f1f;
+  }
+  .vibe-member__email {
+    font-size: 0.85rem;
+  }
+  .vibe-member__list {
+    margin-top: 8px;
+    margin-left: 20px;
+  }
+  .vibe-member__q {
+    font-weight: 600;
+    color: #4a4a4a;
+    margin-top: 0;
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+  }
+</style>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll('[data-vibe-tab]');
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btns.forEach(function (b) {
+          b.classList.remove('is-active');
+          b.setAttribute('aria-selected', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-selected', 'true');
+        document.querySelectorAll('.vibe-panel').forEach(function (panel) {
+          panel.hidden = true;
+        });
+        document.getElementById('vibe-panel-' + btn.dataset.vibeTab).hidden = false;
+      });
+    });
+  })();
+</script>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="va-landing">
+  <div class="va-landing__hero va-landing__hero--schedule">
+    <div class="va-landing__copy">
+      <span class="va-landing__eyebrow">
+        <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--mustard-500);"></span>
+        Schedule
+      </span>
+      <h1 class="va-landing__title">See the full week.</h1>
+      <p class="va-landing__text">
+        Sign in to view the studio's full weekly schedule, book your spot, and
+        track your classes from your dashboard.
+      </p>
+      <div class="va-landing__ctas">
+        <a class="va-btn va-btn--olive" href="{{ url_for('login', next='/schedule') }}">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><polyline points="12 5 19 12 12 19"/></svg>
+          Sign in
+        </a>
+        <a class="va-btn va-btn--ghost-olive" href="{{ url_for('user_register') }}">Create an account</a>
+      </div>
+      <ul class="va-landing__highlights">
+        <li><span aria-hidden="true">📅</span> Weekly grid + list view</li>
+        <li><span aria-hidden="true">⏰</span> Free cancellation up to 4 hours before</li>
+        <li><span aria-hidden="true">🪩</span> Open-training requests with friends</li>
+      </ul>
+    </div>
+
+    <div class="va-landing__art" aria-hidden="true">
+      <span class="cosmic-star" style="--star-size:18px; --star-color:var(--mustard-500); top: 12%; left: 20%;"></span>
+      <span class="cosmic-star" style="--star-size:10px; --star-color:var(--olive-700); top: 30%; right: 18%; opacity:.7;"></span>
+      <span class="cosmic-star" style="--star-size:14px; --star-color:var(--plum-500); bottom: 28%; left: 14%;"></span>
+      <div class="va-landing__moon">
+        <svg viewBox="0 0 32 32" width="48" height="48" fill="#e8b53b"><path d="M20 4a12 12 0 1 0 8.5 20.5A10 10 0 0 1 20 4z"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

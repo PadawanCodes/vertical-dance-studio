@@ -1,0 +1,455 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="polibrary">
+  <header class="polibrary__head">
+    <div class="polibrary__head-row">
+      <div>
+        <h1 class="polibrary__title">Polibrary</h1>
+        <p class="polibrary__sub">Help us build a ginormous pole dictionary. Propose a photo for any move — the studio team will review it and publish it.</p>
+      </div>
+      <button type="button" class="polibrary__propose-btn" id="open-propose-move">+ Propose a move</button>
+    </div>
+  </header>
+
+  <nav class="polibrary-filters" aria-label="Filter by difficulty">
+    <button type="button" class="polibrary-filter is-active" data-filter="all">All</button>
+    {% for category in pole_categories %}
+      <button type="button" class="polibrary-filter" data-filter="{{ category['key'] }}">{{ category['label'] }}</button>
+    {% endfor %}
+  </nav>
+
+  {% for category in pole_categories %}
+    {% set moves = pole_moves_by_category.get(category['key'], []) %}
+    {% if moves %}
+      <section class="polibrary-category" data-category="{{ category['key'] }}">
+        <h2 class="polibrary-category__title">{{ category['label'] }} <span class="polibrary-category__count">{{ moves|length }}</span></h2>
+        <div class="polibrary-grid">
+          {% for move in moves %}
+            {% set img = images_by_move_id.get(move['id']) %}
+            <article class="polibrary-card {% if img %}polibrary-card--has-photo{% else %}polibrary-card--compact{% endif %}">
+              {% if img %}
+                <div class="polibrary-card__media">
+                  <img src="{{ img }}" alt="{{ move['name'] }}">
+                </div>
+              {% endif %}
+              <div class="polibrary-card__body">
+                <h3 class="polibrary-card__name">{{ move['name'] }}</h3>
+                {% if move.get('combo_details') %}
+                  <p class="polibrary-card__meta">{{ move['combo_details'] }}</p>
+                {% endif %}
+                <button type="button" class="polibrary-card__toggle" data-toggle-propose>
+                  {% if pending_by_move_id.get(move['id']) %}Submit another{% else %}Propose a photo{% endif %}
+                </button>
+                {% if pending_by_move_id.get(move['id']) %}
+                  <span class="polibrary-card__pending">Pending review</span>
+                {% endif %}
+                <form method="post" action="{{ url_for('polibrary_propose_photo', move_id=move['id']) }}" enctype="multipart/form-data" class="polibrary-card__form" hidden>
+                  <label class="polibrary-card__upload">
+                    <span>Choose a photo</span>
+                    <input type="file" name="photo" accept="image/*" required>
+                  </label>
+                  <label class="polibrary-card__note">
+                    <input type="text" name="note" placeholder="Optional note for the studio" maxlength="200">
+                  </label>
+                  <div class="polibrary-card__actions">
+                    <button type="button" class="polibrary-card__cancel" data-cancel-propose>Cancel</button>
+                    <button type="submit" class="polibrary-card__submit">Submit photo</button>
+                  </div>
+                </form>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+</section>
+
+<style>
+  body { background: #f8f1d9; }
+  .polibrary { max-width: 1080px; margin: 0 auto; padding: 24px 16px 56px; }
+  .polibrary__head { margin-bottom: 14px; }
+  .polibrary__title { margin: 0; font-size: 1.6rem; color: #1f1f1f; }
+  .polibrary__sub { margin: 6px 0 0; color: #6f6f6f; }
+
+  .polibrary-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 22px;
+  }
+  .polibrary-filter {
+    background: #fff;
+    border: 1px solid #e3dccd;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-weight: 600;
+    color: #4a4a4a;
+    cursor: pointer;
+  }
+  .polibrary-filter.is-active {
+    background: #3a4d1a;
+    color: #fff;
+    border-color: #3a4d1a;
+  }
+
+  .polibrary-category { margin-top: 18px; }
+  .polibrary-category[hidden] { display: none; }
+  .polibrary-category__title {
+    margin: 0 0 10px;
+    color: #2f3a50;
+    font-size: 0.95rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .polibrary-category__count {
+    color: #b08300;
+    font-weight: 700;
+    margin-left: 6px;
+    font-size: 0.85rem;
+  }
+
+  .polibrary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+
+  .polibrary-card {
+    background: #ffffff;
+    border: 1px solid #ecdfb8;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 6px 14px rgba(46, 58, 28, 0.06);
+  }
+
+  .polibrary-card--has-photo {
+    grid-column: span 2;
+  }
+
+  .polibrary-card--compact {
+    background: #fbf7e8;
+  }
+
+  .polibrary-card__media {
+    aspect-ratio: 4 / 3;
+    background: #fbf7e8;
+    overflow: hidden;
+  }
+  .polibrary-card__media img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: block;
+  }
+
+  .polibrary-card__body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .polibrary-card__name {
+    margin: 0;
+    color: #1f1f1f;
+    font-size: 0.95rem;
+    line-height: 1.25;
+  }
+  .polibrary-card__meta {
+    margin: 0;
+    color: #8a7c4a;
+    font-size: 0.78rem;
+  }
+  .polibrary-card__toggle {
+    align-self: flex-start;
+    background: transparent;
+    border: 1px solid #b08300;
+    color: #b08300;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .polibrary-card__toggle:hover { background: #fcecb4; }
+  .polibrary-card__pending {
+    background: #fcecb4;
+    color: #6b4d00;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    align-self: flex-start;
+  }
+
+  .polibrary-card__form {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: #fff;
+    border: 1px dashed #ecdfb8;
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .polibrary-card__form[hidden] { display: none; }
+  .polibrary-card__upload {
+    display: grid;
+    gap: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #4a4a4a;
+  }
+  .polibrary-card__upload input[type="file"] {
+    font-size: 0.8rem;
+  }
+  .polibrary-card__note input {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #e3dccd;
+    background: #fbf7e8;
+    font: inherit;
+    font-size: 0.85rem;
+  }
+  .polibrary-card__actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .polibrary-card__cancel,
+  .polibrary-card__submit {
+    border: 0;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .polibrary-card__cancel {
+    background: transparent;
+    color: #777;
+  }
+  .polibrary-card__submit {
+    background: #3a4d1a;
+    color: #fff;
+  }
+  .polibrary-card__submit:hover { background: #2d3c14; }
+
+  @media (max-width: 640px) {
+    .polibrary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .polibrary-card--has-photo { grid-column: span 2; }
+  }
+
+  /* Propose a move */
+  .polibrary__head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .polibrary__propose-btn {
+    background: #3a4d1a;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .polibrary__propose-btn:hover { background: #2d3c14; }
+
+  /* Modal */
+  .propose-move-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 20, 10, 0.45);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .propose-move-backdrop[hidden] { display: none; }
+  .propose-move-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 24px 22px 20px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 48px rgba(20, 20, 10, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .propose-move-card h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #1f1f1f;
+  }
+  .propose-move-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #4a4a4a;
+  }
+  .propose-move-card input[type="text"],
+  .propose-move-card select,
+  .propose-move-card textarea {
+    padding: 9px 11px;
+    border: 1px solid #e3dccd;
+    border-radius: 10px;
+    background: #fbf7e8;
+    font: inherit;
+    font-size: 0.9rem;
+    color: #1f1f1f;
+  }
+  .propose-move-card textarea { resize: vertical; min-height: 60px; }
+  .propose-move-card__upload {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #6b5300;
+  }
+  .propose-move-card__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .propose-move-card__cancel {
+    background: transparent;
+    border: none;
+    color: #777;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  .propose-move-card__submit {
+    background: #3a4d1a;
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .propose-move-card__submit:hover { background: #2d3c14; }
+</style>
+
+<!-- Propose a new move modal -->
+<div class="propose-move-backdrop" id="propose-move-modal" hidden>
+  <div class="propose-move-card">
+    <h2>Propose a new move</h2>
+    <form method="post" action="{{ url_for('polibrary_propose_move') }}" enctype="multipart/form-data">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <label>
+          Move name <span style="color:#c00">*</span>
+          <input type="text" name="move_name" placeholder="e.g. Jade Split" maxlength="200" required autocomplete="off">
+        </label>
+        <label>
+          Difficulty <span style="color:#c00">*</span>
+          <select name="category" required>
+            <option value="" disabled selected>Choose difficulty…</option>
+            {% for cat in pole_categories %}
+              <option value="{{ cat['key'] }}">{{ cat['label'] }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          <span class="propose-move-card__upload">Photo (optional)</span>
+          <input type="file" name="photo" accept="image/*">
+        </label>
+        <label>
+          Note for the studio (optional)
+          <textarea name="note" placeholder="Any context about the move…" maxlength="400"></textarea>
+        </label>
+        <div class="propose-move-card__actions">
+          <button type="button" class="propose-move-card__cancel" id="close-propose-move">Cancel</button>
+          <button type="submit" class="propose-move-card__submit">Submit</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var filters = document.querySelectorAll('.polibrary-filter');
+    var categories = document.querySelectorAll('.polibrary-category');
+    filters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.getAttribute('data-filter');
+        filters.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        categories.forEach(function (cat) {
+          var match = target === 'all' || cat.getAttribute('data-category') === target;
+          cat.hidden = !match;
+        });
+      });
+    });
+
+    document.querySelectorAll('[data-toggle-propose]').forEach(function (toggle) {
+      toggle.addEventListener('click', function () {
+        var card = toggle.closest('.polibrary-card');
+        if (!card) return;
+        var form = card.querySelector('.polibrary-card__form');
+        if (!form) return;
+        var open = form.hasAttribute('hidden') ? true : false;
+        if (open) {
+          form.removeAttribute('hidden');
+          toggle.textContent = 'Close';
+        } else {
+          form.setAttribute('hidden', 'hidden');
+          toggle.textContent = (toggle.dataset.original || 'Propose a photo');
+        }
+      });
+      toggle.dataset.original = toggle.textContent.trim();
+    });
+
+    document.querySelectorAll('[data-cancel-propose]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = btn.closest('.polibrary-card');
+        if (!card) return;
+        var form = card.querySelector('.polibrary-card__form');
+        var toggle = card.querySelector('[data-toggle-propose]');
+        if (form) form.setAttribute('hidden', 'hidden');
+        if (toggle) toggle.textContent = (toggle.dataset.original || 'Propose a photo');
+      });
+    });
+
+    // Propose a new move modal
+    var proposeModal = document.getElementById('propose-move-modal');
+    var openBtn = document.getElementById('open-propose-move');
+    var closeBtn = document.getElementById('close-propose-move');
+    if (openBtn && proposeModal) {
+      openBtn.addEventListener('click', function () { proposeModal.hidden = false; });
+    }
+    if (closeBtn && proposeModal) {
+      closeBtn.addEventListener('click', function () { proposeModal.hidden = true; });
+    }
+    if (proposeModal) {
+      proposeModal.addEventListener('click', function (e) {
+        if (e.target === proposeModal) { proposeModal.hidden = true; }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { proposeModal.hidden = true; }
+      });
+    }
+  })();
+</script>
+
+{% endblock %}

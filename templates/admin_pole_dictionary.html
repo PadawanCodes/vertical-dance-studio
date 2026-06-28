@@ -2,6 +2,85 @@
 {% block content %}
 {% include '_admin_tabs.html' %}
 
+{% if pending_photo_proposals %}
+<section class="card admin-pole-proposals">
+  <h2>Polibrary photo proposals</h2>
+  <p class="muted">{{ pending_photo_proposals|length }} pending review — approving sets the photo as the official one for that move.</p>
+  <div class="admin-pole-proposals__grid">
+    {% for proposal in pending_photo_proposals %}
+      <article class="admin-pole-proposals__card">
+        <div class="admin-pole-proposals__media">
+          {% if proposal['image_url'] %}
+            <img src="{{ proposal['image_url'] }}" alt="Proposal for {{ proposal['move_name'] }}">
+          {% endif %}
+        </div>
+        <div class="admin-pole-proposals__body">
+          <strong>{{ proposal['move_name'] }}</strong>
+          <span class="muted">{{ proposal['move_category']|capitalize }}</span>
+          <small class="muted">By {{ proposal['proposer_name'] or proposal['proposer_email'] or 'Member' }}</small>
+          {% if proposal['note'] %}
+            <p class="admin-pole-proposals__note">“{{ proposal['note'] }}”</p>
+          {% endif %}
+          <div class="admin-pole-proposals__actions">
+            <form method="post" action="{{ url_for('admin_approve_pole_photo', proposal_id=proposal['id']) }}">
+              <button type="submit" class="button-primary">Approve</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_reject_pole_photo', proposal_id=proposal['id']) }}" onsubmit="return confirm('Reject this photo?');">
+              <button type="submit" class="link-like">Reject</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+  .admin-pole-proposals__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .admin-pole-proposals__card {
+    background: #fbf7e8;
+    border: 1px solid #ecdfb8;
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .admin-pole-proposals__media {
+    background: #fff;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .admin-pole-proposals__media img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .admin-pole-proposals__body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .admin-pole-proposals__note {
+    margin: 4px 0 0;
+    font-style: italic;
+    color: #6b5300;
+  }
+  .admin-pole-proposals__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    align-items: center;
+  }
+</style>
+{% endif %}
+
 <section class="card">
   <nav class="admin-sub-nav" aria-label="Pole dictionary categories">
     {% for category in pole_categories %}

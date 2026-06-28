@@ -20,6 +20,14 @@
       <span>Pole Dictionary</span>
       <span class="tab-underline"></span>
     </a>
+    <a href="{{ url_for('admin_polibrary_review') }}" class="tab {% if active_admin_tab == 'polibrary' %}active{% endif %}">
+      <span>Polibrary{% if polibrary_pending_count %} <span class="tab-badge">{{ polibrary_pending_count }}</span>{% endif %}</span>
+      <span class="tab-underline"></span>
+    </a>
+    <a href="{{ url_for('admin_vibe_check') }}" class="tab {% if active_admin_tab == 'vibe_check' %}active{% endif %}">
+      <span>Vibe Check</span>
+      <span class="tab-underline"></span>
+    </a>
     <a href="{{ url_for('admin_stats') }}" class="tab {% if active_admin_tab == 'stats' %}active{% endif %}">
       <span>Stats</span>
       <span class="tab-underline"></span>

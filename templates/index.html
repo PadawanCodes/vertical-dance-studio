@@ -1,95 +1,218 @@
 {% extends 'base.html' %}
 {% block content %}
-<h1 class="page-title">About the Website</h1>
-<section class="card hero-card">
-  <p style="white-space: pre-wrap;">{{ studio['description'] }}</p>
-  <p><strong>Instructors:</strong> {{ studio['owners'] }}</p>
-</section>
 
-<section class="card">
-  <h2>Announcements</h2>
-  <div class="announcements-panel">
-    {% for announcement in announcements %}
-      <article class="announcement-item">
-        <div class="announcement-item__header">
-          <div>
-            <h3>{{ announcement['title'] }}</h3>
-            {% if announcement['created_label'] %}
-              <p class="announcement-item__meta">{{ announcement['created_label'] }}</p>
-            {% endif %}
-          </div>
-        </div>
-        <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
-      </article>
-    {% else %}
-      <p class="announcement-empty">No announcements yet.</p>
-    {% endfor %}
-  </div>
-</section>
+{% macro survey_icon(name) -%}
+  {% if name == 'help' %}
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1 .8-2 1.2-2 2.5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+  {% elif name == 'sparkle' %}
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+  {% elif name == 'star' %}
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2 L14.8 8.3 22 9.2 16.7 14 18.2 21 12 17.4 5.8 21 7.3 14 2 9.2 9.2 8.3 Z"/></svg>
+  {% else %}
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 21s-7-4.35-7-10.5C5 6.46 7.46 4 10.5 4c1.74 0 3.41.81 4.5 2.09C16.09 4.81 17.76 4 19.5 4 22.54 4 25 6.46 25 10.5 25 16.65 18 21 18 21z"/></svg>
+  {% endif %}
+{%- endmacro %}
 
-<section class="card">
-  <h2>Upcoming Classes</h2>
-  <div class="carousel-shell">
-    <button type="button" class="carousel-arrow left" id="classes-prev" aria-label="Previous class">&#10094;</button>
-    <div class="classes-carousel" id="classes-carousel">
-      {% for class_item in classes %}
-        <article class="class-card home-class-card" role="link" tabindex="0" data-schedule-url="{{ url_for('schedule') }}">
-          <h3>{{ class_item['title'] }}</h3>
-          <p>{{ class_item['description'] }}</p>
-          <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
-          <p><strong>When:</strong> {{ class_item['formatted_time'] }}</p>
-          <p><strong>Spots Left:</strong> {{ class_item['spots_left'] }}</p>
-        </article>
-      {% else %}
-        <article class="class-card">
-          <h3>No upcoming classes</h3>
-          <p>Check back soon for new sessions.</p>
+<section class="survey-shell" data-survey>
+  <div class="survey-backdrop" aria-hidden="true"></div>
+  <form method="post" action="{{ url_for('submit_intermediary_survey') }}" class="survey-card">
+    <header class="survey-topbar">
+      <div>
+        <h1 class="survey-topbar__title">Help shape the new studio</h1>
+        <p class="survey-topbar__sub">Answer what you can &mdash; we'd love to hear everything.</p>
+      </div>
+      <button type="submit" class="survey-topbar__submit">Submit answers</button>
+    </header>
+
+    <div class="survey-stack">
+      {% for question in intermediary_survey_questions %}
+        <article class="survey-step survey-step--{{ question['tone'] }}">
+          <header class="survey-step__head">
+            <span class="survey-step__icon">{{ survey_icon(question['icon']) }}</span>
+            <span class="survey-step__count">{{ loop.index }} of {{ intermediary_survey_questions|length }}</span>
+          </header>
+
+          <h2 class="survey-step__title">{{ question['title'] }}</h2>
+          <p class="survey-step__subtitle">{{ question['subtitle'] }}</p>
+
+          <label class="survey-step__field">
+            <span class="visually-hidden">{{ question['title'] }}</span>
+            <input
+              type="text"
+              name="q{{ loop.index0 }}"
+              placeholder="{{ question['placeholder'] }}"
+              maxlength="500"
+              autocomplete="off"
+            >
+          </label>
         </article>
       {% endfor %}
     </div>
-    <button type="button" class="carousel-arrow right" id="classes-next" aria-label="Next class">&#10095;</button>
-  </div>
+
+    <footer class="survey-bottombar">
+      <button type="submit" class="survey-topbar__submit">Submit answers</button>
+    </footer>
+  </form>
 </section>
-<script>
-  (function () {
-    var carousel = document.getElementById('classes-carousel');
-    var prev = document.getElementById('classes-prev');
-    var next = document.getElementById('classes-next');
 
-    if (!carousel || !prev || !next) {
-      return;
+<style>
+  body { background: #f8f1d9; }
+  .site-header { background: #fff; }
+
+  .survey-shell {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+
+  .survey-backdrop {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, #fff8d2 0%, #f5d8e3 100%);
+    z-index: -1;
+  }
+
+  .survey-card {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .survey-topbar {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 14px 28px rgba(46, 58, 28, 0.1);
+  }
+
+  .survey-topbar__title {
+    margin: 0;
+    color: #1f1f1f;
+    font-size: 1.05rem;
+  }
+
+  .survey-topbar__sub {
+    margin: 4px 0 0;
+    color: #6f6f6f;
+    font-size: 0.85rem;
+  }
+
+  .survey-topbar__submit {
+    background: #3a4d1a;
+    color: #ffffff;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .survey-topbar__submit:hover { background: #2d3c14; }
+
+  .survey-bottombar {
+    display: flex;
+    justify-content: center;
+    margin-top: 4px;
+  }
+
+  .survey-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .survey-step {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px 18px;
+    box-shadow: 0 12px 24px rgba(46, 58, 28, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .survey-step__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .survey-step__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #f1e2ee;
+    color: #b03a8e;
+  }
+
+  .survey-step--mustard .survey-step__icon { background: #fcecb4; color: #b08300; }
+  .survey-step--lilac .survey-step__icon { background: #e7e0f6; color: #6a52a3; }
+  .survey-step--olive .survey-step__icon { background: #d9e2c5; color: #5b7138; }
+
+  .survey-step__count {
+    color: #8a8a8a;
+    font-size: 0.85rem;
+  }
+
+  .survey-step__title {
+    margin: 0;
+    color: #1f1f1f;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+
+  .survey-step__subtitle {
+    margin: 0;
+    color: #6f6f6f;
+    font-size: 0.9rem;
+  }
+
+  .survey-step__field input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #e3dccd;
+    background: #fbf7e8;
+    font: inherit;
+  }
+
+  .survey-step__field input:focus {
+    outline: 2px solid #b08300;
+    outline-offset: 1px;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0;
+  }
+
+  @media (max-width: 540px) {
+    .survey-topbar {
+      flex-direction: column;
+      align-items: flex-start;
     }
+    .survey-topbar__submit {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>
 
-    var scrollStep = function () {
-      return Math.max(280, Math.floor(carousel.clientWidth * 0.85));
-    };
-
-    prev.addEventListener('click', function () {
-      carousel.scrollBy({ left: -scrollStep(), behavior: 'smooth' });
-    });
-
-    next.addEventListener('click', function () {
-      carousel.scrollBy({ left: scrollStep(), behavior: 'smooth' });
-    });
-
-    var classCards = document.querySelectorAll('.home-class-card');
-    classCards.forEach(function (card) {
-      var targetUrl = card.getAttribute('data-schedule-url');
-      if (!targetUrl) {
-        return;
-      }
-
-      card.style.cursor = 'pointer';
-      card.addEventListener('click', function () {
-        window.location.href = targetUrl;
-      });
-      card.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          window.location.href = targetUrl;
-        }
-      });
-    });
-  })();
-</script>
 {% endblock %}
