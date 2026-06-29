@@ -1,17 +1,17 @@
 :root {
-  --bg: #F6EEE5;
+  --bg: #f3ede2;
   --surface: #ffffff;
-  --surface-soft: rgba(101, 141, 84, 0.04);
-  --text: #121826;
-  --muted: #5b6475;
-  --border: #e4e7ef;
-  --primary: #658D54;
-  --primary-dark: #658D54;
-  --primary-hover: #658D54;
-  --ring: rgba(101, 141, 84, 0.24);
+  --surface-soft: rgba(42, 58, 14, 0.04);
+  --text: #1e2e0a;
+  --muted: #5a6040;
+  --border: #ddd7cc;
+  --primary: #2a3a0e;
+  --primary-dark: #1e2e0a;
+  --primary-hover: #1e2e0a;
+  --ring: rgba(42, 58, 14, 0.24);
   --danger: #b42318;
-  --success-bg: rgba(101, 141, 84, 0.16);
-  --info-bg: rgba(101, 141, 84, 0.14);
+  --success-bg: rgba(42, 58, 14, 0.12);
+  --info-bg: rgba(42, 58, 14, 0.10);
   --error-bg: #ffecef;
   --radius-lg: 20px;
   --radius-md: 14px;
@@ -25,7 +25,7 @@ body .site-header {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: #658D54;
+  background: #2a3a0e;
   color: rgba(255, 255, 255, 0.92);
   padding: 12px 0;
   margin-bottom: 0 !important;
@@ -177,13 +177,13 @@ body.community-page .main-nav {
 }
 
 :root {
-  --bg: #fbf7f7;
+  --bg: #f3ede2;
   --card: #ffffff;
-  --text: #111827;
-  --muted: #6b7280;
-  --border: #f3d7e6;
-  --accent: #d65aa8;
-  --accent-weak: #fde7f3;
+  --text: #1e2e0a;
+  --muted: #5a6040;
+  --border: #ddd7cc;
+  --accent: #b08300;
+  --accent-weak: #f5edd4;
   --shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
   --radius-lg: 22px;
   --radius-md: 16px;
@@ -1988,7 +1988,7 @@ body.oracol-page .user-account-tabs-shell {
   scroll-snap-type: x mandatory;
   padding-bottom: 6px;
   scrollbar-width: thin;
-  scrollbar-color: #658D54 transparent;
+  scrollbar-color: #2a3a0e transparent;
 }
 
 .classes-carousel .class-card {
@@ -3416,4 +3416,211 @@ li {
   .classes-admin-table .classes-empty-row td::before {
     content: none;
   }
+}
+
+/* ─────────────────────────────────────────────────────────
+   PUBLIC HEADER + DRAWER
+   ───────────────────────────────────────────────────────── */
+.va-pub-header {
+  background: #f3ede2;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: none;
+}
+.va-pub-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 60px;
+}
+.va-pub-header__logo { height: 32px; width: auto; }
+.va-pub-header__actions { display: flex; gap: 8px; align-items: center; }
+.va-pub-icon-btn {
+  width: 42px; height: 42px;
+  border-radius: 12px;
+  background: #ede8dc;
+  border: 1.5px solid #d8d1c2;
+  color: #2a3a0e;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.va-pub-icon-btn:hover { background: #e0dbd0; }
+
+/* Drawer */
+.va-pub-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+.va-pub-drawer[hidden] { display: none; }
+.va-pub-drawer:not([hidden]) { pointer-events: all; }
+.va-pub-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(30,30,20,.45);
+}
+.va-pub-drawer__panel {
+  position: absolute;
+  top: 0; right: 0;
+  width: 260px; max-width: 88vw;
+  height: 100%;
+  background: #f5f0e6;
+  padding: 0;
+  display: flex; flex-direction: column;
+  box-shadow: -8px 0 32px rgba(0,0,0,.18);
+}
+.va-pub-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #e0dbd0;
+}
+.va-pub-drawer__nav {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 4px;
+}
+.va-pub-drawer__nav a {
+  display: block;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #2a3a0e;
+  text-decoration: none;
+}
+.va-pub-drawer__nav a:hover { background: #e5e0d4; }
+
+
+/* ═══════════════════════════════════════════════════════
+   THEME OVERRIDES — New Cream/Olive palette (2026-06-28)
+   ═══════════════════════════════════════════════════════ */
+
+/* Global body background */
+body { background: var(--bg); }
+
+/* va-hero: override dark background for schedule/home heroes */
+.va-hero {
+  background: #2a3a0e;
+}
+
+/* Simple eyebrow for new-style hero */
+.va-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b08300;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  align-self: flex-start;
+}
+
+/* Buttons — olive */
+.va-btn--olive,
+.va-btn--primary {
+  background: #2a3a0e;
+  color: #fff;
+  border-color: #2a3a0e;
+}
+.va-btn--olive:hover,
+.va-btn--primary:hover {
+  background: #1e2e0a;
+  border-color: #1e2e0a;
+  transform: translateY(-1px);
+}
+.va-btn--ghost-olive {
+  background: transparent;
+  color: #2a3a0e;
+  border-color: #2a3a0e;
+}
+.va-btn--ghost-olive:hover { background: #ebe5db; }
+
+/* Cards / surfaces */
+.card,
+.va-home-card,
+.va-admin-card,
+.va-info-card,
+.va-auth__card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* Schedule — public CTA */
+.va-schedule-pubcta {
+  background: #ebe5db;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* va-rail rows (class list items) */
+.va-rail-row:hover,
+.va-rail-row:focus {
+  background: #ebe5db;
+}
+
+/* Filter selects */
+.va-select select,
+.va-search input {
+  background: #fff;
+  border-color: var(--border);
+}
+.va-view-btn.is-active {
+  background: #2a3a0e;
+  color: #fff;
+}
+
+/* Auth page */
+.va-auth {
+  background: var(--bg);
+}
+.va-auth__art { display: none; }
+
+/* Home hero (logged-in) */
+.va-home-hero {
+  background: var(--bg);
+}
+.va-home-hero__photo {
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* Admin tabs active */
+.admin-top-nav .tab.active .tab-underline,
+.admin-sub-nav .tab.active .tab-underline {
+  background: #2a3a0e;
+}
+.admin-top-nav .tab.active { color: #2a3a0e; }
+
+/* flash/pill accent */
+.va-admin-pill--warn { background: #f5edd4; color: #6b4400; }
+
+/* Admin heading font */
+.dash__title,
+.va-admin-header__title,
+.card h2,
+.card h3,
+.admin-top-nav ~ .card h2,
+.admin-top-nav ~ .card h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.01em;
+}
+.va-header,
+.va-header--member {
+  background: #f3ede2 !important;
+  border-bottom: 1px solid #ddd7cc !important;
 }

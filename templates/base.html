@@ -1,17 +1,17 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if session.get('role') in ['admin', 'instructor'] %}Vertical Arts{% else %}Vertical Arts{% endif %}</title>
   {% if session.get('role') in ['admin', 'instructor'] %}
-    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}?v=20260615b">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}?v=20260629b">
   {% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One+SC&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260614e">
-  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260618n">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One+SC&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260629">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260629b">
 </head>
 <body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') in ['admin', 'instructor'] %}va-redesign va-admin-shell{% elif session.get('role') == 'user' %}va-redesign va-member{% else %}va-public{% endif %}">
 {% if session.get('role') in ['admin', 'instructor'] %}
@@ -24,7 +24,7 @@
       </button>
 
       <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-header__logo">
+        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-header__logo">
       </a>
 
       <nav class="va-nav" aria-label="Main">
@@ -61,7 +61,7 @@
     <div class="va-mobile-drawer__panel">
       <header class="va-mobile-drawer__header">
         <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-          <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-header__logo" style="height:54px;">
+          <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-header__logo">
         </a>
         <button type="button" class="va-mobile-drawer__close" data-drawer-close aria-label="Close">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -91,7 +91,7 @@
       </button>
 
       <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-header__logo">
+        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-header__logo">
       </a>
 
       <nav class="va-nav" aria-label="Main">
@@ -130,7 +130,7 @@
     <div class="va-mobile-drawer__panel">
       <header class="va-mobile-drawer__header">
         <a class="va-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-          <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-header__logo" style="height:54px;">
+          <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-header__logo">
         </a>
         <button type="button" class="va-mobile-drawer__close" data-drawer-close aria-label="Close">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -177,31 +177,51 @@
     </div>
   </aside>
 {% else %}
-  {# ============ PUBLIC HEADER (caution stripes, work-in-progress) ============ #}
+  {# ============ PUBLIC HEADER ============ #}
   <header class="va-pub-header" role="banner">
     <div class="va-pub-header__inner">
       <a class="va-pub-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
-        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260615b" alt="Vertical Arts" class="va-pub-header__logo">
+        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-pub-header__logo">
       </a>
-      <nav class="va-pub-nav" aria-label="Main">
-        <a class="va-pub-nav__item {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
-        <a class="va-pub-nav__item {% if request.endpoint == 'schedule' %}is-active{% endif %}" href="{{ url_for('schedule') }}">Schedule</a>
+      <div class="va-pub-header__actions">
         {% if session.get('user_id') %}
-          <a class="va-pub-nav__item {% if request.endpoint in ['user_account', 'account_preview'] %}is-active{% endif %}" href="{{ url_for('user_account') }}">My Account</a>
-          <a class="va-pub-nav__item {% if request.endpoint == 'user_stats' %}is-active{% endif %}" href="{{ url_for('user_stats') }}">Stats</a>
-          {% if show_community_nav %}
-            <a class="va-pub-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
-          {% endif %}
-          <span class="va-pub-nav__sep" aria-hidden="true">|</span>
-          <span class="va-pub-nav__user">Hi, {{ session.get('user_name') or session.get('user_email') or 'there' }}</span>
-          <a class="va-pub-nav__item" href="{{ url_for('logout') }}">Log out</a>
+          <a class="va-pub-icon-btn" href="{{ url_for('user_account') }}" aria-label="My account">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          </a>
         {% else %}
-          <a class="va-pub-nav__item" href="{{ url_for('login') }}">Login</a>
-          <a class="va-pub-nav__item" href="{{ url_for('user_register') }}">Register</a>
+          <a class="va-pub-icon-btn" href="{{ url_for('login') }}" aria-label="Sign in">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          </a>
+        {% endif %}
+        <button type="button" class="va-pub-icon-btn" id="va-pub-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="va-pub-drawer">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="va-pub-drawer" id="va-pub-drawer" hidden aria-label="Navigation">
+    <div class="va-pub-drawer__backdrop" id="va-pub-drawer-backdrop"></div>
+    <div class="va-pub-drawer__panel">
+      <header class="va-pub-drawer__head">
+        <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" style="height:24px;">
+        <button type="button" class="va-pub-icon-btn" id="va-pub-drawer-close" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+      <nav class="va-pub-drawer__nav">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('schedule') }}">Schedule</a>
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('user_account') }}">My Account</a>
+          <a href="{{ url_for('logout') }}">Log out</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Sign in</a>
+          <a href="{{ url_for('user_register') }}">Create an account</a>
         {% endif %}
       </nav>
     </div>
-  </header>
+  </aside>
 {% endif %}
 
   <main class="container">
@@ -288,6 +308,26 @@
       });
     })();
   </script>
+  {% elif not session.get('role') %}
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('va-pub-menu-btn');
+      var closeBtn = document.getElementById('va-pub-drawer-close');
+      var backdrop = document.getElementById('va-pub-drawer-backdrop');
+      var drawer = document.getElementById('va-pub-drawer');
+      if (!menuBtn || !drawer) return;
+      function openDrawer() { drawer.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; }
+      function closeDrawer() { drawer.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
+      menuBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+    })();
+  </script>
   {% endif %}
 </body>
 </html>
+
+
+
+

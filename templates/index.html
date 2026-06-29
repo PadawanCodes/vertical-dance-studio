@@ -1,207 +1,199 @@
 {% extends 'base.html' %}
 {% block content %}
 
-{# ============ HERO ============ #}
-<section class="va-home-hero">
-  <div class="va-home-hero__content">
-    <span class="va-home-hero__eyebrow">
-      <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--olive-700);"></span>
-      Welcome to Vertical Arts
-    </span>
-    <h1 class="va-home-hero__title">
-      <span>Where Strength Flows.</span>
-    </h1>
-    <p class="va-home-hero__text">
-      Pole, movement and creative classes for every level &mdash;<br>
-      a welcoming space to learn, train and express yourself.
-    </p>
-    <div class="va-home-hero__ctas">
-      <a class="va-btn va-btn--olive" href="{{ url_for('schedule') }}">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        View Schedule
-      </a>
-      <a class="va-btn va-btn--ghost-olive" href="{{ url_for('memberships_page') if session.get('role') == 'user' else '#memberships' }}">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-        Explore Memberships
-      </a>
+<div class="home-page">
+
+  {# ──────── HERO ──────── #}
+  <section class="home-hero">
+    <div class="home-hero__bg">
+      <img src="{{ url_for('static', filename='studio.jpeg') }}" alt="Vertical Arts studio" loading="eager" decoding="async">
     </div>
-
-    {# decorative bits inside the cream side #}
-    <div class="va-home-hero__deco" aria-hidden="true">
-      <svg viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <pattern id="va-home-dots" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.4" fill="#e8b53b"/>
-          </pattern>
-        </defs>
-        {# Mustard star top-right of cream area #}
-        <g transform="translate(220 90)">
-          <path d="M 0,-46 L 9,-12 L 46,0 L 9,12 L 0,46 L -9,12 L -46,0 L -9,-12 Z" fill="#e8b53b"/>
-        </g>
-        {# Mustard dot patch #}
-        <rect x="170" y="220" width="100" height="60" fill="url(#va-home-dots)" opacity="0.9"/>
-        {# Cream arcs around the photo edge #}
-        <g transform="translate(320 360)" fill="none" stroke="#4e5d30" stroke-width="1.5" opacity="0.4">
-          <circle r="170"/>
-          <circle r="220"/>
-        </g>
-      </svg>
-    </div>
-
-    {# Mobile-only scattered mustard stars #}
-    <div class="va-home-hero__stars" aria-hidden="true">
-      <span class="cosmic-star" style="--star-size:22px; --star-color:var(--mustard-500); top: 10%; right: 8%;"></span>
-      <span class="cosmic-star" style="--star-size:10px; --star-color:var(--mustard-500); top: 28%; left: 6%;"></span>
-      <span class="cosmic-star" style="--star-size:16px; --star-color:var(--olive-700); top: 42%; right: 18%; opacity:.7;"></span>
-      <span class="cosmic-star" style="--star-size:8px;  --star-color:var(--mustard-500); top: 58%; left: 12%;"></span>
-      <span class="cosmic-star" style="--star-size:14px; --star-color:var(--mustard-500); top: 68%; right: 6%;"></span>
-      <span class="cosmic-star" style="--star-size:9px;  --star-color:var(--plum-500); top: 78%; left: 25%; opacity:.85;"></span>
-      <span class="cosmic-star" style="--star-size:12px; --star-color:var(--mustard-500); top: 86%; right: 26%;"></span>
-      <span class="cosmic-star" style="--star-size:6px;  --star-color:var(--olive-700); top: 18%; left: 38%; opacity:.6;"></span>
-    </div>
-  </div>
-
-  <div class="va-home-hero__photo">
-    <img src="{{ url_for('static', filename='studio.jpeg') }}" alt="Vertical Arts studio" loading="eager" decoding="async">
-  </div>
-</section>
-
-{# ============ 3-CARD ROW ============ #}
-<section class="va-home-cards">
-
-  {# ABOUT #}
-  <article class="va-home-card va-home-card--about" id="about">
-    <header class="va-home-card__header">
-      <span class="va-home-card__icon va-home-card__icon--plum" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
-      </span>
-      <h2 class="va-home-card__title">About Vertical Arts</h2>
-      <span class="cosmic-star va-home-card__deco" aria-hidden="true" style="--star-size:16px; --star-color:var(--plum-500);"></span>
-    </header>
-    <div class="va-home-card__body">
-      <p>{{ studio['description'] }}</p>
-      <p class="va-home-card__instructors"><strong>Instructors:</strong> {{ studio['owners'] }}</p>
-    </div>
-    <footer class="va-home-card__footer">
-      <a class="va-home-card__link" href="#instructors">
-        Learn more
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-    </footer>
-  </article>
-
-  {# UPCOMING CLASSES #}
-  <article class="va-home-card va-home-card--classes">
-    <header class="va-home-card__header">
-      <span class="va-home-card__icon va-home-card__icon--plum" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </span>
-      <h2 class="va-home-card__title">Upcoming Classes</h2>
-      <a class="va-home-card__link va-home-card__link--inline" href="{{ url_for('schedule') }}">
-        View full schedule
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-    </header>
-    <div class="va-home-card__body">
-      {% if classes %}
-        <ul class="va-class-list">
-          {% for class_item in classes[:3] %}
-            <li class="va-class-list__item">
-              <span class="va-class-list__icon va-class-list__icon--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
-              </span>
-              <div class="va-class-list__main">
-                <div class="va-class-list__title">{{ class_item['title'] }}</div>
-                <div class="va-class-list__meta">{{ class_item['instructor'] }}</div>
-              </div>
-              <div class="va-class-list__when">
-                <div>{{ class_item['formatted_time'] }}</div>
-              </div>
-              <div class="va-class-list__spots">{{ class_item['spots_left'] }} spots left</div>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="va-home-card__empty">No upcoming classes yet.</p>
-      {% endif %}
-    </div>
-    <footer class="va-home-card__footer">
-      <a class="va-home-card__link" href="{{ url_for('schedule') }}">
-        View full schedule
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-    </footer>
-  </article>
-
-  {# START HERE #}
-  <article class="va-home-card va-home-card--start">
-    <header class="va-home-card__header">
-      <span class="va-home-card__icon va-home-card__icon--plum" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
-      </span>
-      <h2 class="va-home-card__title">Start Here</h2>
-    </header>
-    <p class="va-home-card__lead">New to Vertical Arts? We&rsquo;ve got everything you need to get started.</p>
-    <ul class="va-start-list">
-      <li>
-        <a href="{{ url_for('schedule') }}" class="va-start-row">
-          <span class="va-start-row__icon va-start-row__icon--olive" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </span>
-          <div class="va-start-row__body">
-            <div class="va-start-row__title">Book a trial class</div>
-            <div class="va-start-row__meta">Experience a class risk-free</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-start-row__chev"><polyline points="9 18 15 12 9 6"/></svg>
+    <div class="home-hero__overlay"></div>
+    <div class="home-hero__copy">
+      <h1 class="home-hero__title">LET'S<br>GET<br>VERTICAL.</h1>
+      <div class="home-hero__body">
+        <p>Pole, movement and creative classes for every level.</p>
+        <p>Come train, explore and find your way up.</p>
+      </div>
+      <div class="home-hero__ctas">
+        <a href="{{ url_for('schedule') }}" class="home-cta home-cta--filled">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Book a class
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
-      </li>
-      <li>
-        <a href="#memberships" class="va-start-row">
-          <span class="va-start-row__icon va-start-row__icon--plum" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M3 7h18v2H3zM5 11h14v2H5zM7 15h10v2H7z"/></svg>
-          </span>
-          <div class="va-start-row__body">
-            <div class="va-start-row__title">See memberships</div>
-            <div class="va-start-row__meta">Find the perfect plan for you</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-start-row__chev"><polyline points="9 18 15 12 9 6"/></svg>
+        {% if session.get('role') == 'user' %}
+          <a href="{{ url_for('memberships_page') }}" class="home-cta home-cta--amber">
+        {% else %}
+          <a href="{{ url_for('admin_price_options') }}" class="home-cta home-cta--amber">
+        {% endif %}
+          Explore memberships
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
-      </li>
-      <li id="instructors">
-        <a href="#about" class="va-start-row">
-          <span class="va-start-row__icon va-start-row__icon--olive" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
-          </span>
-          <div class="va-start-row__body">
-            <div class="va-start-row__title">Meet the instructors</div>
-            <div class="va-start-row__meta">Learn from our expert team</div>
-          </div>
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-start-row__chev"><polyline points="9 18 15 12 9 6"/></svg>
-        </a>
-      </li>
-    </ul>
-  </article>
-</section>
-
-{# ============ ANNOUNCEMENTS (only if present) ============ #}
-{% if announcements %}
-  <section class="va-announcements-section">
-    <header class="va-announcements-section__header">
-      <h2 class="va-section-title">Announcements</h2>
-      <span class="va-section-rule" aria-hidden="true"></span>
-    </header>
-    <div class="va-announcements-grid">
-      {% for announcement in announcements %}
-        <article class="va-announcement-card">
-          <h3>{{ announcement['title'] }}</h3>
-          {% if announcement['created_label'] %}
-            <p class="va-announcement-card__meta">{{ announcement['created_label'] }}</p>
-          {% endif %}
-          <p>{{ announcement['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
-        </article>
-      {% endfor %}
+      </div>
     </div>
   </section>
-{% endif %}
+
+  {# ──────── UPCOMING CLASSES ──────── #}
+  <section class="home-classes">
+    <div class="home-classes__head">
+      <h2 class="home-classes__title">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="#b08300" aria-hidden="true"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
+        Upcoming classes
+      </h2>
+      <a href="{{ url_for('schedule') }}" class="home-classes__link">
+        View full schedule
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+    {% if classes %}
+      <div class="home-classes__grid">
+        {% for class_item in classes[:4] %}
+          <a href="{{ url_for('schedule') }}" class="home-class-card">
+            <div class="home-class-card__top">
+              <span class="home-class-card__type">{{ class_item['class_type'] or 'Class' }}</span>
+              <span class="home-class-card__spots">{{ class_item['spots_left'] }} spots</span>
+            </div>
+            <div class="home-class-card__time">{{ class_item['formatted_time'] }}</div>
+            <div class="home-class-card__title">{{ class_item['title'] | upper }}</div>
+            <div class="home-class-card__meta">{{ class_item['instructor'] }}</div>
+            <span class="home-class-card__cta">Book</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="home-classes__empty">No upcoming classes yet.</p>
+    {% endif %}
+  </section>
+
+  {# ──────── ANNOUNCEMENTS ──────── #}
+  {% if announcements %}
+    <section class="home-announce">
+      <h2 class="home-announce__title">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="#b08300" aria-hidden="true"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
+        Announcements
+      </h2>
+      <div class="home-announce__grid">
+        {% for ann in announcements %}
+          <article class="home-announce-card">
+            <h3 class="home-announce-card__title">{{ ann['title'] }}</h3>
+            {% if ann['created_label'] %}
+              <p class="home-announce-card__date">{{ ann['created_label'] }}</p>
+            {% endif %}
+            <p class="home-announce-card__body">{{ ann['body']|urlize(target='_blank', rel='noopener noreferrer') }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ──────── ABOUT / STUDIO ──────── #}
+  {% if studio and studio['description'] %}
+    <section class="home-about">
+      <h2 class="home-about__title">
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="#b08300" aria-hidden="true"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
+        About Vertical Arts
+      </h2>
+      <p class="home-about__desc">{{ studio['description'] }}</p>
+      {% if studio['owners'] %}
+        <p class="home-about__instructors"><strong>Instructors:</strong> {{ studio['owners'] }}</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+</div>
+
+<style>
+  body.va-redesign { background: #f3ede2; }
+  body.va-redesign .container { max-width: none !important; padding: 0 !important; }
+  body.va-redesign main.container { padding-top: 0 !important; }
+  .home-page { background: #f3ede2; }
+
+  /* ── HERO ── */
+  .home-hero {
+    position: relative; min-height: calc(100svh - 60px);
+    overflow: hidden; display: flex; align-items: center;
+    border-radius: 0 0 28px 28px;
+  }
+  .home-hero__bg { position: absolute; inset: 0; z-index: 0; }
+  .home-hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+  .home-hero__overlay {
+    position: absolute; inset: 0; z-index: 1;
+    background: linear-gradient(to right, rgba(243,237,226,0.78) 0%, rgba(243,237,226,0.55) 38%, rgba(243,237,226,0.15) 60%, transparent 100%);
+  }
+  .home-hero__copy {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 40px 24px 52px; max-width: 58%;
+  }
+  .home-hero__title {
+    margin: 0 0 18px;
+    font-family: 'Anton', Impact, sans-serif;
+    font-size: 5rem; font-weight: 900; line-height: 0.92;
+    letter-spacing: -0.01em; color: #1e2e0a; text-transform: uppercase;
+  }
+  @media (min-width: 480px) { .home-hero__title { font-size: 6rem; } }
+  @media (min-width: 768px) { .home-hero__title { font-size: 7.5rem; } }
+  .home-hero__body p { margin: 0 0 5px; font-size: 0.92rem; color: #3a3a30; line-height: 1.5; }
+  .home-hero__ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; max-width: 270px; }
+  .home-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 18px; border-radius: 14px; font: inherit; font-size: 0.9rem;
+    font-weight: 700; text-decoration: none; border: 2px solid transparent; cursor: pointer;
+  }
+  .home-cta--filled { background: #2a3a0e; color: #fff; border-color: #2a3a0e; }
+  .home-cta--filled:hover { background: #1e2e0a; }
+  .home-cta--amber { background: #b08300; color: #fff; border-color: #b08300; }
+  .home-cta--amber:hover { background: #8f6a00; }
+
+  /* ── UPCOMING CLASSES ── */
+  .home-classes { padding: 28px 20px 24px; }
+  .home-classes__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .home-classes__title { margin: 0; font-size: 1.1rem; font-weight: 800; color: #1e2e0a; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .home-classes__link { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; font-weight: 600; color: #b08300; text-decoration: none; white-space: nowrap; }
+  .home-classes__link:hover { text-decoration: underline; }
+  .home-classes__empty { color: #5a6040; font-style: italic; font-size: 0.88rem; }
+  .home-classes__grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  @media (max-width: 640px) { .home-classes__grid { grid-template-columns: repeat(2,1fr); } }
+  .home-class-card {
+    background: #fff; border-radius: 16px; padding: 14px;
+    text-decoration: none; display: flex; flex-direction: column; gap: 4px;
+    box-shadow: 0 4px 16px rgba(30,46,10,0.07); border: 1.5px solid #ddd7cc;
+  }
+  .home-class-card:hover { border-color: #2a3a0e; }
+  .home-class-card__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .home-class-card__type { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #5a6040; }
+  .home-class-card__spots { font-size: 0.7rem; font-weight: 600; color: #b08300; background: #f5edd4; padding: 2px 7px; border-radius: 999px; }
+  .home-class-card__time { font-size: 0.75rem; font-weight: 700; color: #b08300; }
+  .home-class-card__title { font-size: 0.88rem; font-weight: 800; color: #1e2e0a; line-height: 1.2; }
+  .home-class-card__meta { font-size: 0.75rem; color: #5a6040; }
+  .home-class-card__cta { margin-top: 10px; align-self: flex-start; background: #2a3a0e; color: #fff; padding: 6px 16px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+  .home-class-card:hover .home-class-card__cta { background: #1e2e0a; }
+
+  /* ── ANNOUNCEMENTS ── */
+  .home-announce { padding: 0 20px 24px; }
+  .home-announce__title { margin: 0 0 14px; font-size: 1.1rem; font-weight: 800; color: #1e2e0a; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .home-announce__grid { display: flex; flex-direction: column; gap: 10px; }
+  .home-announce-card { background: #fff; border-radius: 14px; padding: 14px 16px; border: 1.5px solid #ddd7cc; }
+  .home-announce-card__title { margin: 0 0 4px; font-size: 0.95rem; font-weight: 700; color: #1e2e0a; }
+  .home-announce-card__date { margin: 0 0 6px; font-size: 0.76rem; color: #5a6040; }
+  .home-announce-card__body { margin: 0; font-size: 0.88rem; color: #3a3a30; line-height: 1.5; }
+
+  /* ── ABOUT ── */
+  .home-about { padding: 0 20px 40px; }
+  .home-about__title { margin: 0 0 12px; font-size: 1.1rem; font-weight: 800; color: #1e2e0a; display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .home-about__desc { margin: 0 0 8px; font-size: 0.9rem; color: #3a3a30; line-height: 1.6; }
+  .home-about__instructors { margin: 0; font-size: 0.85rem; color: #5a6040; }
+
+  /* ── MOBILE HERO ── */
+  @media (max-width: 640px) {
+    .home-hero { min-height: 90svh; }
+    .home-hero__copy { max-width: 80%; padding: 32px 20px 44px; }
+    .home-hero__overlay { background: linear-gradient(to right, rgba(243,237,226,0.88) 0%, rgba(243,237,226,0.65) 50%, rgba(243,237,226,0.15) 100%); }
+    .home-hero__title { font-size: 4rem; }
+    .home-hero__ctas { max-width: none; }
+  }
+</style>
 
 {% endblock %}
+
+

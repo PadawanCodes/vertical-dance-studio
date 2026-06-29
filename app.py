@@ -550,6 +550,33 @@ def init_db():
         ON user_memberships(user_id)
         WHERE status = 'active';
 
+        CREATE TABLE IF NOT EXISTS bingo_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            text TEXT NOT NULL,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS user_bingo_cards (
+            user_id INTEGER NOT NULL,
+            bingo_item_id INTEGER NOT NULL,
+            position INTEGER NOT NULL,
+            assigned_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, position),
+            UNIQUE (user_id, bingo_item_id),
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (bingo_item_id) REFERENCES bingo_items(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS user_bingo_checked (
+            user_id INTEGER NOT NULL,
+            bingo_item_id INTEGER NOT NULL,
+            checked_at TEXT NOT NULL,
+            PRIMARY KEY (user_id, bingo_item_id),
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            FOREIGN KEY (bingo_item_id) REFERENCES bingo_items(id)
+        );
+
         CREATE TABLE IF NOT EXISTS late_drop_membership_charges (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             class_id INTEGER NOT NULL,
@@ -2261,6 +2288,10 @@ def add_response_headers(response):
 @app.route("/")
 def home():
     db = get_db()
+    role = session.get("role")
+    if not role:
+        classes = [c for c in get_schedule_rows() if not c["is_past"]]
+        return render_template("index_public.html", classes=classes[:6])
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
     classes = [class_item for class_item in get_schedule_rows() if not class_item["is_past"]]
     announcements = get_announcements(db, limit=20)
@@ -4757,6 +4788,172 @@ def update_user_enrollment_notes(enrollment_id):
 @app.get("/admin/logout")
 def admin_logout():
     return redirect(url_for("logout"))
+
+
+# ─────────────────────────────────────────
+#  BINGO — admin routes
+# ─────────────────────────────────────────
+
+@app.get("/admin/bingo")
+@admin_required
+def admin_bingo():
+    db = get_db()
+    items = db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall()
+    users = db.execute(
+        "SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name"
+    ).fetchall()
+    return render_template(
+        "admin_bingo.html",
+        active_admin_tab="bingo",
+        bingo_items=items,
+        users=users,
+    )
+
+
+@app.post("/admin/bingo/items/add")
+@admin_required
+def admin_bingo_item_add():
+    text = (request.form.get("text") or "").strip()[:200]
+    if not text:
+        flash("Item text is required.", "error")
+        return redirect(url_for("admin_bingo"))
+    db = get_db()
+    max_sort = db.execute("SELECT COALESCE(MAX(sort_order),0) FROM bingo_items").fetchone()[0]
+    db.execute(
+        "INSERT INTO bingo_items (text, sort_order, created_at) VALUES (?,?,?)",
+        (text, max_sort + 1, datetime.utcnow().isoformat()),
+    )
+    db.commit()
+    flash("Bingo item added.", "success")
+    return redirect(url_for("admin_bingo"))
+
+
+@app.post("/admin/bingo/items/<int:item_id>/edit")
+@admin_required
+def admin_bingo_item_edit(item_id):
+    text = (request.form.get("text") or "").strip()[:200]
+    if not text:
+        flash("Item text is required.", "error")
+        return redirect(url_for("admin_bingo"))
+    db = get_db()
+    db.execute("UPDATE bingo_items SET text=? WHERE id=?", (text, item_id))
+    db.commit()
+    flash("Item updated.", "success")
+    return redirect(url_for("admin_bingo"))
+
+
+@app.post("/admin/bingo/items/<int:item_id>/delete")
+@admin_required
+def admin_bingo_item_delete(item_id):
+    db = get_db()
+    db.execute("DELETE FROM user_bingo_cards WHERE bingo_item_id=?", (item_id,))
+    db.execute("DELETE FROM user_bingo_checked WHERE bingo_item_id=?", (item_id,))
+    db.execute("DELETE FROM bingo_items WHERE id=?", (item_id,))
+    db.commit()
+    flash("Item deleted.", "info")
+    return redirect(url_for("admin_bingo"))
+
+
+@app.get("/admin/bingo/users/<int:user_id>")
+@admin_required
+def admin_bingo_user(user_id):
+    db = get_db()
+    user = db.execute("SELECT id, full_name, email FROM users WHERE id=?", (user_id,)).fetchone()
+    if not user:
+        flash("User not found.", "error")
+        return redirect(url_for("admin_bingo"))
+    card = db.execute(
+        """SELECT ubc.position, bi.id AS item_id, bi.text,
+                  CASE WHEN ubch.user_id IS NOT NULL THEN 1 ELSE 0 END AS checked
+           FROM user_bingo_cards ubc
+           JOIN bingo_items bi ON bi.id = ubc.bingo_item_id
+           LEFT JOIN user_bingo_checked ubch
+                  ON ubch.user_id = ubc.user_id AND ubch.bingo_item_id = ubc.bingo_item_id
+           WHERE ubc.user_id = ?
+           ORDER BY ubc.position""",
+        (user_id,),
+    ).fetchall()
+    return render_template(
+        "admin_bingo.html",
+        active_admin_tab="bingo",
+        bingo_items=db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall(),
+        users=db.execute("SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name").fetchall(),
+        viewing_user=user,
+        user_card=card,
+    )
+
+
+# ─────────────────────────────────────────
+#  BINGO — user route
+# ─────────────────────────────────────────
+
+def _assign_bingo_card(db, user_id):
+    """Randomly assign 16 items from the pool to a user. Call only if they have no card yet."""
+    import random
+    items = db.execute("SELECT id FROM bingo_items ORDER BY id").fetchall()
+    if not items:
+        return
+    pool = [r["id"] for r in items]
+    random.shuffle(pool)
+    chosen = pool[:16]
+    now_iso = datetime.utcnow().isoformat()
+    for pos, item_id in enumerate(chosen):
+        db.execute(
+            "INSERT OR IGNORE INTO user_bingo_cards (user_id, bingo_item_id, position, assigned_at) VALUES (?,?,?,?)",
+            (user_id, item_id, pos, now_iso),
+        )
+    db.commit()
+
+
+@app.get("/bingo")
+def user_bingo():
+    if not session.get("user_id"):
+        return redirect(url_for("login", next="/bingo"))
+    user_id = session["user_id"]
+    db = get_db()
+    # Auto-assign card if needed
+    existing = db.execute("SELECT 1 FROM user_bingo_cards WHERE user_id=? LIMIT 1", (user_id,)).fetchone()
+    if not existing:
+        _assign_bingo_card(db, user_id)
+    card = db.execute(
+        """SELECT ubc.position, bi.id AS item_id, bi.text,
+                  CASE WHEN ubch.user_id IS NOT NULL THEN 1 ELSE 0 END AS checked
+           FROM user_bingo_cards ubc
+           JOIN bingo_items bi ON bi.id = ubc.bingo_item_id
+           LEFT JOIN user_bingo_checked ubch
+                  ON ubch.user_id = ubc.user_id AND ubch.bingo_item_id = ubc.bingo_item_id
+           WHERE ubc.user_id = ?
+           ORDER BY ubc.position""",
+        (user_id,),
+    ).fetchall()
+    return render_template("bingo.html", card=card)
+
+
+@app.post("/bingo/check/<int:item_id>")
+def user_bingo_check(item_id):
+    if not session.get("user_id"):
+        return jsonify({"error": "not_logged_in"}), 401
+    user_id = session["user_id"]
+    db = get_db()
+    # Verify the item is on this user's card
+    owned = db.execute(
+        "SELECT 1 FROM user_bingo_cards WHERE user_id=? AND bingo_item_id=?", (user_id, item_id)
+    ).fetchone()
+    if not owned:
+        return jsonify({"error": "not_on_card"}), 403
+    already = db.execute(
+        "SELECT 1 FROM user_bingo_checked WHERE user_id=? AND bingo_item_id=?", (user_id, item_id)
+    ).fetchone()
+    if already:
+        db.execute("DELETE FROM user_bingo_checked WHERE user_id=? AND bingo_item_id=?", (user_id, item_id))
+        db.commit()
+        return jsonify({"checked": False})
+    db.execute(
+        "INSERT INTO user_bingo_checked (user_id, bingo_item_id, checked_at) VALUES (?,?,?)",
+        (user_id, item_id, datetime.utcnow().isoformat()),
+    )
+    db.commit()
+    return jsonify({"checked": True})
 
 
 @app.route("/admin", methods=["GET"])

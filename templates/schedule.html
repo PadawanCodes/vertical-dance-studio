@@ -1,759 +1,374 @@
 {% extends 'base.html' %}
 {% block content %}
 
-{# ============ HERO ============ #}
-<section class="va-hero va-hero--schedule">
-  <div class="va-hero__content">
-    <span class="va-eyebrow">
-      <span class="cosmic-star" aria-hidden="true" style="--star-size:14px; --star-color:var(--plum-700);"></span>
-      Weekly Schedule
-    </span>
-    <h1 class="va-hero__title">
-      <span class="va-hero__title-line va-hero__title-line--cream">Class Schedule</span>
-    </h1>
-    <p class="va-hero__text">Find your next session and reserve your spot.</p>
-  </div>
-  <div class="va-hero__art" aria-hidden="true">
-    <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <pattern id="va-sched-dots" x="0" y="0" width="11" height="11" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1.6" fill="#e8b53b"/>
-        </pattern>
-      </defs>
-      {# Big mustard star centerpiece #}
-      <g transform="translate(220 180)">
-        <path d="M 0,-115 L 22,-30 L 115,0 L 22,30 L 0,115 L -22,30 L -115,0 L -22,-30 Z" fill="#e8b53b"/>
-        <path d="M 0,-115 L 22,-30 L 115,0 L 22,30 L 0,115 L -22,30 L -115,0 L -22,-30 Z" fill="none" stroke="#fdfaea" stroke-width="2" opacity="0.45"/>
-      </g>
-      {# Dot grid panel #}
-      <rect x="350" y="80" width="120" height="120" fill="url(#va-sched-dots)" opacity="0.85"/>
-      {# Concentric arcs lower right #}
-      <g transform="translate(620 360)" fill="none" stroke="#fdfaea" stroke-width="2">
-        <circle r="110" opacity="0.85"/>
-        <circle r="160" opacity="0.6"/>
-        <circle r="210" opacity="0.4"/>
-        <circle r="260" opacity="0.25"/>
-      </g>
-      {# Small accent stars #}
-      <g transform="translate(450 290)"><path d="M 0,-12 L 4,-4 L 12,0 L 4,4 L 0,12 L -4,4 L -12,0 L -4,-4 Z" fill="#e8b53b" opacity="0.9"/></g>
-      <g transform="translate(510 50)"><path d="M 0,-10 L 4,-4 L 10,0 L 4,4 L 0,10 L -4,4 L -10,0 L -4,-4 Z" fill="#fdfaea" opacity="0.8"/></g>
-    </svg>
-  </div>
-</section>
+<div class="sched-page">
 
-{# ============ TODAY'S CLASSES (moved up, under hero) ============ #}
-<section class="va-info-card va-today-card">
-  <span class="va-info-card__icon va-info-card__icon--olive" aria-hidden="true">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-  </span>
-  <div class="va-info-card__body">
-    <div class="va-info-card__header-row">
-      <h3 class="va-info-card__title">Today's Classes</h3>
+  {# ── HERO ── #}
+  <section class="sched-hero">
+    <div class="sched-hero__copy">
+      <p class="sched-hero__eyebrow">
+        <svg viewBox="0 0 16 16" width="11" height="11" fill="#b08300" aria-hidden="true"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
+        Weekly Schedule
+      </p>
+      <h1 class="sched-hero__title">Class Schedule</h1>
+      <p class="sched-hero__sub">Find your next session and reserve your spot.</p>
     </div>
-    {% if today_label %}
-      <p class="va-rail-day">{{ today_label }}</p>
-    {% endif %}
-    {% if today_classes %}
-      <ul class="va-rail-list va-today-grid">
-        {% for class_item in today_classes %}
-          <li>
-            <button type="button"
-              class="va-rail-row"
-              data-class='{{ class_item|tojson|forceescape }}'>
-              <span class="va-rail-row__time">{{ class_item['time_label'] }}</span>
-              <span class="va-rail-row__body">
-                <span class="va-rail-row__title">{{ class_item['title'] }}</span>
-                <span class="va-rail-row__meta">{{ class_item['instructor'] }}</span>
-              </span>
-              <span class="va-rail-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots left</span>
-              <span class="va-rail-row__cta">Book now</span>
-            </button>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="va-info-card__empty">No classes today.</p>
-    {% endif %}
-  </div>
-</section>
-
-{# ============ FILTER BAR ============ #}
-{% if session.get('user_id') %}
-<section class="va-schedule-filters" id="va-schedule-filters">
-  <div class="va-field">
-    <label for="va-filter-week">Week</label>
-    <div class="va-select va-select--week">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      <select id="va-filter-week" onchange="window.location=this.value;">
-        <option value="{{ url_for('schedule', week_start=previous_week) }}">&laquo; Previous week</option>
-        <option value="{{ url_for('schedule', week_start=week_start.isoformat()) }}" selected>Week of {{ week_start.strftime('%d %b %Y') }}</option>
-        <option value="{{ url_for('schedule', week_start=next_week) }}">Next week &raquo;</option>
-      </select>
+    <div class="sched-hero__photo" aria-hidden="true">
+      <img src="{{ url_for('static', filename='studio.jpeg') }}" alt="">
     </div>
-  </div>
+  </section>
 
-  <div class="va-field">
-    <label for="va-filter-type">Class Type</label>
-    <div class="va-select">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <select id="va-filter-type">
-        <option value="">All Classes</option>
-        <option value="Pole tricks &amp; Flows">Pole tricks &amp; Flows</option>
-        <option value="Open training">Open training</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="va-field">
-    <label for="va-filter-instructor">Instructor</label>
-    <div class="va-select">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-      <select id="va-filter-instructor">
-        <option value="">All Instructors</option>
-        {% for instructor in instructor_list %}
-          <option value="{{ instructor }}">{{ instructor }}</option>
-        {% endfor %}
-      </select>
-    </div>
-  </div>
-
-  <div class="va-field va-field--search">
-    <label for="va-filter-search" class="va-sr-only">Search classes</label>
-    <div class="va-search">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="search" id="va-filter-search" placeholder="Search classes...">
-    </div>
-  </div>
-
-  <div class="va-view-toggle" role="tablist" aria-label="Schedule view">
-    <button type="button" class="va-view-btn is-active" data-view="week" role="tab" aria-selected="true">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      Week View
-    </button>
-    <button type="button" class="va-view-btn" data-view="list" role="tab" aria-selected="false">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      List View
-    </button>
-  </div>
-</section>
-{% else %}
-<section class="va-schedule-pubcta">
-  <div>
-    <strong>Want to book a class?</strong>
-    <p>Sign in or create an account to reserve your spot.</p>
-  </div>
-  <div class="va-schedule-pubcta__actions">
-    <a class="va-btn va-btn--olive" href="{{ url_for('login', next='/schedule') }}">Sign in</a>
-    <a class="va-btn va-btn--ghost-olive" href="{{ url_for('user_register') }}">Create an account</a>
-  </div>
-</section>
-{% endif %}
-
-{# ============ BOOKING RULES (collapsible) ============ #}
-<details class="va-rules">
-  <summary>
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-    Booking rules
-    <span class="va-rules__chev" aria-hidden="true">&#9662;</span>
-  </summary>
-  <div class="va-rules__body">
-    <p>Bookings open by instructors only. You can book a class only after it's been released on the schedule.</p>
-    <p>Free cancellation up to 4 hours before class. Cancel later than that &rarr; it will be marked as attended / used (no refund / no credit).</p>
-    <p>Pole sharing: Poles are shared during class.</p>
-  </div>
-</details>
-
-{# ============ OPEN TRAINING REQUEST (user) ============ #}
-{% if session.get('role') == 'user' %}
-<section class="va-admin-card va-open-training-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Open training</h2>
-    <button type="button" class="va-btn va-btn--olive va-btn--small" id="va-open-ot-modal">
-      Request a slot
-    </button>
-  </header>
-  <p class="va-admin-card__empty" style="margin:0 0 8px;">Two-hour open training slots with 2&ndash;{{ open_training_max_participants }} participants. Pick a date, time, and the people training with you — an instructor will approve and add it to the calendar.</p>
-
-  {% if open_training_my_requests %}
-    <div class="va-admin-table-wrap" style="margin-top: 10px;">
-      <table class="va-admin-table">
-        <thead>
-          <tr>
-            <th>When</th>
-            <th>Participants</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for req in open_training_my_requests %}
-            <tr>
-              <td>{{ req['date_label'] }} · {{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</td>
-              <td>
-                <strong>You</strong>{% for p in req['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}
-              </td>
-              <td><span class="va-admin-pill va-admin-pill--warn">Awaiting approval</span></td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% endif %}
-</section>
-{% endif %}
-
-{# ============ PENDING OPEN TRAINING (admin) ============ #}
-{% if session.get('role') == 'admin' and open_training_pending_requests %}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Open training requests</h2>
-  </header>
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>When</th>
-          <th>Requester</th>
-          <th>Participants</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for req in open_training_pending_requests %}
-          <tr>
-            <td>{{ req['date_label'] }} · {{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</td>
-            <td>{{ req['requester_name'] or req['requester_email'] }}</td>
-            <td>
-              {% set names = [] %}
-              {% for p in req['participants'] %}
-                {% set _ = names.append(p['full_name'] or p['email']) %}
-              {% endfor %}
-              <strong>{{ req['requester_name'] or req['requester_email'] }}</strong>{% if names %}, {{ names|join(', ') }}{% endif %}
-              {% if req['notes'] %}<div class="muted" style="font-size:0.82rem;">“{{ req['notes'] }}”</div>{% endif %}
-            </td>
-            <td>
-              <div class="va-admin-row-actions">
-                <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req['id']) }}" class="va-admin-action-form">
-                  <button type="submit" class="va-admin-action">Approve</button>
-                </form>
-                <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Reject this request?');">
-                  <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-{% endif %}
-
-{# ============ BODY: grid (week view) + right rail ============ #}
-<section class="va-schedule-body" id="va-schedule-body">
-
-  {# === MAIN: WEEK GRID === #}
-  <div class="va-schedule-main">
-
-    {# WEEK GRID #}
-    <div class="va-week-grid-wrap" data-view-content="week">
-      <table class="va-week-grid">
-        <thead>
-          <tr>
-            <th class="va-week-grid__time-cell">Time</th>
-            {% for day in week_days %}
-              <th class="va-week-grid__day-cell">
-                <div class="va-day-label">{{ day['weekday_label']|upper }}</div>
-                <div class="va-day-date">{{ day['date_label'] }}</div>
-              </th>
-            {% endfor %}
-          </tr>
-        </thead>
-        <tbody>
-          {% for time_slot in time_slots %}
-            <tr>
-              <th scope="row" class="va-week-grid__time-cell">{{ time_slot }}</th>
-              {% for day in week_days %}
-                <td class="va-week-grid__cell">
-                  {% for class_item in day['classes'] %}
-                    {% if class_item['time_label'] == time_slot %}
-                      <button type="button"
-                        class="va-class-chip va-class-chip--{{ 'pole' if 'pole' in class_item['class_type']|lower else 'open' }}"
-                        data-class='{{ class_item|tojson|forceescape }}'
-                        data-class-type="{{ class_item['class_type'] }}"
-                        data-instructor="{{ class_item['instructor'] }}"
-                        data-search="{{ class_item['title']|lower }} {{ class_item['instructor']|lower }} {{ class_item['class_type']|lower }}">
-                        <span class="va-class-chip__title">{{ class_item['title'] }}</span>
-                        <span class="va-class-chip__meta">{{ class_item['instructor'] }}</span>
-                        <span class="va-class-chip__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots</span>
-                      </button>
-                    {% endif %}
-                  {% endfor %}
-                </td>
-              {% endfor %}
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-
-      {# LEGEND #}
-      <div class="va-legend">
-        <span class="va-legend__item"><span class="va-legend__dot va-legend__dot--pole"></span> Pole tricks &amp; Flows</span>
-        <span class="va-legend__item"><span class="va-legend__dot va-legend__dot--open"></span> Open training</span>
-      </div>
-    </div>
-
-    {# LIST VIEW #}
-    <div class="va-list-view" data-view-content="list" hidden>
-      {% for day in week_days %}
-        <article class="va-list-day">
-          <header class="va-list-day__header">
-            <div class="va-day-label">{{ day['weekday_label']|upper }}</div>
-            <div class="va-day-date">{{ day['date_label'] }}</div>
-          </header>
-          {% for class_item in day['classes'] %}
-            <button type="button"
-              class="va-list-row va-list-row--{{ 'pole' if 'pole' in class_item['class_type']|lower else 'open' }}"
-              data-class='{{ class_item|tojson|forceescape }}'
-              data-class-type="{{ class_item['class_type'] }}"
-              data-instructor="{{ class_item['instructor'] }}"
-              data-search="{{ class_item['title']|lower }} {{ class_item['instructor']|lower }} {{ class_item['class_type']|lower }}">
-              <span class="va-list-row__time">{{ class_item['time_label'] }}</span>
-              <span class="va-list-row__body">
-                <span class="va-list-row__title">{{ class_item['title'] }}</span>
-                <span class="va-list-row__meta">{{ class_item['instructor'] }} &middot; {{ class_item['class_type'] }} &middot; {{ class_item['class_level']|capitalize }}</span>
-              </span>
-              <span class="va-list-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots</span>
-            </button>
-          {% else %}
-            <p class="va-list-day__empty">No classes.</p>
-          {% endfor %}
-        </article>
-      {% endfor %}
-    </div>
-  </div>
-
-  {# === RIGHT RAIL === #}
-  <aside class="va-schedule-rail">
-    {# UPCOMING SESSIONS — temporarily hidden, kept in code for later
-    <section class="va-info-card">
-      <span class="va-info-card__icon va-info-card__icon--plum" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="19 12 12 19 5 12"/></svg>
+  {# ── TODAY'S CLASSES + BOOK CTA ── #}
+  <div class="sched-today-row">
+    <div class="sched-today">
+      <span class="sched-today__icon">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#b08300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       </span>
-      <div class="va-info-card__body">
-        <div class="va-info-card__header-row">
-          <h3 class="va-info-card__title">Upcoming Sessions</h3>
-        </div>
-        {% if upcoming_classes %}
-          <ul class="va-rail-list">
-            {% for class_item in upcoming_classes %}
-              <li>
-                <button type="button"
-                  class="va-upcoming-row"
-                  data-class='{{ class_item|tojson|forceescape }}'>
-                  <span class="va-upcoming-row__date va-upcoming-row__date--{{ 'olive' if loop.index is odd else 'plum' }}">
-                    <span class="va-upcoming-row__weekday">{{ class_item['_short_weekday']|upper }}</span>
-                    <span class="va-upcoming-row__day">{{ class_item['_short_date']|upper }}</span>
-                  </span>
-                  <span class="va-upcoming-row__body">
-                    <span class="va-upcoming-row__title">{{ class_item['title'] }}</span>
-                    <span class="va-upcoming-row__meta">{{ class_item['instructor'] }} &middot; {{ class_item['duration_label'] or '' }}</span>
-                  </span>
-                  <span class="va-upcoming-row__spots">{{ class_item['enrolled_count'] }} / {{ class_item['capacity'] }} spots</span>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-upcoming-row__chev"><polyline points="9 18 15 12 9 6"/></svg>
-                </button>
-              </li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="va-info-card__empty">No upcoming sessions.</p>
+      <div>
+        <p class="sched-today__heading">Today's Classes</p>
+        {% if today_label %}
+          <p class="sched-today__date">{{ today_label }}</p>
         {% endif %}
+        <p class="sched-today__count">
+          {% if today_classes %}
+            {{ today_classes|length }} class{{ '' if today_classes|length == 1 else 'es' }} scheduled
+          {% else %}
+            No classes today
+          {% endif %}
+        </p>
       </div>
-    </section>
-    #}
-  </aside>
-</section>
-
-{# ============ DRAWER (booking + actions) ============ #}
-<aside class="va-drawer" id="va-drawer" hidden aria-hidden="true" aria-label="Class details">
-  <div class="va-drawer__backdrop" data-drawer-close></div>
-  <div class="va-drawer__panel" role="dialog" aria-modal="true">
-    <header class="va-drawer__header">
-      <h3 id="va-drawer-title" class="va-drawer__title">Class details</h3>
-      <button type="button" class="va-drawer__close" data-drawer-close aria-label="Close">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </header>
-    <div class="va-drawer__body" id="va-drawer-body">
-      {# Filled by JS #}
     </div>
-  </div>
-</aside>
 
-{# === MODALS (preserved from legacy) === #}
-<div id="attendance-modal" class="va-modal-backdrop" hidden>
-  <div class="va-modal-card">
-    <div class="va-modal-card__header">
-      <h3>Attendance</h3>
-      <button type="button" class="va-modal-close" id="attendance-close" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+    {% if not session.get('user_id') %}
+    <div class="sched-book-cta">
+      <p class="sched-book-cta__title">Want to book a class?</p>
+      <p class="sched-book-cta__sub">Sign in or create an account to reserve your spot.</p>
+      <div class="sched-book-cta__btns">
+        <a href="{{ url_for('login', next='/schedule') }}" class="sched-btn sched-btn--filled">Sign in</a>
+        <a href="{{ url_for('user_register') }}" class="sched-btn sched-btn--outline">Create account</a>
+      </div>
     </div>
-    <table class="va-attendance-table">
-      <thead>
-        <tr><th>Name</th><th>Status</th></tr>
-      </thead>
-      <tbody id="attendance-modal-body"></tbody>
-    </table>
+    {% endif %}
   </div>
+
+  {# ── BOOKING RULES ── #}
+  <details class="sched-rules">
+    <summary>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/></svg>
+      Booking rules
+      <svg class="sched-rules__chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <div class="sched-rules__body">
+      <p>Bookings open by instructors only. You can book a class only after it has been released on the schedule.</p>
+      <p>Free cancellation up to 4 hours before class. Cancel later &rarr; counted as attended (no refund / no credit).</p>
+      <p>Poles are shared during class.</p>
+    </div>
+  </details>
+
+  {# ── WEEK STRIP ── #}
+  <section class="sched-week">
+    <h2 class="sched-week__title">Week at a Glance</h2>
+    <div class="sched-week__strip">
+      <a href="{{ url_for('schedule', week_start=previous_week) }}" class="sched-week__nav" aria-label="Previous week">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      {% for day in week_days %}
+        <a href="#day-{{ day.key }}"
+           class="sched-day-chip {% if today_classes and day.date.isoformat() == today_classes[0]['start_time'][:10] %}sched-day-chip--today{% endif %} {% if not day.classes %}sched-day-chip--empty{% endif %}"
+           data-day="{{ day.key }}">
+          <span class="sched-day-chip__wd">{{ day.weekday_label[:3]|upper }}</span>
+          <span class="sched-day-chip__num">{{ day.date.day }}</span>
+          <span class="sched-day-chip__dot {% if day.classes %}sched-day-chip__dot--active{% endif %}" aria-hidden="true"></span>
+          <span class="sched-day-chip__cnt">{{ day.classes|length }} class{{ '' if day.classes|length == 1 else 'es' }}</span>
+        </a>
+      {% endfor %}
+      <a href="{{ url_for('schedule', week_start=next_week) }}" class="sched-week__nav" aria-label="Next week">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </a>
+    </div>
+  </section>
+
+  {# ── DAYS + CLASS ROWS ── #}
+  {% for day in week_days %}
+    {% if day.classes %}
+      <section class="sched-day" id="day-{{ day.key }}">
+        <h2 class="sched-day__heading">{{ day.date.strftime('%A, %B %d')|upper }}</h2>
+        <ul class="sched-class-list">
+          {% for cls in day.classes %}
+            {% set level = (cls.get('level') or cls.get('class_type') or 'All Levels') %}
+            {% set spots = cls['spots_left'] %}
+            {% set is_full = cls['is_full'] %}
+            {% set user_status = cls.get('user_participation_status') %}
+            <li class="sched-class-row {% if user_status == 'enrolled' %}sched-class-row--enrolled{% elif is_full %}sched-class-row--full{% endif %}">
+              <div class="sched-class-row__time">
+                <span class="sched-class-row__hour">{{ cls['time_label'] }}</span>
+                <span class="sched-class-row__dur">{{ cls.get('duration_label') or '60 min' }}</span>
+              </div>
+              <div class="sched-class-row__main">
+                <p class="sched-class-row__title">{{ cls['title'] }}</p>
+                <div class="sched-class-row__tags">
+                  <span class="sched-level-pill sched-level-pill--{{ level|lower|replace(' ','_') }}">{{ level }}</span>
+                  <span class="sched-class-row__dot {% if is_full %}sched-class-row__dot--full{% elif spots <= 2 %}sched-class-row__dot--low{% else %}sched-class-row__dot--ok{% endif %}" aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="sched-class-row__instructor">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+                {{ cls['instructor'] }}
+                {% if spots == 0 %}
+                  <span class="sched-spots sched-spots--full">Full</span>
+                {% else %}
+                  <span class="sched-spots sched-spots--{{ 'low' if spots <= 2 else 'ok' }}">{{ spots }} spot{{ '' if spots == 1 else 's' }} left</span>
+                {% endif %}
+              </div>
+              <div class="sched-class-row__action">
+                {% if user_status == 'enrolled' %}
+                  <span class="sched-btn-status sched-btn-status--enrolled">Enrolled</span>
+                {% elif user_status == 'waiting' %}
+                  <span class="sched-btn-status sched-btn-status--waiting">Waiting</span>
+                {% elif not session.get('user_id') %}
+                  <a href="{{ url_for('login', next='/schedule') }}" class="sched-book-btn">Book</a>
+                {% elif cls['enrollment_status'] != 'open' %}
+                  <span class="sched-book-btn sched-book-btn--disabled">Closed</span>
+                {% elif is_full %}
+                  <span class="sched-book-btn sched-book-btn--disabled">Full</span>
+                {% else %}
+                  <button type="button" class="sched-book-btn" data-class='{{ cls|tojson|forceescape }}'>Book</button>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% endfor %}
+
+  {# ── FOOTER NOTE ── #}
+  <footer class="sched-note">
+    <p>Classes and instructors are subject to change. Please check back for the latest schedule updates.</p>
+  </footer>
+
 </div>
 
-<div id="enrollment-notes-modal" class="va-modal-backdrop" hidden>
-  <div class="va-modal-card">
-    <div class="va-modal-card__header">
-      <h3>Notes for instructors</h3>
-      <button type="button" class="va-modal-close" id="enrollment-notes-close" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
+{# Keep existing booking modals (they work via data-class attribute) #}
+{% if session.get('user_id') %}
+  <div id="va-booking-drawer" class="va-booking-drawer" hidden aria-hidden="true" aria-modal="true" role="dialog">
+    <div class="va-booking-drawer__backdrop" id="va-booking-backdrop"></div>
+    <div class="va-booking-drawer__panel">
+      <div id="va-booking-content"></div>
     </div>
-    <label class="va-modal-label">
-      What would you like to work on in class?
-      <textarea id="enrollment-notes-textarea" rows="5" maxlength="1200" placeholder="Add anything you want your instructors to know for this class."></textarea>
-    </label>
-    <div class="va-modal-card__footer">
-      <small class="va-muted">Saved for this class only.</small>
-      <button type="button" class="va-btn va-btn--primary" id="enrollment-notes-save">Save</button>
-    </div>
-  </div>
-</div>
-
-{# Membership counter (small floating chip if user has membership) #}
-{% if schedule_membership_classes_left %}
-  <div class="va-membership-chip">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-    Classes left: <strong>{{ schedule_membership_classes_left }}</strong>
   </div>
 {% endif %}
+
+<style>
+  body.va-redesign, body.va-public { background: #f3ede2; }
+  body.va-redesign .container, body.va-public .container { max-width: none !important; padding: 0 !important; }
+  body.va-redesign main.container, body.va-public main.container { padding-top: 0 !important; }
+  .sched-page { background: #f3ede2; padding-bottom: 48px; }
+
+  /* ── HERO ── */
+  .sched-hero {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 200px; overflow: hidden;
+    background: #f3ede2; margin-bottom: 16px;
+  }
+  .sched-hero__copy {
+    padding: 28px 20px; display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  }
+  .sched-hero__eyebrow {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: #b08300; margin: 0;
+  }
+  .sched-hero__title {
+    margin: 0; font-family: 'Anton', Impact, sans-serif;
+    font-size: clamp(2rem, 7vw, 3rem); color: #1e2e0a;
+    text-transform: uppercase; line-height: 1;
+  }
+  .sched-hero__sub { margin: 0; font-size: 0.85rem; color: #5a6040; }
+  .sched-hero__photo { overflow: hidden; border-radius: 0 0 18px 0; }
+  .sched-hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+
+  /* ── TODAY ROW ── */
+  .sched-today-row { display: flex; gap: 10px; padding: 0 16px 12px; flex-wrap: wrap; }
+  .sched-today {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: #fff; border-radius: 14px; padding: 14px 16px;
+    border: 1.5px solid #ddd7cc; flex: 1; min-width: 160px;
+  }
+  .sched-today__icon { flex: 0 0 auto; margin-top: 2px; }
+  .sched-today__heading { margin: 0 0 2px; font-size: 0.78rem; font-weight: 800; color: #1e2e0a; text-transform: uppercase; letter-spacing: 0.06em; }
+  .sched-today__date { margin: 0 0 2px; font-size: 0.8rem; font-weight: 700; color: #b08300; }
+  .sched-today__count { margin: 0; font-size: 0.8rem; color: #5a6040; }
+
+  .sched-book-cta {
+    background: #fff; border-radius: 14px; padding: 14px 16px;
+    border: 1.5px solid #ddd7cc; flex: 1; min-width: 180px;
+  }
+  .sched-book-cta__title { margin: 0 0 4px; font-size: 0.82rem; font-weight: 800; color: #1e2e0a; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sched-book-cta__sub { margin: 0 0 12px; font-size: 0.78rem; color: #5a6040; }
+  .sched-book-cta__btns { display: flex; gap: 8px; }
+  .sched-btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 18px; border-radius: 10px; font: inherit; font-size: 0.85rem; font-weight: 700; text-decoration: none; border: 2px solid transparent; cursor: pointer; }
+  .sched-btn--filled { background: #2a3a0e; color: #fff; border-color: #2a3a0e; }
+  .sched-btn--filled:hover { background: #1e2e0a; }
+  .sched-btn--outline { background: transparent; color: #2a3a0e; border-color: #2a3a0e; }
+  .sched-btn--outline:hover { background: #ebe5db; }
+
+  /* ── RULES ── */
+  .sched-rules { margin: 0 16px 12px; background: #fff; border-radius: 14px; border: 1.5px solid #ddd7cc; overflow: hidden; }
+  .sched-rules summary {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px; cursor: pointer; list-style: none;
+    font-size: 0.85rem; font-weight: 600; color: #1e2e0a;
+  }
+  .sched-rules summary::-webkit-details-marker { display: none; }
+  .sched-rules__chev { margin-left: auto; transition: transform 0.2s; }
+  .sched-rules[open] .sched-rules__chev { transform: rotate(180deg); }
+  .sched-rules__body { padding: 0 16px 14px; }
+  .sched-rules__body p { margin: 0 0 6px; font-size: 0.82rem; color: #5a6040; line-height: 1.5; }
+
+  /* ── WEEK STRIP ── */
+  .sched-week { padding: 4px 16px 12px; }
+  .sched-week__title { margin: 0 0 10px; font-family: 'Anton', Impact, sans-serif; font-size: 0.85rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #1e2e0a; }
+  .sched-week__strip { display: flex; gap: 4px; align-items: stretch; overflow-x: auto; scrollbar-width: none; }
+  .sched-week__strip::-webkit-scrollbar { display: none; }
+  .sched-week__nav {
+    display: flex; align-items: center; justify-content: center;
+    width: 32px; flex: 0 0 32px; background: #fff; border-radius: 10px;
+    border: 1.5px solid #ddd7cc; text-decoration: none; color: #2a3a0e;
+  }
+  .sched-week__nav:hover { background: #ebe5db; }
+  .sched-day-chip {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 8px 10px; border-radius: 12px; text-decoration: none;
+    background: #fff; border: 1.5px solid #ddd7cc; flex: 1; min-width: 52px;
+    color: #1e2e0a;
+  }
+  .sched-day-chip--today { background: #2a3a0e; border-color: #2a3a0e; color: #f3ede2; }
+  .sched-day-chip--empty { opacity: 0.5; }
+  .sched-day-chip__wd { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .sched-day-chip__num { font-size: 1.1rem; font-weight: 800; line-height: 1; }
+  .sched-day-chip__dot { width: 6px; height: 6px; border-radius: 50%; background: #ddd7cc; }
+  .sched-day-chip__dot--active { background: #b08300; }
+  .sched-day-chip--today .sched-day-chip__dot--active { background: #f3ede2; }
+  .sched-day-chip__cnt { font-size: 0.6rem; font-weight: 600; color: inherit; opacity: 0.75; white-space: nowrap; }
+
+  /* ── DAY SECTIONS ── */
+  .sched-day { padding: 4px 16px 0; }
+  .sched-day__heading { margin: 0 0 8px; font-family: 'Anton', Impact, sans-serif; font-size: 0.88rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: #1e2e0a; padding-top: 12px; }
+  .sched-class-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+
+  /* ── CLASS ROW ── */
+  .sched-class-row {
+    display: grid;
+    grid-template-columns: 60px 1fr auto auto;
+    align-items: center; gap: 10px;
+    padding: 12px 14px; background: #fff;
+    border-radius: 12px; margin-bottom: 6px;
+    border: 1.5px solid #ddd7cc;
+  }
+  .sched-class-row--enrolled { border-color: #2a3a0e; background: #f0f5ea; }
+  .sched-class-row--full { opacity: 0.65; }
+
+  .sched-class-row__time { display: flex; flex-direction: column; gap: 2px; }
+  .sched-class-row__hour { font-size: 0.95rem; font-weight: 800; color: #1e2e0a; }
+  .sched-class-row__dur { font-size: 0.7rem; color: #5a6040; }
+
+  .sched-class-row__main { display: flex; flex-direction: column; gap: 4px; }
+  .sched-class-row__title { margin: 0; font-size: 0.9rem; font-weight: 700; color: #1e2e0a; }
+  .sched-class-row__tags { display: flex; align-items: center; gap: 6px; }
+
+  .sched-level-pill {
+    font-size: 0.66rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .sched-level-pill--all_levels, .sched-level-pill--all { background: #e8f5e0; color: #2a3a0e; }
+  .sched-level-pill--beginner { background: #fdf0cc; color: #6b4400; }
+  .sched-level-pill--intermediate { background: #fde8e8; color: #8b1a1a; }
+  .sched-level-pill--advanced { background: #ede0ff; color: #4a1a6b; }
+  .sched-level-pill--open_training, .sched-level-pill--open { background: #e0eeff; color: #1a3a6b; }
+
+  .sched-class-row__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .sched-class-row__dot--ok   { background: #2a9d8f; }
+  .sched-class-row__dot--low  { background: #e9c46a; }
+  .sched-class-row__dot--full { background: #e45c5c; }
+
+  .sched-class-row__instructor {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    font-size: 0.75rem; color: #5a6040;
+    white-space: nowrap;
+  }
+  .sched-class-row__instructor svg { display: inline; vertical-align: middle; margin-right: 3px; }
+  .sched-spots { font-size: 0.72rem; font-weight: 700; }
+  .sched-spots--ok  { color: #b08300; }
+  .sched-spots--low { color: #d0601a; }
+  .sched-spots--full { color: #e45c5c; }
+
+  .sched-book-btn {
+    background: #2a3a0e; color: #fff; border: none;
+    padding: 9px 18px; border-radius: 10px;
+    font: inherit; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+  }
+  .sched-book-btn:hover { background: #1e2e0a; }
+  .sched-book-btn--disabled { background: #ddd7cc; color: #999; cursor: default; }
+  .sched-btn-status { padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+  .sched-btn-status--enrolled { background: #e8f5e0; color: #2a3a0e; }
+  .sched-btn-status--waiting { background: #fdf0cc; color: #6b4400; }
+
+  /* ── FOOTER NOTE ── */
+  .sched-note { padding: 12px 20px 0; }
+  .sched-note p { font-size: 0.75rem; color: #8a8070; line-height: 1.5; margin: 0; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 540px) {
+    .sched-hero { grid-template-columns: 1fr 1fr; min-height: 160px; }
+    .sched-hero__photo { border-radius: 0 0 14px 0; }
+    .sched-hero__title { font-size: 2rem; }
+    .sched-today-row { flex-direction: column; }
+    .sched-class-row { grid-template-columns: 55px 1fr auto; }
+    .sched-class-row__instructor { display: none; }
+  }
+</style>
 
 <script>
 (function () {
-  // ========== CONFIG injected from server ==========
-  var IS_USER  = {{ 'true' if (session.get('user_id') and session.get('role') == 'user') else 'false' }};
-  var IS_ADMIN = {{ 'true' if (session.get('role') == 'admin') else 'false' }};
-  var LOGIN_URL = "{{ url_for('login', next=url_for('schedule', week_start=week_start.isoformat())) }}";
-  var WEEK_START = "{{ week_start.isoformat() }}";
-
-  // ========== FILTERS ==========
-  var typeFilter = document.getElementById('va-filter-type');
-  var instFilter = document.getElementById('va-filter-instructor');
-  var searchFilter = document.getElementById('va-filter-search');
-
-  function applyFilters() {
-    var typeVal = (typeFilter && typeFilter.value || '').toLowerCase();
-    var instVal = (instFilter && instFilter.value || '').toLowerCase();
-    var qVal = (searchFilter && searchFilter.value || '').toLowerCase().trim();
-
-    var matchers = document.querySelectorAll('[data-class-type]');
-    matchers.forEach(function (el) {
-      var t = (el.getAttribute('data-class-type') || '').toLowerCase();
-      var i = (el.getAttribute('data-instructor') || '').toLowerCase();
-      var s = (el.getAttribute('data-search') || '');
-      var ok = true;
-      if (typeVal && t !== typeVal) ok = false;
-      if (ok && instVal && i !== instVal) ok = false;
-      if (ok && qVal && s.indexOf(qVal) === -1) ok = false;
-      el.style.visibility = ok ? '' : 'hidden';
-      el.style.opacity = ok ? '' : '0';
-      el.style.pointerEvents = ok ? '' : 'none';
+  // Smooth-scroll day chips to the day section
+  document.querySelectorAll('.sched-day-chip[data-day]').forEach(function (chip) {
+    chip.addEventListener('click', function (e) {
+      var key = chip.getAttribute('data-day');
+      var section = document.getElementById('day-' + key);
+      if (section) {
+        e.preventDefault();
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
-  }
-  [typeFilter, instFilter].forEach(function (el) { if (el) el.addEventListener('change', applyFilters); });
-  if (searchFilter) searchFilter.addEventListener('input', applyFilters);
+  });
 
-  // ========== VIEW TOGGLE ==========
-  var viewBtns = document.querySelectorAll('.va-view-btn');
-  viewBtns.forEach(function (btn) {
+  {% if session.get('user_id') %}
+  // Wire up Book buttons to the existing booking drawer
+  document.querySelectorAll('.sched-book-btn[data-class]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var v = btn.getAttribute('data-view');
-      viewBtns.forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      document.querySelectorAll('[data-view-content]').forEach(function (sec) {
-        sec.hidden = sec.getAttribute('data-view-content') !== v;
-      });
+      var classData = JSON.parse(btn.getAttribute('data-class'));
+      var drawer = document.getElementById('va-booking-drawer');
+      var content = document.getElementById('va-booking-content');
+      if (!drawer || !content) return;
+      // Reuse whatever the existing booking flow puts in the drawer
+      content.innerHTML = '<p style="padding:20px">Loading&hellip;</p>';
+      drawer.hidden = false;
+      drawer.removeAttribute('aria-hidden');
+      // Dispatch the same custom event the old schedule used
+      document.dispatchEvent(new CustomEvent('va:open-booking', { detail: classData }));
     });
   });
 
-  // ========== DRAWER ==========
-  var drawer = document.getElementById('va-drawer');
-  var drawerTitle = document.getElementById('va-drawer-title');
-  var drawerBody = document.getElementById('va-drawer-body');
-
-  function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  var backdrop = document.getElementById('va-booking-backdrop');
+  if (backdrop) {
+    backdrop.addEventListener('click', function () {
+      var drawer = document.getElementById('va-booking-drawer');
+      if (drawer) { drawer.hidden = true; drawer.setAttribute('aria-hidden', 'true'); }
     });
   }
-
-  function openDrawer(cls) {
-    drawerTitle.textContent = cls.title || 'Class details';
-    drawerBody.innerHTML = renderDrawer(cls);
-    drawer.hidden = false;
-    drawer.setAttribute('aria-hidden', 'false');
-    requestAnimationFrame(function () { drawer.classList.add('is-open'); });
-    document.body.style.overflow = 'hidden';
-    wireDrawerActions(cls);
-  }
-  function closeDrawer() {
-    drawer.classList.remove('is-open');
-    drawer.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    setTimeout(function () { drawer.hidden = true; drawerBody.innerHTML = ''; }, 200);
-  }
-  drawer.querySelectorAll('[data-drawer-close]').forEach(function (el) {
-    el.addEventListener('click', closeDrawer);
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !drawer.hidden) closeDrawer();
-  });
-
-  function renderDrawer(c) {
-    var spotsLeft = (c.capacity || 0) - (c.enrolled_count || 0);
-    var status = (c.user_participation_status || '').toLowerCase();
-    var isFull = c.is_full;
-    var isOpen = c.is_open;
-    var canDrop = c.can_drop;
-
-    var actions = '';
-    if (IS_ADMIN) {
-      actions = '<p class="va-muted">Admins cannot join classes.</p>';
-    } else if (status === 'enrolled' || status === 'waiting') {
-      actions += '<div class="va-drawer__status va-drawer__status--' + status + '">You are <strong>' + status + '</strong> for this class.</div>';
-      if (c.user_enrollment_id) {
-        actions += '<form method="post" action="/user/enrollments/' + c.user_enrollment_id + '/drop" class="va-drawer__form" onsubmit="return confirm(\'Drop this class?\');">'
-                + '<input type="hidden" name="source" value="schedule">'
-                + '<input type="hidden" name="week_start" value="' + WEEK_START + '">'
-                + '<button type="submit" class="va-btn va-btn--ghost va-btn--ghost-olive">Drop class</button>'
-                + '</form>';
-        if (!canDrop) {
-          actions += '<p class="va-muted va-small">If you drop now (less than 4 hours before start), 1 class will still be consumed from your membership.</p>';
-        }
-      }
-      if (c.attendance_list && c.attendance_list.length) {
-        actions += '<button type="button" class="va-btn va-btn--ghost va-btn--ghost-olive" data-drawer-action="attendance">View attendance</button>';
-      }
-      if (c.user_enrollment_id) {
-        actions += '<button type="button" class="va-btn va-btn--ghost va-btn--ghost-olive" data-drawer-action="notes">Leave notes for instructors</button>';
-      }
-    } else if (isOpen) {
-      var label = isFull ? 'Join waiting list' : 'Book now';
-      if (IS_USER) {
-        actions += '<form method="post" action="/classes/' + c.id + '/join" class="va-drawer__form join-form">'
-                + '<input type="hidden" name="week_start" value="' + WEEK_START + '">'
-                + '<button type="submit" class="va-btn va-btn--primary">' + label + '</button>'
-                + '</form>';
-      } else {
-        actions += '<button type="button" class="va-btn va-btn--primary" data-drawer-action="login">' + label + '</button>';
-      }
-    } else {
-      actions += '<p class="va-muted">This class is currently closed by admin.</p>';
-      if (IS_USER) {
-        actions += '<form method="post" action="/classes/' + c.id + '/notify" class="va-drawer__form">'
-                + '<input type="hidden" name="week_start" value="' + WEEK_START + '">'
-                + '<button type="submit" class="va-btn va-btn--ghost va-btn--ghost-olive">Notify me when open</button>'
-                + '</form>';
-      } else {
-        actions += '<button type="button" class="va-btn va-btn--ghost va-btn--ghost-olive" data-drawer-action="login">Notify me when open</button>';
-      }
-    }
-
-    var membership = '';
-    if (IS_USER && {{ 'true' if schedule_membership_classes_left else 'false' }}) {
-      membership = '<p class="va-drawer__row"><span>Classes left</span><strong>{{ schedule_membership_classes_left or "" }}</strong></p>';
-    }
-
-    return ''
-      + '<p class="va-drawer__row"><span>Date &amp; time</span><strong>' + escapeHtml(c.date_time_label) + '</strong></p>'
-      + '<p class="va-drawer__row"><span>Instructor</span><strong>' + escapeHtml(c.instructor) + '</strong></p>'
-      + '<p class="va-drawer__row"><span>Type</span><strong>' + escapeHtml(c.class_type) + '</strong></p>'
-      + '<p class="va-drawer__row"><span>Level</span><strong>' + escapeHtml((c.class_level || '').replace(/^\w/, function(m){return m.toUpperCase();})) + '</strong></p>'
-      + '<p class="va-drawer__row"><span>Capacity</span><strong>' + (c.enrolled_count || 0) + ' / ' + (c.capacity || 0) + (c.waiting_count ? ' (' + c.waiting_count + ' waiting)' : '') + '</strong></p>'
-      + '<p class="va-drawer__row"><span>Spots left</span><strong>' + Math.max(0, spotsLeft) + '</strong></p>'
-      + (c.description ? '<p class="va-drawer__desc">' + escapeHtml(c.description) + '</p>' : '')
-      + membership
-      + '<div class="va-drawer__actions">' + actions + '</div>';
-  }
-
-  function wireDrawerActions(cls) {
-    var attBtn = drawerBody.querySelector('[data-drawer-action="attendance"]');
-    if (attBtn) {
-      attBtn.addEventListener('click', function () { showAttendance(cls.attendance_list || []); });
-    }
-    var notesBtn = drawerBody.querySelector('[data-drawer-action="notes"]');
-    if (notesBtn) {
-      notesBtn.addEventListener('click', function () { openNotes(cls.user_enrollment_id, cls.user_note || ''); });
-    }
-    var loginBtns = drawerBody.querySelectorAll('[data-drawer-action="login"]');
-    loginBtns.forEach(function (b) { b.addEventListener('click', function () { window.location.href = LOGIN_URL; }); });
-
-    // Disable submit + show spinner
-    drawerBody.querySelectorAll('.join-form, .va-drawer__form').forEach(function (form) {
-      form.addEventListener('submit', function () {
-        var btn = form.querySelector('button[type="submit"]');
-        if (btn && !btn.disabled) {
-          btn.disabled = true;
-          var orig = btn.textContent;
-          btn.dataset.origLabel = orig;
-          btn.textContent = 'Submitting...';
-        }
-      });
-    });
-  }
-
-  // ========== ATTENDANCE MODAL ==========
-  var attModal = document.getElementById('attendance-modal');
-  var attBody = document.getElementById('attendance-modal-body');
-  function showAttendance(list) {
-    if (!list.length) {
-      attBody.innerHTML = '<tr><td colspan="2">No attendees yet.</td></tr>';
-    } else {
-      attBody.innerHTML = list.map(function (p) {
-        return '<tr><td>' + escapeHtml(p.name) + '</td><td>' + escapeHtml(p.status) + '</td></tr>';
-      }).join('');
-    }
-    attModal.hidden = false;
-  }
-  document.getElementById('attendance-close').addEventListener('click', function () {
-    attModal.hidden = true; attBody.innerHTML = '';
-  });
-  attModal.addEventListener('click', function (e) { if (e.target === attModal) { attModal.hidden = true; attBody.innerHTML = ''; } });
-
-  // ========== NOTES MODAL ==========
-  var notesModal = document.getElementById('enrollment-notes-modal');
-  var notesTA = document.getElementById('enrollment-notes-textarea');
-  var notesSave = document.getElementById('enrollment-notes-save');
-  var notesClose = document.getElementById('enrollment-notes-close');
-  var activeEnrollmentId = null;
-  function openNotes(enrollmentId, text) {
-    activeEnrollmentId = enrollmentId;
-    notesTA.value = text || '';
-    notesModal.hidden = false;
-    notesTA.focus();
-  }
-  function closeNotes() { notesModal.hidden = true; activeEnrollmentId = null; notesTA.value = ''; }
-  notesClose.addEventListener('click', closeNotes);
-  notesModal.addEventListener('click', function (e) { if (e.target === notesModal) closeNotes(); });
-  notesSave.addEventListener('click', function () {
-    if (!activeEnrollmentId) return;
-    var fd = new FormData();
-    fd.set('user_notes', notesTA.value);
-    fd.set('source', 'schedule');
-    fd.set('week_start', WEEK_START);
-    notesSave.disabled = true;
-    fetch('/user/enrollments/' + activeEnrollmentId + '/notes', { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function () { closeNotes(); notesSave.disabled = false; })
-      .catch(function () { notesSave.disabled = false; });
-  });
-
-  // ========== OPEN DRAWER ON CHIP/ROW CLICK ==========
-  document.querySelectorAll('[data-class]').forEach(function (el) {
-    el.addEventListener('click', function () {
-      try {
-        var c = JSON.parse(el.getAttribute('data-class'));
-        openDrawer(c);
-      } catch (_e) {}
-    });
-  });
+  {% endif %}
 })();
 </script>
 
-{% if session.get('role') == 'user' %}
-<div class="va-modal-backdrop" id="va-ot-modal" hidden>
-  <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="va-ot-modal-title">
-    <div class="va-modal-card__header">
-      <h3 id="va-ot-modal-title">Request a slot for open training</h3>
-      <button type="button" class="va-modal-close" data-close-ot-modal aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <form method="post" action="{{ url_for('request_open_training') }}" class="va-add-form va-ot-form">
-      <p class="va-admin-card__empty" style="margin:0 0 6px;">Open training is always {{ open_training_duration_hours }} hours and needs {{ open_training_min_participants }}&ndash;{{ open_training_max_participants }} participants (including you).</p>
-      <div class="va-user-form__grid">
-        <label class="va-user-form__field">
-          <span>Date</span>
-          <input type="date" name="ot_date" required>
-        </label>
-        <label class="va-user-form__field">
-          <span>Start time</span>
-          <input type="time" name="ot_time" step="900" required>
-        </label>
-      </div>
-
-      <label class="va-user-form__field va-user-form__field--wide">
-        <span>Other participants (choose at least 1, up to {{ open_training_max_participants - 1 }})</span>
-        <div class="va-ot-participants" data-ot-participants data-max="{{ open_training_max_participants - 1 }}">
-          {% if open_training_user_options %}
-            {% for opt in open_training_user_options %}
-              <label class="va-ot-participant">
-                <input type="checkbox" name="participant_ids" value="{{ opt['id'] }}">
-                <span>{{ opt['full_name'] or opt['email'] }}</span>
-              </label>
-            {% endfor %}
-          {% else %}
-            <p class="va-admin-card__empty" style="margin:0;">No other members available yet.</p>
-          {% endif %}
-        </div>
-        <small class="muted">You're automatically counted as a participant.</small>
-      </label>
-
-      <label class="va-user-form__field va-user-form__field--wide">
-        <span>Notes for the instructor (optional)</span>
-        <textarea name="ot_notes" rows="3" maxlength="500" placeholder="Anything we should know?"></textarea>
-      </label>
-
-      <div class="va-modal-card__footer">
-        <button type="button" class="va-btn va-btn--ghost-olive" data-close-ot-modal>Cancel</button>
-        <button type="submit" class="va-btn va-btn--olive">Send request</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-  (function () {
-    var modal = document.getElementById('va-ot-modal');
-    var openBtn = document.getElementById('va-open-ot-modal');
-    if (!modal || !openBtn) return;
-    function open() { modal.hidden = false; }
-    function close() { modal.hidden = true; }
-    openBtn.addEventListener('click', open);
-    modal.querySelectorAll('[data-close-ot-modal]').forEach(function (btn) {
-      btn.addEventListener('click', close);
-    });
-    modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
-
-    var box = modal.querySelector('[data-ot-participants]');
-    if (box) {
-      var max = parseInt(box.getAttribute('data-max') || '0', 10) || 0;
-      var checks = box.querySelectorAll('input[type="checkbox"]');
-      checks.forEach(function (cb) {
-        cb.addEventListener('change', function () {
-          var selected = Array.prototype.filter.call(checks, function (c) { return c.checked; }).length;
-          checks.forEach(function (c) {
-            if (!c.checked) c.disabled = selected >= max;
-          });
-        });
-      });
-    }
-  })();
-</script>
-{% endif %}
 {% endblock %}
