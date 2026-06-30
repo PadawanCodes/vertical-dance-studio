@@ -36,6 +36,10 @@
         <span>Home</span>
         <span class="tab-underline"></span>
       </a>
+      <a class="tab {% if request.endpoint == 'schedule' %}tab--active{% endif %}" href="{{ url_for('schedule') }}">
+        <span>Schedule</span>
+        <span class="tab-underline"></span>
+      </a>
       <a class="tab {% if request.endpoint == 'vibe_check' %}tab--active{% endif %}" href="{{ url_for('vibe_check') }}">
         <span>Vibe check</span>
         <span class="tab-underline"></span>

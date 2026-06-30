@@ -2180,8 +2180,6 @@ def vibe_check():
 
 @app.route("/schedule")
 def schedule():
-    if not session.get("role"):
-        return redirect(url_for("login", next="/schedule"))
     week_start = get_requested_week_start(request.args.get("week_start", ""))
     week_end = week_start + timedelta(days=7)
     db = get_db()
