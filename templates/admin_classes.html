@@ -46,76 +46,155 @@
   </div>
 </div>
 
-{# === UPCOMING CLASSES (cards) === #}
-<section class="va-class-cards" id="va-upcoming-cards">
-  {% for class_item in upcoming_classes %}
-    {% set is_open = class_item['enrollment_status'] == 'open' %}
-    {% set start_str = class_item['start_time'] %}
-    <article class="va-class-card"
-      data-class-status="{{ class_item['enrollment_status'] }}"
-      data-class-date="{{ start_str[:10] }}"
-      data-class-search="{{ (class_item['title'] ~ ' ' ~ (class_item['instructor'] or ''))|lower }}"
-      data-bucket="upcoming">
-      <header class="va-class-card__head">
-        <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
-        <div class="va-class-card__title-block">
-          <h3 class="va-class-card__title">{{ class_item['title'] }}</h3>
-          <p class="va-class-card__meta">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            {{ class_item['formatted_time'] }}
-          </p>
-        </div>
-        {% if is_open %}
-          <span class="va-admin-pill va-admin-pill--ok">Open</span>
-        {% else %}
-          <span class="va-admin-pill va-admin-pill--muted">{{ class_item['enrollment_status']|capitalize }}</span>
-        {% endif %}
-        <button type="button" class="va-class-card__toggle" aria-label="Toggle details" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-        </button>
-      </header>
+{# === UPCOMING CLASSES (list rows) === #}
+<section class="va-cl-list-section" id="va-upcoming-cards">
+  <header class="va-cl-list-header">
+    <span class="va-cl-list-header__title">Upcoming Classes</span>
+    <span class="va-cl-list-header__hint">{{ upcoming_classes|length }} class{{ '' if upcoming_classes|length == 1 else 'es' }}</span>
+  </header>
 
-      <div class="va-class-card__stats">
-        <div><span class="va-class-card__stat-label">Capacity</span><span class="va-class-card__stat-value">{{ class_item['capacity'] }}</span></div>
-        <div><span class="va-class-card__stat-label">Enrolled</span><span class="va-class-card__stat-value">{{ class_item['enrolled_count'] }}</span></div>
-        <div><span class="va-class-card__stat-label">Waiting</span><span class="va-class-card__stat-value">{{ class_item['waiting_count'] }}</span></div>
-      </div>
-
-      <div class="va-class-card__details" hidden>
-        {% if class_item['waiting_count'] == 0 %}
-          <p class="va-class-card__note">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            No waiting list
-          </p>
-        {% else %}
-          <p class="va-class-card__note">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            {{ class_item['waiting_count'] }} on waiting list
-          </p>
-        {% endif %}
-      </div>
-
-      <div class="va-class-card__actions">
-        <a class="va-class-action" href="{{ url_for('admin_edit_class', class_id=class_item['id']) }}">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          Edit
-        </a>
-        <a class="va-class-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
-          Attendance
-        </a>
-        <form method="post" action="{{ url_for('admin_delete_class', class_id=class_item['id']) }}" onsubmit="return confirm('Delete this class?');" class="va-class-action-form">
-          <button type="submit" class="va-class-action va-class-action--danger">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-            Delete
-          </button>
-        </form>
-      </div>
-    </article>
+  {% if upcoming_classes %}
+    <ul class="va-cl-list">
+      {% for cls in upcoming_classes %}
+        {% set is_open = cls['enrollment_status'] == 'open' %}
+        {% set level = cls.get('level') or cls.get('class_type') or '' %}
+        <li class="va-cl-row"
+            data-class-status="{{ cls['enrollment_status'] }}"
+            data-class-date="{{ cls['start_time'][:10] }}"
+            data-class-search="{{ (cls['title'] ~ ' ' ~ (cls['instructor'] or ''))|lower }}"
+            data-bucket="upcoming">
+          <div class="va-cl-row__datetime">
+            <span class="va-cl-row__day">{{ cls['start_time'][:10] | replace('-', '/') }}</span>
+            <span class="va-cl-row__time">{{ cls['time_label'] if cls.get('time_label') else cls['formatted_time'][11:16] }}</span>
+          </div>
+          <div class="va-cl-row__main">
+            <span class="va-cl-row__title">{{ cls['title'] }}</span>
+            <span class="va-cl-row__instructor">{{ cls['instructor'] or '—' }}</span>
+          </div>
+          {% if level %}
+            <span class="va-cl-row__level">{{ level }}</span>
+          {% endif %}
+          <div class="va-cl-row__spots">
+            <span class="va-cl-row__enrolled">{{ cls['enrolled_count'] }}/{{ cls['capacity'] }}</span>
+            {% if cls['waiting_count'] > 0 %}
+              <span class="va-cl-row__waiting">+{{ cls['waiting_count'] }} wait</span>
+            {% endif %}
+          </div>
+          <div class="va-cl-row__actions">
+            <a href="{{ url_for('admin_attendance', class_id=cls['id']) }}" class="va-cl-row__btn" title="Attendance">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+            </a>
+            <a href="{{ url_for('admin_edit_class', class_id=cls['id']) }}" class="va-cl-row__btn" title="Edit">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </a>
+            <svg class="va-cl-row__chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="va-cl-view-all">
+      <a href="{{ url_for('admin_classes', week='all') }}">View all classes</a>
+    </div>
   {% else %}
-    <p class="va-admin-card__empty va-class-empty">No upcoming classes. <a href="{{ url_for('admin_new_class') }}">Add the first one →</a></p>
-  {% endfor %}
+    <div class="va-cl-empty-banner">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <div>
+        <strong>No more classes after this.</strong>
+        <p>Add a new class to keep your schedule filled and your members moving.</p>
+      </div>
+    </div>
+  {% endif %}
 </section>
+
+<style>
+  /* ── Class list rows ── */
+  .va-cl-list-section {
+    background: var(--paper-light);
+    border: 1px solid rgba(24,24,22,0.1);
+    border-radius: 3px;
+    margin: var(--s4) 0;
+    overflow: hidden;
+  }
+  .va-cl-list-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 12px 16px 10px;
+    border-bottom: 2px dashed var(--soft-line);
+  }
+  .va-cl-list-header__title {
+    font-family: "Archivo Black","Anton",sans-serif;
+    font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
+  }
+  .va-cl-list-header__hint { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+
+  .va-cl-list { list-style: none; margin: 0; padding: 0; }
+  .va-cl-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px dotted var(--soft-line);
+    cursor: default;
+  }
+  .va-cl-row:last-child { border-bottom: none; }
+  .va-cl-row:hover { background: var(--paper-dark); }
+
+  .va-cl-row__datetime { display: flex; flex-direction: column; gap: 1px; }
+  .va-cl-row__day { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; color: var(--muted-ink); }
+  .va-cl-row__time { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+
+  .va-cl-row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .va-cl-row__title { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .va-cl-row__instructor { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+
+  .va-cl-row__level {
+    font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 3px 9px; border-radius: 2px;
+    background: var(--sage-paper); color: var(--olive-dark);
+    white-space: nowrap;
+  }
+  .va-cl-row__spots { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+  .va-cl-row__enrolled { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+  .va-cl-row__waiting { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--mustard); font-weight: 700; }
+
+  .va-cl-row__actions { display: flex; align-items: center; gap: 6px; }
+  .va-cl-row__btn {
+    background: none; border: 1px solid var(--soft-line);
+    border-radius: 2px; padding: 5px 7px;
+    color: var(--muted-ink); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; transition: background 0.1s;
+  }
+  .va-cl-row__btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .va-cl-row__chev { color: var(--muted-ink); flex: 0 0 auto; }
+
+  .va-cl-view-all {
+    padding: 10px 16px;
+    border-top: 1px dotted var(--soft-line);
+    text-align: center;
+  }
+  .va-cl-view-all a {
+    font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--olive); text-decoration: none;
+    text-decoration: underline;
+  }
+
+  .va-cl-empty-banner {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 18px 16px;
+    background: var(--sage-paper);
+  }
+  .va-cl-empty-banner svg { flex: 0 0 auto; margin-top: 2px; color: var(--olive); }
+  .va-cl-empty-banner strong { font-family: "IBM Plex Mono",monospace; font-size: 0.85rem; font-weight: 700; color: var(--ink); display: block; margin-bottom: 4px; }
+  .va-cl-empty-banner p { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0; line-height: 1.5; }
+
+  @media (max-width: 540px) {
+    .va-cl-row { grid-template-columns: 70px 1fr auto; }
+    .va-cl-row__level, .va-cl-row__spots { display: none; }
+  }
+</style>
 
 {# === PAST CLASSES === #}
 <section class="va-admin-card" id="va-past-section">

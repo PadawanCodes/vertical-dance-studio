@@ -2289,11 +2289,10 @@ def add_response_headers(response):
 def home():
     db = get_db()
     role = session.get("role")
-    if not role:
-        classes = [c for c in get_schedule_rows() if not c["is_past"]]
+    classes = [c for c in get_schedule_rows() if not c["is_past"]]
+    if not role or role == "admin":
         return render_template("index_public.html", classes=classes[:6])
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
-    classes = [class_item for class_item in get_schedule_rows() if not class_item["is_past"]]
     announcements = get_announcements(db, limit=20)
     return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
 

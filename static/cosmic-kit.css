@@ -2118,12 +2118,13 @@ body.va-public main.container {
 
 .va-auth__title {
   margin: 0;
-  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 400;
-  font-size: clamp(1.8rem, 3vw, 2.2rem);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-family: "Archivo Black", "Anton", Impact, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
   color: var(--olive-900);
+  line-height: 0.9;
 }
 
 .va-auth__subtitle {
@@ -4530,12 +4531,13 @@ body.oracol-page > .va-mobile-drawer {
 .va-admin-header { margin-bottom: 14px; }
 .va-admin-header__title {
   margin: 0;
-  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 400;
-  font-size: clamp(1.8rem, 4.2vw, 2.6rem);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-family: "Archivo Black", "Anton", Impact, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  letter-spacing: -0.04em;
+  text-transform: lowercase;
   color: var(--olive-900);
+  line-height: 0.9;
 }
 .va-admin-header__subtitle {
   margin: 6px 0 0;
@@ -5054,34 +5056,39 @@ body.oracol-page > .va-mobile-drawer {
 .va-class-filters {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px;
+  gap: 6px;
   margin-bottom: 14px;
 }
 .va-class-filter {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 6px;
+  padding: 8px 10px;
   background: var(--cream-50);
   border: 1px solid rgba(78, 93, 48, 0.18);
-  border-radius: 10px;
+  border-radius: 8px;
   position: relative;
   color: var(--olive-900);
+  min-width: 0;
 }
-.va-class-filter svg { color: var(--olive-700); flex: 0 0 auto; }
+.va-class-filter svg { color: var(--olive-700); flex: 0 0 auto; width: 14px; height: 14px; }
 .va-class-filter input,
 .va-class-filter select {
   border: 0;
   background: transparent;
   font: inherit;
+  font-size: 0.75rem;
   color: inherit;
   width: 100%;
+  min-width: 0;
   outline: none;
   -webkit-appearance: none;
   appearance: none;
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.va-class-filter input { cursor: text; }
 .va-class-filter--select::after {
   content: "";
   position: absolute;
@@ -5239,7 +5246,7 @@ body.oracol-page > .va-mobile-drawer {
 .va-class-card--past .va-class-card__actions { grid-template-columns: 1fr; }
 
 @media (max-width: 540px) {
-  .va-class-filters { grid-template-columns: 1fr; }
+  .va-class-filters { grid-template-columns: 1fr 1fr 1fr; }
   .va-class-card__head {
     grid-template-columns: auto 1fr auto;
     grid-template-rows: auto auto;

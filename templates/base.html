@@ -9,9 +9,9 @@
   {% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bowlby+One+SC&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260629">
-  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260629b">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260701">
+  <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260701">
 </head>
 <body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'user_account' and request.args.get('tab', 'info') == 'info' and request.args.get('info_view', 'basic') == 'oracol' %}oracol-page{% elif request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') in ['admin', 'instructor'] %}va-redesign va-admin-shell{% elif session.get('role') == 'user' %}va-redesign va-member{% else %}va-public{% endif %}">
 {% if session.get('role') in ['admin', 'instructor'] %}
@@ -180,23 +180,24 @@
   {# ============ PUBLIC HEADER ============ #}
   <header class="va-pub-header" role="banner">
     <div class="va-pub-header__inner">
+      <button type="button" class="va-pub-icon-btn" id="va-pub-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="va-pub-drawer">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span class="va-pub-icon-btn__label">MENU</span>
+      </button>
       <a class="va-pub-header__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts home">
         <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-pub-header__logo">
       </a>
-      <div class="va-pub-header__actions">
-        {% if session.get('user_id') %}
-          <a class="va-pub-icon-btn" href="{{ url_for('user_account') }}" aria-label="My account">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-          </a>
-        {% else %}
-          <a class="va-pub-icon-btn" href="{{ url_for('login') }}" aria-label="Sign in">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-          </a>
-        {% endif %}
-        <button type="button" class="va-pub-icon-btn" id="va-pub-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="va-pub-drawer">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-      </div>
+      {% if session.get('user_id') %}
+        <a class="va-pub-icon-btn" href="{{ url_for('user_account') }}" aria-label="My account">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          <span class="va-pub-icon-btn__label">ACCOUNT</span>
+        </a>
+      {% else %}
+        <a class="va-pub-icon-btn" href="{{ url_for('login') }}" aria-label="Sign in">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          <span class="va-pub-icon-btn__label">LOG IN</span>
+        </a>
+      {% endif %}
     </div>
   </header>
 
