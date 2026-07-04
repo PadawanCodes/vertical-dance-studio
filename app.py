@@ -6202,13 +6202,35 @@ def admin_edit_user_membership(user_id):
             )
             return redirect(url_for("admin_users"))
 
-    end_date_value = compute_membership_end_date(start_date, membership_option["availability_window"])
-    if not end_date_value:
-        flash("Could not calculate membership end date from availability.", "error")
-        return redirect(url_for("admin_users"))
+    end_date_raw = request.form.get("end_date", "").strip()
+    if end_date_raw:
+        try:
+            datetime.fromisoformat(end_date_raw)
+        except ValueError:
+            flash("End date must be a valid date.", "error")
+            return redirect(url_for("admin_users"))
+    else:
+        end_date_value = compute_membership_end_date(start_date, membership_option["availability_window"])
+        if not end_date_value:
+            flash("Could not calculate membership end date from availability.", "error")
+            return redirect(url_for("admin_users"))
+        end_date_raw = end_date_value.date().isoformat()
 
-    classes_used_offset = membership_option["classes_count"] - classes_left
-    end_date_raw = end_date_value.date().isoformat()
+    # Count actual enrolled classes so offset is: real_total - classes_left - enrolled = 0 displayed
+    user_email_row = db.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
+    user_email = user_email_row["email"] if user_email_row else ""
+
+    actual_enrolled = db.execute(
+        """SELECT COUNT(*) FROM enrollments e
+            JOIN classes c ON c.id = e.class_id
+            WHERE e.participant_email = ? COLLATE NOCASE
+              AND e.price_option_id = ?
+              AND e.status = 'enrolled'""",
+        [user_email, membership_option_id],
+    ).fetchone()[0]
+
+    real_total = membership_option["classes_count"]
+    classes_used_offset = max(0, real_total - classes_left - actual_enrolled)
 
     db.execute(
         """
@@ -6226,7 +6248,7 @@ def admin_edit_user_membership(user_id):
             membership_option["id"],
             membership_option["name"],
             membership_option["availability_window"],
-            membership_option["classes_count"],
+            real_total,
             classes_used_offset,
             start_date_raw,
             end_date_raw,

@@ -315,7 +315,7 @@
           </label>
           <label>
             End date
-            <input type="date" name="end_date" readonly class="membership-end-date" style="background:#f4f6fb;" placeholder="Auto" value="{{ active_membership['end_date'] if active_membership['end_date'] else '' }}">
+            <input type="date" name="end_date" class="membership-end-date" value="{{ active_membership['end_date'] if active_membership['end_date'] else '' }}">
           </label>
           <button type="submit" class="button-secondary">Save Membership</button>
         </form>
@@ -577,7 +577,11 @@
 
           membershipSelect.addEventListener('change', refreshEndDate);
           startInput.addEventListener('change', refreshEndDate);
-          refreshEndDate();
+          // Don't auto-compute end date for the Edit form — preserve the stored value
+          var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
+          if (!isEditPanel) {
+            refreshEndDate();
+          }
         });
 
         var tabButtons = membershipContent.querySelectorAll('.membership-tab-button');
@@ -711,7 +715,11 @@
 
       membershipSelect.addEventListener('change', refreshEndDate);
       startInput.addEventListener('change', refreshEndDate);
-      refreshEndDate();
+      // Don't auto-compute end date for the Edit form — preserve the stored value
+      var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
+      if (!isEditPanel) {
+        refreshEndDate();
+      }
     });
 
     document.addEventListener('keydown', function (event) {
