@@ -5,7 +5,6 @@
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Members
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
   </h1>
   <p class="va-admin-header__subtitle">{{ total_members }} member{{ '' if total_members == 1 else 's' }} · {{ total_active_memberships }} with an active membership</p>
 </header>
@@ -76,7 +75,19 @@
 
       <div class="va-class-card__stats">
         <div><span class="va-class-card__stat-label">Role</span><span class="va-class-card__stat-value va-stat-text">{{ user['role']|capitalize }}</span></div>
-        <div><span class="va-class-card__stat-label">Plan</span><span class="va-class-card__stat-value va-stat-text">{{ active_membership['membership_name'] if active_membership else '—' }}</span></div>
+        <div>
+          <span class="va-class-card__stat-label">Plan</span>
+          <span class="va-class-card__stat-value va-stat-text">
+            {% set active_list = active_memberships_by_user.get(user['id'], []) %}
+            {% if active_list %}
+              {% for am in active_list %}
+                <span style="display:block;">{{ am['membership_name'] }}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;">{{ 'PS' if am['category'] == 'pole_sport' else 'OT' }}</span></span>
+              {% endfor %}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
         <div><span class="va-class-card__stat-label">Classes left</span><span class="va-class-card__stat-value">{{ classes_label if classes_label else '—' }}</span></div>
       </div>
 
@@ -260,9 +271,13 @@
       <button type="button" class="button-secondary membership-tab-button" data-membership-tab="past">Past</button>
     </div>
 
+    {# ── ADD ── #}
     <div class="membership-tab-panel" data-membership-panel="add">
-      {% if active_membership %}
-        <p class="muted" style="margin-top: 0;">Current active: <strong>{{ active_membership['membership_name'] }}</strong> · {{ active_membership['availability_window'] }} · {{ active_membership['classes_count'] }} classes · ends {{ active_membership['end_date'] if active_membership['end_date'] else '-' }}</p>
+      {% set active_list = active_memberships_by_user.get(user['id'], []) %}
+      {% if active_list %}
+        {% for am in active_list %}
+          <p class="muted" style="margin-top: 0;">Active {{ 'Pole Sport' if am['category'] == 'pole_sport' else 'Open Training' }}: <strong>{{ am['membership_name'] }}</strong> · ends {{ am['end_date'] if am['end_date'] else '-' }}</p>
+        {% endfor %}
       {% else %}
         <p class="muted" style="margin-top: 0;">No active membership.</p>
       {% endif %}
@@ -278,6 +293,13 @@
           </select>
         </label>
         <label>
+          Status
+          <select name="membership_status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+        <label>
           Classes left
           <input type="number" name="classes_left" min="1" step="1" class="membership-classes-left" placeholder="Defaults to membership total">
         </label>
@@ -289,62 +311,78 @@
           End date
           <input type="date" name="end_date" readonly class="membership-end-date" style="background:#f4f6fb;" placeholder="Auto">
         </label>
-        <button type="submit" class="button-secondary">Set Active</button>
+        <button type="submit" class="button-secondary">Add Membership</button>
       </form>
     </div>
 
+    {# ── EDIT (all memberships for this user) ── #}
     <div class="membership-tab-panel" data-membership-panel="edit" hidden>
-      {% if active_membership %}
-        <p class="muted" style="margin-top: 0;">Editing active: <strong>{{ active_membership['membership_name'] }}</strong></p>
-        <form method="post" action="{{ url_for('admin_edit_user_membership', user_id=user['id']) }}" class="stack membership-assign-form">
-          <label>
-            Membership
-            <select name="membership_option_id" required class="membership-option-select">
-              {% for option in membership_options %}
-                <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}" {% if active_membership['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
-              {% endfor %}
-            </select>
-          </label>
-          <label>
-            Classes left
-            <input type="number" name="classes_left" min="1" step="1" class="membership-classes-left" value="{{ classes_left_numeric_by_user.get(user['id'], active_membership['classes_count']) }}">
-          </label>
-          <label>
-            Start date
-            <input type="date" name="start_date" required class="membership-start-date" value="{{ active_membership['start_date'] if active_membership['start_date'] else '' }}">
-          </label>
-          <label>
-            End date
-            <input type="date" name="end_date" class="membership-end-date" value="{{ active_membership['end_date'] if active_membership['end_date'] else '' }}">
-          </label>
-          <button type="submit" class="button-secondary">Save Membership</button>
-        </form>
-        <form method="post" action="{{ url_for('admin_delete_user_membership', user_id=user['id']) }}" onsubmit="return confirm('Delete this active membership?');" style="margin-top: 8px;">
-          <button type="submit" class="link-like">Delete Membership</button>
-        </form>
+      {% set all_memberships = (active_memberships_by_user.get(user['id'], []) + past_memberships_by_user.get(user['id'], [])) %}
+      {% if all_memberships %}
+        {% for m in all_memberships %}
+          <details style="margin-bottom:8px; border:1px solid rgba(0,0,0,0.1); border-radius:6px; padding:8px 10px;">
+            <summary style="cursor:pointer; font-weight:700; font-size:0.82rem;">
+              {{ m['membership_name'] }}
+              <span class="va-admin-pill {% if m['status'] == 'active' %}va-admin-pill--ok{% elif m['status'] == 'inactive' %}va-admin-pill--warn{% else %}va-admin-pill--muted{% endif %}" style="margin-left:6px;">{{ m['status'] }}</span>
+              {% if m['category'] %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ 'PS' if m['category'] == 'pole_sport' else 'OT' }}</span>{% endif %}
+              · ends {{ m['end_date'] if m['end_date'] else '—' }}
+            </summary>
+            <form method="post" action="{{ url_for('admin_edit_user_membership', user_id=user['id']) }}" class="stack membership-assign-form" style="margin-top:8px;">
+              <input type="hidden" name="membership_id" value="{{ m['id'] }}">
+              <label>
+                Membership plan
+                <select name="membership_option_id" required class="membership-option-select">
+                  {% for option in membership_options %}
+                    <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}" {% if m['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <label>
+                Status
+                <select name="membership_status">
+                  <option value="active" {% if m['status'] == 'active' %}selected{% endif %}>Active</option>
+                  <option value="inactive" {% if m['status'] == 'inactive' %}selected{% endif %}>Inactive</option>
+                  <option value="past" {% if m['status'] == 'past' %}selected{% endif %}>Past (expired)</option>
+                </select>
+              </label>
+              <label>
+                Classes left
+                <input type="number" name="classes_left" min="0" step="1" class="membership-classes-left" value="{{ classes_left_by_membership.get(m['id'], m['classes_count']) if m['status'] == 'active' else m['classes_count'] }}">
+              </label>
+              <label>
+                Start date
+                <input type="date" name="start_date" required class="membership-start-date" value="{{ m['start_date'] if m['start_date'] else '' }}">
+              </label>
+              <label>
+                End date
+                <input type="date" name="end_date" class="membership-end-date" value="{{ m['end_date'] if m['end_date'] else '' }}">
+              </label>
+              <button type="submit" class="button-secondary">Save</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_delete_user_membership', user_id=user['id']) }}" onsubmit="return confirm('Delete this membership?');" style="margin-top:6px;">
+              <input type="hidden" name="membership_id" value="{{ m['id'] }}">
+              <button type="submit" class="link-like" style="font-size:0.75rem;">Delete</button>
+            </form>
+          </details>
+        {% endfor %}
       {% else %}
-        <p class="muted" style="margin-top: 0;">No active membership to edit.</p>
+        <p class="muted" style="margin-top: 0;">No memberships yet.</p>
       {% endif %}
     </div>
 
+    {# ── PAST (read-only history) ── #}
     <div class="membership-tab-panel" data-membership-panel="past" hidden>
       {% set past_list = past_memberships_by_user.get(user['id'], []) %}
       {% if past_list %}
         <table class="va-admin-table" style="margin-top: 4px;">
           <thead>
-            <tr>
-              <th>Name</th>
-              <th>Availability</th>
-              <th>Classes</th>
-              <th>Start</th>
-              <th>End</th>
-            </tr>
+            <tr><th>Name</th><th>Status</th><th>Classes</th><th>Start</th><th>End</th></tr>
           </thead>
           <tbody>
             {% for past in past_list %}
               <tr>
                 <td>{{ past['membership_name'] }}</td>
-                <td>{{ past['availability_window'] or '—' }}</td>
+                <td>{{ past['status'] }}</td>
                 <td>{{ past['classes_count'] }}</td>
                 <td>{{ past['start_date'] if past['start_date'] else '—' }}</td>
                 <td>{{ past['end_date'] if past['end_date'] else '—' }}</td>
@@ -557,12 +595,17 @@
             return;
           }
 
+          // Declare isEditPanel BEFORE refreshEndDate so the closure captures the correct value
+          var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
+
           var refreshEndDate = function () {
             var selectedOption = membershipSelect.options[membershipSelect.selectedIndex];
             var availability = selectedOption ? (selectedOption.getAttribute('data-availability') || '') : '';
-            endInput.value = computeEndDate(startInput.value, availability);
+            if (!isEditPanel) {
+              endInput.value = computeEndDate(startInput.value, availability);
+            }
 
-            if (classesLeftInput) {
+            if (classesLeftInput && !isEditPanel) {
               var classesCount = selectedOption ? parseInt(selectedOption.getAttribute('data-classes-count') || '0', 10) : 0;
               if (!isNaN(classesCount) && classesCount > 0) {
                 classesLeftInput.max = String(classesCount);
@@ -577,8 +620,9 @@
 
           membershipSelect.addEventListener('change', refreshEndDate);
           startInput.addEventListener('change', refreshEndDate);
-          // Don't auto-compute end date for the Edit form — preserve the stored value
-          var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
+          if (!isEditPanel) {
+            refreshEndDate();
+          }
           if (!isEditPanel) {
             refreshEndDate();
           }
@@ -695,12 +739,18 @@
         return;
       }
 
+      // Declare isEditPanel BEFORE refreshEndDate so the closure captures the correct value
+      var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
+
       var refreshEndDate = function () {
         var selectedOption = membershipSelect.options[membershipSelect.selectedIndex];
         var availability = selectedOption ? (selectedOption.getAttribute('data-availability') || '') : '';
-        endInput.value = computeEndDate(startInput.value, availability);
+        // Only auto-compute end date for Add panel, not Edit
+        if (!isEditPanel) {
+          endInput.value = computeEndDate(startInput.value, availability);
+        }
 
-        if (classesLeftInput) {
+        if (classesLeftInput && !isEditPanel) {
           var classesCount = selectedOption ? parseInt(selectedOption.getAttribute('data-classes-count') || '0', 10) : 0;
           if (!isNaN(classesCount) && classesCount > 0) {
             classesLeftInput.max = String(classesCount);
@@ -715,8 +765,6 @@
 
       membershipSelect.addEventListener('change', refreshEndDate);
       startInput.addEventListener('change', refreshEndDate);
-      // Don't auto-compute end date for the Edit form — preserve the stored value
-      var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
       if (!isEditPanel) {
         refreshEndDate();
       }
@@ -794,4 +842,59 @@
     }
   })();
 </script>
+
+<style>
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono","Courier New",monospace !important; }
+  h1, h2, h3, h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; }
+  .va-admin-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; text-transform: uppercase !important; line-height: 1 !important; margin: 0 0 6px !important; }
+  .va-admin-header__subtitle { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; }
+  /* Cards */
+  .va-class-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+  .va-class-card__title { font-family: "IBM Plex Mono",monospace !important; font-size: 0.88rem !important; font-weight: 700 !important; color: var(--ink) !important; }
+  .va-class-card__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.7rem !important; color: var(--muted-ink) !important; }
+  .va-class-card__stat-label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.1em !important; color: var(--muted-ink) !important; }
+  .va-class-card__stat-value { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1rem !important; letter-spacing: -0.04em !important; color: var(--ink) !important; }
+  .va-stat-text { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; letter-spacing: 0 !important; }
+  .va-class-card__note { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; }
+  /* Action buttons */
+  .va-class-action { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; }
+  .va-class-action--danger { color: #c0392b !important; border-color: #c0392b !important; }
+  /* Pills */
+  .va-admin-pill--ok   { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  .va-admin-pill--muted{ background: var(--paper-dark) !important; color: var(--muted-ink) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  /* Filters */
+  .va-class-filter input, .va-class-filter select { font-family: "IBM Plex Mono",monospace !important; font-size: 0.76rem !important; }
+  /* Add member button */
+  .va-add-class-bar { font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; font-size: 0.78rem !important; }
+  /* Design system overrides */
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
+  h1,h2,h3,h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
+  .va-admin-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; line-height: 1 !important; margin: 0 0 6px !important; }
+  .va-admin-header__subtitle { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; }
+  p, li, span, td, th, label, small, div, input, select, textarea, button, a { font-family: "IBM Plex Mono",monospace !important; }
+  /* Cards */
+  .va-class-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+  .va-class-card__title { font-family: "IBM Plex Mono",monospace !important; font-size: 0.88rem !important; font-weight: 700 !important; color: var(--ink) !important; }
+  .va-class-card__sub { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; }
+  /* Membership header row */
+  .va-admin-card__header { display: flex !important; align-items: center !important; gap: 10px !important; margin-bottom: 10px !important; }
+  .va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
+  .va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
+  .va-admin-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+  /* Pills */
+  .va-admin-pill--ok   { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  .va-admin-pill--warn { background: #fff8e1 !important; color: #7a5800 !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  .va-admin-pill--muted { background: var(--paper-dark) !important; color: var(--muted-ink) !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  /* Buttons */
+  .va-admin-action { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; background: none !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 5px 10px !important; cursor: pointer !important; color: var(--ink) !important; }
+  .va-admin-action--danger { border-color: #c0392b !important; color: #c0392b !important; }
+  .va-btn--olive { background: var(--olive) !important; color: var(--paper-light) !important; font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; border-radius: 4px !important; border: none !important; }
+  /* Membership tabs */
+  .membership-tab-button { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.06em !important; }
+  .membership-tab-button.is-active { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
+  /* Modal */
+  .va-modal-card { background: var(--paper) !important; border-radius: 8px !important; }
+  .va-modal-label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
+  [hidden] { display: none !important; }
+</style>
 {% endblock %}

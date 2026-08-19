@@ -6,10 +6,35 @@
   <form method="post" class="stack" id="class-form" data-is-edit="{{ 'true' if class_item else 'false' }}">
     <label>Type
       <select name="class_type" id="class-type" required>
-        {% for option in class_type_options %}
-          <option value="{{ option }}" {% if (class_item and class_item['class_type'] == option) or (not class_item and option == class_type_options[0]) %}selected{% endif %}>{{ option }}</option>
-        {% endfor %}
+        {% if db_class_types %}
+          {% set classes_list = db_class_types | selectattr('is_event', 'equalto', 0) | list %}
+          {% set events_list  = db_class_types | selectattr('is_event', 'equalto', 1) | list %}
+          {% if classes_list %}
+          <optgroup label="— Classes —">
+            {% for ct in classes_list %}
+              <option value="{{ ct['name'] }}" {% if (class_item and class_item['class_type'] == ct['name']) or (not class_item and loop.first and not events_list) %}selected{% endif %}>{{ ct['name'] }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+          {% if events_list %}
+          <optgroup label="— Events (one-time) —">
+            {% for ct in events_list %}
+              <option value="{{ ct['name'] }}" {% if class_item and class_item['class_type'] == ct['name'] %}selected{% endif %}>{{ ct['name'] }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endif %}
+        {% else %}
+          {# Fallback to hardcoded if no class types defined yet #}
+          {% for option in class_type_options %}
+            <option value="{{ option }}" {% if (class_item and class_item['class_type'] == option) or (not class_item and loop.first) %}selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        {% endif %}
       </select>
+      {% if not db_class_types %}
+      <small style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);margin-top:3px;display:block;">
+        💡 Add class types in <a href="{{ url_for('admin_class_overview') }}">Classes &amp; Events</a> to see them here.
+      </small>
+      {% endif %}
     </label>
     <label>Title
       <input type="text" name="title" id="class-title" value="{{ class_item['title'] if class_item else '' }}" required>
@@ -34,11 +59,76 @@
       <input type="number" min="1" name="capacity" value="{{ class_item['capacity'] if class_item else '12' }}" required>
     </label>
     <label>Enrollment
-      <select name="enrollment_status" required>
-        <option value="open" {% if not class_item or class_item['enrollment_status'] == 'open' %}selected{% endif %}>Open</option>
-        <option value="closed" {% if class_item and class_item['enrollment_status'] == 'closed' %}selected{% endif %}>Closed</option>
+      <select name="enrollment_status" required id="enrollment-status-select">
+        <option value="open" {% if not class_item or class_item['enrollment_status'] == 'open' %}selected{% endif %}>Open now</option>
+        <option value="closed" {% if class_item and class_item['enrollment_status'] == 'closed' %}selected{% endif %}>Closed (schedule open time below)</option>
       </select>
     </label>
+    <label id="opens-at-field" {% if class_item and class_item['enrollment_status'] == 'open' %}style="display:none"{% endif %}>
+      Bookings open at <em style="font-weight:400;font-size:0.78rem;">(your local time — leave blank to open manually)</em>
+      <input type="datetime-local" id="opens-at-local"
+        value="{{ class_item['enrollment_opens_at'][:16] if class_item and class_item['enrollment_opens_at'] else '' }}">
+      <input type="hidden" name="enrollment_opens_at" id="opens-at-utc"
+        value="{{ class_item['enrollment_opens_at'][:16] if class_item and class_item['enrollment_opens_at'] else '' }}">
+      <small style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);margin-top:3px;display:block;">
+        Your timezone offset: <span id="tz-display"></span>
+      </small>
+    </label>
+    <script>
+      (function () {
+        var sel = document.getElementById('enrollment-status-select');
+        var field = document.getElementById('opens-at-field');
+        var localInput = document.getElementById('opens-at-local');
+        var utcInput = document.getElementById('opens-at-utc');
+        var tzDisplay = document.getElementById('tz-display');
+
+        // Show current timezone offset
+        var offsetMins = -new Date().getTimezoneOffset();
+        var sign = offsetMins >= 0 ? '+' : '-';
+        var h = Math.floor(Math.abs(offsetMins) / 60);
+        var m = Math.abs(offsetMins) % 60;
+        if (tzDisplay) tzDisplay.textContent = 'UTC' + sign + h + (m ? ':' + String(m).padStart(2,'0') : '');
+
+        function localToUTC(localStr) {
+          if (!localStr) return '';
+          // datetime-local gives local time; convert to UTC ISO string
+          var d = new Date(localStr);
+          if (isNaN(d.getTime())) return localStr;
+          // Format as YYYY-MM-DDTHH:MM in UTC
+          var pad = function(n) { return String(n).padStart(2,'0'); };
+          return d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate())
+               + 'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+        }
+
+        // Keep hidden UTC field in sync
+        if (localInput && utcInput) {
+          localInput.addEventListener('change', function () {
+            utcInput.value = localToUTC(localInput.value);
+          });
+          // On load, convert existing value if present (for edit forms)
+          if (localInput.value) {
+            // If value looks like UTC already (stored from previous save), show as local
+            // Re-display: parse stored UTC → local for display
+            var storedVal = localInput.value;
+            if (storedVal) {
+              var storedDate = new Date(storedVal + 'Z'); // treat stored as UTC
+              if (!isNaN(storedDate.getTime())) {
+                var pad = function(n) { return String(n).padStart(2,'0'); };
+                var localDisplay = storedDate.getFullYear() + '-' + pad(storedDate.getMonth()+1) + '-' + pad(storedDate.getDate())
+                  + 'T' + pad(storedDate.getHours()) + ':' + pad(storedDate.getMinutes());
+                localInput.value = localDisplay;
+                // utcInput already has the raw stored value
+              }
+            }
+          }
+        }
+
+        if (!sel || !field) return;
+        sel.addEventListener('change', function () {
+          field.style.display = sel.value === 'closed' ? '' : 'none';
+        });
+      })();
+    </script>
     <button type="submit">Save</button>
   </form>
 </section>

@@ -523,6 +523,57 @@ hr { border: 0; border-top: 1px dotted var(--soft-line); margin: var(--s3) 0; }
 
 /* ── va-redesign admin shell keeps working ── */
 .va-redesign { background: var(--paper); }
+
+/* ── Admin header: always show hamburger + gear on all screen sizes ── */
+.va-admin-shell .va-header__inner {
+  display: grid !important;
+  grid-template-columns: auto 1fr auto !important;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  min-height: 60px;
+}
+.va-admin-shell .va-mobile-btn--menu {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid rgba(78,93,48,0.25);
+  cursor: pointer;
+  color: var(--ink);
+}
+.va-admin-shell .va-header__brand { justify-self: start; }
+.va-admin-shell .va-header__user  { display: flex !important; align-items: center; gap: 10px; justify-self: end; }
+.va-admin-shell .va-mobile-admin-pill {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fde8f0;
+  color: #9c2858;
+  text-decoration: none;
+  flex: 0 0 36px;
+}
+.va-admin-shell .va-nav { display: none !important; }
+.va-admin-shell .va-user-pill { display: none !important; }
+.va-admin-shell .va-mobile-hello { display: none !important; }
+.va-admin-shell .va-logout {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted-ink);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.va-admin-shell .va-logout:hover { color: var(--ink); }
 .va-admin-shell .container,
 .va-member .container { max-width: 1100px; }
 
@@ -687,11 +738,14 @@ hr { border: 0; border-top: 1px dotted var(--soft-line); margin: var(--s3) 0; }
   position: fixed; inset: 0; z-index: 200;
 }
 .va-pub-drawer[hidden] { display: none; }
+
+/* Force hidden attribute to work even when CSS sets display explicitly */
+[hidden] { display: none !important; }
 .va-pub-drawer__backdrop { position: absolute; inset: 0; background: rgba(24,24,22,0.5); }
 .va-pub-drawer__panel {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 260px;
+  position: absolute; top: 0; left: 0; bottom: 0; width: 260px;
   background: var(--paper-light);
-  border-left: 2px dashed var(--ink);
+  border-right: 2px dashed var(--ink);
   padding: var(--s5) var(--s4);
   display: flex; flex-direction: column; gap: 0;
 }

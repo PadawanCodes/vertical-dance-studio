@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="st-page">
+
+  {# ─── HEADER ─── #}
+  <header class="vp-header page">
+    <div class="vp-header__copy">
+      <h1 class="vp-header__title">Stats</h1>
+    </div>
+  </header>
+
+  {# ─── HELPER MACRO for leaderboard section ─── #}
+  {%- macro leaderboard(title, subtitle, rows, value_label) -%}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">{{ title }}</h2>
+    </div>
+    <p class="st-sub">{{ subtitle }}</p>
+    {% if rows %}
+    <ol class="st-list">
+      {% for row in rows %}
+      <li class="st-list__item">
+        <span class="st-rank st-rank--{{ loop.index }}">{{ loop.index }}</span>
+        <span class="st-list__name">{{ row.name }}</span>
+        <span class="st-list__val">{{ row.count }} {{ value_label if row.count != 1 else value_label.rstrip('s') }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="st-empty">No data yet.</p>
+    {% endif %}
+  </section>
+  <hr class="divider">
+  {%- endmacro -%}
+
+  {# ─── TOP ATTENDEES ─── #}
+  {{ leaderboard("Top Attendees", "Most past classes attended", top_attendees, "classes") }}
+
+  {# ─── EARLY BIRDS ─── #}
+  {{ leaderboard("Early Birds", "Most often in the first 3 to book", early_birds, "times") }}
+
+  {# ─── HARD WORKERS ─── #}
+  {{ leaderboard("Hard Workers", "Most moves currently in progress", hard_workers, "moves") }}
+
+  {# ─── WAITING LIST WARRIORS ─── #}
+  {{ leaderboard("Waiting List Warriors", "Most times on the waiting list", waiting_list_warriors, "times") }}
+
+  {# ─── TRENDING MOVES ─── #}
+  {% if popular_moves_30d %}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">Trending Moves</h2>
+    </div>
+    <p class="st-sub">What the studio is loving right now</p>
+    <div class="st-move-chips">
+      {% for row in popular_moves_30d %}
+      <div class="st-move-chip">
+        <span class="st-move-chip__name">{{ row.name }}</span>
+        <span class="st-move-chip__count">{{ row.count }} loves</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+</div>
+<style>
+  body { background: var(--paper); }
+  .st-page { padding-bottom: var(--s6); }
+  /* ── HEADER ── */
+  .vp-header { display: flex; justify-content: space-between; align-items: flex-start; padding-block: var(--s5); }
+  .vp-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif; font-size: clamp(1.6rem,5vw,2.4rem); letter-spacing: -0.04em; text-transform: uppercase; color: var(--ink); margin: 0; line-height: 1; }
+  .st-sub { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); margin: 0 0 12px; }
+  /* ── LEADERBOARD LIST ── */
+  .st-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; overflow: hidden; }
+  .st-list__item { display: flex; align-items: center; gap: 10px; padding: 11px 14px; background: var(--paper-light); border-bottom: 1px solid rgba(24,24,22,0.08); transition: background 0.1s; }
+  .st-list__item:last-child { border-bottom: none; }
+  .st-list__item:hover { background: var(--paper-dark); }
+  .st-rank { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; flex: 0 0 22px; }
+  .st-rank--1 { background: #f5d87a; color: #6b4e00; }
+  .st-rank--2 { background: rgba(24,24,22,0.12); color: var(--ink); }
+  .st-rank--3 { background: #e8c8a0; color: #6b3c00; }
+  .st-rank--4, .st-rank--5, .st-rank--6, .st-rank--7, .st-rank--8 { background: none; border: 1px solid rgba(24,24,22,0.15); color: var(--muted-ink); }
+  .st-list__name { flex: 1; font-family: "IBM Plex Mono",monospace; font-size: 0.84rem; font-weight: 700; color: var(--ink); }
+  .st-list__val { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); white-space: nowrap; }
+  .st-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); padding: 16px 0; }
+  /* ── MOVE CHIPS ── */
+  .st-move-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .st-move-chip { background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .st-move-chip__name { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; font-weight: 700; color: var(--ink); }
+  .st-move-chip__count { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); }
+</style>
+{% endblock %}

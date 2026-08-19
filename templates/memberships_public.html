@@ -1,109 +1,545 @@
 {% extends 'base.html' %}
 {% block content %}
 
-{# === Title === #}
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    Memberships &amp; Offers
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
-  </h1>
-  <p class="va-admin-header__subtitle">Plans, drop-in passes and current studio deals.</p>
-</header>
+<div class="vp-page">
 
-{# === MEMBERSHIPS === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Vertical Plans</h2>
-    {% if session.get('role') == 'user' %}
-      <a class="va-admin-card__link" href="{{ url_for('user_account', tab='membership') }}">
-        My membership
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-      </a>
-    {% endif %}
-  </header>
-
-  {% if membership_options %}
-    <div class="va-user-membership-grid">
-      {% for option in membership_options %}
-        <article class="va-user-membership-card">
-          <h3 class="va-user-membership-card__title">{{ option['name'] }}</h3>
-          <p class="va-user-membership-card__meta">
-            {{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}
-          </p>
-          <p class="va-user-membership-card__price">{{ option['amount_ron'] }} <span>RON</span></p>
-          {% if option['price_per_class_ron'] %}
-            <p class="va-user-membership-card__sub">
-              <span class="va-admin-pill va-admin-pill--muted">{{ '%.0f'|format(option['price_per_class_ron']) }} RON / class</span>
-            </p>
-          {% endif %}
-        </article>
-      {% endfor %}
+  {# ─── HEADER ────────────────────────────────── #}
+  <header class="vp-header page">
+    <div class="vp-header__copy">
+      <h1 class="vp-header__title">Vertical Plans</h1>
+      <p class="vp-header__sub">Pricing plans, drop-ins and special offers.</p>
     </div>
-  {% else %}
-    <p class="va-admin-card__empty">No membership plans available right now.</p>
-  {% endif %}
-</section>
-
-{# === DROP-IN PASSES === #}
-{% if drop_in_options %}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M13 6v12"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Drop-in passes</h2>
   </header>
-  <div class="va-user-membership-grid">
-    {% for option in drop_in_options %}
-      <article class="va-user-membership-card">
-        <h3 class="va-user-membership-card__title">{{ option['name'] }}</h3>
-        <p class="va-user-membership-card__meta">
-          {{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %} · {{ option['availability_window'] }}
-        </p>
-        <p class="va-user-membership-card__price">{{ option['amount_ron'] }} <span>RON</span></p>
-      </article>
-    {% endfor %}
+
+  {# ─── ADMIN STATS ────────────────────────────── #}
+  {% if session.get('role') == 'admin' %}
+  <div class="vp-stats page">
+    <div class="vp-stat-card">
+      <div class="vp-stat-card__icon vp-stat-card__icon--red">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="vp-stat-card__label">Expiring<br>this week</div>
+      <div class="vp-stat-card__value">{{ expiring_this_week }}</div>
+      <div class="vp-stat-card__sub">memberships</div>
+    </div>
+    <div class="vp-stat-card">
+      <div class="vp-stat-card__icon vp-stat-card__icon--dark">
+        <svg viewBox="0 0 16 16" width="18" height="18" fill="var(--paper-light)"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
+      </div>
+      <div class="vp-stat-card__label">Recently<br>activated</div>
+      <div class="vp-stat-card__value">{{ recently_activated }}</div>
+      <div class="vp-stat-card__sub">new memberships</div>
+    </div>
+    <div class="vp-stat-card">
+      <div class="vp-stat-card__icon vp-stat-card__icon--mustard">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      </div>
+      <div class="vp-stat-card__label">Plan<br>breakdown</div>
+      <div class="vp-stat-card__value">{{ active_plan_count }}</div>
+      <div class="vp-stat-card__sub">active plans</div>
+    </div>
   </div>
-</section>
+  {% endif %}
+
+  <hr class="divider">
+
+  {# ─── VERTICAL PLANS ─────────────────────────── #}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">Vertical Plans</h2>
+      {% if session.get('role') == 'admin' %}
+        <button type="button" class="btn btn--primary vp-add-btn" id="open-add-plan">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add plan
+        </button>
+      {% endif %}
+    </div>
+
+    {% if membership_options or drop_in_options %}
+      {% set all_plans = membership_options + drop_in_options %}
+      <div class="co-list">
+        {% for option in all_plans %}
+          {% set active_count = active_by_plan.get(option['id'], 0) %}
+          {% set is_popular = loop.index == 1 and all_plans|length > 1 and option['is_membership'] %}
+          <div class="co-row" id="plan-{{ option['id'] }}">
+            <div class="co-row__main" onclick="togglePlan({{ option['id'] }})">
+              <span class="co-row__dot co-row__dot--{{ 'popular' if is_popular else 'olive' }}" aria-hidden="true"></span>
+              <span class="co-row__name">{{ option['name'] }}</span>
+              <span class="co-row__badge co-row__badge--{{ 'popular' if is_popular else 'membership' }}">{{ 'Popular' if is_popular else 'Membership' }}</span>
+              {% if session.get('role') == 'admin' %}
+              <div class="co-row__actions" onclick="event.stopPropagation()">
+                <button type="button" class="vp-row-btn"
+                  data-edit-plan="{{ option['id'] }}"
+                  data-plan-name="{{ option['name'] }}"
+                  data-plan-label="{{ option['label'] }}"
+                  data-plan-classes="{{ option['classes_count'] }}"
+                  data-plan-price="{{ option['amount_ron'] }}"
+                  data-plan-window="{{ option['availability_window'] }}"
+                  data-plan-category="{{ option['plan_category'] }}"
+                  data-plan-categories="{{ option['plan_categories'] or '' }}"
+                  data-plan-membership="{{ '1' if option['is_membership'] else '0' }}"
+                  title="Edit">✎</button>
+                <form method="post" action="{{ url_for('delete_price_option', option_id=option['id']) }}" onsubmit="return confirm('Delete this plan?')" style="display:inline" onclick="event.stopPropagation()">
+                  <button type="submit" class="vp-row-btn vp-row-btn--del" title="Delete">✕</button>
+                </form>
+              </div>
+              {% endif %}
+              <svg class="co-row__chev" id="planchev-{{ option['id'] }}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <div class="co-row__detail" id="plandetail-{{ option['id'] }}" hidden>
+              {% if option['label'] and option['label'] != option['name'] %}
+                <p class="co-detail__desc">{{ option['label'] }}</p>
+              {% endif %}
+              <div class="co-detail__meta">
+                <div class="co-detail__item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  <div>
+                    <div class="co-detail__label">Classes</div>
+                    <div class="co-detail__val">{{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %}</div>
+                  </div>
+                </div>
+                <div class="co-detail__item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                  <div>
+                    <div class="co-detail__label">Price</div>
+                    <div class="co-detail__val">{{ option['amount_ron'] }} RON{% if option['price_per_class_ron'] and option['is_membership'] %} · {{ '%.0f'|format(option['price_per_class_ron']) }} RON/class{% endif %}</div>
+                  </div>
+                </div>
+                <div class="co-detail__item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <div>
+                    <div class="co-detail__label">Valid for</div>
+                    <div class="co-detail__val">{{ option['availability_window'] }}</div>
+                  </div>
+                </div>
+                {% if session.get('role') == 'admin' and active_count > 0 %}
+                <div class="co-detail__item">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <div>
+                    <div class="co-detail__label">Active</div>
+                    <div class="co-detail__val">{{ active_count }}</div>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+              {% if option['plan_categories'] %}
+              <div class="co-detail__note">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <div style="display:flex;flex-wrap:wrap;gap:4px">
+                  {% for cat in option['plan_categories'].split(',') %}
+                    {% if cat.strip() %}<span class="vp-cat-tag" style="font-size:0.68rem;padding:3px 10px">{{ cat.strip() }}</span>{% endif %}
+                  {% endfor %}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="co-empty">No plans available right now.</p>
+    {% endif %}
+  </section>
+
+  {# ─── FOOTER CTA removed ─── #}
+
+</div>
+
+{# ─── ADD PLAN MODAL (admin only) ─── #}
+{% if session.get('role') == 'admin' %}
+<div id="modal-add-plan" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Add a new plan</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-add-plan">×</button>
+    </div>
+    <form method="post" action="{{ url_for('add_price_option') }}" class="vp-modal__form">
+      <label class="vp-field">
+        <span>Plan name</span>
+        <input type="text" name="name" placeholder="e.g. Butterfly Pass" required>
+      </label>
+      <label class="vp-field">
+        <span>Description (label)</span>
+        <input type="text" name="label" placeholder="e.g. 4 class pass" required>
+      </label>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Number of classes</span>
+          <input type="number" name="classes_count" min="1" value="1" required id="plan-classes">
+        </label>
+        <label class="vp-field">
+          <span>Price (RON)</span>
+          <input type="number" name="amount_ron" min="0" value="0" required id="plan-price">
+        </label>
+      </div>
+      <label class="vp-field">
+        <span>Price per class (auto)</span>
+        <input type="text" id="plan-per-class" readonly placeholder="—" style="background:var(--paper-dark);color:var(--muted-ink);">
+      </label>
+      <label class="vp-field">
+        <span>Valid for</span>
+        <select name="availability_window" required>
+          {% for opt in ['1 day','3 weeks','5 weeks','9 weeks','13 weeks'] %}
+            <option value="{{ opt }}">{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="vp-field">
+        <span>Category</span>
+        <select name="plan_category">
+          {% if class_types %}
+            {% for ct in class_types %}
+              <option value="{{ ct['name'] }}">{{ ct['name'] }}</option>
+            {% endfor %}
+          {% else %}
+            <option value="pole_sport">Pole Sport</option>
+          {% endif %}
+        </select>
+      </label>
+      <label class="vp-field vp-field--check">
+        <input type="checkbox" name="is_membership" checked>
+        <span>This is a membership (multi-class pass)</span>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-add-plan">Cancel</button>
+        <button type="submit" class="btn btn--primary">Add plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-add-deal" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Add a new deal</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-add-deal">×</button>
+    </div>
+    <form method="post" action="{{ url_for('admin_add_deal') }}" class="vp-modal__form">
+      <label class="vp-field">
+        <span>Deal name</span>
+        <input type="text" name="title" placeholder="e.g. 1:1 class, Studio rent…" required>
+      </label>
+      <label class="vp-field">
+        <span>Description</span>
+        <textarea name="body" rows="3" placeholder="Short description of this deal…" required></textarea>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-add-deal">Cancel</button>
+        <button type="submit" class="btn btn--primary">Add deal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ─── EDIT PLAN MODAL ─── #}
+<div id="modal-edit-plan" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Edit plan</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-edit-plan">×</button>
+    </div>
+    <form id="edit-plan-form" method="post" action="" class="vp-modal__form">
+      <label class="vp-field">
+        <span>Plan name</span>
+        <input type="text" name="name" id="ep-name" required>
+      </label>
+      <label class="vp-field">
+        <span>Description (label)</span>
+        <input type="text" name="label" id="ep-label" required>
+      </label>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Number of classes</span>
+          <input type="number" name="classes_count" id="ep-classes" min="1" required>
+        </label>
+        <label class="vp-field">
+          <span>Price (RON)</span>
+          <input type="number" name="amount_ron" id="ep-price" min="0" required>
+        </label>
+      </div>
+      <label class="vp-field">
+        <span>Valid for</span>
+        <select name="availability_window" id="ep-window">
+          {% for opt in ['1 day','3 weeks','5 weeks','9 weeks','13 weeks'] %}
+            <option value="{{ opt }}">{{ opt }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% if class_types %}
+      <div class="vp-field">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-ink)">Categories (select all that apply)</span>
+        <div class="vp-check-group" id="ep-categories">
+          {% for ct in class_types %}
+          <label class="vp-field vp-field--check" style="margin:0">
+            <input type="checkbox" name="plan_categories" value="{{ ct['name'] }}" class="ep-cat-cb">
+            <span>{{ ct['name'] }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      <label class="vp-field vp-field--check">
+        <input type="checkbox" name="is_membership" id="ep-membership">
+        <span>This is a membership (multi-class pass)</span>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-edit-plan">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ─── EDIT DEAL MODAL ─── #}
+<div id="modal-edit-deal" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Edit deal</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-edit-deal">×</button>
+    </div>
+    <form id="edit-deal-form" method="post" action="" class="vp-modal__form">
+      <label class="vp-field">
+        <span>Deal name</span>
+        <input type="text" name="title" id="ed-title" required>
+      </label>
+      <label class="vp-field">
+        <span>Description</span>
+        <textarea name="body" id="ed-body" rows="3" required></textarea>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-edit-deal">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 {% endif %}
 
-{# === DEALS === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Vertical Deals</h2>
-  </header>
+<style>
+  body { background: var(--paper); }
+  .vp-page { padding-bottom: var(--s6); }
 
-  {% if deals %}
-    <ul class="va-offer-list">
-      {% for deal in deals %}
-        <li class="va-offer-list__item">
-          <span class="va-offer-list__dot va-offer-list__dot--{{ loop.cycle('mustard', 'plum', 'olive') }}" aria-hidden="true"></span>
-          <span class="va-offer-list__name">
-            <strong>{{ deal['title'] }}</strong>
-            {% if deal['body'] %}
-              <span class="va-offer-list__sub">{{ deal['body'] }}</span>
-            {% endif %}
-          </span>
-          <span class="va-offer-list__price">
-            {% if deal['availability_window'] %}
-              <span class="va-admin-pill va-admin-pill--warn">{{ deal['availability_window'] }}</span>
-            {% endif %}
-            {% if deal['valid_until'] %}
-              <small>until {{ deal['valid_until'] }}</small>
-            {% endif %}
-          </span>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p class="va-admin-card__empty">No active deals at the moment. Check back soon.</p>
-  {% endif %}
-</section>
+  /* ── HEADER ── */
+  .vp-header { display: flex; justify-content: space-between; align-items: flex-start; padding-block: var(--s5); }
+  .vp-header__title {
+    font-family: "Archivo Black","Anton",Impact,sans-serif;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0 0 6px;
+    line-height: 1;
+  }
+  .vp-header__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); margin: 0; }
+
+  /* ── ADMIN STATS ── */
+  .vp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-block: var(--s3); }
+  .vp-stat-card { background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 16px 14px; display: flex; flex-direction: column; gap: 2px; }
+  .vp-stat-card__icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .vp-stat-card__icon--red { background: #fde8e8; color: #c0392b; }
+  .vp-stat-card__icon--dark { background: var(--ink); color: var(--paper-light); }
+  .vp-stat-card__icon--mustard { background: #fef3cd; color: #b7860b; }
+  .vp-stat-card__label { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); line-height: 1.3; }
+  .vp-stat-card__value { font-family: "Archivo Black","Anton",sans-serif; font-size: 2rem; letter-spacing: -0.04em; color: var(--olive); line-height: 1; margin-top: 4px; }
+  .vp-stat-card__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); }
+
+  /* ── SECTION ── */
+  .vp-section { padding-block: var(--s3); }
+  .vp-section__head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
+  .vp-section__title {
+    font-family: "Archivo Black","Anton",sans-serif;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    margin: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .vp-section__title::after { content: ''; flex: 1; height: 1px; background: rgba(24,24,22,0.15); }
+  .vp-add-btn { font-size: 0.7rem; padding: 8px 14px; display: flex; align-items: center; gap: 6px; }
+  .vp-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); }
+  .vp-subgroup-title { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted-ink); margin: 0 0 8px; }
+
+  /* ── PLAN LIST (co-row style) ── */
+  .co-list { display: flex; flex-direction: column; border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; overflow: hidden; }
+  .co-row { border-bottom: 1px solid rgba(24,24,22,0.08); }
+  .co-row:last-child { border-bottom: none; }
+  .co-row__main {
+    display: grid; grid-template-columns: 10px 1fr auto auto auto;
+    align-items: center; gap: 8px;
+    padding: 14px 14px; cursor: pointer;
+    background: var(--paper-light); transition: background 0.1s;
+  }
+  .co-row__main:hover { background: var(--paper-dark); }
+  .co-row__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .co-row__dot--olive { background: var(--olive); }
+  .co-row__dot--popular { background: var(--mustard, #e2ae24); }
+  .co-row__name { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+  .co-row__badge { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+  .co-row__badge--popular    { background: #fff8e1; color: #8a6200; border-color: #f5d87a; }
+  .co-row__badge--membership { background: var(--paper-dark); color: var(--ink); border-color: rgba(24,24,22,0.15); }
+  .co-row__badge--dropin     { background: #fde8f0; color: #a0245e; border-color: #f0bbd4; }
+  .co-row__actions { display: flex; gap: 4px; }
+  .co-row__chev { color: var(--muted-ink); transition: transform 0.2s; flex: 0 0 auto; }
+  .co-row__chev.open { transform: rotate(180deg); }
+  .co-row__detail { padding: 12px 14px 14px 34px; background: var(--paper); border-top: 1px solid rgba(24,24,22,0.06); }
+  .co-detail__desc { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); line-height: 1.5; margin: 0 0 12px; }
+  .co-detail__meta { display: flex; gap: 20px; flex-wrap: wrap; }
+  .co-detail__item { display: flex; align-items: flex-start; gap: 8px; }
+  .co-detail__label { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
+  .co-detail__val { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--ink); font-weight: 700; }
+  .co-detail__note { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; background: var(--paper-dark); border-radius: 4px; padding: 8px 10px; }
+  .co-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); }
+
+  .vp-cat-tag { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(77,95,47,0.1); color: var(--olive); border: 1px solid var(--olive); white-space: nowrap; }
+  .vp-check-group { display: flex; flex-wrap: nowrap; gap: 6px 12px; padding: 10px 12px; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.15); border-radius: 4px; margin-top: 4px; align-items: center; overflow-x: auto; }
+  .vp-check-group .vp-field--check { flex: 0 0 auto; margin: 0; }
+  .vp-check-group .vp-field--check span { white-space: nowrap; }
+  @media (max-width: 480px) {
+    .vp-check-group { flex-direction: column; flex-wrap: nowrap; gap: 8px; align-items: flex-start; overflow-x: visible; }
+    .vp-check-group .vp-field--check { width: auto; }
+    .vp-field--check span { white-space: normal; }
+  }
+  /* ── MODAL OVERLAY ── */
+  .vp-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .vp-modal-backdrop[hidden] { display: none; }
+  .vp-modal { background: var(--paper); border-radius: 8px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
+  .vp-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
+  .vp-modal__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
+  .vp-modal__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); line-height: 1; padding: 0 4px; }
+  .vp-modal__form { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .vp-field { display: flex; flex-direction: column; gap: 4px; }
+  .vp-field span { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .vp-field input, .vp-field select, .vp-field textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; }
+  .vp-field textarea { resize: vertical; }
+  .vp-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .vp-field--check { flex-direction: row; align-items: center; gap: 8px; width: fit-content; }
+  .vp-field--check span { text-transform: none; letter-spacing: 0; font-size: 0.75rem; white-space: nowrap; }
+  .vp-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+
+  /* ── ROW ACTIONS ── */
+  .vp-row-actions { display: flex; gap: 4px; align-items: center; }
+  .vp-row-btn { background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 4px; padding: 4px 8px; font-size: 0.78rem; cursor: pointer; color: var(--muted-ink); line-height: 1; transition: background 0.1s; }
+  .vp-row-btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .vp-row-btn--del:hover { background: #fde8e8; border-color: #f5b8b8; color: #c0392b; }
+
+  @media (max-width: 500px) {
+    .vp-stats { grid-template-columns: 1fr 1fr; }
+    .vp-stats > :last-child { grid-column: span 2; }
+    .co-row__main { grid-template-columns: 10px 1fr auto auto; gap: 6px; }
+    .co-row__chev { display: none; }
+    .co-row__detail { padding: 10px 12px 12px 28px; }
+    .vp-row-btn { font-size: 0.7rem; padding: 3px 6px; }
+    .vp-field-row { grid-template-columns: 1fr; }
+    .vp-modal__form { padding: 12px 14px 16px; gap: 10px; }
+    .vp-check-group .vp-field--check { min-width: 110px; }
+  }
+</style>
+
+<script>
+(function () {
+  // Modal open/close
+  function openModal(id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = false; document.body.style.overflow = 'hidden'; }
+  }
+  function closeModal(id) {
+    var m = document.getElementById(id);
+    if (m) { m.hidden = true; document.body.style.overflow = ''; }
+  }
+  var openPlan = document.getElementById('open-add-plan');
+  if (openPlan) openPlan.addEventListener('click', function () { openModal('modal-add-plan'); });
+  var openDeal = document.getElementById('open-add-deal');
+  if (openDeal) openDeal.addEventListener('click', function () { openModal('modal-add-deal'); });
+  document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
+  });
+  document.querySelectorAll('.vp-modal-backdrop').forEach(function (backdrop) {
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) closeModal(backdrop.id);
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.vp-modal-backdrop:not([hidden])').forEach(function (m) { closeModal(m.id); });
+  });
+  // Auto-calculate price per class
+  var planClasses = document.getElementById('plan-classes');
+  var planPrice   = document.getElementById('plan-price');
+  var planPerClass = document.getElementById('plan-per-class');
+  function updatePerClass() {
+    var c = parseInt(planClasses ? planClasses.value : 0, 10);
+    var p = parseInt(planPrice  ? planPrice.value  : 0, 10);
+    if (c > 0 && p >= 0) {
+      planPerClass.value = (p / c).toFixed(0) + ' RON / class';
+    } else {
+      planPerClass.value = '';
+    }
+  }
+  if (planClasses) planClasses.addEventListener('input', updatePerClass);
+  if (planPrice)   planPrice.addEventListener('input', updatePerClass);
+  // Toggle plan rows
+  window.togglePlan = function (id) {
+    var detail = document.getElementById('plandetail-' + id);
+    var chev = document.getElementById('planchev-' + id);
+    if (!detail) return;
+    detail.hidden = !detail.hidden;
+    if (chev) chev.classList.toggle('open', !detail.hidden);
+  };
+
+  window.toggleDeal = function (id) {
+    var detail = document.getElementById('dealdetail-' + id);
+    var chev = document.getElementById('dealchev-' + id);
+    if (!detail) return;
+    detail.hidden = !detail.hidden;
+    if (chev) chev.classList.toggle('open', !detail.hidden);
+  };
+
+  // On mobile, expand all plan and deal rows by default
+  if (window.innerWidth <= 500) {
+    document.querySelectorAll('[id^="plandetail-"], [id^="dealdetail-"]').forEach(function (el) {
+      el.hidden = false;
+    });
+    document.querySelectorAll('[id^="planchev-"], [id^="dealchev-"]').forEach(function (el) {
+      el.classList.add('open');
+    });
+  }
+
+  // Edit plan buttons
+  document.querySelectorAll('[data-edit-plan]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var form = document.getElementById('edit-plan-form');
+      var id = btn.getAttribute('data-edit-plan');
+      form.action = '/admin/price-options/' + id + '/update';
+      document.getElementById('ep-name').value = btn.getAttribute('data-plan-name') || '';
+      document.getElementById('ep-label').value = btn.getAttribute('data-plan-label') || '';
+      document.getElementById('ep-classes').value = btn.getAttribute('data-plan-classes') || '1';
+      document.getElementById('ep-price').value = btn.getAttribute('data-plan-price') || '0';
+      document.getElementById('ep-window').value = btn.getAttribute('data-plan-window') || '5 weeks';
+      // Restore category checkboxes
+      var saved = (btn.getAttribute('data-plan-categories') || '').split(',').map(function(s){ return s.trim(); });
+      document.querySelectorAll('.ep-cat-cb').forEach(function(cb) {
+        cb.checked = saved.indexOf(cb.value) !== -1;
+      });
+      document.getElementById('ep-membership').checked = btn.getAttribute('data-plan-membership') === '1';
+      openModal('modal-edit-plan');
+    });
+  });
+  // Edit deal buttons
+  document.querySelectorAll('[data-edit-deal]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var form = document.getElementById('edit-deal-form');
+      var id = btn.getAttribute('data-edit-deal');
+      form.action = '/admin/deals/' + id + '/edit';
+      document.getElementById('ed-title').value = btn.getAttribute('data-deal-title') || '';
+      document.getElementById('ed-body').value = btn.getAttribute('data-deal-body') || '';
+      openModal('modal-edit-deal');
+    });
+  });
+  updatePerClass();
+})();
+</script>
 
 {% endblock %}

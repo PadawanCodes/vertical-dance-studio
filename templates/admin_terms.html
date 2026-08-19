@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Terms &amp; Conditions</h1>
+  <p class="va-admin-header__subtitle">Edit the legal texts users must accept before booking classes.</p>
+</header>
+
+{% for kind, t in terms.items() %}
+<section class="va-admin-card" style="margin-bottom:16px;">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">{{ t['label'] }}</h2>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);">Last updated: {{ t['updated_at'] }}</span>
+  </header>
+
+  <p style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--muted-ink);margin:0 0 12px;">{{ t['description'] }}</p>
+
+  <form method="post" action="{{ url_for('admin_terms') }}" class="terms-form">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <label class="terms-label">
+      Title
+      <input type="text" name="label" value="{{ t['label'] }}" class="terms-input">
+    </label>
+    <label class="terms-label">
+      Full text <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0;font-size:0.7rem;">(use blank lines to create paragraphs)</em>
+      <textarea name="text" rows="14" class="terms-textarea">{{ t['text'] }}</textarea>
+    </label>
+    <button type="submit" class="va-btn va-btn--olive terms-save">Save</button>
+  </form>
+</section>
+{% endfor %}
+
+{# ── MEMBERS ACCEPTANCE STATUS ── #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Members acceptance</h2>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);">{{ members|length }} member{{ '' if members|length == 1 else 's' }}</span>
+  </header>
+
+  {% if members %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          {% for kind, t in terms.items() %}
+          <th>{{ t['label']|replace(' terms & conditions','') }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td>{{ m['full_name'] or '—' }}</td>
+          <td style="color:var(--muted-ink);font-size:0.72rem;">{{ m['email'] }}</td>
+          {% for kind, t in terms.items() %}
+          {% set accepted_at = m[t['column']] %}
+          <td>
+            {% if accepted_at %}
+              <span class="va-admin-pill va-admin-pill--ok" title="Accepted {{ accepted_at[:10] }}">✓ {{ accepted_at[:10] }}</span>
+            {% else %}
+              <span class="va-admin-pill va-admin-pill--muted">Not yet</span>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="va-admin-card__empty">No members yet.</p>
+  {% endif %}
+</section>
+
+<style>
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
+  h1, h2 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; }
+  .va-admin-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; line-height: 1 !important; }
+  .va-admin-header__subtitle { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; }
+  .va-admin-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+  .va-admin-card__header { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: 12px !important; }
+  .va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
+  .va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
+  .va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
+  .va-admin-card__icon--olive { background: var(--olive) !important; }
+  .terms-form { display: flex; flex-direction: column; gap: 12px; }
+  .terms-label { display: flex; flex-direction: column; gap: 4px; font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
+  .terms-input { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; }
+  .terms-textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; line-height: 1.6; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 10px 12px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; }
+  .terms-save { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; background: var(--olive) !important; color: var(--paper-light) !important; border: none !important; border-radius: 4px !important; padding: 8px 18px !important; cursor: pointer !important; align-self: flex-start !important; }
+  /* Table */
+  .va-admin-table { width: 100%; border-collapse: collapse; }
+  .va-admin-table th { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); padding: 8px 10px; border-bottom: 1px solid rgba(24,24,22,0.1); text-align: left; }
+  .va-admin-table td { font-family: "IBM Plex Mono",monospace; font-size: 0.76rem; color: var(--ink); padding: 9px 10px; border-bottom: 1px dotted rgba(24,24,22,0.08); vertical-align: middle; }
+  .va-admin-table tr:last-child td { border-bottom: none; }
+  /* Pills */
+  .va-admin-pill--ok   { display: inline-block; background: rgba(77,95,47,0.12); color: var(--olive); font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+  .va-admin-pill--muted{ display: inline-block; background: var(--paper-dark); color: var(--muted-ink); font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+  [hidden] { display: none !important; }
+</style>
+{% endblock %}

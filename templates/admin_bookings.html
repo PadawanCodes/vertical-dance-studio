@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Bookings</h1>
+  <p class="va-admin-header__subtitle">Approved open training sessions. Set prices, edit or delete.</p>
+</header>
+
+{% include '_admin_tabs.html' %}
+
+{# ── PENDING REQUESTS ── #}
+<section class="va-admin-card" style="margin-bottom:14px;">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Pending requests</h2>
+    {% if pending %}<span class="va-admin-pill va-admin-pill--warn">{{ pending|length }}</span>{% endif %}
+  </header>
+  {% if pending %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead><tr><th>When</th><th>Requester</th><th>Participants</th><th>Notes</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for req in pending %}
+        <tr>
+          <td>{{ req['date_label'] }} · {{ req['time_label'] }}–{{ req['end_time_label'] }}</td>
+          <td>{{ req['requester_name'] or req['requester_email'] }}</td>
+          <td>{% for p in req['participants'] %}{{ p['full_name'] or p['email'] }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+          <td>{{ req['notes'] or '—' }}</td>
+          <td>
+            <div class="va-admin-row-actions">
+              <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req['id']) }}" class="va-admin-action-form">
+                <button type="submit" class="va-admin-action">Approve → Booking</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Reject this request?');">
+                <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="va-admin-card__empty">No pending requests right now. Members can submit requests from the Schedule page.</p>
+  {% endif %}
+</section>
+
+{# ── BOOKINGS LIST ── #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Confirmed bookings</h2>
+    <button type="button" class="btn btn--primary" id="open-add-booking" style="font-size:0.72rem;padding:6px 12px;">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add booking
+    </button>
+  </header>
+
+  {% if bookings %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Requester</th>
+          <th>Participants</th>
+          <th>Price (RON)</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>{{ b['date_label'] }} · {{ b['time_label'] }}–{{ b['end_time_label'] }}</td>
+          <td>{{ b['requester_name'] or b['requester_email'] }}</td>
+          <td>
+            <strong>{{ b['requester_name'] or b['requester_email'] }}</strong>
+            {% if b['participants'] %}, {{ b['participants']|map(attribute='full_name')|join(', ') }}{% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('admin_booking_set_price', booking_id=b['id']) }}" class="va-inline-price-form">
+              <input type="number" name="price_ron" value="{{ b['price_ron'] if b['price_ron'] is not none else '' }}" min="0" step="0.01" placeholder="—" style="width:70px;font-family:'IBM Plex Mono',monospace;font-size:0.8rem;border:1px solid rgba(24,24,22,0.2);border-radius:4px;padding:4px 6px;">
+              <button type="submit" class="va-admin-action" style="padding:4px 8px;">Save</button>
+            </form>
+          </td>
+          <td>
+            <div class="va-admin-row-actions">
+              <button type="button" class="va-admin-action" onclick="openEditBooking({{ b['id'] }}, '{{ b['start_time'] }}', {{ b['price_ron'] if b['price_ron'] is not none else 'null' }}, '{{ (b['notes'] or '')|replace("'", "\\'") }}')">Edit</button>
+              <form method="post" action="{{ url_for('admin_booking_delete', booking_id=b['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Delete this booking?');">
+                <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="va-admin-card__empty">No confirmed bookings yet. Approve a request above or add one manually.</p>
+  {% endif %}
+</section>
+
+{# ── ADD BOOKING MODAL ── #}
+<div id="add-booking-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card">
+    <div class="va-modal-card__header">
+      <h3>Add booking</h3>
+      <button type="button" class="va-modal-close" id="close-add-booking" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form method="post" action="{{ url_for('admin_booking_add') }}" class="va-add-form">
+      <label class="va-modal-label">Date &amp; Time
+        <input type="datetime-local" name="start_time" required>
+      </label>
+      <label class="va-modal-label">Requester
+        <select name="requester_user_id" required>
+          <option value="" disabled selected>Select member</option>
+          {% for u in all_users %}
+            <option value="{{ u['id'] }}">{{ u['full_name'] or u['email'] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="va-modal-label">Additional participants
+        <select name="participant_ids" multiple size="4" style="height:auto;">
+          {% for u in all_users %}
+            <option value="{{ u['id'] }}">{{ u['full_name'] or u['email'] }}</option>
+          {% endfor %}
+        </select>
+        <span style="font-size:0.65rem;color:var(--muted-ink);font-family:'IBM Plex Mono',monospace;">Hold Ctrl/Cmd to select multiple</span>
+      </label>
+      <label class="va-modal-label">Price (RON)
+        <input type="number" name="price_ron" min="0" step="0.01" placeholder="Optional">
+      </label>
+      <label class="va-modal-label">Notes
+        <textarea name="notes" rows="2" placeholder="Optional notes"></textarea>
+      </label>
+      <div class="va-modal-card__footer">
+        <button type="button" class="va-btn va-btn--ghost-olive" onclick="document.getElementById('add-booking-modal').hidden=true">Cancel</button>
+        <button type="submit" class="va-btn va-btn--olive">Add booking</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ── EDIT BOOKING MODAL ── #}
+<div id="edit-booking-modal" class="va-modal-backdrop" hidden>
+  <div class="va-modal-card">
+    <div class="va-modal-card__header">
+      <h3>Edit booking</h3>
+      <button type="button" class="va-modal-close" id="close-edit-booking" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form method="post" id="edit-booking-form" action="" class="va-add-form">
+      <label class="va-modal-label">Date &amp; Time
+        <input type="datetime-local" name="start_time" id="edit-booking-start" required>
+      </label>
+      <label class="va-modal-label">Price (RON)
+        <input type="number" name="price_ron" id="edit-booking-price" min="0" step="0.01" placeholder="Optional">
+      </label>
+      <label class="va-modal-label">Notes
+        <textarea name="notes" id="edit-booking-notes" rows="2"></textarea>
+      </label>
+      <div class="va-modal-card__footer">
+        <button type="button" class="va-btn va-btn--ghost-olive" onclick="document.getElementById('edit-booking-modal').hidden=true">Cancel</button>
+        <button type="submit" class="va-btn va-btn--olive">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.getElementById('open-add-booking').addEventListener('click', function () {
+    document.getElementById('add-booking-modal').hidden = false;
+  });
+  document.getElementById('close-add-booking').addEventListener('click', function () {
+    document.getElementById('add-booking-modal').hidden = true;
+  });
+  document.getElementById('close-edit-booking').addEventListener('click', function () {
+    document.getElementById('edit-booking-modal').hidden = true;
+  });
+  [document.getElementById('add-booking-modal'), document.getElementById('edit-booking-modal')].forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m) m.hidden = true; });
+  });
+
+  function openEditBooking(id, startTime, price, notes) {
+    var form = document.getElementById('edit-booking-form');
+    form.action = '/admin/bookings/' + id + '/edit';
+    document.getElementById('edit-booking-start').value = startTime ? startTime.slice(0, 16) : '';
+    document.getElementById('edit-booking-price').value = price !== null ? price : '';
+    document.getElementById('edit-booking-notes').value = notes || '';
+    document.getElementById('edit-booking-modal').hidden = false;
+  }
+
+  document.querySelectorAll('.va-inline-price-form').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var data = new FormData(f);
+      fetch(f.action, { method: 'POST', body: data, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function () { location.reload(); });
+    });
+  });
+</script>
+
+<style>
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
+  h1,h2,h3,h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
+  .va-admin-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; line-height: 1 !important; margin: 0 0 6px !important; }
+  .va-admin-header__subtitle { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; }
+  p, li, span, td, th, label, small, input, select, textarea, button, a { font-family: "IBM Plex Mono",monospace !important; }
+  /* Cards */
+  .va-admin-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+  .va-admin-card__header { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: 12px !important; }
+  .va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
+  .va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
+  .va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
+  .va-admin-card__icon--olive { background: var(--olive) !important; }
+  .va-admin-card__icon--plum { background: #6b1f4a !important; }
+  .va-admin-card__empty { font-family: "IBM Plex Mono",monospace !important; color: var(--muted-ink) !important; font-size: 0.8rem !important; }
+  /* Pending section - highlighted */
+  .va-admin-card.pending-section { border-color: #f5d87a !important; background: #fffdf5 !important; }
+  /* Table */
+  .va-admin-table { width: 100%; border-collapse: collapse; }
+  .va-admin-table th { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; padding: 8px 10px !important; border-bottom: 1px solid rgba(24,24,22,0.1) !important; text-align: left !important; }
+  .va-admin-table td { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; color: var(--ink) !important; padding: 10px !important; border-bottom: 1px dotted rgba(24,24,22,0.08) !important; vertical-align: middle !important; }
+  .va-admin-table tr:last-child td { border-bottom: none !important; }
+  /* Pills */
+  .va-admin-pill--warn { background: #fff8e1 !important; color: #7a5800 !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  /* Buttons */
+  .va-admin-action { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; background: none !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 5px 10px !important; cursor: pointer !important; color: var(--ink) !important; white-space: nowrap !important; }
+  .va-admin-action--danger { border-color: #c0392b !important; color: #c0392b !important; }
+  .va-btn--olive { background: var(--olive) !important; color: var(--paper-light) !important; font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; border-radius: 4px !important; border: none !important; padding: 7px 14px !important; }
+  .va-btn--ghost-olive { background: none !important; border: 1px solid var(--olive) !important; color: var(--olive) !important; font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; border-radius: 4px !important; padding: 7px 14px !important; }
+  .va-admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  /* Modal */
+  .va-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .va-modal-backdrop[hidden] { display: none !important; }
+  .va-modal-card { background: var(--paper) !important; border-radius: 8px !important; width: 100%; max-width: 440px; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
+  .va-modal-card__header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
+  .va-modal-label { display: flex; flex-direction: column; gap: 4px; font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
+  .va-modal-label input, .va-modal-label select, .va-modal-label textarea { font-family: "IBM Plex Mono",monospace !important; font-size: 0.82rem !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 8px 10px !important; background: var(--paper-light) !important; color: var(--ink) !important; }
+  .va-add-form { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .va-modal-card__footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+  .va-modal-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); }
+  [hidden] { display: none !important; }
+</style>
+{% endblock %}

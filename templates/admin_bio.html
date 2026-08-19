@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">My Bio</h1>
+  <p class="va-admin-header__subtitle">Your public instructor profile.</p>
+</header>
+
+{% include '_admin_tabs.html' %}
+
+{# ── Profile section ── #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Profile</h2>
+  </header>
+
+  <form method="post" enctype="multipart/form-data" class="va-add-form">
+    <input type="hidden" name="action" value="save_profile">
+
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">
+      {# Photo preview #}
+      <div style="flex:0 0 auto;text-align:center">
+        {% if user['instructor_photo_path'] %}
+          <img src="{{ url_for('instructor_media', path=user['instructor_photo_path']) }}"
+               alt="Profile photo"
+               style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:2px solid var(--soft-line);display:block;margin:0 auto 8px">
+        {% else %}
+          <div style="width:110px;height:110px;border-radius:50%;background:var(--paper-dark);border:2px dashed var(--soft-line);display:flex;align-items:center;justify-content:center;margin:0 auto 8px">
+            <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="var(--muted-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+          </div>
+        {% endif %}
+        <label class="va-btn va-btn--ghost-olive" style="font-size:0.7rem;cursor:pointer;display:inline-block">
+          {% if user['instructor_photo_path'] %}Change photo{% else %}Add photo{% endif %}
+          <input type="file" name="photo" accept="image/*" style="display:none" onchange="this.closest('label').textContent=this.files[0]?this.files[0].name:'Add photo'">
+        </label>
+      </div>
+
+      <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:12px">
+        <label class="va-modal-label">Specialty
+          <input type="text" name="specialty" value="{{ user['specialty'] or '' }}" placeholder="e.g. Pole Sport, Flexibility, Exotic">
+        </label>
+        <label class="va-modal-label">Bio
+          <textarea name="bio" rows="5" placeholder="Tell members a bit about yourself, your background and what you love to teach…">{{ user['bio'] or '' }}</textarea>
+        </label>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button type="submit" class="va-btn va-btn--olive">Save profile</button>
+    </div>
+  </form>
+</section>
+
+{% endblock %}

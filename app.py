@@ -30,7 +30,7 @@ DEAL_AVAILABILITY_OPTIONS = ["1 day", "3 days", "1 week", "2 weeks", "1 month", 
 DEFAULT_PRICE_AVAILABILITY = "5 weeks"
 CLASS_ENROLLMENT_STATUSES = ["open", "closed"]
 CLASS_TYPE_OPTIONS = ["Pole tricks & Flows", "Open training"]
-CLASS_LEVEL_OPTIONS = ["beginner", "intermediate", "all levels"]
+CLASS_LEVEL_OPTIONS = ["beginner", "high beginner", "intermediate", "high intermediate", "all levels"]
 POLE_MOVE_CATEGORIES = [
     ("beginner", "Beginner"),
     ("intermediate", "Intermediate"),
@@ -406,6 +406,18 @@ def init_db():
             created_at TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS class_types (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT,
+            level TEXT NOT NULL DEFAULT 'All levels',
+            duration_minutes INTEGER NOT NULL DEFAULT 60,
+            capacity INTEGER NOT NULL DEFAULT 10,
+            note TEXT,
+            is_popular INTEGER NOT NULL DEFAULT 0,
+            sort_order INTEGER NOT NULL DEFAULT 0
+        );
+
         CREATE TABLE IF NOT EXISTS deals (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title TEXT NOT NULL,
@@ -540,14 +552,15 @@ def init_db():
             classes_used_offset INTEGER NOT NULL DEFAULT 0,
             start_date TEXT,
             end_date TEXT,
-            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'past')),
+            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'past', 'inactive')),
+            category TEXT NOT NULL DEFAULT 'pole_sport',
             created_at TEXT NOT NULL,
             FOREIGN KEY (user_id) REFERENCES users(id),
             FOREIGN KEY (price_option_id) REFERENCES price_options(id)
         );
 
         CREATE UNIQUE INDEX IF NOT EXISTS idx_user_memberships_one_active
-        ON user_memberships(user_id)
+        ON user_memberships(user_id, category)
         WHERE status = 'active';
 
         CREATE TABLE IF NOT EXISTS bingo_items (
@@ -633,6 +646,83 @@ def init_db():
     db.execute("UPDATE user_memberships SET classes_used_offset = 0 WHERE classes_used_offset IS NULL OR classes_used_offset < 0")
     if "expiry_reminder_sent" not in membership_columns:
         db.execute("ALTER TABLE user_memberships ADD COLUMN expiry_reminder_sent INTEGER NOT NULL DEFAULT 0")
+    # Rebuild user_memberships if the CHECK constraint doesn't allow 'inactive' status yet
+    _um_row = db.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='user_memberships'"
+    ).fetchone()
+    if _um_row and "'inactive'" not in (_um_row["sql"] or ""):
+        db.executescript("""
+            CREATE TABLE user_memberships_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                price_option_id INTEGER,
+                membership_name TEXT NOT NULL,
+                availability_window TEXT NOT NULL,
+                classes_count INTEGER NOT NULL CHECK (classes_count > 0),
+                classes_used_offset INTEGER NOT NULL DEFAULT 0,
+                expiry_reminder_sent INTEGER NOT NULL DEFAULT 0,
+                start_date TEXT,
+                end_date TEXT,
+                status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'past', 'inactive')),
+                category TEXT NOT NULL DEFAULT 'pole_sport',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id),
+                FOREIGN KEY (price_option_id) REFERENCES price_options(id)
+            );
+            INSERT INTO user_memberships_new
+                SELECT id, user_id, price_option_id, membership_name, availability_window,
+                       classes_count,
+                       COALESCE(classes_used_offset, 0),
+                       COALESCE(expiry_reminder_sent, 0),
+                       start_date, end_date, status, 'pole_sport', created_at
+                FROM user_memberships;
+            DROP TABLE user_memberships;
+            ALTER TABLE user_memberships_new RENAME TO user_memberships;
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_user_memberships_one_active
+                ON user_memberships(user_id, category) WHERE status = 'active';
+        """)
+    # Add category column if missing (upgrade from pre-category schema)
+    _um_cols = {c["name"] for c in db.execute("PRAGMA table_info(user_memberships)").fetchall()}
+    if "category" not in _um_cols:
+        db.execute("ALTER TABLE user_memberships ADD COLUMN category TEXT DEFAULT 'pole_sport'")
+        db.execute("UPDATE user_memberships SET category = 'pole_sport' WHERE category IS NULL")
+        # Backfill from price_options.plan_category where possible
+        db.execute(
+            """
+            UPDATE user_memberships
+            SET category = (
+                SELECT COALESCE(po.plan_category, 'pole_sport')
+                FROM price_options po
+                WHERE po.id = user_memberships.price_option_id
+            )
+            WHERE price_option_id IS NOT NULL
+            """
+        )
+        # Fix the unique index to be per-(user_id, category)
+        db.execute("DROP INDEX IF EXISTS idx_user_memberships_one_active")
+        db.execute(
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_user_memberships_one_active
+            ON user_memberships(user_id, category) WHERE status = 'active'
+            """
+        )
+    # Migrate: allow 'inactive' status (was only 'active'/'past')
+    db.execute("UPDATE user_memberships SET status = 'inactive' WHERE status NOT IN ('active', 'past', 'inactive')")
+    # Auto-expire active memberships whose end_date has already passed
+    db.execute(
+        """
+        UPDATE user_memberships SET status = 'past'
+        WHERE status = 'active'
+          AND end_date IS NOT NULL
+          AND date(end_date) < date('now')
+        """
+    )
+    # Sync users.membership_status for any that just expired
+    for row in db.execute(
+        """SELECT DISTINCT user_id FROM user_memberships
+           WHERE status IN ('past','inactive')"""
+    ).fetchall():
+        sync_user_membership_status(db, row["user_id"])
 
     announcement_columns = {column["name"] for column in db.execute("PRAGMA table_info(announcements)").fetchall()}
     if "sort_order" not in announcement_columns:
@@ -662,6 +752,8 @@ def init_db():
         db.execute("ALTER TABLE classes ADD COLUMN planning_notes TEXT")
     if "enrollment_status" not in class_columns:
         db.execute("ALTER TABLE classes ADD COLUMN enrollment_status TEXT NOT NULL DEFAULT 'open'")
+    if "enrollment_opens_at" not in class_columns:
+        db.execute("ALTER TABLE classes ADD COLUMN enrollment_opens_at TEXT")
     if "class_type" not in class_columns:
         db.execute("ALTER TABLE classes ADD COLUMN class_type TEXT NOT NULL DEFAULT 'Pole tricks & Flows'")
     if "class_level" not in class_columns:
@@ -680,6 +772,38 @@ def init_db():
         f"UPDATE classes SET class_type = ? WHERE class_type IS NULL OR class_type NOT IN ({class_type_placeholders})",
         [CLASS_TYPE_OPTIONS[0], *CLASS_TYPE_OPTIONS],
     )
+    # Add is_event to classes (marks one-time events vs recurring schedule classes)
+    if "is_event" not in class_columns:
+        db.execute("ALTER TABLE classes ADD COLUMN is_event INTEGER NOT NULL DEFAULT 0")
+    if "event_fee" not in class_columns:
+        db.execute("ALTER TABLE classes ADD COLUMN event_fee REAL")
+
+    # Add is_event column to class_types if missing
+    ct_cols = {col["name"] for col in db.execute("PRAGMA table_info(class_types)").fetchall()}
+    if "is_event" not in ct_cols:
+        db.execute("ALTER TABLE class_types ADD COLUMN is_event INTEGER NOT NULL DEFAULT 0")
+    if "slots" not in ct_cols:
+        db.execute("ALTER TABLE class_types ADD COLUMN slots TEXT")
+    if "instructors" not in ct_cols:
+        db.execute("ALTER TABLE class_types ADD COLUMN instructors TEXT")
+
+    # Studio terms stored in DB so admin can edit them
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS studio_terms (
+            kind TEXT PRIMARY KEY,
+            label TEXT NOT NULL,
+            text TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+    """)
+    # Seed from hardcoded defaults if not already present
+    for kind, meta in TERMS_KINDS.items():
+        existing = db.execute("SELECT 1 FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
+        if not existing:
+            db.execute(
+                "INSERT INTO studio_terms (kind, label, text, updated_at) VALUES (?, ?, ?, ?)",
+                (kind, meta["label"], TERMS_TEXT.get(kind, ""), datetime.utcnow().isoformat()),
+            )
     class_level_placeholders = ",".join("?" for _ in CLASS_LEVEL_OPTIONS)
     db.execute(
         f"UPDATE classes SET class_level = ? WHERE class_level IS NULL OR class_level NOT IN ({class_level_placeholders})",
@@ -701,6 +825,32 @@ def init_db():
         db.execute("ALTER TABLE price_options ADD COLUMN membership_start_date TEXT")
     if "membership_end_date" not in price_columns:
         db.execute("ALTER TABLE price_options ADD COLUMN membership_end_date TEXT")
+    if "plan_category" not in price_columns:
+        db.execute("ALTER TABLE price_options ADD COLUMN plan_category TEXT NOT NULL DEFAULT 'pole_sport'")
+    if "plan_categories" not in price_columns:
+        db.execute("ALTER TABLE price_options ADD COLUMN plan_categories TEXT")
+
+    # studio: add tagline column if missing
+    studio_cols = {c["name"] for c in db.execute("PRAGMA table_info(studio)").fetchall()}
+    if "tagline" not in studio_cols:
+        db.execute("ALTER TABLE studio ADD COLUMN tagline TEXT NOT NULL DEFAULT ''")
+    if "team_bio" not in studio_cols:
+        db.execute("ALTER TABLE studio ADD COLUMN team_bio TEXT NOT NULL DEFAULT ''")
+
+    # class_types table (created in schema; just ensure it exists for older DBs)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS class_types (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            description TEXT,
+            level TEXT NOT NULL DEFAULT 'All levels',
+            duration_minutes INTEGER NOT NULL DEFAULT 90,
+            capacity INTEGER NOT NULL DEFAULT 10,
+            note TEXT,
+            is_popular INTEGER NOT NULL DEFAULT 0,
+            sort_order INTEGER NOT NULL DEFAULT 0
+        )
+    """)
     db.execute("UPDATE price_options SET classes_count = 1 WHERE classes_count IS NULL OR classes_count <= 0")
     db.execute("UPDATE price_options SET name = label WHERE name IS NULL OR trim(name) = ''")
     db.execute("UPDATE price_options SET is_membership = 0 WHERE is_membership IS NULL OR is_membership NOT IN (0, 1)")
@@ -722,9 +872,37 @@ def init_db():
         COMBO_LEVEL_OPTIONS,
     )
 
+    move_cols = {col["name"] for col in db.execute("PRAGMA table_info(pole_moves)").fetchall()}
+    if "description" not in move_cols:
+        db.execute("ALTER TABLE pole_moves ADD COLUMN description TEXT")
+    if "image_fit" not in move_cols:
+        db.execute("ALTER TABLE pole_moves ADD COLUMN image_fit TEXT NOT NULL DEFAULT 'cover'")
+    if "image_position" not in move_cols:
+        db.execute("ALTER TABLE pole_moves ADD COLUMN image_position TEXT NOT NULL DEFAULT 'center'")
+    if "image_scale" not in move_cols:
+        db.execute("ALTER TABLE pole_moves ADD COLUMN image_scale INTEGER NOT NULL DEFAULT 100")
+
     combo_item_columns = {column["name"] for column in db.execute("PRAGMA table_info(combo_move_items)").fetchall()}
     if "sort_order" not in combo_item_columns:
         db.execute("ALTER TABLE combo_move_items ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0")
+
+    # Add price column to open_training_requests for bookings (table may not exist in older prod DBs)
+    otr_table_exists = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='open_training_requests'"
+    ).fetchone()
+    if otr_table_exists:
+        otr_columns = {col["name"] for col in db.execute("PRAGMA table_info(open_training_requests)").fetchall()}
+        if "price_ron" not in otr_columns:
+            db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+
+    # Migrate default class duration from 60 → 90 minutes
+    classes_cols = {col["name"] for col in db.execute("PRAGMA table_info(classes)").fetchall()}
+    if "duration_minutes" not in classes_cols:
+        db.execute("ALTER TABLE classes ADD COLUMN duration_minutes INTEGER NOT NULL DEFAULT 90")
+    db.execute("UPDATE classes SET duration_minutes = 90 WHERE duration_minutes IS NULL OR duration_minutes = 60")
+    class_type_cols = {col["name"] for col in db.execute("PRAGMA table_info(class_types)").fetchall()}
+    if "default_duration_minutes" in class_type_cols:
+        db.execute("UPDATE class_types SET default_duration_minutes = 90 WHERE default_duration_minutes = 60 OR default_duration_minutes IS NULL")
 
     combo_rows = db.execute(
         "SELECT combo_id, move_id FROM combo_move_items ORDER BY combo_id ASC, rowid ASC"
@@ -797,6 +975,27 @@ def init_db():
     if "pt_terms_accepted_at" not in user_columns:
         db.execute("ALTER TABLE users ADD COLUMN pt_terms_accepted_at TEXT")
 
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS instructor_gallery (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            image_path TEXT NOT NULL,
+            caption TEXT,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS instructor_class_types (
+            instructor_user_id INTEGER NOT NULL,
+            class_type_name TEXT NOT NULL,
+            PRIMARY KEY (instructor_user_id, class_type_name),
+            FOREIGN KEY (instructor_user_id) REFERENCES users(id)
+        )
+    """)
+
     db.executescript(
         """
         CREATE TABLE IF NOT EXISTS user_bingo_state (
@@ -853,6 +1052,15 @@ def init_db():
             user_id INTEGER NOT NULL,
             title TEXT NOT NULL,
             created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS community_win_likes (
+            win_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (win_id, user_id),
+            FOREIGN KEY (win_id) REFERENCES community_wins(id),
             FOREIGN KEY (user_id) REFERENCES users(id)
         );
 
@@ -943,6 +1151,14 @@ def init_db():
                 "UPDATE user_experience_fields SET sort_order = ? WHERE section = 'basic' AND field_key = 'pronouns'",
                 (target_pronouns_order,),
             )
+
+    # Add shared_with_others to move_photo_proposals (personal photos can be shared to community)
+    _proposal_cols = {c["name"] for c in db.execute("PRAGMA table_info(move_photo_proposals)").fetchall()}
+    if "shared_with_others" not in _proposal_cols:
+        db.execute("ALTER TABLE move_photo_proposals ADD COLUMN shared_with_others INTEGER DEFAULT 0")
+        db.execute("UPDATE move_photo_proposals SET shared_with_others = 0 WHERE shared_with_others IS NULL")
+        # Previously approved proposals were already public — keep them shared
+        db.execute("UPDATE move_photo_proposals SET shared_with_others = 1 WHERE status = 'approved'")
 
     db.commit()
 
@@ -1071,7 +1287,7 @@ def admin_or_instructor_required(view_func):
 def user_required(view_func):
     @wraps(view_func)
     def wrapper(*args, **kwargs):
-        if not session.get("user_id") or session.get("role") != "user":
+        if not session.get("user_id") or session.get("role") not in {"user", "instructor"}:
             return redirect(url_for("login", next=request.path))
         return view_func(*args, **kwargs)
 
@@ -1194,10 +1410,52 @@ def get_schedule_rows():
 
     schedule = []
     now_value = get_current_time()
+    # Auto-open classes whose enrollment_opens_at has passed (stored as UTC)
+    # Clear enrollment_opens_at after opening so re-closing works correctly
+    now_utc_iso = datetime.utcnow().isoformat()
+    db.execute(
+        """UPDATE classes SET enrollment_status = 'open', enrollment_opens_at = NULL
+           WHERE enrollment_status = 'closed'
+             AND enrollment_opens_at IS NOT NULL
+             AND enrollment_opens_at <= ?""",
+        (now_utc_iso,),
+    )
+    db.commit()
+    # Re-fetch rows after the update so is_open reflects the new status
+    rows = db.execute(
+        """
+        SELECT c.*,
+               SUM(CASE WHEN e.status = 'enrolled' THEN 1 ELSE 0 END) AS enrolled_count,
+               SUM(CASE WHEN e.status = 'waiting' THEN 1 ELSE 0 END) AS waiting_count
+        FROM classes c
+        LEFT JOIN enrollments e ON e.class_id = c.id
+        GROUP BY c.id
+        ORDER BY c.start_time ASC
+        """
+    ).fetchall()
     for row in rows:
         enrolled = row["enrolled_count"] or 0
         waiting = row["waiting_count"] or 0
         spots_left = max(row["capacity"] - enrolled, 0)
+        # Compute "opens in X" label for closed classes with a scheduled open time
+        opens_in_label = ""
+        opens_at = row["enrollment_opens_at"] if "enrollment_opens_at" in row.keys() else None
+        if row["enrollment_status"] == "closed" and opens_at:
+            try:
+                opens_dt = datetime.fromisoformat(opens_at)
+                delta = opens_dt - datetime.utcnow()
+                total_secs = int(delta.total_seconds())
+                if total_secs > 0:
+                    if total_secs < 3600:
+                        opens_in_label = f"opens in {total_secs // 60} min"
+                    elif total_secs < 86400:
+                        hours = total_secs // 3600
+                        opens_in_label = f"opens in {hours} hr{'s' if hours != 1 else ''}"
+                    else:
+                        days = total_secs // 86400
+                        opens_in_label = f"opens in {days} day{'s' if days != 1 else ''}"
+            except (ValueError, TypeError):
+                pass
         schedule.append(
             {
                 **dict(row),
@@ -1208,6 +1466,7 @@ def get_schedule_rows():
                 "formatted_time": parse_class_time(row["start_time"]).strftime("%d.%m.%Y %H:%M"),
                 "is_past": parse_class_time(row["start_time"]) < now_value,
                 "is_open": row["enrollment_status"] == "open",
+                "opens_in_label": opens_in_label,
             }
         )
     return schedule
@@ -1280,7 +1539,8 @@ def get_valid_class_enrollment_status(value):
 
 def get_valid_class_type(value):
     candidate = (value or "").strip()
-    if candidate in CLASS_TYPE_OPTIONS:
+    # Accept any non-empty string (db-driven types); fall back to first option if blank
+    if candidate:
         return candidate
     return CLASS_TYPE_OPTIONS[0]
 
@@ -1514,6 +1774,8 @@ def get_price_options():
             is_membership,
             membership_start_date,
             membership_end_date,
+            plan_category,
+            plan_categories,
             sort_order,
             ROUND(CAST(amount_ron AS REAL) / classes_count, 2) AS price_per_class_ron
         FROM price_options
@@ -1526,6 +1788,62 @@ def get_valid_price_availability(value):
     candidate = (value or "").strip()
     if candidate in PRICE_AVAILABILITY_OPTIONS:
         return candidate
+    return None
+
+
+def _class_type_to_category(class_type):
+    """Map a class's class_type string to the matching membership category.
+    Legacy fallback — used only when no DB-driven match is available."""
+    return 'open_training' if (class_type or '').strip().lower() == 'open training' else 'pole_sport'
+
+
+def get_instructor_class_types(db, user_id):
+    """Return the set of class_type names assigned to this instructor.
+    Returns None if the user is admin (no restriction).
+    Returns an empty set if instructor has no assignments yet."""
+    role = db.execute("SELECT role FROM users WHERE id = ?", (user_id,)).fetchone()
+    if not role or role["role"] == "admin":
+        return None
+    rows = db.execute(
+        "SELECT class_type_name FROM instructor_class_types WHERE instructor_user_id = ?",
+        (user_id,),
+    ).fetchall()
+    return {row["class_type_name"] for row in rows}
+
+
+def _find_active_membership_for_class(db, user_id, class_type_name):
+    """Return the price_option_id of the user's active membership that covers this class type.
+
+    Matching order:
+    1. Membership whose plan_categories (comma-separated) contains the class type name (exact, case-insensitive).
+    2. Legacy fallback: membership whose category matches the hardcoded _class_type_to_category() value.
+    Returns None if no match found.
+    """
+    if not class_type_name:
+        return None
+    class_type_lower = class_type_name.strip().lower()
+    # Fetch all active memberships for the user
+    active_memberships = db.execute(
+        """
+        SELECT um.id, um.price_option_id, um.category,
+               COALESCE(po.plan_categories, '') AS plan_categories
+        FROM user_memberships um
+        LEFT JOIN price_options po ON po.id = um.price_option_id
+        WHERE um.user_id = ? AND um.status = 'active'
+        ORDER BY um.id DESC
+        """,
+        (user_id,),
+    ).fetchall()
+    # 1. Try plan_categories match
+    for mem in active_memberships:
+        cats = [c.strip().lower() for c in (mem["plan_categories"] or "").split(",") if c.strip()]
+        if class_type_lower in cats:
+            return mem["price_option_id"]
+    # 2. Legacy fallback
+    legacy_category = _class_type_to_category(class_type_name)
+    for mem in active_memberships:
+        if mem["category"] == legacy_category:
+            return mem["price_option_id"]
     return None
 
 
@@ -1631,26 +1949,28 @@ def sync_user_membership_status(db, user_id):
 
 
 def expire_membership_if_exhausted(db, user_id, user_email):
-    """Mark an active membership as 'past' when all classes have been used up."""
-    active_membership = db.execute(
+    """Mark active memberships as 'past' when all classes have been used up OR end_date has passed."""
+    active_memberships = db.execute(
         """
         SELECT id, price_option_id, membership_name, availability_window,
                classes_count, classes_used_offset, start_date, end_date
         FROM user_memberships
         WHERE user_id = ? AND status = 'active'
-        ORDER BY id DESC
-        LIMIT 1
         """,
         (user_id,),
-    ).fetchone()
-    if not active_membership:
-        return
-    remaining, _ = compute_membership_classes_left(db, user_email, active_membership)
-    if remaining == 0:
-        db.execute(
-            "UPDATE user_memberships SET status = 'past' WHERE id = ?",
-            (active_membership["id"],),
-        )
+    ).fetchall()
+    changed = False
+    today = datetime.utcnow().date().isoformat()
+    for active_membership in active_memberships:
+        if active_membership["end_date"] and active_membership["end_date"] < today:
+            db.execute("UPDATE user_memberships SET status = 'past' WHERE id = ?", (active_membership["id"],))
+            changed = True
+            continue
+        remaining, _ = compute_membership_classes_left(db, user_email, active_membership)
+        if remaining == 0:
+            db.execute("UPDATE user_memberships SET status = 'past' WHERE id = ?", (active_membership["id"],))
+            changed = True
+    if changed:
         sync_user_membership_status(db, user_id)
 
 
@@ -1810,12 +2130,40 @@ def get_valid_pole_category(category_key):
 def get_pole_moves_by_category(viewer_user_id=None, include_proposals=False):
     db = get_db()
     rows = db.execute(
-        "SELECT id, name, category, combo_level, official_image_path, sort_order FROM pole_moves ORDER BY category ASC, sort_order ASC, id ASC"
+        "SELECT id, name, category, combo_level, description, image_fit, image_position, image_scale, official_image_path, sort_order FROM pole_moves ORDER BY category ASC, sort_order ASC, id ASC"
     ).fetchall()
 
     move_ids = [row["id"] for row in rows]
     engagement_index = get_move_engagement_index(move_ids, viewer_user_id=viewer_user_id)
     proposals_by_move = get_move_photo_proposals_by_move(move_ids) if include_proposals else {}
+
+    # Community shared photos and viewer's own photos per move
+    shared_photos_by_move = {}
+    user_own_photos_by_move = {}
+    if move_ids:
+        _id_ph = ",".join("?" for _ in move_ids)
+        for _r in db.execute(
+            f"SELECT id, pole_move_id, image_path, proposer_name FROM move_photo_proposals"
+            f" WHERE shared_with_others=1 AND pole_move_id IN ({_id_ph})",
+            move_ids,
+        ).fetchall():
+            shared_photos_by_move.setdefault(_r["pole_move_id"], []).append({
+                "id": _r["id"],
+                "url": build_move_image_url(_r["image_path"]),
+                "author": _r["proposer_name"] or "",
+            })
+        if viewer_user_id:
+            for _r in db.execute(
+                f"SELECT id, pole_move_id, image_path, note, shared_with_others"
+                f" FROM move_photo_proposals WHERE user_id=? AND pole_move_id IN ({_id_ph})",
+                [viewer_user_id, *move_ids],
+            ).fetchall():
+                user_own_photos_by_move.setdefault(_r["pole_move_id"], []).append({
+                    "id": _r["id"],
+                    "url": build_move_image_url(_r["image_path"]),
+                    "note": _r["note"] or "",
+                    "shared": bool(_r["shared_with_others"]),
+                })
 
     combo_ids = [row["id"] for row in rows if row["category"] == "combos"]
     combo_details_by_id = {}
@@ -1845,6 +2193,8 @@ def get_pole_moves_by_category(viewer_user_id=None, include_proposals=False):
         move_item["proposal_counts"] = meta.get("proposal_counts", {"pending": 0, "approved": 0, "total": 0})
         if include_proposals:
             move_item["photo_proposals"] = proposals_by_move.get(move_item["id"], [])
+        move_item["shared_photos"] = shared_photos_by_move.get(move_item["id"], [])
+        move_item["user_own_photos"] = user_own_photos_by_move.get(move_item["id"], [])
         if move_item["category"] == "combos":
             move_item["combo_details"] = ", ".join(combo_details_by_id.get(move_item["id"], []))
         grouped.setdefault(move_item["category"], []).append(move_item)
@@ -1868,6 +2218,21 @@ def pole_move_media(path):
     if not os.path.isfile(target):
         abort(404)
     return send_from_directory(base_dir, filename)
+
+
+INSTRUCTOR_UPLOAD_DIR = os.path.join(BASE_DIR, "uploads", "instructor_media")
+os.makedirs(INSTRUCTOR_UPLOAD_DIR, exist_ok=True)
+
+
+@app.get("/media/instructor/<path:path>")
+def instructor_media(path):
+    safe = os.path.normpath((path or "").replace("\\", "/").strip("/"))
+    if safe.startswith(".."):
+        abort(404)
+    target = os.path.join(INSTRUCTOR_UPLOAD_DIR, safe)
+    if not os.path.isfile(target):
+        abort(404)
+    return send_from_directory(INSTRUCTOR_UPLOAD_DIR, safe)
 
 
 def get_combo_source_moves_by_category():
@@ -2174,7 +2539,6 @@ def build_user_dashboard_context(db, user_id, user_email):
         {"label": "My Membership", "href": url_for("user_account", tab="membership"), "active": False, "icon": "card"},
         {"label": "My Pole Diary", "href": url_for("user_account", tab="dictionary"), "active": False, "icon": "star"},
         {"label": "Progress", "href": url_for("user_stats"), "active": False, "icon": "chart"},
-        {"label": "Account Settings", "href": url_for("my_settings"), "active": False, "icon": "settings"},
         {"label": "Log out", "href": url_for("logout"), "active": False, "icon": "logout"},
     ]
 
@@ -2289,9 +2653,28 @@ def add_response_headers(response):
 def home():
     db = get_db()
     role = session.get("role")
-    classes = [c for c in get_schedule_rows() if not c["is_past"]]
-    if not role or role == "admin":
-        return render_template("index_public.html", classes=classes[:6])
+    all_upcoming = [c for c in get_schedule_rows() if not c["is_past"]]
+    classes = [c for c in all_upcoming if not c.get("is_event")]
+    # Events happening this calendar month
+    now = datetime.utcnow()
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    next_month = (month_start.replace(month=month_start.month % 12 + 1, day=1)
+                  if month_start.month < 12
+                  else month_start.replace(year=month_start.year + 1, month=1, day=1))
+    events_this_month = [
+        c for c in all_upcoming
+        if c.get("is_event")
+        and month_start <= parse_class_time(c["start_time"]) < next_month
+    ]
+    membership_options = db.execute(
+        "SELECT name, label, amount_ron, classes_count, availability_window, is_membership, plan_category FROM price_options ORDER BY sort_order ASC, id ASC"
+    ).fetchall()
+    all_plans = [
+        o for o in get_price_options()
+        if (o["name"] or "").strip().lower() != "firemsn pass"
+    ]
+    if not role or role in ('admin', 'user', 'instructor'):
+        return render_template("index_public.html", classes=classes[:6], events_this_month=events_this_month, all_plans=all_plans)
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
     announcements = get_announcements(db, limit=20)
     return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
@@ -2480,6 +2863,7 @@ def schedule():
         instructor_list=instructor_list,
         today_classes=today_classes,
         today_label=today_label,
+        today_iso=today_date.isoformat(),
         upcoming_classes=upcoming_classes,
         week_start=week_start,
         previous_week=previous_week,
@@ -2650,8 +3034,8 @@ def admin_approve_open_training(request_id):
         (now_iso, session.get("admin_user_id") or session.get("user_id"), class_id, request_id),
     )
     db.commit()
-    flash("Open training approved and added to the schedule.", "success")
-    return redirect(url_for("schedule"))
+    flash("Open training approved. It now appears in Bookings.", "success")
+    return redirect(url_for("admin_bookings"))
 
 
 @app.post("/admin/open-training/<int:request_id>/reject")
@@ -2678,12 +3062,18 @@ def admin_reject_open_training(request_id):
     )
     db.commit()
     flash("Open training request rejected.", "info")
-    return redirect(url_for("schedule"))
+    return redirect(url_for("admin_bookings"))
 
 
 @app.post("/classes/<int:class_id>/join")
 def join_class(class_id):
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
+    def ajax_error(msg):
+        return jsonify({"status": "error", "message": msg}), 400
+
     if session.get("role") == "admin":
+        if is_ajax: return ajax_error("Admins cannot book classes.")
         flash("Admins cannot join classes from the schedule view.", "error")
         return schedule_redirect_response()
 
@@ -2695,10 +3085,9 @@ def join_class(class_id):
             (session.get("user_id"),),
         ).fetchone()
         if not (terms_row and terms_row["class_terms_accepted_at"]):
-            flash(
-                "Please accept the Class attendance terms & conditions in My Info before booking a class.",
-                "error",
-            )
+            msg = "Please accept the Class attendance terms & conditions in My Account before booking."
+            if is_ajax: return ajax_error(msg)
+            flash(msg, "error")
             return schedule_redirect_response()
         name = (session.get("user_name") or "").strip()
         email = (session.get("user_email") or "").strip().lower()
@@ -2707,11 +3096,14 @@ def join_class(class_id):
         email = request.form.get("email", "").strip().lower()
 
     if not name or not email:
+        if is_ajax: return ajax_error("Could not identify your account. Please log in again.")
         flash("Please provide both name and email.", "error")
         return schedule_redirect_response()
 
     if is_write_rate_limited(f"join:{class_id}"):
-        flash("Too many booking attempts in a short time. Please wait a few seconds and try again.", "error")
+        msg = "Too many booking attempts. Please wait a moment and try again."
+        if is_ajax: return ajax_error(msg)
+        flash(msg, "error")
         return schedule_redirect_response()
 
     status = None
@@ -2721,16 +3113,19 @@ def join_class(class_id):
         selected_class = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
         if not selected_class:
             db.rollback()
+            if is_ajax: return ajax_error("Class not found.")
             flash("Class not found.", "error")
             return schedule_redirect_response()
 
         if is_class_in_past(selected_class):
             db.rollback()
+            if is_ajax: return ajax_error("This class has already taken place.")
             flash("Past classes cannot be joined.", "error")
             return schedule_redirect_response()
 
         if selected_class["enrollment_status"] != "open":
             db.rollback()
+            if is_ajax: return ajax_error("This class is currently closed for bookings.")
             flash("This class is currently closed for enrollments.", "error")
             return schedule_redirect_response()
 
@@ -2740,6 +3135,7 @@ def join_class(class_id):
         ).fetchone()
         if existing:
             db.rollback()
+            if is_ajax: return ajax_error("You are already booked into this class.")
             flash("You are already registered for this class.", "info")
             return schedule_redirect_response()
 
@@ -2763,29 +3159,23 @@ def join_class(class_id):
                 (session.get("user_id"),),
             )
             sync_user_membership_status(db, session.get("user_id"))
-            active_membership = db.execute(
-                """
-                SELECT price_option_id
-                FROM user_memberships
-                WHERE user_id = ? AND status = 'active'
-                ORDER BY id DESC
-                LIMIT 1
-                """,
-                (session.get("user_id"),),
-            ).fetchone()
-            if active_membership:
-                membership_price_option_id = active_membership["price_option_id"]
+            class_type_name = selected_class["class_type"] if selected_class["class_type"] else ""
+            membership_price_option_id = _find_active_membership_for_class(
+                db, session.get("user_id"), class_type_name
+            ) or membership_price_option_id
 
+        user_notes = (request.form.get("user_notes") or "").strip()[:1200] or None
         db.execute(
             """
-            INSERT INTO enrollments (class_id, participant_name, participant_email, status, created_at, price_option_id)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO enrollments (class_id, participant_name, participant_email, status, created_at, price_option_id, user_notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            (class_id, name, email, status, datetime.utcnow().isoformat(), membership_price_option_id),
+            (class_id, name, email, status, datetime.utcnow().isoformat(), membership_price_option_id, user_notes),
         )
         db.commit()
     except sqlite3.Error:
         db.rollback()
+        if is_ajax: return ajax_error("Could not complete the booking right now. Please try again.")
         flash("Could not complete registration right now. Please try again.", "error")
         return schedule_redirect_response()
 
@@ -2800,10 +3190,10 @@ def join_class(class_id):
                     SELECT id, membership_name, classes_count, classes_used_offset,
                            start_date, end_date, expiry_reminder_sent, price_option_id
                     FROM user_memberships
-                    WHERE user_id = ? AND status = 'active'
+                    WHERE user_id = ? AND status = 'active' AND price_option_id = ?
                     ORDER BY id DESC LIMIT 1
                     """,
-                    (session.get("user_id"),),
+                    (session.get("user_id"), membership_price_option_id),
                 ).fetchone()
                 if pre_expire_mem:
                     remaining, _ = compute_membership_classes_left(db, email, pre_expire_mem)
@@ -2833,8 +3223,26 @@ def join_class(class_id):
         db.commit()
 
     if status == "enrolled":
+        # Return JSON for AJAX booking requests
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            remaining_info = None
+            if session.get("user_id") and session.get("role") == "user":
+                try:
+                    mem = db.execute(
+                        "SELECT * FROM user_memberships WHERE user_id=? AND status='active' AND price_option_id=? ORDER BY id DESC LIMIT 1",
+                        (session.get("user_id"), membership_price_option_id),
+                    ).fetchone()
+                    if mem:
+                        remaining, total = compute_membership_classes_left(db, email, mem)
+                        remaining_info = {"remaining": remaining, "total": total, "name": mem["membership_name"]}
+                except Exception:
+                    pass
+            class_info = db.execute("SELECT title FROM classes WHERE id=?", (class_id,)).fetchone()
+            return jsonify({"status": "enrolled", "class_title": class_info["title"] if class_info else "", "membership": remaining_info})
         flash("You are enrolled in the class.", "success")
     else:
+        if is_ajax:
+            return jsonify({"status": "waiting", "class_title": db.execute("SELECT title FROM classes WHERE id=?", (class_id,)).fetchone()["title"]})
         flash("Class is full. You were added to the waiting list.", "info")
     return schedule_redirect_response()
 
@@ -2963,27 +3371,26 @@ def get_user_membership_header_summary(db, user_id, user_email):
     if not user_id:
         return None
 
-    active_membership = db.execute(
+    active_memberships = db.execute(
         """
-                SELECT id, membership_name, price_option_id, classes_count, classes_used_offset, start_date, end_date
+        SELECT id, membership_name, price_option_id, classes_count, classes_used_offset,
+               start_date, end_date, COALESCE(category, 'pole_sport') AS category
         FROM user_memberships
         WHERE user_id = ?
           AND status = 'active'
           AND (end_date IS NULL OR date(end_date) >= date('now'))
         ORDER BY id DESC
-        LIMIT 1
         """,
         (user_id,),
-    ).fetchone()
-    if not active_membership:
+    ).fetchall()
+    if not active_memberships:
         return None
 
-    remaining_classes, total_classes = compute_membership_classes_left(
-        db,
-        user_email or "",
-        active_membership,
-    )
-    return f"{active_membership['membership_name']} · {remaining_classes}/{total_classes} classes left"
+    parts = []
+    for mem in active_memberships:
+        remaining_classes, total_classes = compute_membership_classes_left(db, user_email or "", mem)
+        parts.append(f"{mem['membership_name']} · {remaining_classes}/{total_classes} classes left")
+    return " · ".join(parts)
 
 
 @app.context_processor
@@ -3047,7 +3454,12 @@ def login():
             session["user_name"] = user["full_name"]
             session["user_email"] = user["email"]
             flash("Logged in as instructor.", "success")
-            return redirect(safe_next_path("admin_classes"))
+            # Only honour next if it's an instructor-accessible path
+            _INSTRUCTOR_PATHS = ("/admin/classes", "/admin/class", "/admin/attendance", "/admin/plan")
+            next_path = request.form.get("next") or request.args.get("next") or ""
+            if next_path.startswith("/") and any(next_path.startswith(p) for p in _INSTRUCTOR_PATHS):
+                return redirect(next_path)
+            return redirect(url_for("user_account"))
 
         session["user_id"] = user["id"]
         session["user_name"] = user["full_name"]
@@ -3180,7 +3592,7 @@ def user_account():
         terms_status = get_user_terms_status(db, session.get("user_id"))
         for key in terms_status:
             terms_status[key]["accepted_label"] = format_accepted_label(terms_status[key]["accepted_at"])
-            terms_status[key]["text"] = TERMS_TEXT.get(key, "")
+            terms_status[key]["text"] = get_terms_text(db, key)
         return render_template(
             "user_account.html",
             active_user_tab="myinfo",
@@ -3235,31 +3647,43 @@ def user_account():
     sync_user_membership_status(db, session.get("user_id"))
     db.commit()
 
-    active_membership = db.execute(
+    active_memberships = db.execute(
         """
-        SELECT id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date
+        SELECT id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date,
+               COALESCE(category, 'pole_sport') AS category
         FROM user_memberships
         WHERE user_id = ? AND status = 'active'
         ORDER BY id DESC
-        LIMIT 1
         """,
         (session.get("user_id"),),
-    ).fetchone()
+    ).fetchall()
+
+    # Keep backward-compat single var for other parts of the template
+    active_membership = active_memberships[0] if active_memberships else None
 
     active_membership_classes_left = None
-    if active_membership:
+    active_memberships_with_classes = []
+    for mem in active_memberships:
         remaining_classes, total_classes = compute_membership_classes_left(
             db,
             session.get("user_email", ""),
-            active_membership,
+            mem,
         )
-        active_membership_classes_left = f"{remaining_classes}/{total_classes}"
+        active_memberships_with_classes.append({
+            "membership_name": mem["membership_name"],
+            "availability_window": mem["availability_window"],
+            "end_date": mem["end_date"],
+            "category": mem["category"],
+            "classes_left": f"{remaining_classes}/{total_classes}",
+        })
+    if active_memberships_with_classes:
+        active_membership_classes_left = active_memberships_with_classes[0]["classes_left"]
 
     past_memberships = db.execute(
         """
-        SELECT membership_name, availability_window, classes_count, start_date, end_date
+        SELECT membership_name, availability_window, classes_count, start_date, end_date, status
         FROM user_memberships
-        WHERE user_id = ? AND status = 'past'
+        WHERE user_id = ? AND status IN ('past', 'inactive')
         ORDER BY COALESCE(end_date, '9999-12-31') DESC, id DESC
         """,
         (session.get("user_id"),),
@@ -3397,6 +3821,7 @@ def user_account():
         ux_oracol_builtin_keys=get_builtin_user_experience_keys("oracol"),
         active_membership=active_membership,
         active_membership_classes_left=active_membership_classes_left,
+        active_memberships_with_classes=active_memberships_with_classes,
         past_memberships=past_memberships,
         membership_options=membership_options,
     )
@@ -3424,17 +3849,47 @@ def memberships_page():
     if not session.get("user_id") and session.get("role") != "admin":
         return redirect(url_for("login", next=request.path))
     db = get_db()
-    membership_options = [
-        option for option in get_price_options()
-        if option["is_membership"] and (option["name"] or "").strip().lower() != "firemsn pass"
+    all_options = [
+        o for o in get_price_options()
+        if (o["name"] or "").strip().lower() != "firemsn pass"
     ]
-    drop_in_options = [option for option in get_price_options() if not option["is_membership"]]
+    membership_options = [o for o in all_options if o["is_membership"]]
+    drop_in_options   = [o for o in all_options if not o["is_membership"]]
     deals = get_deals(db, only_active=True)
+
+    # Active count per plan
+    active_rows = db.execute(
+        "SELECT price_option_id, COUNT(*) AS cnt FROM user_memberships WHERE status='active' GROUP BY price_option_id"
+    ).fetchall()
+    active_by_plan = {r["price_option_id"]: r["cnt"] for r in active_rows}
+
+    # Admin stats
+    today_iso = datetime.utcnow().date().isoformat()
+    week_end_iso = (datetime.utcnow().date() + timedelta(days=7)).isoformat()
+    expiring_this_week = db.execute(
+        "SELECT COUNT(*) FROM user_memberships WHERE status='active' AND end_date IS NOT NULL AND end_date >= ? AND end_date < ?",
+        (today_iso, week_end_iso),
+    ).fetchone()[0]
+    recently_activated = db.execute(
+        "SELECT COUNT(*) FROM user_memberships WHERE status='active' AND start_date IS NOT NULL AND start_date >= ?",
+        ((datetime.utcnow().date() - timedelta(days=7)).isoformat(),),
+    ).fetchone()[0]
+    active_plan_count = db.execute(
+        "SELECT COUNT(*) FROM user_memberships WHERE status='active'"
+    ).fetchone()[0]
+
     return render_template(
         "memberships_public.html",
         membership_options=membership_options,
         drop_in_options=drop_in_options,
         deals=deals,
+        active_by_plan=active_by_plan,
+        expiring_this_week=expiring_this_week,
+        recently_activated=recently_activated,
+        active_plan_count=active_plan_count,
+        class_types=db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall(),
     )
 
 
@@ -3446,14 +3901,6 @@ def my_diary():
     )
 
 
-@app.get("/settings")
-def my_settings():
-    return _placeholder_or_login(
-        "Settings",
-        "Manage your profile, notifications and preferences. Coming soon.",
-    )
-
-
 @app.get("/community")
 def community():
     db = get_db()
@@ -3461,13 +3908,15 @@ def community():
     if role not in {"admin", "user"}:
         return redirect(url_for("login", next=request.path))
 
-    viewer_id = session.get("user_id")
+    viewer_id = session.get("user_id") or session.get("admin_user_id")
 
     # --- Oracol Corner ---
     oracol_rows = db.execute(
         """
         SELECT id, full_name, preferred_name, email,
-               emotional_support_song, signature_spin_energy, move_obsessed
+               spirit_animal, emotional_support_song, move_obsessed, move_humbles_weekly,
+               signature_spin_energy, pole_alter_ego_name, post_class_ritual,
+               pole_start_reason, younger_self_thoughts
         FROM users
         WHERE share_oracol_with_others = 1
         ORDER BY datetime(created_at) DESC
@@ -3481,9 +3930,15 @@ def community():
             "id": row["id"],
             "display_name": display_name,
             "handle": "@" + (row["email"] or "member").split("@")[0],
-            "favorite_song": row["emotional_support_song"] or "",
-            "guilty_pleasure": row["signature_spin_energy"] or "",
-            "current_obsession": row["move_obsessed"] or "",
+            "spirit_animal": row["spirit_animal"] or "",
+            "emotional_support_song": row["emotional_support_song"] or "",
+            "move_obsessed": row["move_obsessed"] or "",
+            "move_humbles_weekly": row["move_humbles_weekly"] or "",
+            "signature_spin_energy": row["signature_spin_energy"] or "",
+            "pole_alter_ego_name": row["pole_alter_ego_name"] or "",
+            "post_class_ritual": row["post_class_ritual"] or "",
+            "pole_start_reason": row["pole_start_reason"] or "",
+            "younger_self_thoughts": row["younger_self_thoughts"] or "",
         })
 
     # --- Celebrations feed ---
@@ -3547,13 +4002,17 @@ def community():
         })
 
     # --- Wins of the week ---
+    viewer_uid = session.get("user_id") or session.get("admin_user_id")
     win_rows = db.execute(
         """
         SELECT w.id, w.title, w.created_at,
-               u.preferred_name, u.full_name, u.email
+               u.preferred_name, u.full_name, u.email,
+               COUNT(wl.user_id) AS like_count
         FROM community_wins w
         JOIN users u ON u.id = w.user_id
+        LEFT JOIN community_win_likes wl ON wl.win_id = w.id
         WHERE datetime(w.created_at) >= datetime('now', '-7 days')
+        GROUP BY w.id
         ORDER BY datetime(w.created_at) DESC
         LIMIT 6
         """
@@ -3561,10 +4020,18 @@ def community():
     wins_entries = []
     for row in win_rows:
         display_name = (row["preferred_name"] or row["full_name"] or row["email"] or "User").strip()
+        viewer_has_clapped = False
+        if viewer_uid:
+            viewer_has_clapped = bool(db.execute(
+                "SELECT 1 FROM community_win_likes WHERE win_id=? AND user_id=?",
+                (row["id"], viewer_uid)
+            ).fetchone())
         wins_entries.append({
             "id": row["id"],
             "display_name": display_name,
             "title": row["title"],
+            "like_count": row["like_count"] or 0,
+            "viewer_has_clapped": viewer_has_clapped,
         })
 
     # --- Training Buddy Board ---
@@ -3672,8 +4139,10 @@ def community():
 
 
 @app.post("/community/celebrations")
-@user_required
 def post_community_celebration():
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next=request.path))
+    user_id = session.get("user_id") or session.get("admin_user_id")
     body = (request.form.get("body") or "").strip()
     if not body:
         flash("Add a short note to share.", "error")
@@ -3681,7 +4150,7 @@ def post_community_celebration():
     db = get_db()
     db.execute(
         "INSERT INTO community_celebrations (user_id, body, created_at) VALUES (?, ?, ?)",
-        (session.get("user_id"), body[:280], datetime.utcnow().isoformat()),
+        (user_id, body[:280], datetime.utcnow().isoformat()),
     )
     db.commit()
     flash("Shared with the community ✨", "success")
@@ -3689,30 +4158,46 @@ def post_community_celebration():
 
 
 @app.post("/community/celebrations/<int:celebration_id>/like")
-@user_required
 def like_community_celebration(celebration_id):
+    if not session.get("user_id") and session.get("role") != "admin":
+        return "", 401
+    user_id = session.get("user_id") or session.get("admin_user_id")
     db = get_db()
     existing = db.execute(
         "SELECT 1 FROM community_celebration_likes WHERE celebration_id = ? AND user_id = ?",
-        (celebration_id, session.get("user_id")),
+        (celebration_id, user_id),
     ).fetchone()
     if existing:
         db.execute(
             "DELETE FROM community_celebration_likes WHERE celebration_id = ? AND user_id = ?",
-            (celebration_id, session.get("user_id")),
+            (celebration_id, user_id),
         )
     else:
         db.execute(
             "INSERT INTO community_celebration_likes (celebration_id, user_id, created_at) VALUES (?, ?, ?)",
-            (celebration_id, session.get("user_id"), datetime.utcnow().isoformat()),
+            (celebration_id, user_id, datetime.utcnow().isoformat()),
         )
     db.commit()
-    return redirect(url_for("community"))
+    return "", 204
 
 
 @app.post("/community/wins")
-@user_required
 def post_community_win():
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next=request.path))
+    user_id = session.get("user_id") or session.get("admin_user_id")
+    title = (request.form.get("title") or "").strip()
+    if not title:
+        flash("Add a short win to celebrate.", "error")
+        return redirect(url_for("community"))
+    db = get_db()
+    db.execute(
+        "INSERT INTO community_wins (user_id, title, created_at) VALUES (?, ?, ?)",
+        (user_id, title[:200], datetime.utcnow().isoformat()),
+    )
+    db.commit()
+    flash("Your win is on the board!", "success")
+    return redirect(url_for("community"))
     title = (request.form.get("title") or "").strip()
     if not title:
         flash("Add a short win to celebrate.", "error")
@@ -3725,6 +4210,27 @@ def post_community_win():
     db.commit()
     flash("Your win is on the board!", "success")
     return redirect(url_for("community"))
+
+
+@app.post("/community/wins/<int:win_id>/clap")
+def clap_community_win(win_id):
+    if not session.get("user_id") and session.get("role") != "admin":
+        return "", 401
+    user_id = session.get("user_id") or session.get("admin_user_id")
+    db = get_db()
+    existing = db.execute(
+        "SELECT 1 FROM community_win_likes WHERE win_id=? AND user_id=?",
+        (win_id, user_id)
+    ).fetchone()
+    if existing:
+        db.execute("DELETE FROM community_win_likes WHERE win_id=? AND user_id=?", (win_id, user_id))
+    else:
+        db.execute(
+            "INSERT INTO community_win_likes (win_id, user_id, created_at) VALUES (?,?,?)",
+            (win_id, user_id, datetime.utcnow().isoformat())
+        )
+    db.commit()
+    return "", 204
 
 
 @app.post("/community/buddy-posts")
@@ -3909,6 +4415,14 @@ TERMS_TEXT = {
 }
 
 
+def get_terms_text(db, kind):
+    """Return terms text from DB, falling back to hardcoded default."""
+    row = db.execute("SELECT text FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
+    if row:
+        return row["text"]
+    return TERMS_TEXT.get(kind, "")
+
+
 def get_user_terms_status(db, user_id):
     if not user_id:
         return {key: {"label": meta["label"], "accepted_at": None, "description": meta["description"]} for key, meta in TERMS_KINDS.items()}
@@ -3935,7 +4449,7 @@ def format_accepted_label(value):
         return str(value)[:10]
 
 
-OPEN_TRAINING_DURATION_HOURS = 2
+OPEN_TRAINING_DURATION_HOURS = 1.5
 OPEN_TRAINING_MIN_PARTICIPANTS = 2  # including requester
 OPEN_TRAINING_MAX_PARTICIPANTS = 5  # including requester
 
@@ -4020,21 +4534,61 @@ def get_open_training_requests(db, status=None, requester_user_id=None):
 
 
 def get_user_bingo_state(db, user_id):
-    rows = db.execute(
-        "SELECT square_index, is_completed FROM user_bingo_state WHERE user_id = ?",
+    # Auto-assign a card if this user has none
+    existing = db.execute(
+        "SELECT 1 FROM user_bingo_cards WHERE user_id=? LIMIT 1", (user_id,)
+    ).fetchone()
+    if not existing:
+        _assign_bingo_card(db, user_id)
+        db.commit()
+
+    # Load card from user_bingo_cards joined with bingo_items
+    card_rows = db.execute(
+        """
+        SELECT ubc.position, bi.text,
+               (SELECT 1 FROM user_bingo_state ubs
+                WHERE ubs.user_id = ubc.user_id AND ubs.square_index = ubc.position
+                  AND ubs.is_completed = 1) AS is_completed,
+               (SELECT 1 FROM user_bingo_checked ubch
+                WHERE ubch.user_id = ubc.user_id AND ubch.bingo_item_id = ubc.bingo_item_id) AS checked_old
+        FROM user_bingo_cards ubc
+        JOIN bingo_items bi ON bi.id = ubc.bingo_item_id
+        WHERE ubc.user_id = ?
+        ORDER BY ubc.position ASC
+        """,
         (user_id,),
     ).fetchall()
-    by_index = {row["square_index"]: bool(row["is_completed"]) for row in rows}
+
+    # Fallback to shared pool if user_bingo_cards is still empty (no items in pool)
+    if not card_rows:
+        bingo_item_rows = db.execute(
+            "SELECT text FROM bingo_items ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+        labels = [r["text"] for r in bingo_item_rows] if bingo_item_rows else BINGO_DEFAULT_GOALS
+        labels = labels[:BINGO_SIZE]
+        while len(labels) < BINGO_SIZE:
+            labels.append("")
+        completions_rows = db.execute(
+            "SELECT square_index, is_completed FROM user_bingo_state WHERE user_id = ?",
+            (user_id,),
+        ).fetchall()
+        by_index = {row["square_index"]: bool(row["is_completed"]) for row in completions_rows}
+        return [
+            {"index": i, "number": i + 1, "label": labels[i], "is_completed": by_index.get(i, False)}
+            for i in range(BINGO_SIZE)
+        ]
+
     squares = []
-    for index in range(BINGO_SIZE):
-        squares.append(
-            {
-                "index": index,
-                "number": index + 1,
-                "label": BINGO_DEFAULT_GOALS[index],
-                "is_completed": by_index.get(index, False),
-            }
-        )
+    for row in card_rows:
+        idx = row["position"]
+        # Support both user_bingo_state and legacy user_bingo_checked
+        is_done = bool(row["is_completed"]) or bool(row["checked_old"])
+        squares.append({
+            "index": idx,
+            "number": idx + 1,
+            "label": row["text"] or "",
+            "is_completed": is_done,
+        })
     return squares
 
 
@@ -4168,6 +4722,11 @@ def toggle_user_bingo_square():
 def reset_user_bingo():
     db = get_db()
     db.execute("DELETE FROM user_bingo_state WHERE user_id = ?", (session.get("user_id"),))
+    db.execute("DELETE FROM user_bingo_checked WHERE user_id = ?", (session.get("user_id"),))
+    db.execute("DELETE FROM user_bingo_cards WHERE user_id = ?", (session.get("user_id"),))
+    db.commit()
+    # Re-assign a fresh randomly shuffled card
+    _assign_bingo_card(db, session.get("user_id"))
     db.commit()
     flash("Bingo board reset.", "info")
     return redirect(url_for("user_account", tab="bingo"))
@@ -4649,32 +5208,31 @@ def drop_user_class(enrollment_id):
     if session.get("user_id"):
         user_id = session.get("user_id")
         user_email = enrollment["participant_email"]
-        has_active = db.execute(
-            "SELECT 1 FROM user_memberships WHERE user_id = ? AND status = 'active'",
+        # Re-activate the most-recent past membership (per category) that still has classes
+        # left and hasn't expired — a drop may have freed up a class that was the last one.
+        for past_mem in db.execute(
+            """
+            SELECT id, price_option_id, membership_name, availability_window,
+                   classes_count, classes_used_offset, start_date, end_date,
+                   COALESCE(category, 'pole_sport') AS category
+            FROM user_memberships
+            WHERE user_id = ? AND status = 'past'
+              AND (end_date IS NULL OR date(end_date) >= date('now'))
+            ORDER BY id DESC
+            """,
             (user_id,),
-        ).fetchone()
-        if not has_active:
-            past_mem = db.execute(
-                """
-                SELECT id, price_option_id, membership_name, availability_window,
-                       classes_count, classes_used_offset, start_date, end_date
-                FROM user_memberships
-                WHERE user_id = ? AND status = 'past'
-                  AND (end_date IS NULL OR date(end_date) >= date('now'))
-                ORDER BY id DESC
-                LIMIT 1
-                """,
-                (user_id,),
+        ).fetchall():
+            already_active = db.execute(
+                "SELECT 1 FROM user_memberships WHERE user_id = ? AND status = 'active' AND COALESCE(category, 'pole_sport') = ?",
+                (user_id, past_mem["category"]),
             ).fetchone()
-            if past_mem:
-                remaining, _ = compute_membership_classes_left(db, user_email, past_mem)
-                if remaining > 0:
-                    db.execute(
-                        "UPDATE user_memberships SET status = 'active' WHERE id = ?",
-                        (past_mem["id"],),
-                    )
-                    sync_user_membership_status(db, user_id)
-                    db.commit()
+            if already_active:
+                continue
+            remaining, _ = compute_membership_classes_left(db, user_email, past_mem)
+            if remaining > 0:
+                db.execute("UPDATE user_memberships SET status = 'active' WHERE id = ?", (past_mem["id"],))
+                sync_user_membership_status(db, user_id)
+                db.commit()
 
     # Send admin drop-out notification (non-blocking)
     try:
@@ -4798,9 +5356,22 @@ def admin_logout():
 def admin_bingo():
     db = get_db()
     items = db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall()
-    users = db.execute(
+    users_raw = db.execute(
         "SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name"
     ).fetchall()
+    # Attach completion counts per user
+    users = []
+    for u in users_raw:
+        state = db.execute(
+            "SELECT COUNT(*) FROM user_bingo_state WHERE user_id=? AND is_completed=1", (u["id"],)
+        ).fetchone()[0]
+        checked = db.execute(
+            "SELECT COUNT(*) FROM user_bingo_checked WHERE user_id=?", (u["id"],)
+        ).fetchone()[0]
+        has_card = db.execute(
+            "SELECT COUNT(*) FROM user_bingo_cards WHERE user_id=?", (u["id"],)
+        ).fetchone()[0]
+        users.append(dict(u) | {"completed": max(state, checked), "has_card": has_card > 0})
     return render_template(
         "admin_bingo.html",
         active_admin_tab="bingo",
@@ -4861,13 +5432,24 @@ def admin_bingo_user(user_id):
     if not user:
         flash("User not found.", "error")
         return redirect(url_for("admin_bingo"))
+
+    # Auto-assign card if the user hasn't visited bingo yet
+    existing = db.execute("SELECT 1 FROM user_bingo_cards WHERE user_id=? LIMIT 1", (user_id,)).fetchone()
+    if not existing:
+        _assign_bingo_card(db, user_id)
+        db.commit()
+
     card = db.execute(
         """SELECT ubc.position, bi.id AS item_id, bi.text,
-                  CASE WHEN ubch.user_id IS NOT NULL THEN 1 ELSE 0 END AS checked
+                  CASE WHEN (
+                      SELECT 1 FROM user_bingo_state ubs
+                      WHERE ubs.user_id = ubc.user_id AND ubs.square_index = ubc.position AND ubs.is_completed = 1
+                  ) IS NOT NULL OR (
+                      SELECT 1 FROM user_bingo_checked ubch
+                      WHERE ubch.user_id = ubc.user_id AND ubch.bingo_item_id = ubc.bingo_item_id
+                  ) IS NOT NULL THEN 1 ELSE 0 END AS checked
            FROM user_bingo_cards ubc
            JOIN bingo_items bi ON bi.id = ubc.bingo_item_id
-           LEFT JOIN user_bingo_checked ubch
-                  ON ubch.user_id = ubc.user_id AND ubch.bingo_item_id = ubc.bingo_item_id
            WHERE ubc.user_id = ?
            ORDER BY ubc.position""",
         (user_id,),
@@ -5016,6 +5598,47 @@ def admin_dashboard():
         price_options=price_options,
         class_types=class_types,
     )
+
+
+@app.route("/admin/terms", methods=["GET", "POST"])
+@admin_required
+def admin_terms():
+    db = get_db()
+    if request.method == "POST":
+        kind = request.form.get("kind", "").strip().lower()
+        if kind not in TERMS_KINDS:
+            flash("Unknown terms type.", "error")
+            return redirect(url_for("admin_terms"))
+        text = request.form.get("text", "").strip()
+        label = request.form.get("label", "").strip() or TERMS_KINDS[kind]["label"]
+        db.execute(
+            """INSERT INTO studio_terms (kind, label, text, updated_at) VALUES (?, ?, ?, ?)
+               ON CONFLICT(kind) DO UPDATE SET label=excluded.label, text=excluded.text, updated_at=excluded.updated_at""",
+            (kind, label, text, datetime.utcnow().isoformat()),
+        )
+        db.commit()
+        flash(f"Terms updated: {label}", "success")
+        return redirect(url_for("admin_terms"))
+
+    terms = {}
+    for kind, meta in TERMS_KINDS.items():
+        row = db.execute("SELECT label, text, updated_at FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
+        terms[kind] = {
+            "label": row["label"] if row else meta["label"],
+            "text": row["text"] if row else TERMS_TEXT.get(kind, ""),
+            "updated_at": row["updated_at"][:10] if row and row["updated_at"] else "never",
+            "description": meta["description"],
+            "column": meta["column"],
+        }
+
+    members = db.execute(
+        """SELECT id, full_name, email,
+                  class_terms_accepted_at, pt_terms_accepted_at
+           FROM users WHERE role = 'user'
+           ORDER BY full_name COLLATE NOCASE, email"""
+    ).fetchall()
+
+    return render_template("admin_terms.html", terms=terms, members=members, active_admin_tab="terms")
 
 
 @app.route("/admin/studio", methods=["GET", "POST"])
@@ -5170,7 +5793,7 @@ def admin_add_deal():
     )
     db.commit()
     flash("Deal added.", "success")
-    return redirect(f"{url_for('admin_price_options')}#deals")
+    return redirect(url_for("memberships_page"))
 
 
 @app.post("/admin/deals/<int:deal_id>/edit")
@@ -5196,7 +5819,7 @@ def admin_edit_deal(deal_id):
         flash("Deal updated.", "success")
     else:
         flash("Deal not found.", "error")
-    return redirect(f"{url_for('admin_price_options')}#deals")
+    return redirect(url_for("memberships_page"))
 
 
 @app.post("/admin/deals/<int:deal_id>/move")
@@ -5306,11 +5929,14 @@ def admin_price_options():
         membership_stats=membership_stats,
         deals=get_deals(db),
         active_admin_tab="memberships",
+        class_types=db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall(),
     )
 
 
 @app.get("/admin/pole-dictionary")
-@admin_required
+@admin_or_instructor_required
 def admin_pole_dictionary():
     category = get_valid_pole_category(request.args.get("category", "").strip())
     edit_combo_id = request.args.get("edit_combo_id", "").strip()
@@ -5338,6 +5964,22 @@ def admin_pole_dictionary():
     if edit_move_id.isdigit():
         target_id = int(edit_move_id)
         edit_move = next((item for item in moves if item["id"] == target_id), None)
+
+    db = get_db()
+    pending_proposals = db.execute(
+        """
+        SELECT p.id, p.pole_move_id, p.image_path, p.note, p.created_at,
+               pm.name AS move_name, pm.category AS move_category,
+               COALESCE(u.full_name, p.proposer_name) AS submitter_name,
+               COALESCE(u.email, p.proposer_email) AS submitter_email
+        FROM move_photo_proposals p
+        JOIN pole_moves pm ON pm.id = p.pole_move_id
+        LEFT JOIN users u ON u.id = p.user_id
+        WHERE p.status = 'pending'
+        ORDER BY datetime(p.created_at) ASC
+        """
+    ).fetchall()
+
     return render_template(
         "admin_pole_dictionary.html",
         active_admin_tab="pole_dictionary",
@@ -5353,6 +5995,7 @@ def admin_pole_dictionary():
         edit_transition=edit_transition,
         transition_source_categories=transition_source_categories,
         transition_source_moves_by_category=transition_source_moves_by_category,
+        pending_proposals=pending_proposals,
     )
 
 
@@ -5548,9 +6191,7 @@ def _stats_leaderboards(db):
 def user_stats():
     db = get_db()
     return render_template(
-        "admin_stats.html",
-        show_overview=False,
-        show_admin_tabs=False,
+        "stats.html",
         **_stats_leaderboards(db),
     )
 
@@ -5567,6 +6208,138 @@ def admin_requests():
         rejected_open_training=get_open_training_requests(db, status="rejected"),
         open_training_duration_hours=OPEN_TRAINING_DURATION_HOURS,
     )
+
+
+@app.get("/admin/bookings")
+@admin_required
+def admin_bookings():
+    db = get_db()
+    bookings = get_open_training_requests(db, status="approved")
+    pending = get_open_training_requests(db, status="pending")
+    all_users = db.execute(
+        "SELECT id, full_name, email FROM users WHERE role = 'user' ORDER BY full_name COLLATE NOCASE"
+    ).fetchall()
+    return render_template(
+        "admin_bookings.html",
+        active_admin_tab="bookings",
+        bookings=bookings,
+        pending=pending,
+        all_users=all_users,
+        open_training_duration_hours=OPEN_TRAINING_DURATION_HOURS,
+    )
+
+
+@app.post("/admin/bookings/<int:booking_id>/set-price")
+@admin_required
+def admin_booking_set_price(booking_id):
+    price_raw = request.form.get("price_ron", "").strip()
+    price = None
+    if price_raw:
+        try:
+            price = float(price_raw)
+        except ValueError:
+            flash("Invalid price.", "error")
+            return redirect(url_for("admin_bookings"))
+    get_db().execute(
+        "UPDATE open_training_requests SET price_ron = ? WHERE id = ? AND status = 'approved'",
+        (price, booking_id),
+    )
+    get_db().commit()
+    flash("Price updated.", "success")
+    return redirect(url_for("admin_bookings"))
+
+
+@app.post("/admin/bookings/add")
+@admin_required
+def admin_booking_add():
+    db = get_db()
+    start_time_raw = request.form.get("start_time", "").strip()
+    notes = request.form.get("notes", "").strip()
+    price_raw = request.form.get("price_ron", "").strip()
+    requester_id_raw = request.form.get("requester_user_id", "").strip()
+    participant_ids = request.form.getlist("participant_ids")
+
+    if not start_time_raw or not requester_id_raw.isdigit():
+        flash("Start time and requester are required.", "error")
+        return redirect(url_for("admin_bookings"))
+    try:
+        datetime.fromisoformat(start_time_raw)
+    except ValueError:
+        flash("Invalid start time.", "error")
+        return redirect(url_for("admin_bookings"))
+
+    price = None
+    if price_raw:
+        try:
+            price = float(price_raw)
+        except ValueError:
+            flash("Invalid price.", "error")
+            return redirect(url_for("admin_bookings"))
+
+    now_iso = datetime.utcnow().isoformat()
+    admin_id = session.get("admin_user_id") or session.get("user_id")
+    cursor = db.execute(
+        """INSERT INTO open_training_requests
+           (requester_user_id, start_time, status, notes, price_ron, created_at, decided_at, decided_by_user_id)
+           VALUES (?, ?, 'approved', ?, ?, ?, ?, ?)""",
+        (int(requester_id_raw), start_time_raw, notes or None, price, now_iso, now_iso, admin_id),
+    )
+    req_id = cursor.lastrowid
+    for pid in participant_ids:
+        if pid.isdigit() and int(pid) != int(requester_id_raw):
+            db.execute(
+                "INSERT OR IGNORE INTO open_training_request_participants (request_id, user_id) VALUES (?, ?)",
+                (req_id, int(pid)),
+            )
+    db.commit()
+    flash("Booking added.", "success")
+    return redirect(url_for("admin_bookings"))
+
+
+@app.post("/admin/bookings/<int:booking_id>/edit")
+@admin_required
+def admin_booking_edit(booking_id):
+    db = get_db()
+    start_time_raw = request.form.get("start_time", "").strip()
+    notes = request.form.get("notes", "").strip()
+    price_raw = request.form.get("price_ron", "").strip()
+
+    if start_time_raw:
+        try:
+            datetime.fromisoformat(start_time_raw)
+        except ValueError:
+            flash("Invalid start time.", "error")
+            return redirect(url_for("admin_bookings"))
+
+    price = None
+    if price_raw:
+        try:
+            price = float(price_raw)
+        except ValueError:
+            flash("Invalid price.", "error")
+            return redirect(url_for("admin_bookings"))
+
+    db.execute(
+        """UPDATE open_training_requests
+           SET start_time = COALESCE(NULLIF(?, ''), start_time),
+               notes = ?, price_ron = ?
+           WHERE id = ?""",
+        (start_time_raw, notes or None, price, booking_id),
+    )
+    db.commit()
+    flash("Booking updated.", "success")
+    return redirect(url_for("admin_bookings"))
+
+
+@app.post("/admin/bookings/<int:booking_id>/delete")
+@admin_required
+def admin_booking_delete(booking_id):
+    db = get_db()
+    db.execute("DELETE FROM open_training_request_participants WHERE request_id = ?", (booking_id,))
+    db.execute("DELETE FROM open_training_requests WHERE id = ?", (booking_id,))
+    db.commit()
+    flash("Booking deleted.", "success")
+    return redirect(url_for("admin_bookings"))
 
 
 # --- Class Catalog (admin only) ---------------------------------------------
@@ -5642,7 +6415,7 @@ def admin_add_catalog_item():
             (request.form.get("description") or "").strip()[:600] or None,
             get_valid_class_level(request.form.get("level")),
             get_valid_class_type(request.form.get("class_type")),
-            _parse_int(request.form.get("default_duration_minutes"), default=60, minimum=15, maximum=240),
+            _parse_int(request.form.get("default_duration_minutes"), default=90, minimum=15, maximum=240),
             _parse_int(request.form.get("default_capacity"), default=8, minimum=1, maximum=40),
             (request.form.get("color_tone") or "olive").strip().lower() if (request.form.get("color_tone") or "").strip().lower() in CATALOG_TONE_OPTIONS else "olive",
             next_sort,
@@ -5678,7 +6451,7 @@ def admin_edit_catalog_item(item_id):
             (request.form.get("description") or "").strip()[:600] or None,
             get_valid_class_level(request.form.get("level")),
             get_valid_class_type(request.form.get("class_type")),
-            _parse_int(request.form.get("default_duration_minutes"), default=60, minimum=15, maximum=240),
+            _parse_int(request.form.get("default_duration_minutes"), default=90, minimum=15, maximum=240),
             _parse_int(request.form.get("default_capacity"), default=8, minimum=1, maximum=40),
             color,
             1 if request.form.get("is_active") == "on" else 0,
@@ -5721,6 +6494,101 @@ def get_instructor_profiles(db):
     return [dict(row) for row in rows]
 
 
+@app.route("/admin/bio", methods=["GET", "POST"])
+@admin_or_instructor_required
+def admin_bio():
+    db = get_db()
+    user_id = session.get("admin_user_id") or session.get("user_id")
+    user = db.execute(
+        "SELECT id, full_name, bio, specialty, instructor_photo_path FROM users WHERE id = ?",
+        (user_id,),
+    ).fetchone()
+    if not user:
+        flash("Profile not found.", "error")
+        return redirect(url_for("admin_classes"))
+
+    if request.method == "POST":
+        action = request.form.get("action", "").strip()
+
+        if action == "save_profile":
+            bio = (request.form.get("bio") or "").strip() or None
+            specialty = (request.form.get("specialty") or "").strip() or None
+            photo_file = request.files.get("photo")
+            photo_path = user["instructor_photo_path"]
+
+            if photo_file and photo_file.filename:
+                ext = os.path.splitext(photo_file.filename)[1].lower()
+                if ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
+                    flash("Photo must be jpg, png, webp or gif.", "error")
+                    return redirect(url_for("admin_bio"))
+                fname = f"profile_{user_id}{ext}"
+                photo_file.save(os.path.join(INSTRUCTOR_UPLOAD_DIR, fname))
+                photo_path = fname
+
+            db.execute(
+                "UPDATE users SET bio = ?, specialty = ?, instructor_photo_path = ? WHERE id = ?",
+                (bio, specialty, photo_path, user_id),
+            )
+            db.commit()
+            flash("Profile saved.", "success")
+            return redirect(url_for("admin_bio"))
+
+        if action == "add_gallery":
+            img_file = request.files.get("gallery_image")
+            caption = (request.form.get("caption") or "").strip() or None
+            if not img_file or not img_file.filename:
+                flash("Please select an image.", "error")
+                return redirect(url_for("admin_bio"))
+            ext = os.path.splitext(img_file.filename)[1].lower()
+            if ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
+                flash("Image must be jpg, png, webp or gif.", "error")
+                return redirect(url_for("admin_bio"))
+            import uuid
+            fname = f"gallery_{user_id}_{uuid.uuid4().hex[:8]}{ext}"
+            img_file.save(os.path.join(INSTRUCTOR_UPLOAD_DIR, fname))
+            next_sort = db.execute(
+                "SELECT COALESCE(MAX(sort_order),0)+1 FROM instructor_gallery WHERE user_id=?",
+                (user_id,),
+            ).fetchone()[0]
+            db.execute(
+                "INSERT INTO instructor_gallery (user_id, image_path, caption, sort_order, created_at) VALUES (?,?,?,?,?)",
+                (user_id, fname, caption, next_sort, datetime.utcnow().isoformat()),
+            )
+            db.commit()
+            flash("Image added.", "success")
+            return redirect(url_for("admin_bio"))
+
+        if action == "delete_gallery":
+            item_id = request.form.get("item_id", "").strip()
+            if item_id.isdigit():
+                row = db.execute(
+                    "SELECT image_path FROM instructor_gallery WHERE id=? AND user_id=?",
+                    (int(item_id), user_id),
+                ).fetchone()
+                if row:
+                    try:
+                        os.remove(os.path.join(INSTRUCTOR_UPLOAD_DIR, row["image_path"]))
+                    except OSError:
+                        pass
+                    db.execute("DELETE FROM instructor_gallery WHERE id=?", (int(item_id),))
+                    db.commit()
+                    flash("Image removed.", "info")
+            return redirect(url_for("admin_bio"))
+
+        return redirect(url_for("admin_bio"))
+
+    gallery = db.execute(
+        "SELECT id, image_path, caption FROM instructor_gallery WHERE user_id=? ORDER BY sort_order ASC, id ASC",
+        (user_id,),
+    ).fetchall()
+    return render_template(
+        "admin_bio.html",
+        active_admin_tab="bio",
+        user=user,
+        gallery=gallery,
+    )
+
+
 @app.get("/admin/team")
 @admin_required
 def admin_team():
@@ -5729,6 +6597,61 @@ def admin_team():
         "admin_team.html",
         active_admin_tab="team",
         instructors=get_instructor_profiles(db),
+    )
+
+
+@app.route("/admin/instructors", methods=["GET", "POST"])
+@admin_required
+def admin_instructors():
+    db = get_db()
+    if request.method == "POST":
+        instructor_id = request.form.get("instructor_id", "").strip()
+        if not instructor_id.isdigit():
+            flash("Invalid instructor.", "error")
+            return redirect(url_for("admin_instructors"))
+        instructor_id = int(instructor_id)
+        user = db.execute("SELECT id, role FROM users WHERE id = ?", (instructor_id,)).fetchone()
+        if not user or user["role"] != "instructor":
+            flash("Instructor not found.", "error")
+            return redirect(url_for("admin_instructors"))
+        db.execute("DELETE FROM instructor_class_types WHERE instructor_user_id = ?", (instructor_id,))
+        assigned = request.form.getlist("class_types")
+        valid_types = {row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0"
+        ).fetchall()}
+        for ct in assigned:
+            if ct in valid_types:
+                db.execute(
+                    "INSERT OR IGNORE INTO instructor_class_types (instructor_user_id, class_type_name) VALUES (?, ?)",
+                    (instructor_id, ct),
+                )
+        db.commit()
+        flash("Class type assignments updated.", "success")
+        return redirect(url_for("admin_instructors"))
+
+    instructors = db.execute(
+        """
+        SELECT id, full_name, email, bio, specialty, instructor_photo_path
+        FROM users WHERE role = 'instructor' ORDER BY full_name COLLATE NOCASE
+        """
+    ).fetchall()
+    class_types = db.execute(
+        "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+    ).fetchall()
+    assignments = {}
+    for row in db.execute("SELECT instructor_user_id, class_type_name FROM instructor_class_types").fetchall():
+        assignments.setdefault(row["instructor_user_id"], [])
+        assignments[row["instructor_user_id"]].append(row["class_type_name"])
+    members = db.execute(
+        "SELECT id, full_name, email FROM users WHERE role = 'user' ORDER BY full_name COLLATE NOCASE"
+    ).fetchall()
+    return render_template(
+        "admin_instructors.html",
+        active_admin_tab="instructors",
+        instructors=instructors,
+        class_types=class_types,
+        assignments=assignments,
+        members=members,
     )
 
 
@@ -5942,18 +6865,23 @@ def admin_users():
 
     active_membership_rows = db.execute(
         """
-        SELECT id, user_id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date
+        SELECT id, user_id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date, category
         FROM user_memberships
         WHERE status = 'active'
         """
     ).fetchall()
-    active_membership_by_user = {row["user_id"]: row for row in active_membership_rows}
+    # active_memberships_by_user: user_id → list of active membership rows (supports multiple categories)
+    active_memberships_by_user = {}
+    for row in active_membership_rows:
+        active_memberships_by_user.setdefault(row["user_id"], []).append(row)
+    # active_membership_by_user: user_id → first active row (backward-compat for simple display)
+    active_membership_by_user = {uid: rows[0] for uid, rows in active_memberships_by_user.items()}
     past_membership_rows = db.execute(
         """
         SELECT id, user_id, membership_name, availability_window, classes_count,
-               start_date, end_date
+               start_date, end_date, status, COALESCE(category, 'pole_sport') AS category
         FROM user_memberships
-        WHERE status = 'past'
+        WHERE status IN ('past', 'inactive')
         ORDER BY COALESCE(end_date, '9999-12-31') DESC, id DESC
         """
     ).fetchall()
@@ -5963,15 +6891,23 @@ def admin_users():
     total_members = len(users)
     total_active_memberships = len(active_membership_rows)
 
-    classes_left_by_user = {}
-    classes_left_numeric_by_user = {}
+    # classes_left keyed by membership id for per-row accuracy in the edit form
+    classes_left_by_membership = {}
+    classes_left_label_by_user = {}
     for membership in active_membership_rows:
-        user_row = next((user for user in users if user["id"] == membership["user_id"]), None)
+        user_row = next((u for u in users if u["id"] == membership["user_id"]), None)
         if not user_row:
             continue
         remaining_classes, total_classes = compute_membership_classes_left(db, user_row["email"], membership)
-        classes_left_by_user[membership["user_id"]] = f"{remaining_classes}/{total_classes}"
-        classes_left_numeric_by_user[membership["user_id"]] = remaining_classes
+        classes_left_by_membership[membership["id"]] = remaining_classes
+        # Build per-user label: "5/10" for one, "PS 5/10 · OT 3/8" for two
+        label = f"{remaining_classes}/{total_classes}"
+        cat_prefix = "PS" if ((membership["category"] if membership["category"] else "pole_sport") == "pole_sport") else "OT"
+        existing = classes_left_label_by_user.get(membership["user_id"])
+        if existing:
+            classes_left_label_by_user[membership["user_id"]] = f"{existing} · {cat_prefix} {label}"
+        else:
+            classes_left_label_by_user[membership["user_id"]] = label if len(active_memberships_by_user.get(membership["user_id"], [])) == 1 else f"{cat_prefix} {label}"
 
     return render_template(
         "admin_users.html",
@@ -5982,14 +6918,25 @@ def admin_users():
         pole_diary_by_user=pole_diary_by_user,
         membership_options=membership_options,
         active_membership_by_user=active_membership_by_user,
+        active_memberships_by_user=active_memberships_by_user,
         past_memberships_by_user=past_memberships_by_user,
-        classes_left_by_user=classes_left_by_user,
-        classes_left_numeric_by_user=classes_left_numeric_by_user,
+        classes_left_by_user=classes_left_label_by_user,
+        classes_left_numeric_by_user=classes_left_label_by_user,
+        classes_left_by_membership=classes_left_by_membership,
         total_members=total_members,
         total_active_memberships=total_active_memberships,
         basic_builtin_keys=get_builtin_user_experience_keys("basic"),
         oracol_builtin_keys=get_builtin_user_experience_keys("oracol"),
         active_admin_tab="members",
+        all_class_types=db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall(),
+        instructor_class_types_by_user={
+            uid: list({r["class_type_name"] for r in db.execute(
+                "SELECT class_type_name FROM instructor_class_types WHERE instructor_user_id = ?", (uid,)
+            ).fetchall()})
+            for uid in [u["id"] for u in users if u["role"] == "instructor"]
+        },
     )
 
 
@@ -5999,6 +6946,9 @@ def admin_assign_user_membership(user_id):
     membership_option_raw = request.form.get("membership_option_id", "").strip()
     start_date_raw = request.form.get("start_date", "").strip()
     classes_left_raw = request.form.get("classes_left", "").strip()
+    new_status = request.form.get("membership_status", "active").strip()
+    if new_status not in ("active", "inactive"):
+        new_status = "active"
 
     if not membership_option_raw.isdigit():
         flash("Please choose a membership option.", "error")
@@ -6024,7 +6974,7 @@ def admin_assign_user_membership(user_id):
 
     membership_option = db.execute(
         """
-        SELECT id, name, availability_window, classes_count
+        SELECT id, name, availability_window, classes_count, COALESCE(plan_category, 'pole_sport') AS plan_category
         FROM price_options
         WHERE id = ? AND is_membership = 1
         """,
@@ -6034,20 +6984,16 @@ def admin_assign_user_membership(user_id):
         flash("Membership option not found.", "error")
         return redirect(url_for("admin_users"))
 
+    plan_category = membership_option["plan_category"]
+
     classes_left = membership_option["classes_count"]
     if classes_left_raw:
         if not classes_left_raw.isdigit():
             flash("Classes left must be a number.", "error")
             return redirect(url_for("admin_users"))
         classes_left = int(classes_left_raw)
-        if classes_left <= 0:
-            flash("Classes left must be greater than 0.", "error")
-            return redirect(url_for("admin_users"))
-        if classes_left > membership_option["classes_count"]:
-            flash(
-                f"Classes left cannot be greater than membership total ({membership_option['classes_count']}).",
-                "error",
-            )
+        if classes_left < 0:
+            flash("Classes left must be 0 or more.", "error")
             return redirect(url_for("admin_users"))
 
     classes_used_offset = membership_option["classes_count"] - classes_left
@@ -6065,11 +7011,11 @@ def admin_assign_user_membership(user_id):
     )
 
     existing_active = db.execute(
-        "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' LIMIT 1",
-        (user_id,),
+        "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' AND category = ? LIMIT 1",
+        (user_id, plan_category),
     ).fetchone()
-    if existing_active:
-        flash("Cannot add a new membership because the user already has an active membership.", "error")
+    if existing_active and new_status == 'active':
+        flash(f"Cannot add a new active {plan_category.replace('_', ' ')} membership — the user already has one active. Deactivate or delete it first.", "error")
         db.commit()
         return redirect(url_for("admin_users"))
 
@@ -6092,9 +7038,10 @@ def admin_assign_user_membership(user_id):
             start_date,
             end_date,
             status,
+            category,
             created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'active', ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             user_id,
@@ -6105,12 +7052,14 @@ def admin_assign_user_membership(user_id):
             classes_used_offset,
             start_date_raw,
             end_date_raw,
+            new_status,
+            plan_category,
             datetime.utcnow().isoformat(),
         ),
     )
     sync_user_membership_status(db, user_id)
 
-    # Backfill price_option_id on future enrollments that have no membership linked yet
+    # Backfill price_option_id on future enrollments of matching class type that have no membership linked yet
     db.execute(
         """
         UPDATE enrollments
@@ -6120,14 +7069,15 @@ def admin_assign_user_membership(user_id):
           AND class_id IN (
               SELECT id FROM classes
               WHERE datetime(start_time) >= datetime('now')
+                AND CASE WHEN class_type = 'Open training' THEN 'open_training' ELSE 'pole_sport' END = ?
           )
         """,
-        (membership_option["id"], user["email"]),
+        (membership_option["id"], user["email"], plan_category),
     )
 
     db.commit()
 
-    flash("Active membership assigned.", "success")
+    flash(f"Membership assigned ({new_status}).", "success")
     return redirect(url_for("admin_users"))
 
 
@@ -6137,6 +7087,8 @@ def admin_edit_user_membership(user_id):
     membership_option_raw = request.form.get("membership_option_id", "").strip()
     start_date_raw = request.form.get("start_date", "").strip()
     classes_left_raw = request.form.get("classes_left", "").strip()
+    membership_id_raw = request.form.get("membership_id", "").strip()
+    new_status = request.form.get("membership_status", "").strip()
 
     if not membership_option_raw.isdigit():
         flash("Please choose a membership option.", "error")
@@ -6160,31 +7112,44 @@ def admin_edit_user_membership(user_id):
         flash("User not found.", "error")
         return redirect(url_for("admin_users"))
 
-    active_membership = db.execute(
-        """
-        SELECT id
-        FROM user_memberships
-        WHERE user_id = ? AND status = 'active'
-        ORDER BY id DESC
-        LIMIT 1
-        """,
-        (user_id,),
-    ).fetchone()
-    if not active_membership:
-        flash("User has no active membership to edit.", "error")
+    # Support editing a specific membership by id, fallback to active
+    if membership_id_raw.isdigit():
+        target_membership = db.execute(
+            "SELECT id, status FROM user_memberships WHERE id = ? AND user_id = ?",
+            (int(membership_id_raw), user_id),
+        ).fetchone()
+    else:
+        target_membership = db.execute(
+            "SELECT id, status FROM user_memberships WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+            (user_id,),
+        ).fetchone()
+
+    if not target_membership:
+        flash("Membership not found.", "error")
         return redirect(url_for("admin_users"))
 
+    # Validate status transition: if changing to active, ensure no other active exists
+    if new_status not in ("active", "inactive", "past"):
+        new_status = target_membership["status"]  # keep existing if not provided
+
     membership_option = db.execute(
-        """
-        SELECT id, name, availability_window, classes_count
-        FROM price_options
-        WHERE id = ? AND is_membership = 1
-        """,
+        "SELECT id, name, availability_window, classes_count, COALESCE(plan_category, 'pole_sport') AS plan_category FROM price_options WHERE id = ? AND is_membership = 1",
         (membership_option_id,),
     ).fetchone()
     if not membership_option:
         flash("Membership option not found.", "error")
         return redirect(url_for("admin_users"))
+
+    plan_category = membership_option["plan_category"]
+
+    if new_status == "active" and target_membership["status"] != "active":
+        other_active = db.execute(
+            "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' AND id != ? AND category = ? LIMIT 1",
+            (user_id, target_membership["id"], plan_category),
+        ).fetchone()
+        if other_active:
+            flash(f"Cannot activate this membership — the user already has an active {plan_category.replace('_', ' ')} membership.", "error")
+            return redirect(url_for("admin_users"))
 
     classes_left = membership_option["classes_count"]
     if classes_left_raw:
@@ -6192,14 +7157,8 @@ def admin_edit_user_membership(user_id):
             flash("Classes left must be a number.", "error")
             return redirect(url_for("admin_users"))
         classes_left = int(classes_left_raw)
-        if classes_left <= 0:
-            flash("Classes left must be greater than 0.", "error")
-            return redirect(url_for("admin_users"))
-        if classes_left > membership_option["classes_count"]:
-            flash(
-                f"Classes left cannot be greater than membership total ({membership_option['classes_count']}).",
-                "error",
-            )
+        if classes_left < 0:
+            flash("Classes left must be 0 or more.", "error")
             return redirect(url_for("admin_users"))
 
     end_date_raw = request.form.get("end_date", "").strip()
@@ -6216,49 +7175,43 @@ def admin_edit_user_membership(user_id):
             return redirect(url_for("admin_users"))
         end_date_raw = end_date_value.date().isoformat()
 
-    # Count actual enrolled classes so offset is: real_total - classes_left - enrolled = 0 displayed
     user_email_row = db.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
     user_email = user_email_row["email"] if user_email_row else ""
 
-    actual_enrolled = db.execute(
-        """SELECT COUNT(*) FROM enrollments e
-            JOIN classes c ON c.id = e.class_id
-            WHERE e.participant_email = ? COLLATE NOCASE
-              AND e.price_option_id = ?
-              AND e.status = 'enrolled'""",
-        [user_email, membership_option_id],
-    ).fetchone()[0]
-
     real_total = membership_option["classes_count"]
-    classes_used_offset = max(0, real_total - classes_left - actual_enrolled)
+
+    # Build a temporary membership row with the new dates to compute date-filtered enrolled count
+    # the same way compute_membership_classes_left does, so the offset is exact.
+    temp_membership = {
+        "id": target_membership["id"],
+        "price_option_id": membership_option_id,
+        "classes_count": real_total,
+        "classes_used_offset": 0,  # neutral offset so we just get raw used count
+        "start_date": start_date_raw,
+        "end_date": end_date_raw,
+    }
+    _, _ = compute_membership_classes_left(db, user_email, temp_membership)
+    # Recompute: used = total - remaining (with offset=0) → used = total - raw_remaining
+    raw_remaining_no_offset, _ = compute_membership_classes_left(db, user_email, temp_membership)
+    # used_excluding_offset = total - raw_remaining_no_offset
+    used_excluding_offset = real_total - raw_remaining_no_offset
+    # To achieve desired classes_left: offset = total - classes_left - used_excluding_offset
+    classes_used_offset = max(0, real_total - classes_left - used_excluding_offset)
 
     db.execute(
-        """
-        UPDATE user_memberships
-        SET price_option_id = ?,
-            membership_name = ?,
-            availability_window = ?,
-            classes_count = ?,
-            classes_used_offset = ?,
-            start_date = ?,
-            end_date = ?
-        WHERE id = ?
-        """,
-        (
-            membership_option["id"],
-            membership_option["name"],
-            membership_option["availability_window"],
-            real_total,
-            classes_used_offset,
-            start_date_raw,
-            end_date_raw,
-            active_membership["id"],
-        ),
+        """UPDATE user_memberships
+           SET price_option_id = ?, membership_name = ?, availability_window = ?,
+               classes_count = ?, classes_used_offset = ?, start_date = ?, end_date = ?, status = ?,
+               category = ?
+           WHERE id = ?""",
+        (membership_option["id"], membership_option["name"], membership_option["availability_window"],
+         real_total, classes_used_offset, start_date_raw, end_date_raw, new_status, plan_category,
+         target_membership["id"]),
     )
     sync_user_membership_status(db, user_id)
     db.commit()
 
-    flash("Active membership updated.", "success")
+    flash("Membership updated.", "success")
     return redirect(url_for("admin_users"))
 
 
@@ -6310,11 +7263,19 @@ def admin_delete_user_membership(user_id):
         flash("User not found.", "error")
         return redirect(url_for("admin_users"))
 
+    membership_id_raw = request.form.get("membership_id", "").strip()
     user_email = db.execute("SELECT email FROM users WHERE id = ?", (user_id,)).fetchone()
-    deleted_rows = db.execute(
-        "DELETE FROM user_memberships WHERE user_id = ? AND status = 'active'",
-        (user_id,),
-    ).rowcount
+
+    if membership_id_raw.isdigit():
+        deleted_rows = db.execute(
+            "DELETE FROM user_memberships WHERE id = ? AND user_id = ?",
+            (int(membership_id_raw), user_id),
+        ).rowcount
+    else:
+        deleted_rows = db.execute(
+            "DELETE FROM user_memberships WHERE user_id = ? AND status = 'active'",
+            (user_id,),
+        ).rowcount
     if deleted_rows and user_email:
         db.execute(
             """
@@ -6421,6 +7382,41 @@ def admin_demote_user(user_id):
     return redirect(url_for("admin_users"))
 
 
+@app.post("/admin/users/<int:user_id>/set-role")
+@admin_required
+def admin_set_user_role(user_id):
+    db = get_db()
+    user = db.execute("SELECT id, role, full_name FROM users WHERE id = ?", (user_id,)).fetchone()
+    if not user:
+        flash("User not found.", "error")
+        return redirect(url_for("admin_users"))
+    if user["role"] == "admin":
+        flash("Cannot change the role of an admin.", "error")
+        return redirect(url_for("admin_users"))
+    new_role = request.form.get("role", "").strip()
+    if new_role not in ("user", "instructor"):
+        flash("Invalid role.", "error")
+        return redirect(url_for("admin_users"))
+    db.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, user_id))
+    # Save class type assignments for instructors
+    db.execute("DELETE FROM instructor_class_types WHERE instructor_user_id = ?", (user_id,))
+    if new_role == "instructor":
+        assigned_types = request.form.getlist("class_types")
+        valid_types = {row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0"
+        ).fetchall()}
+        for ct in assigned_types:
+            if ct in valid_types:
+                db.execute(
+                    "INSERT OR IGNORE INTO instructor_class_types (instructor_user_id, class_type_name) VALUES (?, ?)",
+                    (user_id, ct),
+                )
+    db.commit()
+    label = "instructor" if new_role == "instructor" else "member"
+    flash(f"{user['full_name']} is now a {label}.", "success")
+    return redirect(url_for("admin_users"))
+
+
 @app.post("/admin/users/<int:user_id>/delete")
 @admin_required
 def admin_delete_user(user_id):
@@ -6449,7 +7445,7 @@ def admin_delete_user(user_id):
 
 
 @app.post("/admin/pole-dictionary/add")
-@admin_required
+@admin_or_instructor_required
 def add_pole_move():
     category = get_valid_pole_category(request.form.get("category", "").strip())
 
@@ -6564,7 +7560,7 @@ def add_pole_move():
 
 
 @app.post("/admin/pole-dictionary/<int:move_id>/update")
-@admin_required
+@admin_or_instructor_required
 def update_pole_move(move_id):
     category = get_valid_pole_category(request.form.get("category", "").strip())
     db = get_db()
@@ -6607,6 +7603,12 @@ def update_pole_move(move_id):
     if not name:
         flash("Move name is required.", "error")
         return redirect_to_admin_move(category, move_id)
+    description = (request.form.get("description") or "").strip() or None
+    try:
+        image_scale = int(request.form.get("image_scale", 100))
+        image_scale = max(50, min(200, image_scale))
+    except (ValueError, TypeError):
+        image_scale = 100
 
     if move["category"] == "combos":
         combo_level = (request.form.get("combo_level", "") or "").strip().lower()
@@ -6646,14 +7648,14 @@ def update_pole_move(move_id):
         flash("Combo updated.", "success")
         return redirect_to_admin_move("combos", move_id)
 
-    db.execute("UPDATE pole_moves SET name = ? WHERE id = ?", (name, move_id))
+    db.execute("UPDATE pole_moves SET name = ?, description = ? WHERE id = ?", (name, description, move_id))
     db.commit()
     flash("Pole move updated.", "success")
     return redirect_to_admin_move(category, move_id)
 
 
 @app.post("/admin/pole-dictionary/<int:move_id>/delete")
-@admin_required
+@admin_or_instructor_required
 def delete_pole_move(move_id):
     category = get_valid_pole_category(request.form.get("category", "").strip())
     db = get_db()
@@ -6677,7 +7679,7 @@ def delete_pole_move(move_id):
 
 
 @app.post("/admin/pole-dictionary/<int:move_id>/photo")
-@admin_required
+@admin_or_instructor_required
 def admin_upload_pole_move_photo(move_id):
     db = get_db()
     move = db.execute("SELECT id, category FROM pole_moves WHERE id = ?", (move_id,)).fetchone()
@@ -6705,7 +7707,7 @@ def admin_upload_pole_move_photo(move_id):
 
 
 @app.post("/admin/pole-dictionary/proposals/<int:proposal_id>/approve")
-@admin_required
+@admin_or_instructor_required
 def admin_approve_pole_move_photo_proposal(proposal_id):
     db = get_db()
     proposal = db.execute(
@@ -6740,7 +7742,7 @@ def admin_approve_pole_move_photo_proposal(proposal_id):
 
 
 @app.post("/admin/pole-dictionary/proposals/<int:proposal_id>/reject")
-@admin_required
+@admin_or_instructor_required
 def admin_reject_pole_move_photo_proposal(proposal_id):
     db = get_db()
     proposal = db.execute(
@@ -6838,14 +7840,276 @@ def propose_user_move_photo(move_id):
         ),
     )
     db.commit()
-    flash(f"Photo proposal sent for {move['name']}.", "success")
+    flash(f"Photo added for {move['name']}.", "success")
     return redirect(url_for("user_account", tab="dictionary"))
+
+
+@app.post("/user/moves/photos/<int:photo_id>/share-toggle")
+@user_required
+def toggle_move_photo_share(photo_id):
+    db = get_db()
+    photo = db.execute(
+        "SELECT id, shared_with_others FROM move_photo_proposals WHERE id=? AND user_id=?",
+        (photo_id, session.get("user_id")),
+    ).fetchone()
+    if not photo:
+        return jsonify({"ok": False}), 404
+    new_val = 0 if photo["shared_with_others"] else 1
+    db.execute("UPDATE move_photo_proposals SET shared_with_others=? WHERE id=?", (new_val, photo_id))
+    db.commit()
+    return jsonify({"ok": True, "shared": bool(new_val)})
+
+
+@app.post("/user/moves/photos/<int:photo_id>/delete")
+@user_required
+def delete_move_photo(photo_id):
+    db = get_db()
+    photo = db.execute(
+        "SELECT id, image_path FROM move_photo_proposals WHERE id=? AND user_id=?",
+        (photo_id, session.get("user_id")),
+    ).fetchone()
+    if not photo:
+        return jsonify({"ok": False}), 404
+    if photo["image_path"]:
+        full_path = os.path.join(UPLOAD_ROOT, photo["image_path"])
+        if os.path.isfile(full_path):
+            try:
+                os.remove(full_path)
+            except Exception:
+                pass
+    db.execute("DELETE FROM move_photo_proposals WHERE id=?", (photo_id,))
+    db.commit()
+    return jsonify({"ok": True})
+
+
+# ─── ADMIN CLASS OVERVIEW (new Classes & Events page) ────────────────────────
+
+@app.get("/about")
+def about_us():
+    db = get_db()
+    studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
+    instructors = db.execute(
+        "SELECT id, full_name, preferred_name, email, role FROM users WHERE role = 'instructor' ORDER BY id ASC"
+    ).fetchall()
+    return render_template("about_us.html", studio=studio, instructors=instructors)
+
+
+@app.post("/about/update")
+@admin_required
+def about_us_update():
+    db = get_db()
+    tagline = request.form.get("tagline", "").strip()
+    description = request.form.get("description", "").strip()
+    owners = request.form.get("owners", "").strip()
+    team_bio = request.form.get("team_bio", "").strip()
+    db.execute(
+        "UPDATE studio SET tagline=?, description=?, owners=?, team_bio=? WHERE id=1",
+        (tagline, description, owners, team_bio),
+    )
+    db.commit()
+    flash("About Us updated.", "success")
+    return redirect(url_for("about_us"))
+
+
+@app.get("/polibrary")
+def polibrary():
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next=request.path))
+    db = get_db()
+    viewer_user_id = session.get("user_id")
+    moves_by_category = get_pole_moves_by_category(viewer_user_id=viewer_user_id)
+    move_status_map = {}
+    status_lists = {"wishlist": [], "in_progress": [], "achieved": []}
+    if viewer_user_id:
+        status_rows = db.execute(
+            "SELECT pole_move_id, status FROM user_move_status WHERE user_id = ?",
+            (viewer_user_id,),
+        ).fetchall()
+        move_status_map = {row["pole_move_id"]: row["status"] for row in status_rows}
+        for cat_moves in moves_by_category.values():
+            for move in cat_moves:
+                s = move_status_map.get(move["id"])
+                if s in status_lists:
+                    status_lists[s].append(move)
+    pole_categories = get_pole_categories()
+    diary_stats = []
+    for category_key, category_label in POLE_MOVE_CATEGORIES:
+        if category_key not in {"beginner", "intermediate", "advanced", "dynamic_tricks"}:
+            continue
+        category_moves = moves_by_category.get(category_key, [])
+        total_moves = len(category_moves)
+        achieved_moves = sum(1 for move in category_moves if move_status_map.get(move["id"]) == "achieved")
+        percentage = round((achieved_moves * 100 / total_moves), 1) if total_moves > 0 else 0
+        diary_stats.append({"key": category_key, "label": category_label, "achieved": achieved_moves, "total": total_moves, "percentage": percentage})
+    # Build photo maps for template JS
+    shared_photos_map = {}
+    user_own_photos_map = {}
+    for _cat_moves in moves_by_category.values():
+        for _m in _cat_moves:
+            if _m["shared_photos"]:
+                shared_photos_map[_m["id"]] = _m["shared_photos"]
+            if _m["user_own_photos"]:
+                user_own_photos_map[_m["id"]] = _m["user_own_photos"]
+
+    return render_template(
+        "polibrary_user.html",
+        pole_moves_by_category=moves_by_category,
+        move_status_map=move_status_map,
+        status_lists=status_lists,
+        pole_categories=pole_categories,
+        diary_stats=diary_stats,
+        active_user_tab="dictionary",
+        shared_photos_map=shared_photos_map,
+        user_own_photos_map=user_own_photos_map,
+    )
+
+
+@app.get("/admin/class-overview")
+def admin_class_overview():
+    if not session.get("user_id") and session.get("role") != "admin":
+        return redirect(url_for("login", next=request.path))
+    db = get_db()
+    class_types = db.execute(
+        "SELECT * FROM class_types ORDER BY sort_order ASC, id ASC"
+    ).fetchall()
+    upcoming = db.execute(
+        """
+        SELECT c.*, SUM(CASE WHEN e.status='enrolled' THEN 1 ELSE 0 END) AS enrolled_count
+        FROM classes c
+        LEFT JOIN enrollments e ON e.class_id = c.id
+        WHERE datetime(c.start_time) >= datetime('now')
+          AND c.is_event = 1
+        GROUP BY c.id
+        ORDER BY c.start_time ASC
+        LIMIT 20
+        """
+    ).fetchall()
+    upcoming_list = []
+    for row in upcoming:
+        item = dict(row)
+        start = parse_class_time(item["start_time"])
+        item["date_label"] = start.strftime("%a, %b %d").lstrip("0").replace(" 0", " ").upper()
+        item["time_label"] = start.strftime("%H:%M")
+        upcoming_list.append(item)
+
+    past_rows = db.execute(
+        """
+        SELECT c.*, SUM(CASE WHEN e.status='enrolled' THEN 1 ELSE 0 END) AS enrolled_count
+        FROM classes c
+        LEFT JOIN enrollments e ON e.class_id = c.id
+        WHERE datetime(c.start_time) < datetime('now')
+          AND c.is_event = 1
+        GROUP BY c.id
+        ORDER BY c.start_time DESC
+        LIMIT 20
+        """
+    ).fetchall()
+    past_list = []
+    for row in past_rows:
+        item = dict(row)
+        start = parse_class_time(item["start_time"])
+        item["date_label"] = start.strftime("%a, %b %d").lstrip("0").replace(" 0", " ").upper()
+        item["time_label"] = start.strftime("%H:%M")
+        past_list.append(item)
+
+    return render_template(
+        "admin_class_overview.html",
+        class_types=class_types,
+        upcoming=upcoming_list,
+        past_events=past_list,
+        class_totals_by_id={row["class_id"]: row["class_total"] or 0 for row in db.execute(
+            "SELECT class_id, COALESCE(SUM(CASE WHEN paid_today=1 THEN COALESCE(price_ron,0) ELSE 0 END),0) AS class_total FROM enrollments GROUP BY class_id"
+        ).fetchall()},
+        level_options=["All levels", "Beginner", "High Beginner", "Intermediate", "Intermediate+", "Advanced", "Specialty"],
+        active_admin_tab="classes",
+    )
+
+
+@app.post("/admin/class-types/add")
+@admin_required
+def admin_add_class_type():
+    db = get_db()
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Class type name is required.", "error")
+        return redirect(url_for("admin_class_overview"))
+    description = request.form.get("description", "").strip() or None
+    level = request.form.get("level", "All levels").strip()
+    note = request.form.get("note", "").strip() or None
+    slots = request.form.get("slots", "").strip() or None
+    instructors = request.form.get("instructors", "").strip() or None
+    is_popular = 1 if request.form.get("is_popular") == "on" else 0
+    is_event = 1 if request.form.get("is_event") == "on" else 0
+    try:
+        duration = int(request.form.get("duration_minutes", 60))
+        capacity = int(request.form.get("capacity", 10))
+    except ValueError:
+        flash("Duration and capacity must be numbers.", "error")
+        return redirect(url_for("admin_class_overview"))
+    next_sort = db.execute("SELECT COALESCE(MAX(sort_order),0)+1 FROM class_types").fetchone()[0]
+    db.execute(
+        "INSERT INTO class_types (name, description, level, duration_minutes, capacity, note, slots, instructors, is_popular, is_event, sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+        (name, description, level, duration, capacity, note, slots, instructors, is_popular, is_event, next_sort),
+    )
+    db.commit()
+    flash("Class type added.", "success")
+    return redirect(url_for("admin_class_overview"))
+
+
+@app.post("/admin/class-types/<int:ct_id>/update")
+@admin_required
+def admin_update_class_type(ct_id):
+    db = get_db()
+    row = db.execute("SELECT id FROM class_types WHERE id=?", (ct_id,)).fetchone()
+    if not row:
+        flash("Class type not found.", "error")
+        return redirect(url_for("admin_class_overview"))
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Name is required.", "error")
+        return redirect(url_for("admin_class_overview"))
+    description = request.form.get("description", "").strip() or None
+    level = request.form.get("level", "All levels").strip()
+    note = request.form.get("note", "").strip() or None
+    slots = request.form.get("slots", "").strip() or None
+    instructors = request.form.get("instructors", "").strip() or None
+    is_popular = 1 if request.form.get("is_popular") == "on" else 0
+    is_event = 1 if request.form.get("is_event") == "on" else 0
+    try:
+        duration = int(request.form.get("duration_minutes", 60))
+        capacity = int(request.form.get("capacity", 10))
+    except ValueError:
+        flash("Duration and capacity must be numbers.", "error")
+        return redirect(url_for("admin_class_overview"))
+    db.execute(
+        "UPDATE class_types SET name=?,description=?,level=?,duration_minutes=?,capacity=?,note=?,slots=?,instructors=?,is_popular=?,is_event=? WHERE id=?",
+        (name, description, level, duration, capacity, note, slots, instructors, is_popular, is_event, ct_id),
+    )
+    db.commit()
+    flash("Class type updated.", "success")
+    return redirect(url_for("admin_class_overview"))
+
+
+@app.post("/admin/class-types/<int:ct_id>/delete")
+@admin_required
+def admin_delete_class_type(ct_id):
+    db = get_db()
+    db.execute("DELETE FROM class_types WHERE id=?", (ct_id,))
+    db.commit()
+    flash("Class type deleted.", "success")
+    return redirect(url_for("admin_class_overview"))
 
 
 @app.get("/admin/classes")
 @admin_or_instructor_required
 def admin_classes():
+    db = get_db()
+    instructor_types = None
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
     classes = get_schedule_rows()
+    if instructor_types is not None:
+        classes = [c for c in classes if (c.get("class_type") or "") in instructor_types]
     upcoming_classes = [class_item for class_item in classes if not class_item["is_past"]]
     past_classes = sorted(
         [class_item for class_item in classes if class_item["is_past"]],
@@ -6891,6 +8155,9 @@ def admin_classes():
         past_class_months=past_class_months,
         selected_past_month=selected_past_month,
         selected_past_month_label=selected_past_month_label,
+        class_totals_by_id={row["class_id"]: row["class_total"] or 0 for row in get_db().execute(
+            "SELECT class_id, COALESCE(SUM(CASE WHEN paid_today=1 THEN COALESCE(price_ron,0) ELSE 0 END),0) AS class_total FROM enrollments GROUP BY class_id"
+        ).fetchall()},
         active_admin_tab="classes",
     )
 
@@ -7094,6 +8361,19 @@ def add_price_option():
     classes_count_raw = request.form.get("classes_count", "").strip()
     availability_window = get_valid_price_availability(request.form.get("availability_window", ""))
     is_membership = request.form.get("is_membership") == "on"
+    plan_category = request.form.get("plan_category", "").strip()
+    plan_categories_raw = request.form.getlist("plan_categories")
+    db = get_db()
+    valid_categories = [
+        row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+    ]
+    if not valid_categories:
+        valid_categories = ["pole_sport"]
+    if plan_category not in valid_categories:
+        plan_category = valid_categories[0]
+    plan_categories = ",".join(c for c in plan_categories_raw if c in valid_categories) or None
 
     if not name:
         flash("Membership name is required.", "error")
@@ -7134,9 +8414,11 @@ def add_price_option():
             classes_count,
             availability_window,
             is_membership,
+            plan_category,
+            plan_categories,
             sort_order
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             name,
@@ -7145,12 +8427,14 @@ def add_price_option():
             classes_count,
             availability_window,
             1 if is_membership else 0,
+            plan_category,
+            plan_categories,
             next_sort,
         ),
     )
     db.commit()
     flash("Price option added.", "success")
-    return redirect(url_for("admin_price_options"))
+    return redirect(url_for("memberships_page"))
 
 
 @app.post("/admin/price-options/<int:option_id>/update")
@@ -7162,6 +8446,17 @@ def update_price_option(option_id):
     classes_count_raw = request.form.get("classes_count", "").strip()
     availability_window = get_valid_price_availability(request.form.get("availability_window", ""))
     is_membership = request.form.get("is_membership") == "on"
+    plan_category = request.form.get("plan_category", "pole_sport").strip()
+    plan_categories_raw = request.form.getlist("plan_categories")
+    db = get_db()
+    valid_ct = [
+        row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+    ] or ["pole_sport", "open_training"]
+    if plan_category not in valid_ct:
+        plan_category = valid_ct[0]
+    plan_categories = ",".join(c for c in plan_categories_raw if c in valid_ct) or None
 
     if not name:
         flash("Membership name is required.", "error")
@@ -7205,7 +8500,9 @@ def update_price_option(option_id):
             amount_ron = ?,
             classes_count = ?,
             availability_window = ?,
-            is_membership = ?
+            is_membership = ?,
+            plan_category = ?,
+            plan_categories = ?
         WHERE id = ?
         """,
         (
@@ -7215,12 +8512,14 @@ def update_price_option(option_id):
             classes_count,
             availability_window,
             1 if is_membership else 0,
+            plan_category,
+            plan_categories,
             option_id,
         ),
     )
     db.commit()
     flash("Price option updated.", "success")
-    return redirect(url_for("admin_price_options"))
+    return redirect(url_for("memberships_page"))
 
 
 @app.post("/admin/price-options/<int:option_id>/delete")
@@ -7230,13 +8529,13 @@ def delete_price_option(option_id):
     existing = db.execute("SELECT id FROM price_options WHERE id = ?", (option_id,)).fetchone()
     if not existing:
         flash("Price option not found.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(url_for("memberships_page"))
 
     db.execute("UPDATE enrollments SET price_option_id = NULL WHERE price_option_id = ?", (option_id,))
     db.execute("DELETE FROM price_options WHERE id = ?", (option_id,))
     db.commit()
-    flash("Price option deleted.", "info")
-    return redirect(url_for("admin_price_options"))
+    flash("Price option deleted.", "success")
+    return redirect(url_for("memberships_page"))
 
 
 @app.route("/admin/classes/new", methods=["GET", "POST"])
@@ -7244,11 +8543,21 @@ def delete_price_option(option_id):
 def admin_new_class():
     if request.method == "POST":
         return save_class()
+    db = get_db()
+    instructor_types = None
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+    db_class_types = db.execute(
+        "SELECT name, is_event FROM class_types ORDER BY is_event ASC, sort_order ASC, id ASC"
+    ).fetchall()
+    if instructor_types is not None:
+        db_class_types = [ct for ct in db_class_types if ct["name"] in instructor_types]
     return render_template(
         "class_form.html",
         title="Add Class",
         class_item=None,
         class_type_options=CLASS_TYPE_OPTIONS,
+        db_class_types=db_class_types,
         class_level_options=CLASS_LEVEL_OPTIONS,
         active_admin_tab="classes",
     )
@@ -7262,19 +8571,31 @@ def admin_edit_class(class_id):
     if not class_item:
         flash("Class not found.", "error")
         return redirect(url_for("admin_classes"))
-
+    # Instructors can only edit classes of their assigned types
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        if instructor_types is not None and (class_item["class_type"] or "") not in instructor_types:
+            flash("You don't have access to edit this class.", "error")
+            return redirect(url_for("admin_classes"))
     if is_class_in_past(class_item):
         flash("Past classes cannot be edited.", "error")
         return redirect(url_for("admin_classes"))
-
     if request.method == "POST":
         return save_class(class_id)
-
+    instructor_types = None
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+    db_class_types = db.execute(
+        "SELECT name, is_event FROM class_types ORDER BY is_event ASC, sort_order ASC, id ASC"
+    ).fetchall()
+    if instructor_types is not None:
+        db_class_types = [ct for ct in db_class_types if ct["name"] in instructor_types]
     return render_template(
         "class_form.html",
         title="Edit Class",
         class_item=class_item,
         class_type_options=CLASS_TYPE_OPTIONS,
+        db_class_types=db_class_types,
         class_level_options=CLASS_LEVEL_OPTIONS,
         active_admin_tab="classes",
     )
@@ -7287,10 +8608,6 @@ def admin_delete_class(class_id):
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
     if not class_item:
         flash("Class not found.", "error")
-        return redirect(url_for("admin_classes"))
-
-    if is_class_in_past(class_item):
-        flash("Past classes cannot be deleted.", "error")
         return redirect(url_for("admin_classes"))
 
     enrollment_ids = db.execute("SELECT id FROM enrollments WHERE class_id = ?", (class_id,)).fetchall()
@@ -7316,6 +8633,12 @@ def admin_attendance(class_id):
     if not class_item:
         flash("Class not found.", "error")
         return redirect(url_for("admin_dashboard"))
+    # Instructors can only view attendance for their assigned class types
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        if instructor_types is not None and (class_item["class_type"] or "") not in instructor_types:
+            flash("You don't have access to this class.", "error")
+            return redirect(url_for("admin_classes"))
 
     enrollments_view = get_enrollments_with_moves(class_id)
 
@@ -7464,16 +8787,10 @@ def admin_add_participant(class_id):
         participant_name = user["full_name"]
         participant_email = user["email"]
 
-        # Look up user's active membership to pre-fill price_option_id on the enrollment
-        active_membership = db.execute(
-            """
-            SELECT price_option_id FROM user_memberships
-            WHERE user_id = ? AND status = 'active'
-            ORDER BY id DESC LIMIT 1
-            """,
-            (existing_user_id,),
-        ).fetchone()
-        membership_price_option_id = active_membership["price_option_id"] if active_membership else None
+        # Look up user's active membership matching the class type to pre-fill price_option_id
+        attended_class = db.execute("SELECT class_type FROM classes WHERE id = ?", (class_id,)).fetchone()
+        class_type_name = attended_class["class_type"] if attended_class else ""
+        membership_price_option_id = _find_active_membership_for_class(db, existing_user_id, class_type_name)
     else:
         if not participant_name:
             flash("Participant name is required.", "error")
@@ -7684,14 +9001,12 @@ def promote_waiting(enrollment_id):
             (enrollment["participant_email"],),
         ).fetchone()
         if user_row:
-            active_membership = db.execute(
-                "SELECT price_option_id FROM user_memberships WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
-                (user_row["id"],),
-            ).fetchone()
-            if active_membership:
+            class_type_name = class_item["class_type"] if class_item and class_item["class_type"] else ""
+            matched_price_option_id = _find_active_membership_for_class(db, user_row["id"], class_type_name)
+            if matched_price_option_id:
                 db.execute(
                     "UPDATE enrollments SET status = 'enrolled', price_option_id = ? WHERE id = ?",
-                    (active_membership["price_option_id"], enrollment_id),
+                    (matched_price_option_id, enrollment_id),
                 )
                 db.commit()
                 flash("Participant moved from waiting list to enrolled.", "success")
@@ -7732,12 +9047,40 @@ def save_class(class_id=None):
     start_time = request.form.get("start_time", "").strip()
     capacity_raw = request.form.get("capacity", "").strip()
     enrollment_status = get_valid_class_enrollment_status(request.form.get("enrollment_status", "open"))
-    class_type = get_valid_class_type(request.form.get("class_type", ""))
+    enrollment_opens_at_raw = (request.form.get("enrollment_opens_at") or "").strip()
+    enrollment_opens_at = None
+    if enrollment_opens_at_raw:
+        try:
+            datetime.fromisoformat(enrollment_opens_at_raw)
+            enrollment_opens_at = enrollment_opens_at_raw
+        except ValueError:
+            pass
     class_level = get_valid_class_level(request.form.get("class_level", ""))
+    class_type = get_valid_class_type(request.form.get("class_type", ""))
+    duration_minutes_raw = (request.form.get("duration_minutes") or "").strip()
+    duration_minutes = None
+    if duration_minutes_raw:
+        try:
+            duration_minutes = int(duration_minutes_raw)
+            if duration_minutes <= 0:
+                duration_minutes = None
+        except ValueError:
+            pass
+    event_fee_raw = (request.form.get("event_fee") or "").strip()
+    event_fee = None
+    if event_fee_raw:
+        try:
+            event_fee = float(event_fee_raw)
+            if event_fee < 0:
+                event_fee = None
+        except ValueError:
+            pass
 
-    if not all([title, instructor, start_time, capacity_raw]):
-        flash("Title, instructor, start time and capacity are required.", "error")
+    if not all([title, start_time, capacity_raw]):
+        flash("Title, start time and capacity are required.", "error")
         return redirect(request.url)
+    if not instructor:
+        instructor = "Staff"
 
     try:
         capacity = int(capacity_raw)
@@ -7758,23 +9101,28 @@ def save_class(class_id=None):
             return redirect(url_for("admin_classes"))
         previous_status = existing_class["enrollment_status"]
 
+    is_event = 1 if request.form.get("is_event") in ("1", "on", "true") else 0
+
     if class_id is None:
         db.execute(
             """
-            INSERT INTO classes (title, description, instructor, start_time, capacity, enrollment_status, class_type, class_level)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO classes (title, description, instructor, start_time, capacity, enrollment_status, enrollment_opens_at, class_type, class_level, is_event, duration_minutes, event_fee)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (title, description or "", instructor, start_time, capacity, enrollment_status, class_type, class_level),
+            (title, description or "", instructor, start_time, capacity, enrollment_status, enrollment_opens_at, class_type, class_level, is_event, duration_minutes, event_fee),
         )
         flash("Class created.", "success")
     else:
+        # If admin sets status to open manually, clear the scheduled open time
+        if enrollment_status == "open":
+            enrollment_opens_at = None
         db.execute(
             """
             UPDATE classes
-            SET title = ?, description = ?, instructor = ?, start_time = ?, capacity = ?, enrollment_status = ?, class_type = ?, class_level = ?
+            SET title = ?, description = ?, instructor = ?, start_time = ?, capacity = ?, enrollment_status = ?, enrollment_opens_at = ?, class_type = ?, class_level = ?, duration_minutes = ?, event_fee = ?
             WHERE id = ?
             """,
-            (title, description or "", instructor, start_time, capacity, enrollment_status, class_type, class_level, class_id),
+            (title, description or "", instructor, start_time, capacity, enrollment_status, enrollment_opens_at, class_type, class_level, duration_minutes, event_fee, class_id),
         )
         flash("Class updated.", "success")
 
@@ -7809,6 +9157,9 @@ def save_class(class_id=None):
                 )
             db.commit()
 
+    next_page = (request.form.get("next") or request.args.get("next") or "").strip()
+    if next_page == "overview":
+        return redirect(url_for("admin_class_overview"))
     return redirect(url_for("admin_classes"))
 
 

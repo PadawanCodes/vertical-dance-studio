@@ -3,10 +3,7 @@
 
 {# === Title === #}
 <header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    Classes
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
-  </h1>
+  <h1 class="va-admin-header__title">Classes</h1>
   <p class="va-admin-header__subtitle">Manage schedule, attendance and bookings.</p>
 </header>
 
@@ -81,12 +78,27 @@
             {% endif %}
           </div>
           <div class="va-cl-row__actions">
+            <span class="va-cl-widget va-cl-widget--money">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              {{ class_totals_by_id.get(cls['id'], 0) | int }} RON
+            </span>
+            <a class="va-cl-widget va-cl-widget--plan" href="{{ url_for('admin_plan_class', class_id=cls['id']) }}" title="Plan class">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Plan
+            </a>
             <a href="{{ url_for('admin_attendance', class_id=cls['id']) }}" class="va-cl-row__btn" title="Attendance">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
             </a>
             <a href="{{ url_for('admin_edit_class', class_id=cls['id']) }}" class="va-cl-row__btn" title="Edit">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </a>
+            {% if session.get('role') == 'admin' %}
+            <form method="post" action="{{ url_for('admin_delete_class', class_id=cls['id']) }}" onsubmit="return confirm('Delete this class? All bookings will be lost.');" style="display:inline">
+              <button type="submit" class="va-cl-row__btn va-cl-row__btn--del" title="Delete">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+              </button>
+            </form>
+            {% endif %}
             <svg class="va-cl-row__chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </div>
         </li>
@@ -129,7 +141,7 @@
   .va-cl-list { list-style: none; margin: 0; padding: 0; }
   .va-cl-row {
     display: grid;
-    grid-template-columns: 90px 1fr auto auto auto;
+    grid-template-columns: 90px 1fr auto;
     align-items: center;
     gap: 12px;
     padding: 13px 16px;
@@ -147,18 +159,16 @@
   .va-cl-row__title { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .va-cl-row__instructor { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
 
-  .va-cl-row__level {
-    font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700;
-    text-transform: uppercase; letter-spacing: 0.06em;
-    padding: 3px 9px; border-radius: 2px;
-    background: var(--sage-paper); color: var(--olive-dark);
-    white-space: nowrap;
-  }
-  .va-cl-row__spots { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
-  .va-cl-row__enrolled { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
-  .va-cl-row__waiting { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--mustard); font-weight: 700; }
+  .va-cl-row__level { display: none; }
+  .va-cl-row__spots { display: none; }
 
   .va-cl-row__actions { display: flex; align-items: center; gap: 6px; }
+
+  /* ── Revenue widget ── */
+  .va-cl-row__widgets { display: flex; gap: 4px; align-items: center; }
+  .va-cl-widget { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; border: 1px solid rgba(24,24,22,0.12); font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; white-space: nowrap; }
+  .va-cl-widget--money { background: #fff8e1; border-color: #f5d87a; color: #7a5800; }
+  .va-cl-widget--plan { background: rgba(77,95,47,0.1); border-color: var(--olive); color: var(--olive); text-decoration: none; }
   .va-cl-row__btn {
     background: none; border: 1px solid var(--soft-line);
     border-radius: 2px; padding: 5px 7px;
@@ -167,6 +177,8 @@
     text-decoration: none; transition: background 0.1s;
   }
   .va-cl-row__btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .va-cl-row__btn--del { border-color: rgba(192,57,43,0.3); color: #c0392b; background: none; }
+  .va-cl-row__btn--del:hover { background: #fde8e8; border-color: #c0392b; }
   .va-cl-row__chev { color: var(--muted-ink); flex: 0 0 auto; }
 
   .va-cl-view-all {

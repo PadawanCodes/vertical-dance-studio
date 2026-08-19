@@ -6,17 +6,8 @@
   {# ─── HERO ───────────────────────────────────── #}
   <section class="ns-hero page">
     <div class="ns-hero__copy">
-      <p class="section-eyebrow">
-        <svg viewBox="0 0 16 16" width="10" height="10" fill="var(--mustard)" aria-hidden="true"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
-        Weekly schedule
-      </p>
-      <h1 class="ns-hero__title">Class<br>Schedule</h1>
-      <p class="ns-hero__sub">Find your next session<br>and reserve your spot.</p>
-    </div>
-    <div class="ns-hero__photo" aria-hidden="true">
-      <div class="ns-polaroid">
-        <img src="{{ url_for("static", filename="studio.jpeg") }}" alt="Studio">
-      </div>
+      <h1 class="ns-hero__title">Schedule</h1>
+      <p class="ns-hero__sub">Find your next session and reserve your spot.</p>
     </div>
   </section>
 
@@ -29,7 +20,7 @@
     <div class="ns-today paper-card">
       <div class="ns-today__head">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--olive)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span class="ns-today__label">Today''s classes</span>
+        <span class="ns-today__label">Today's classes</span>
       </div>
       {% if today_label %}
         <p class="ns-today__date">{{ today_label }}</p>
@@ -45,8 +36,8 @@
       {% endif %}
     </div>
 
-    {# Want to book — only for non-logged-in #}
-    {% if not session.get("user_id") %}
+    {# Want to book — only for non-logged-in users (not admin) #}
+    {% if not session.get("user_id") and session.get("role") != "admin" %}
     <div class="ns-book-cta paper-card">
       <h2 class="ns-book-cta__title">Want to book<br>a class?</h2>
       <p class="ns-book-cta__sub">Sign in or create an account to reserve your spot.</p>
@@ -71,7 +62,7 @@
       <div class="ns-rules__body">
         <p>Bookings open by instructors only. You can book a class only after it has been released on the schedule.</p>
         <p>Free cancellation up to 4 hours before class. Cancel later &rarr; counted as attended (no refund / no credit).</p>
-        <p>Poles are shared during class.</p>
+        <p>Poles are shared during Pole Sport classes. During Open Training, one person per pole applies.</p>
       </div>
     </details>
   </div>
@@ -81,24 +72,47 @@
   {# ─── WEEK STRIP ──────────────────────────────── #}
   <section class="ns-week page">
     <div class="ns-week__head">
-      <h2 class="ns-week__title">Weekly schedule</h2>
-      <span class="ns-week__tz">All times in EEST</span>
+      <div class="ns-week__title-block">
+        <h2 class="ns-week__title">Weekly Schedule</h2>
+        <p class="ns-week__sub">plan your practice</p>
+      </div>
+      <div class="ns-week__tz-pill">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        All times in EEST
+        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
     </div>
+
     <div class="ns-week__nav">
       <a href="{{ url_for("schedule", week_start=previous_week) }}" class="ns-week__arrow" aria-label="Previous week">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </a>
-      <div class="ns-week__days">
-        {% for day in week_days %}
-          <a href="#day-{{ day.key }}" class="ns-week-chip {% if today_classes and day.key == today_classes[0]["start_time"][:10] %}ns-week-chip--today{% endif %}">
-            <span class="ns-week-chip__wd">{{ day.weekday_label[:3]|upper }}</span>
-            <span class="ns-week-chip__date">{{ day.date.strftime("%d").lstrip("0") if day.date else day.date_label }}</span>
-          </a>
-        {% endfor %}
+      <div class="ns-week__range">
+        {{ week_days[0]['date'].strftime("%B %d").replace(" 0", " ").upper() }} – {{ week_days[-1]['date'].strftime("%B %d").replace(" 0", " ").upper() }}
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
       <a href="{{ url_for("schedule", week_start=next_week) }}" class="ns-week__arrow" aria-label="Next week">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </a>
+    </div>
+
+    <div class="ns-week__days">
+      {% for day in week_days %}
+        <a href="#day-{{ day.key }}" class="ns-week-chip {% if day.key == today_iso %}ns-week-chip--today{% endif %}">
+          <span class="ns-week-chip__wd">{{ day.weekday_label[:3]|upper }}</span>
+          <span class="ns-week-chip__date">{{ day.date.day }}</span>
+          <span class="ns-week-chip__dots">
+            {% for cls in day.classes %}
+              <span class="ns-chip-dot {% if cls['spots_left'] <= 2 %}ns-chip-dot--limited{% else %}ns-chip-dot--avail{% endif %}"></span>
+            {% endfor %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+
+    <div class="ns-week__legend">
+      <span class="ns-legend-item"><span class="ns-chip-dot ns-chip-dot--avail"></span> Classes available</span>
+      <span class="ns-legend-item"><span class="ns-chip-dot ns-chip-dot--limited"></span> Limited spots</span>
     </div>
   </section>
 
@@ -108,7 +122,10 @@
   {% for day in week_days %}
     {% if day.classes %}
       <section class="ns-day page" id="day-{{ day.key }}">
-        <h2 class="ns-day__heading">{{ day.date.strftime("%A, %B %d").replace(" 0", " ") |upper }}</h2>
+        <h2 class="ns-day__heading">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          {{ day.date.strftime("%A, %B %d").replace(" 0", " ")|upper }}
+        </h2>
         <ul class="ns-class-list">
           {% for cls in day.classes %}
             {% set user_status = cls.get("user_participation_status") %}
@@ -123,7 +140,7 @@
                   {% set lvl = cls.get("level") or cls.get("class_type") or "ALL LEVELS" %}
                   <span class="ns-level">{{ lvl|upper }}</span>
                   <span class="ns-dot">•</span>
-                  {{ cls.get("duration_label") or "60 MIN" }}
+                  {{ cls.get("duration_label") or "90 MIN" }}
                 </p>
               </div>
               <div class="ns-class-row__instructor">{{ cls["instructor"] }}</div>
@@ -134,11 +151,14 @@
                   <span class="ns-waiting-badge">Waiting</span>
                 {% elif not session.get("user_id") %}
                   <a href="{{ url_for("login", next="/schedule") }}" class="ns-book-btn">BOOK</a>
-                {% elif cls["enrollment_status"] != "open" or is_full %}
-                  <span class="ns-book-btn ns-book-btn--disabled">{{ "FULL" if is_full else "CLOSED" }}</span>
+                {% elif cls["enrollment_status"] != "open" %}
+                  <span class="ns-book-btn ns-book-btn--disabled">{{ cls.get('opens_in_label') or 'CLOSED' }}</span>
+                {% elif is_full %}
+                  <button type="button" class="ns-book-btn ns-book-btn--waitlist" data-class="{{ cls|tojson|forceescape }}">JOIN WAITLIST</button>
                 {% else %}
                   <button type="button" class="ns-book-btn" data-class="{{ cls|tojson|forceescape }}">BOOK</button>
                 {% endif %}
+                <span class="ns-spots">{{ cls['spots_left'] }} / {{ cls['capacity'] }} spots left</span>
               </div>
             </li>
           {% endfor %}
@@ -147,6 +167,36 @@
       <hr class="divider divider--soft">
     {% endif %}
   {% endfor %}
+
+  {# ─── OPEN TRAINING REQUEST (users) ─────────────── #}
+  {% if session.get("user_id") and session.get("role") == "user" %}
+  <hr class="divider">
+  <section class="ns-ot page">
+    <div class="ns-ot__row">
+      <div class="ns-ot__copy">
+        <h2 class="ns-ot__title">Open training requests are now open!</h2>
+        <p class="ns-ot__desc">Can't make it to a scheduled class? Request a private open training slot — gather a friend or two, pick a time that works, and we'll set it up for you.</p>
+      </div>
+      <button type="button" class="btn btn--primary ns-ot__btn" id="open-ot-modal">
+        Request a timeslot
+      </button>
+    </div>
+
+    {% if open_training_my_requests %}
+    <div class="ns-ot__pending">
+      <p class="ns-ot__pending-label">Your pending requests:</p>
+      <ul class="ns-ot__list">
+        {% for req in open_training_my_requests %}
+        <li class="ns-ot__req">
+          <span>{{ req["date_label"] }} at {{ req["time_label"] }} – {{ req["end_time_label"] }}</span>
+          <span class="ns-ot__status ns-ot__status--pending">Pending review</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
 
   {# ─── FOOTER NOTE ─────────────────────────────── #}
   <footer class="ns-footer page">
@@ -157,6 +207,48 @@
   </footer>
 
 </div>
+
+{# ─── OPEN TRAINING REQUEST MODAL ─────────────── #}
+{% if session.get("user_id") and session.get("role") == "user" %}
+<div id="modal-ot-request" class="ot-modal-backdrop" hidden>
+  <div class="ot-modal">
+    <div class="ot-modal__head">
+      <h2 class="ot-modal__title">Request Open Training</h2>
+      <button type="button" class="ot-modal__close" id="close-ot-modal">×</button>
+    </div>
+    <form method="post" action="{{ url_for("request_open_training") }}" class="ot-modal__form">
+      <p class="ot-modal__note">
+        📌 Minimum {{ open_training_min_participants }} people (including you) · 90 min session
+      </p>
+      <label class="ot-field">
+        <span>Date</span>
+        <input type="date" name="ot_date" required min="{{ today_iso }}">
+      </label>
+      <label class="ot-field">
+        <span>Start time</span>
+        <input type="time" name="ot_time" required>
+      </label>
+      <label class="ot-field">
+        <span>Add participants <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(at least 1 more person)</em></span>
+        <select name="participant_ids" multiple class="ot-field__select" size="5">
+          {% for user in open_training_user_options %}
+          <option value="{{ user["id"] }}">{{ user["full_name"] or user["email"].split('@')[0] }}</option>
+          {% endfor %}
+        </select>
+        <small class="ot-field__hint">Hold Ctrl / Cmd to select multiple people</small>
+      </label>
+      <label class="ot-field">
+        <span>Note <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+        <textarea name="ot_notes" rows="2" placeholder="Any preferences or notes for the instructor…"></textarea>
+      </label>
+      <div class="ot-modal__actions">
+        <button type="button" class="btn btn--secondary" id="cancel-ot-modal">Cancel</button>
+        <button type="submit" class="btn btn--primary">Send request</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
 
 {# Booking drawer for logged-in users #}
 {% if session.get("user_id") %}
@@ -172,7 +264,14 @@
   body.va-redesign, body.va-public, body.va-member { background: var(--paper); }
   body.va-redesign .container, body.va-public .container, body.va-member .container { max-width: none !important; padding: 0 !important; }
   body.va-redesign main.container, body.va-public main.container, body.va-member main.container { padding-top: 0 !important; }
-  .ns-page { background: var(--paper); padding-bottom: var(--s6); }
+  .ns-page { background: var(--paper); padding-bottom: var(--s4); max-width: 1100px; margin: 0 auto; }
+  .ns-page .divider { margin: var(--s2) 0; }
+
+  /* ── BOOKING POPUP ── */
+  .va-booking-drawer { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .va-booking-drawer[hidden] { display: none; }
+  .va-booking-drawer__backdrop { position: absolute; inset: 0; background: rgba(24,24,22,0.55); }
+  .va-booking-drawer__panel { position: relative; background: var(--paper); border-radius: 8px; width: 100%; max-width: 380px; box-shadow: 0 8px 32px rgba(24,24,22,0.22); overflow: hidden; }
 
   /* ── HERO ── */
   .ns-hero {
@@ -180,13 +279,13 @@
     grid-template-columns: 1fr auto;
     gap: var(--s4);
     align-items: center;
-    padding-block: var(--s5);
+    padding-block: var(--s3) var(--s2);
   }
   .ns-hero__title {
     font-family: "Archivo Black", "Anton", Impact, sans-serif;
-    font-size: clamp(3rem, 10vw, 5rem);
-    line-height: 0.85;
-    letter-spacing: -0.05em;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
     text-transform: uppercase;
     color: var(--ink);
     margin: var(--s2) 0 var(--s3);
@@ -197,6 +296,7 @@
     color: var(--muted-ink);
     line-height: 1.6;
     margin: 0;
+    max-width: none;
   }
 
   /* ── Polaroid ── */
@@ -211,7 +311,7 @@
   .ns-polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 
   /* ── TODAY ROW ── */
-  .ns-today-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding-block: var(--s3); }
+  .ns-today-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding-block: var(--s2); }
   .ns-today__head { display: flex; align-items: center; gap: 8px; margin-bottom: var(--s2); }
   .ns-today__label { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); }
   .ns-today__date { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; font-weight: 700; color: var(--olive); margin: 0 0 4px; }
@@ -234,25 +334,34 @@
   .ns-rules__body p { margin: 0 0 6px; }
 
   /* ── WEEK STRIP ── */
-  .ns-week { padding-block: var(--s3); }
-  .ns-week__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s3); }
-  .ns-week__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
-  .ns-week__tz { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); text-transform: uppercase; letter-spacing: 0.08em; }
-  .ns-week__nav { display: flex; align-items: center; gap: var(--s2); }
-  .ns-week__arrow { background: none; border: 1px solid rgba(24,24,22,0.2); border-radius: 2px; padding: 6px 8px; display: flex; align-items: center; cursor: pointer; color: var(--ink); text-decoration: none; flex: 0 0 auto; }
+  .ns-week { padding-block: var(--s2); }
+  .ns-week__head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--s3); }
+  .ns-week__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); margin: 0 0 2px; line-height: 1; }
+  .ns-week__sub { font-family: "Georgia","Times New Roman",serif; font-style: italic; font-size: 0.92rem; color: var(--olive); margin: 0; }
+  .ns-week__tz-pill { display: flex; align-items: center; gap: 5px; border: 1px solid rgba(24,24,22,0.2); border-radius: 20px; padding: 6px 12px; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); cursor: default; white-space: nowrap; margin-top: 4px; }
+  .ns-week__nav { display: flex; align-items: center; gap: var(--s2); margin: var(--s2) 0; }
+  .ns-week__arrow { background: none; border: 1px solid rgba(24,24,22,0.2); border-radius: 2px; padding: 8px 12px; display: flex; align-items: center; cursor: pointer; color: var(--ink); text-decoration: none; flex: 0 0 auto; }
   .ns-week__arrow:hover { background: var(--paper-dark); }
-  .ns-week__days { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
-  .ns-week__days::-webkit-scrollbar { display: none; }
-  .ns-week-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 10px; border: 1px solid rgba(24,24,22,0.2); border-radius: 2px; text-decoration: none; color: var(--muted-ink); background: var(--paper-light); flex: 1; min-width: 42px; transition: background 0.12s; }
-  .ns-week-chip:hover { background: var(--paper-dark); color: var(--ink); }
+  .ns-week__range { flex: 1; text-align: center; font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--ink); }
+  .ns-week__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: var(--s2) 0; }
+  .ns-week-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 1px solid rgba(24,24,22,0.15); border-radius: 8px; text-decoration: none; color: var(--ink); background: var(--paper-light); transition: background 0.12s; }
+  .ns-week-chip:hover { background: var(--paper-dark); }
   .ns-week-chip--today { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
   .ns-week-chip--today:hover { background: var(--olive-dark); }
-  .ns-week-chip__wd { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
-  .ns-week-chip__date { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; line-height: 1; letter-spacing: -0.04em; }
+  .ns-week-chip__wd { font-family: "IBM Plex Mono",monospace; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ns-week-chip__date { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.1rem; line-height: 1; letter-spacing: -0.04em; }
+  .ns-week-chip__dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; min-height: 8px; }
+  .ns-chip-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: 0 0 6px; }
+  .ns-chip-dot--avail { background: var(--olive); }
+  .ns-chip-dot--limited { background: var(--muted-ink); opacity: 0.45; }
+  .ns-week-chip--today .ns-chip-dot--avail { background: rgba(255,255,255,0.9); }
+  .ns-week-chip--today .ns-chip-dot--limited { background: rgba(255,255,255,0.5); opacity: 1; }
+  .ns-week__legend { display: flex; gap: var(--s3); margin-top: 6px; }
+  .ns-legend-item { display: flex; align-items: center; gap: 6px; font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); }
 
   /* ── DAY SECTIONS ── */
-  .ns-day { padding-block: var(--s3); }
-  .ns-day__heading { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.82rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); margin: 0 0 var(--s3); }
+  .ns-day { padding-block: var(--s2); }
+  .ns-day__heading { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.85rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); margin: 0 0 var(--s3); display: flex; align-items: center; gap: 8px; }
   .ns-class-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
 
   /* ── CLASS ROW ── */
@@ -293,15 +402,52 @@
   }
   .ns-book-btn:hover { background: var(--olive-dark); }
   .ns-book-btn--disabled { background: var(--paper-dark); color: var(--muted-ink); cursor: default; }
+  .ns-book-btn--waitlist { background: none; border: 1.5px solid var(--olive); color: var(--olive); }
+  .ns-book-btn--waitlist:hover { background: rgba(77,95,47,0.08); }
   .ns-enrolled-badge { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--olive); border: 1px solid var(--olive); padding: 5px 10px; border-radius: 2px; white-space: nowrap; }
   .ns-waiting-badge { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); border: 1px solid var(--soft-line); padding: 5px 10px; border-radius: 2px; white-space: nowrap; }
+  .ns-class-row__action { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .ns-spots { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); white-space: nowrap; }
 
   /* ── FOOTER NOTE ── */
   .ns-footer { padding-block: var(--s4); border-top: 2px dashed var(--ink); }
   .ns-footer p { font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; color: var(--muted-ink); margin: 0; display: flex; align-items: center; gap: 8px; }
 
-  /* ── MOBILE ── */
-  @media (max-width: 540px) {
+  /* ── OPEN TRAINING ── */
+  .ns-ot { padding-block: var(--s4); display: flex; flex-direction: column; gap: var(--s2); }
+  .ns-ot__row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); }
+  .ns-ot__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 8px; }
+  .ns-ot__desc { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); margin: 0; line-height: 1.7; max-width: 400px; }
+  .ns-ot__btn { white-space: nowrap; font-size: 0.78rem; flex: 0 0 auto; margin-bottom: 2px; }
+  .ns-ot__pending { margin-top: 4px; }
+  .ns-ot__pending-label { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); margin: 0 0 6px; }
+  .ns-ot__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .ns-ot__req { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 6px; font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--ink); }
+  .ns-ot__req--admin { flex-direction: column; align-items: flex-start; }
+  .ns-ot__req-name { font-weight: 700; display: block; margin-bottom: 2px; }
+  .ns-ot__req-time { color: var(--muted-ink); display: block; }
+  .ns-ot__req-ppl { color: var(--muted-ink); font-size: 0.72rem; display: block; }
+  .ns-ot__req-notes { font-style: italic; color: var(--muted-ink); font-size: 0.72rem; display: block; }
+  .ns-ot__req-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .ns-ot__status--pending { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mustard,#b7860b); border: 1px solid; border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+  .ns-ot__approve-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.7rem; font-weight: 700; background: var(--olive); color: var(--paper-light); border: none; border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+  .ns-ot__reject-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.7rem; font-weight: 700; background: none; color: var(--muted-ink); border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 6px 14px; cursor: pointer; }
+
+  /* ── OT MODAL ── */
+  .ot-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .ot-modal-backdrop[hidden] { display: none; }
+  .ot-modal { background: var(--paper); border-radius: 8px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
+  .ot-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
+  .ot-modal__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
+  .ot-modal__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); padding: 0 4px; line-height: 1; }
+  .ot-modal__form { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .ot-modal__note { font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; color: var(--muted-ink); background: var(--paper-dark); border-radius: 4px; padding: 8px 12px; margin: 0; line-height: 1.5; }
+  .ot-field { display: flex; flex-direction: column; gap: 4px; }
+  .ot-field span { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .ot-field input, .ot-field__select, .ot-field textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; }
+  .ot-field textarea { resize: vertical; }
+  .ot-field__hint { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); margin-top: 3px; }
+  .ot-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
     .ns-hero { grid-template-columns: 1fr; }
     .ns-polaroid { display: none; }
     .ns-today-row { grid-template-columns: 1fr; }
@@ -322,19 +468,146 @@
   });
 
   {% if session.get("user_id") %}
-  // Book buttons
+  // Book buttons — open confirmation drawer
   document.querySelectorAll(".ns-book-btn[data-class]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       var classData = JSON.parse(btn.getAttribute("data-class"));
-      var drawer = document.getElementById("va-booking-drawer");
-      var content = document.getElementById("va-booking-content");
-      if (!drawer || !content) return;
-      content.innerHTML = "<p style=\"padding:20px\">Loading&hellip;</p>";
-      drawer.hidden = false;
-      drawer.removeAttribute("aria-hidden");
-      document.dispatchEvent(new CustomEvent("va:open-booking", { detail: classData }));
+      openBookingDrawer(classData, btn);
     });
   });
+
+  function openBookingDrawer(cls, sourceBtn) {
+    var drawer = document.getElementById("va-booking-drawer");
+    var content = document.getElementById("va-booking-content");
+    if (!drawer || !content) return;
+
+    var isWaitlist = sourceBtn && sourceBtn.classList.contains("ns-book-btn--waitlist");
+    var actionLabel = isWaitlist ? "Join waiting list" : "Yes, book it";
+    var titleText = isWaitlist ? "Join waiting list" : "Confirm booking";
+
+    content.innerHTML = [
+      '<div style="padding:20px">',
+      '<h3 style="font-family:\'Archivo Black\',sans-serif;font-size:1rem;text-transform:uppercase;letter-spacing:-0.02em;margin:0 0 6px">' + titleText + '</h3>',
+      '<p style="font-family:\'IBM Plex Mono\',monospace;font-size:0.82rem;color:var(--muted-ink);margin:0 0 14px">',
+      cls.title + ' &mdash; ' + (cls.time_label || '') + '</p>',
+      '<label style="display:flex;flex-direction:column;gap:4px;margin-bottom:14px">',
+      '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-ink)">Notes for instructor <em style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</em></span>',
+      '<textarea id="booking-notes" rows="2" placeholder="Anything you want the instructor to know..." style="font-family:\'IBM Plex Mono\',monospace;font-size:0.8rem;border:1px solid rgba(24,24,22,0.2);border-radius:4px;padding:8px 10px;background:var(--paper-light);color:var(--ink);width:100%;box-sizing:border-box;resize:vertical"></textarea>',
+      '</label>',
+      '<div style="display:flex;gap:10px;flex-wrap:wrap">',
+      '<button id="confirm-book-btn" class="ns-book-btn" style="min-width:120px">' + actionLabel + '</button>',
+      '<button id="cancel-book-btn" class="ns-book-btn ns-book-btn--disabled" style="min-width:80px">Cancel</button>',
+      '</div>',
+      '</div>'
+    ].join('');
+
+    drawer.hidden = false;
+    drawer.removeAttribute("aria-hidden");
+
+    document.getElementById("cancel-book-btn").addEventListener("click", function () {
+      drawer.hidden = true;
+      drawer.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("confirm-book-btn").addEventListener("click", function () {
+      var confirmBtn = this;
+      confirmBtn.textContent = "Booking\u2026";
+      confirmBtn.disabled = true;
+
+      var fd = new FormData();
+      fd.append("week_start", "{{ week_start.isoformat() }}");
+      var notesEl = document.getElementById("booking-notes");
+      if (notesEl && notesEl.value.trim()) fd.append("user_notes", notesEl.value.trim());
+
+      fetch("/classes/" + cls.id + "/join", {
+        method: "POST",
+        headers: { "X-Requested-With": "XMLHttpRequest" },
+        body: fd
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        drawer.hidden = true;
+        drawer.setAttribute("aria-hidden", "true");
+
+        if (data.status === "error") {
+          showBookingError(data.message);
+        } else if (data.status === "waiting") {
+          showBookingSuccess(data.class_title, null, true);
+        } else if (data.status === "enrolled") {
+          // Update spots on the button
+          if (sourceBtn) {
+            var spotsEl = sourceBtn.closest("div.ns-class-row__action").querySelector(".ns-spots");
+            if (spotsEl) {
+              var m = spotsEl.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+              if (m) spotsEl.textContent = Math.max(0, parseInt(m[1]) - 1) + " / " + m[2] + " spots left";
+            }
+            sourceBtn.textContent = "Enrolled";
+            sourceBtn.className = "ns-enrolled-badge";
+            sourceBtn.disabled = true;
+          }
+          showBookingSuccess(data.class_title, data.membership, false);
+        }
+      })
+      .catch(function () {
+        drawer.hidden = true;
+        drawer.setAttribute("aria-hidden", "true");
+        showBookingError("Something went wrong. Please try refreshing the page.");
+      });
+    });
+  }
+
+  function showBookingSuccess(classTitle, membership, isWaiting) {
+    var overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(24,24,22,0.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px";
+    var box = document.createElement("div");
+    box.style.cssText = "background:var(--paper);border-radius:8px;max-width:380px;width:100%;padding:24px;box-shadow:0 8px 32px rgba(24,24,22,0.22);text-align:center";
+
+    var memLine = "";
+    if (membership && !isWaiting) {
+      memLine = '<p style="font-family:\'IBM Plex Mono\',monospace;font-size:0.78rem;color:var(--muted-ink);margin:8px 0 0;line-height:1.5">'
+        + 'One credit from your <strong>' + membership.name + '</strong> has been used.<br>'
+        + 'You have <strong>' + membership.remaining + '</strong> class' + (membership.remaining !== 1 ? 'es' : '') + ' remaining.'
+        + '</p>';
+    }
+
+    var icon = isWaiting ? '\u23f3' : '\u2728';
+    var title = isWaiting ? "Added to waiting list" : "You\'re in!";
+    var body = isWaiting
+      ? 'The class is full, but you\'re on the waiting list for <strong style="color:var(--ink)">' + classTitle + '</strong>. We\'ll let you know if a spot opens up.'
+      : 'Your spot for <strong style="color:var(--ink)">' + classTitle + '</strong> is confirmed.';
+
+    box.innerHTML = [
+      '<p style="font-size:2rem;margin:0 0 8px">' + icon + '</p>',
+      '<h3 style="font-family:\'Archivo Black\',sans-serif;font-size:1.1rem;text-transform:uppercase;letter-spacing:-0.02em;color:var(--ink);margin:0 0 6px">' + title + '</h3>',
+      '<p style="font-family:\'IBM Plex Mono\',monospace;font-size:0.85rem;color:var(--muted-ink);margin:0">' + body + '</p>',
+      memLine,
+      '<button id="close-success" style="margin-top:18px;font-family:\'IBM Plex Mono\',monospace;font-size:0.78rem;font-weight:700;background:var(--olive);color:var(--paper-light);border:none;border-radius:4px;padding:10px 24px;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em">Close</button>'
+    ].join('');
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    function closeSuccess() { document.body.removeChild(overlay); }
+    document.getElementById("close-success").addEventListener("click", closeSuccess);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSuccess(); });
+  }
+
+  function showBookingError(msg) {
+    var overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;background:rgba(24,24,22,0.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px";
+    var box = document.createElement("div");
+    box.style.cssText = "background:var(--paper);border-radius:8px;max-width:360px;width:100%;padding:24px;box-shadow:0 8px 32px rgba(24,24,22,0.22);text-align:center";
+    box.innerHTML = [
+      '<p style="font-size:2rem;margin:0 0 8px">\u26a0\ufe0f</p>',
+      '<p style="font-family:\'IBM Plex Mono\',monospace;font-size:0.85rem;color:var(--ink);margin:0 0 16px;line-height:1.5">' + msg + '</p>',
+      '<button id="close-error" style="font-family:\'IBM Plex Mono\',monospace;font-size:0.78rem;font-weight:700;background:var(--paper-dark);color:var(--ink);border:1px solid rgba(24,24,22,0.2);border-radius:4px;padding:10px 24px;cursor:pointer;text-transform:uppercase;letter-spacing:0.08em">OK</button>'
+    ].join('');
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    function closeErr() { document.body.removeChild(overlay); }
+    document.getElementById("close-error").addEventListener("click", closeErr);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) closeErr(); });
+  }
+
   var backdrop = document.getElementById("va-booking-backdrop");
   if (backdrop) {
     backdrop.addEventListener("click", function () {
@@ -343,6 +616,17 @@
     });
   }
   {% endif %}
+  // Open Training modal
+  var otBtn = document.getElementById('open-ot-modal');
+  var otModal = document.getElementById('modal-ot-request');
+  var otClose = document.getElementById('close-ot-modal');
+  var otCancel = document.getElementById('cancel-ot-modal');
+  function openOT() { if (otModal) { otModal.hidden = false; document.body.style.overflow = 'hidden'; } }
+  function closeOT() { if (otModal) { otModal.hidden = true; document.body.style.overflow = ''; } }
+  if (otBtn) otBtn.addEventListener('click', openOT);
+  if (otClose) otClose.addEventListener('click', closeOT);
+  if (otCancel) otCancel.addEventListener('click', closeOT);
+  if (otModal) otModal.addEventListener('click', function (e) { if (e.target === otModal) closeOT(); });
 })();
 </script>
 

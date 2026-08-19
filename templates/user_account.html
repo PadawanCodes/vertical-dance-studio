@@ -2,269 +2,166 @@
 {% block content %}
 <div class="account-main">
 
-{% if active_user_tab in ('classes', 'membership', 'dictionary', 'myinfo', 'bingo') %}
+{% if active_user_tab in ('classes', 'membership', 'dictionary', 'myinfo', 'bingo', 'info') %}
 {# === Title === #}
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    {% if active_user_tab == 'classes' %}My Classes{% elif active_user_tab == 'membership' %}My Membership{% elif active_user_tab == 'myinfo' %}My Info{% elif active_user_tab == 'bingo' %}Vertical Bingo{% else %}My Pole Diary{% endif %}
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
-  </h1>
-  <p class="va-admin-header__subtitle">
-    {% if active_user_tab == 'classes' %}Your upcoming bookings and class history.{% elif active_user_tab == 'membership' %}Your active plan, options, and past memberships.{% elif active_user_tab == 'myinfo' %}The essentials your instructors need to know.{% elif active_user_tab == 'bingo' %}Complete fun pole goals and track your progress.{% else %}Track your wishlist, progress, and achievements.{% endif %}
-  </p>
+<header class="vp-header page">
+  <div class="vp-header__copy">
+    <h1 class="vp-header__title">
+      {% if active_user_tab == 'classes' %}My Classes{% elif active_user_tab == 'membership' %}My Membership{% elif active_user_tab == 'myinfo' %}My Info{% elif active_user_tab == 'bingo' %}Vertical Bingo{% elif active_user_tab == 'info' %}{% if info_view == 'oracol' %}Oracol{% else %}My Info{% endif %}{% else %}My Pole Diary{% endif %}
+    </h1>
+    <p class="vp-header__sub">
+      {% if active_user_tab == 'classes' %}Your upcoming bookings and class history.{% elif active_user_tab == 'membership' %}Your active plan, options, and past memberships.{% elif active_user_tab == 'myinfo' %}The essentials your instructors need to know.{% elif active_user_tab == 'bingo' %}Complete fun pole goals and track your progress.{% elif active_user_tab == 'info' %}{% if info_view == 'oracol' %}The fun stuff — your pole personality.{% else %}The essentials your instructors need to know.{% endif %}{% else %}Track your wishlist, progress, and achievements.{% endif %}
+    </p>
+  </div>
 </header>
 {% include '_user_tabs.html' %}
 {% else %}
-<h1 class="page-title">My Account</h1>
+<h1 class="vp-header__title" style="margin-bottom:var(--s2)">My Account</h1>
 {% endif %}
 {% if active_user_tab == 'info' %}
-<section class="card account-section-card user-account-info-shell {% if info_view == 'oracol' %}oracol-theme{% endif %}">
-  <div class="user-account-info-shell__tabs">
-    <nav class="tabs tabs--account" aria-label="Account sections">
-      <a class="tab {% if active_user_tab == 'info' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info') }}">
-        <span>Info About Me</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if active_user_tab == 'membership' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='membership') }}">
-        <span>Membership</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if active_user_tab == 'dictionary' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='dictionary') }}">
-        <span>My Pole Diary</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if active_user_tab == 'classes' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='classes') }}">
-        <span>My Classes</span>
-        <span class="tab-underline"></span>
-      </a>
-    </nav>
-  </div>
 
-  <div class="user-account-info-shell__divider"></div>
-
-  <div class="subtabs-row">
-    <nav class="tabs tabs--sub" aria-label="Info subtabs">
-      <a class="tab {% if info_view == 'basic' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info', info_view='basic') }}">
-        <span>Info</span>
-        <span class="tab-underline"></span>
-      </a>
-      <a class="tab {% if info_view == 'oracol' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='info', info_view='oracol') }}">
-        <span>Oracol</span>
-        <span class="tab-underline"></span>
-      </a>
-    </nav>
-
-    {% if info_view == 'oracol' %}
-    <label class="share-toggle">
-      <input id="share-oracol-toggle" type="checkbox" name="share_oracol_with_others" value="1" form="oracol-profile-form" {% if user_profile['share_oracol_with_others'] %}checked{% endif %}>
-      <span>Share with others</span>
-    </label>
-    {% endif %}
-  </div>
-
-  <div class="user-account-info-shell__content">
-  {% if info_view == 'basic' %}
-  <form method="post" action="{{ url_for('update_user_profile_basic') }}" class="stack" style="margin-top: 14px; gap: 10px;">
+{# ── INFO (basic) ── #}
+{% if info_view != 'oracol' %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">My Info</h2>
+  </header>
+  <form method="post" action="{{ url_for('update_user_profile_basic') }}" class="va-user-form">
+    <div class="va-user-form__grid">
     {% for field in ux_basic_fields %}
       {% if field['field_key'] == 'full_name' %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <input type="text" value="{{ user_profile['full_name'] }}" readonly>
         </label>
       {% elif field['field_key'] == 'email' %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <input type="email" value="{{ user_profile['email'] }}" readonly>
         </label>
       {% elif field['field_key'] == 'preferred_name' %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <input type="text" name="preferred_name" value="{{ user_profile['preferred_name'] if user_profile['preferred_name'] else '' }}" placeholder="Name you want us to use">
         </label>
       {% elif field['field_key'] == 'aerial_experience' %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <textarea name="aerial_experience" rows="2" placeholder="Share your aerial background (if any)">{{ user_profile['aerial_experience'] if user_profile['aerial_experience'] else '' }}</textarea>
         </label>
       {% elif field['field_key'] == 'pronouns' %}
         <div class="injury-toggle-group">
           <span>{{ field['field_label'] }}</span>
-          <label class="injury-toggle-option">
-            <input type="radio" name="pronouns" value="she/her" {% if user_profile['pronouns'] == 'she/her' %}checked{% endif %}>
-            she/her
-          </label>
-          <label class="injury-toggle-option">
-            <input type="radio" name="pronouns" value="he/him" {% if user_profile['pronouns'] == 'he/him' %}checked{% endif %}>
-            he/him
-          </label>
-          <label class="injury-toggle-option">
-            <input type="radio" name="pronouns" value="they/them" {% if user_profile['pronouns'] == 'they/them' %}checked{% endif %}>
-            they/them
-          </label>
+          <label class="injury-toggle-option"><input type="radio" name="pronouns" value="she/her" {% if user_profile['pronouns'] == 'she/her' %}checked{% endif %}> she/her</label>
+          <label class="injury-toggle-option"><input type="radio" name="pronouns" value="he/him" {% if user_profile['pronouns'] == 'he/him' %}checked{% endif %}> he/him</label>
+          <label class="injury-toggle-option"><input type="radio" name="pronouns" value="they/them" {% if user_profile['pronouns'] == 'they/them' %}checked{% endif %}> they/them</label>
         </div>
       {% elif field['field_key'] == 'studio_start_date' %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <input type="date" name="studio_start_date" value="{{ user_profile['studio_start_date'] if user_profile['studio_start_date'] else '' }}">
         </label>
       {% elif field['field_key'] == 'platform_start_date' %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <input type="text" value="{{ platform_start_label }}" readonly>
         </label>
       {% elif field['field_key'] == 'has_injuries' %}
         <div class="injury-toggle-group">
           <span>{{ field['field_label'] }}</span>
-          <label class="injury-toggle-option">
-            <input
-              type="radio"
-              name="has_injuries"
-              value="yes"
-              {% if user_profile.has_injuries %}checked{% endif %}
-              id="has_injuries_yes"
-            >
-            Yes
-          </label>
-          <label class="injury-toggle-option">
-            <input
-              type="radio"
-              name="has_injuries"
-              value="no"
-              {% if not user_profile.has_injuries %}checked{% endif %}
-              id="has_injuries_no"
-            >
-            No
-          </label>
+          <label class="injury-toggle-option"><input type="radio" name="has_injuries" value="yes" {% if user_profile.has_injuries %}checked{% endif %} id="has_injuries_yes"> Yes</label>
+          <label class="injury-toggle-option"><input type="radio" name="has_injuries" value="no" {% if not user_profile.has_injuries %}checked{% endif %} id="has_injuries_no"> No</label>
         </div>
       {% elif field['field_key'] == 'injuries_details' %}
-        <label id="injuries_details_field" {% if ux_basic_has_injuries and not user_profile.has_injuries %}style="display:none;"{% endif %}>
-          {{ field['field_label'] }}
+        <label id="injuries_details_field" class="va-user-form__field" {% if ux_basic_has_injuries and not user_profile.has_injuries %}style="display:none;"{% endif %}>
+          <span>{{ field['field_label'] }}</span>
           <textarea name="injuries_details" rows="3" placeholder="Describe injuries or limitations">{{ user_profile.injuries_details or '' }}</textarea>
         </label>
       {% elif field['field_key'] == 'instructor_attention_notes' %}
-        <label>
-          {{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <textarea name="instructor_attention_notes" rows="3" placeholder="Add notes for your instructors">{{ user_profile.instructor_attention_notes or '' }}</textarea>
         </label>
       {% else %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <textarea name="custom__basic__{{ field['field_key'] }}" rows="2">{{ ux_basic_custom_values.get(field['field_key'], '') }}</textarea>
         </label>
       {% endif %}
     {% endfor %}
-    <button type="submit">Save Basic Info</button>
+    </div>
+    <button type="submit" style="margin-top:14px;">Save</button>
   </form>
   <script>
     (function () {
       const injuryRadios = document.querySelectorAll('input[name="has_injuries"]');
       const injuriesDetailsField = document.getElementById('injuries_details_field');
-
-      if (!injuryRadios.length || !injuriesDetailsField) {
-        return;
-      }
-
-      const toggleInjuriesDetails = () => {
-        const selected = document.querySelector('input[name="has_injuries"]:checked');
-        const showDetails = selected && selected.value === 'yes';
-        injuriesDetailsField.style.display = showDetails ? '' : 'none';
+      if (!injuryRadios.length || !injuriesDetailsField) return;
+      const toggle = () => {
+        const sel = document.querySelector('input[name="has_injuries"]:checked');
+        injuriesDetailsField.style.display = sel && sel.value === 'yes' ? '' : 'none';
       };
-
-      toggleInjuriesDetails();
-      injuryRadios.forEach((radio) => {
-        radio.addEventListener('change', toggleInjuriesDetails);
-      });
+      toggle();
+      injuryRadios.forEach(r => r.addEventListener('change', toggle));
     })();
   </script>
-  {% else %}
-  <form id="oracol-profile-form" method="post" action="{{ url_for('update_user_profile_oracol') }}" class="stack" style="margin-top: 14px; gap: 10px;">
+</section>
+{% endif %}
+
+{# ── ORACOL ── #}
+{% if info_view == 'oracol' %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Oracol</h2>
+    <label class="oracol-share-toggle">
+      <input id="share-oracol-toggle" type="checkbox" name="share_oracol_with_others" value="1" form="oracol-profile-form" {% if user_profile['share_oracol_with_others'] %}checked{% endif %}>
+      <span>Share with others</span>
+    </label>
+  </header>
+  <form id="oracol-profile-form" method="post" action="{{ url_for('update_user_profile_oracol') }}" class="va-user-form">
+    <div class="va-user-form__grid">
     {% for field in ux_oracol_fields %}
-      {% if field['field_key'] == 'spirit_animal' %}
-        <label>{{ field['field_label'] }}
-          <input type="text" name="spirit_animal" value="{{ user_profile['spirit_animal'] if user_profile['spirit_animal'] else '' }}" placeholder="Your spirit animal">
+      {% if field['field_key'] in ('spirit_animal','emotional_support_song','move_obsessed','move_humbles_weekly','signature_spin_energy','pole_alter_ego_name') %}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
+          <input type="text" name="{{ field['field_key'] }}" value="{{ user_profile[field['field_key']] if user_profile[field['field_key']] else '' }}" placeholder="">
         </label>
-      {% elif field['field_key'] == 'emotional_support_song' %}
-        <label>{{ field['field_label'] }}
-          <input type="text" name="emotional_support_song" value="{{ user_profile['emotional_support_song'] if user_profile['emotional_support_song'] else '' }}" placeholder="Song that gets you through">
-        </label>
-      {% elif field['field_key'] == 'move_obsessed' %}
-        <label>{{ field['field_label'] }}
-          <input type="text" name="move_obsessed" value="{{ user_profile['move_obsessed'] if user_profile['move_obsessed'] else '' }}" placeholder="Current obsession move">
-        </label>
-      {% elif field['field_key'] == 'move_humbles_weekly' %}
-        <label>{{ field['field_label'] }}
-          <input type="text" name="move_humbles_weekly" value="{{ user_profile['move_humbles_weekly'] if user_profile['move_humbles_weekly'] else '' }}" placeholder="The move that keeps you humble">
-        </label>
-      {% elif field['field_key'] == 'signature_spin_energy' %}
-        <label>{{ field['field_label'] }}
-          <input type="text" name="signature_spin_energy" value="{{ user_profile['signature_spin_energy'] if user_profile['signature_spin_energy'] else '' }}" placeholder="Describe your spin vibe">
-        </label>
-      {% elif field['field_key'] == 'pole_alter_ego_name' %}
-        <label>{{ field['field_label'] }}
-          <input type="text" name="pole_alter_ego_name" value="{{ user_profile['pole_alter_ego_name'] if user_profile['pole_alter_ego_name'] else '' }}" placeholder="Alter ego name">
-        </label>
-      {% elif field['field_key'] == 'post_class_ritual' %}
-        <label>{{ field['field_label'] }}
-          <textarea name="post_class_ritual" rows="2" placeholder="What you do after class">{{ user_profile['post_class_ritual'] if user_profile['post_class_ritual'] else '' }}</textarea>
-        </label>
-      {% elif field['field_key'] == 'pole_start_reason' %}
-        <label>{{ field['field_label'] }}
-          <textarea name="pole_start_reason" rows="3" placeholder="Your why">{{ user_profile['pole_start_reason'] if user_profile['pole_start_reason'] else '' }}</textarea>
-        </label>
-      {% elif field['field_key'] == 'younger_self_thoughts' %}
-        <label>{{ field['field_label'] }}
-          <textarea name="younger_self_thoughts" rows="3" placeholder="A message to younger you">{{ user_profile['younger_self_thoughts'] if user_profile['younger_self_thoughts'] else '' }}</textarea>
+      {% elif field['field_key'] in ('post_class_ritual','pole_start_reason','younger_self_thoughts') %}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
+          <textarea name="{{ field['field_key'] }}" rows="3">{{ user_profile[field['field_key']] if user_profile[field['field_key']] else '' }}</textarea>
         </label>
       {% else %}
-        <label>{{ field['field_label'] }}
+        <label class="va-user-form__field"><span>{{ field['field_label'] }}</span>
           <textarea name="custom__oracol__{{ field['field_key'] }}" rows="2">{{ ux_oracol_custom_values.get(field['field_key'], '') }}</textarea>
         </label>
       {% endif %}
     {% endfor %}
-    <button type="submit">Save Oracol</button>
+    </div>
+    <button type="submit" style="margin-top:14px;">Save Oracol</button>
   </form>
-
-  <div id="share-oracol-popup" class="modal-backdrop" hidden>
-    <div class="modal-card">
-      <div class="row-between">
-        <h3>Awesome</h3>
-        <button type="button" class="link-like" id="share-oracol-popup-close">Close</button>
-      </div>
-      <p style="margin-top: 12px;">NICELY DONE! After saving this Oracol, you'll be able to see what others shared in the Community tab.</p>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var shareToggle = document.getElementById('share-oracol-toggle');
-      var sharePopup = document.getElementById('share-oracol-popup');
-      var closeButton = document.getElementById('share-oracol-popup-close');
-
-      if (!shareToggle || !sharePopup || !closeButton) {
-        return;
-      }
-
-      var closePopup = function () {
-        sharePopup.hidden = true;
-      };
-
-      shareToggle.addEventListener('change', function () {
-        if (shareToggle.checked) {
-          sharePopup.hidden = false;
-        }
-      });
-
-      closeButton.addEventListener('click', closePopup);
-
-      sharePopup.addEventListener('click', function (event) {
-        if (event.target === sharePopup) {
-          closePopup();
-        }
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-          closePopup();
-        }
-      });
-    })();
-  </script>
-  {% endif %}
-    </div>
 </section>
+
+<div id="share-oracol-popup" class="modal-backdrop" hidden>
+  <div class="modal-card">
+    <div class="row-between">
+      <h3>Awesome</h3>
+      <button type="button" class="link-like" id="share-oracol-popup-close">Close</button>
+    </div>
+    <p style="margin-top:12px;">NICELY DONE! After saving this Oracol, you'll be able to see what others shared in the Community tab.</p>
+  </div>
+</div>
+<script>
+  (function () {
+    var t = document.getElementById('share-oracol-toggle');
+    var p = document.getElementById('share-oracol-popup');
+    var c = document.getElementById('share-oracol-popup-close');
+    if (!t || !p || !c) return;
+    var close = function () { p.hidden = true; };
+    t.addEventListener('change', function () { if (t.checked) p.hidden = false; });
+    c.addEventListener('click', close);
+    p.addEventListener('click', function (e) { if (e.target === p) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  })();
+</script>
+{% endif %}
+
 {% endif %}
 
   {% if active_user_tab not in ('info', 'classes', 'membership', 'dictionary', 'myinfo', 'bingo') %}
@@ -314,7 +211,7 @@
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9c2858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
       </span>
       <div>
-        <strong><span data-bingo-reward-line>{% if bingo_has_bingo %}Bingo! You won a surprise reward 🎉{% else %}Complete 4 in a row{% endif %}</span></strong>
+        <strong><span data-bingo-reward-line>{% if bingo_has_bingo %}Bingo! You won a surprise reward 🎉{% else %}Complete 4 in a row, column or diagonal{% endif %}</span></strong>
         <p>{% if bingo_has_bingo %}Ask your instructor next class!{% else %}to win a <strong>surprise reward!</strong>{% endif %}</p>
       </div>
     </div>
@@ -384,7 +281,20 @@
     </aside>
   </div>
 
-  <form method="post" action="{{ url_for('reset_user_bingo') }}" class="va-bingo-reset" onsubmit="return confirm('Reset your bingo board?');">
+  {# ── Cell expand popup ── #}
+  <div id="bingo-cell-popup" class="bingo-popup-backdrop" hidden aria-modal="true" role="dialog">
+    <div class="bingo-popup">
+      <button type="button" class="bingo-popup__close" id="bingo-popup-close" aria-label="Close">×</button>
+      <div class="bingo-popup__num" id="bingo-popup-num"></div>
+      <h3 class="bingo-popup__label" id="bingo-popup-label"></h3>
+      <form id="bingo-popup-form" method="post" action="{{ url_for('toggle_user_bingo_square') }}">
+        <input type="hidden" name="square_index" id="bingo-popup-index">
+        <button type="submit" class="bingo-popup__btn" id="bingo-popup-btn">Mark as completed</button>
+      </form>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('reset_user_bingo') }}" class="va-bingo-reset" id="bingo-reset-form">
     <div class="va-bingo-reset__text">
       <span class="va-bingo-reset__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9c2858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.6-6.3"/><path d="M21 5v4h-4"/><path d="M21 12a9 9 0 0 1-15.6 6.3"/><path d="M3 19v-4h4"/></svg>
@@ -394,7 +304,7 @@
         <p>New goals, same fun. Keep challenging yourself!</p>
       </div>
     </div>
-    <button type="submit" class="va-btn va-btn--ghost-olive">Reset board</button>
+    <button type="button" class="va-btn va-btn--ghost-olive" id="bingo-reset-btn">Reset board</button>
   </form>
 </section>
 
@@ -410,59 +320,96 @@
     var rewardLine = document.querySelector('[data-bingo-reward-line]');
     var total = parseInt((document.querySelector('[data-bingo-total]') || {}).getAttribute && document.querySelector('[data-bingo-total]').getAttribute('data-bingo-total') || '0', 10) || 0;
 
+    // popup elements
+    var popup = document.getElementById('bingo-cell-popup');
+    var popupClose = document.getElementById('bingo-popup-close');
+    var popupLabel = document.getElementById('bingo-popup-label');
+    var popupNum = document.getElementById('bingo-popup-num');
+    var popupIndex = document.getElementById('bingo-popup-index');
+    var popupBtn = document.getElementById('bingo-popup-btn');
+    var popupForm = document.getElementById('bingo-popup-form');
+    var activeCell = null;
+
     function setRing(pct) {
       if (!ring) return;
       ring.style.setProperty('--progress', pct);
     }
-
     setRing(Math.round((parseInt(ring && ring.getAttribute('data-inline-progress') || '0', 10)) || 0));
 
+    function openPopup(button) {
+      activeCell = button;
+      var label = button.querySelector('.va-bingo-cell__label');
+      var num = button.querySelector('.va-bingo-cell__num');
+      var isCompleted = button.classList.contains('is-completed');
+      if (popupLabel) popupLabel.textContent = label ? label.textContent.trim() : '';
+      if (popupNum) popupNum.textContent = num ? num.textContent.trim() : '';
+      if (popupIndex) popupIndex.value = button.getAttribute('data-square-index');
+      if (popupBtn) {
+        popupBtn.textContent = isCompleted ? 'Unmark as completed' : 'Mark as completed';
+        popupBtn.className = 'bingo-popup__btn' + (isCompleted ? ' bingo-popup__btn--unmark' : '');
+      }
+      if (popup) { popup.hidden = false; document.body.style.overflow = 'hidden'; }
+    }
+
+    function closePopup() {
+      if (popup) { popup.hidden = true; document.body.style.overflow = ''; }
+      activeCell = null;
+    }
+
+    // open popup on cell click (prevent form submit)
     cells.forEach(function (button) {
       var form = button.closest('form');
-      if (!form) return;
-      form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        button.disabled = true;
-        var formData = new FormData(form);
-        fetch(form.action, {
+      if (form) form.addEventListener('submit', function (e) { e.preventDefault(); openPopup(button); });
+      button.addEventListener('click', function (e) { e.preventDefault(); openPopup(button); });
+    });
+
+    if (popupClose) popupClose.addEventListener('click', closePopup);
+    if (popup) popup.addEventListener('click', function (e) { if (e.target === popup) closePopup(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && popup && !popup.hidden) closePopup(); });
+
+    // actual toggle happens via popup form
+    if (popupForm) {
+      popupForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!activeCell) return;
+        var btn = activeCell;
+        btn.disabled = true;
+        var formData = new FormData(popupForm);
+        fetch(popupForm.action, {
           method: 'POST',
           body: formData,
-          headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-          }
+          headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
         })
-          .then(function (resp) {
-            return resp.json().then(function (data) { return { ok: resp.ok, data: data }; });
-          })
+          .then(function (resp) { return resp.json().then(function (data) { return { ok: resp.ok, data: data }; }); })
           .then(function (result) {
-            if (!result.ok || !result.data || !result.data.ok) {
-              throw new Error((result.data && result.data.message) || 'Could not update square.');
-            }
+            if (!result.ok || !result.data || !result.data.ok) throw new Error((result.data && result.data.message) || 'Could not update square.');
             var data = result.data;
-            button.classList.toggle('is-completed', !!data.is_completed);
-            button.setAttribute('aria-pressed', data.is_completed ? 'true' : 'false');
+            btn.classList.toggle('is-completed', !!data.is_completed);
+            btn.setAttribute('aria-pressed', data.is_completed ? 'true' : 'false');
             completedEls.forEach(function (node) { node.textContent = data.completed; });
             remainingEls.forEach(function (node) { node.textContent = data.remaining; });
             setRing(Math.round((data.completed * 100) / Math.max(total, 1)));
             if (rewardCard) {
-              if (data.has_bingo) {
-                rewardCard.setAttribute('data-active', '');
-                if (rewardLine) rewardLine.textContent = 'Bingo! You won a surprise reward 🎉';
-              } else {
-                rewardCard.removeAttribute('data-active');
-                if (rewardLine) rewardLine.textContent = 'Complete 4 in a row';
-              }
+              if (data.has_bingo) { rewardCard.setAttribute('data-active', ''); if (rewardLine) rewardLine.textContent = 'Bingo! You won a surprise reward \uD83C\uDF89'; }
+              else { rewardCard.removeAttribute('data-active'); if (rewardLine) rewardLine.textContent = 'Complete 4 in a row, column or diagonal'; }
             }
+            closePopup();
           })
-          .catch(function (err) {
-            alert(err.message || 'Could not update square.');
-          })
-          .finally(function () {
-            button.disabled = false;
-          });
+          .catch(function (err) { alert(err.message || 'Could not update square.'); })
+          .finally(function () { btn.disabled = false; });
       });
-    });
+    }
+
+    // Reset board — bypass browser confirm dialog (blocked on some mobile browsers)
+    var resetBtn = document.getElementById('bingo-reset-btn');
+    var resetForm = document.getElementById('bingo-reset-form');
+    if (resetBtn && resetForm) {
+      resetBtn.addEventListener('click', function () {
+        // Show inline confirm inside the popup we already have
+        var confirmed = window.confirm('Reset your bingo board? This cannot be undone.');
+        if (confirmed) { resetForm.submit(); }
+      });
+    }
   })();
 </script>
 {% endif %}
@@ -1484,7 +1431,7 @@
     </span>
     <h2 class="va-admin-card__title">Active Membership</h2>
   </header>
-  {% if active_membership %}
+  {% if active_memberships_with_classes %}
   <div class="va-admin-table-wrap">
     <table class="va-admin-table">
       <thead>
@@ -1496,17 +1443,20 @@
         </tr>
       </thead>
       <tbody>
+        {% for mem in active_memberships_with_classes %}
         <tr>
           <td data-label="Name">
             <span class="va-admin-dot va-admin-dot--open" aria-hidden="true"></span>
-            {{ active_membership['membership_name'] }}
+            {{ mem['membership_name'] }}
+            <span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;">{{ 'PS' if mem['category'] == 'pole_sport' else 'OT' }}</span>
           </td>
-          <td data-label="Availability">{{ active_membership['availability_window'] }}</td>
+          <td data-label="Availability">{{ mem['availability_window'] }}</td>
           <td data-label="Classes left">
-            <span class="va-admin-pill va-admin-pill--ok">{{ active_membership_classes_left }}</span>
+            <span class="va-admin-pill va-admin-pill--ok">{{ mem['classes_left'] }}</span>
           </td>
-          <td data-label="End date">{{ active_membership['end_date'] if active_membership['end_date'] else '-' }}</td>
+          <td data-label="End date">{{ mem['end_date'] if mem['end_date'] else '-' }}</td>
         </tr>
+        {% endfor %}
       </tbody>
     </table>
   </div>
@@ -1546,7 +1496,7 @@
     <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
     </span>
-    <h2 class="va-admin-card__title">Past Memberships</h2>
+    <h2 class="va-admin-card__title">Past & Inactive Memberships</h2>
   </header>
   {% if past_memberships %}
   <div class="va-admin-table-wrap">
@@ -1554,7 +1504,7 @@
       <thead>
         <tr>
           <th>Name</th>
-          <th>Availability</th>
+          <th>Status</th>
           <th>Classes</th>
           <th>Start</th>
           <th>End</th>
@@ -1564,7 +1514,13 @@
         {% for membership in past_memberships %}
           <tr>
             <td data-label="Name">{{ membership['membership_name'] }}</td>
-            <td data-label="Availability">{{ membership['availability_window'] }}</td>
+            <td data-label="Status">
+              {% if membership['status'] == 'inactive' %}
+                <span class="va-admin-pill va-admin-pill--warn">Inactive</span>
+              {% else %}
+                <span class="va-admin-pill va-admin-pill--muted">Expired</span>
+              {% endif %}
+            </td>
             <td data-label="Classes">{{ membership['classes_count'] }}</td>
             <td data-label="Start">{{ membership['start_date'] if membership['start_date'] else '-' }}</td>
             <td data-label="End">{{ membership['end_date'] if membership['end_date'] else '-' }}</td>
@@ -1579,4 +1535,206 @@
 </section>
 {% endif %}
  </div>
+
+<style>
+/* ── USER ACCOUNT DESIGN SYSTEM OVERRIDES ── */
+body { background: var(--paper) !important; font-family: "IBM Plex Mono","Courier New",monospace !important; }
+.account-main { max-width: none !important; }
+
+/* Headers */
+.vp-header { display: flex; justify-content: space-between; align-items: flex-start; padding-block: var(--s5); }
+.vp-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; text-transform: uppercase !important; color: var(--ink) !important; margin: 0 0 6px !important; line-height: 1 !important; }
+.vp-header__sub { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; margin: 0 !important; }
+h1, h2, h3, h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
+p, li, span, small, .muted, label, td, th, a, button, input, select, textarea, div { font-family: "IBM Plex Mono",monospace !important; }
+
+/* Tabs */
+.tabs, .va-tabs { border-bottom-color: rgba(24,24,22,0.12) !important; }
+.tab { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
+.tab--active { color: var(--olive) !important; border-bottom-color: var(--olive) !important; }
+.tab-underline { background: var(--olive) !important; }
+
+/* Cards */
+.card, .va-admin-card, .account-section-card, .va-admin-card--outline { background: var(--paper-light) !important; border-color: rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+/* Section header — matches vp-section__head + vp-section__title */
+.va-admin-card__header { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: var(--s3, 12px) !important; }
+.va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; font-size: 0.78rem !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
+.va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
+.va-admin-card__empty { font-family: "IBM Plex Mono",monospace !important; color: var(--muted-ink) !important; font-size: 0.8rem !important; }
+.va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
+.va-admin-card__icon--olive { background: var(--olive) !important; }
+.va-admin-card__icon--plum { background: #6b1f4a !important; }
+
+/* Inputs */
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], input[type=search], select, textarea { font-family: "IBM Plex Mono",monospace !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; background: var(--paper-light) !important; color: var(--ink) !important; padding: 8px 10px !important; }
+label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
+
+/* Buttons */
+.button-secondary { font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; letter-spacing: 0.06em !important; border-radius: 4px !important; }
+.va-btn--olive, button[type=submit], .button-primary { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; letter-spacing: 0.06em !important; }
+
+/* Status pills */
+.status-pill, .move-status-chip { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; }
+.status-pill.wishlist, .move-status-chip.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
+.status-pill.in_progress, .move-status-chip.in_progress { background: #fff8e1 !important; color: #7a5800 !important; }
+.status-pill.achieved, .move-status-chip.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
+.status-pill.none, .move-status-chip.none { background: var(--paper-dark) !important; color: var(--muted-ink) !important; }
+
+/* Move cards */
+.va-user-move-card { border: 1px solid rgba(24,24,22,0.08) !important; border-radius: 6px !important; background: var(--paper-light) !important; }
+.va-user-move-card__title { font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; font-size: 0.85rem !important; color: var(--ink) !important; }
+.va-user-move-card__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; color: var(--muted-ink) !important; }
+.difficulty-filter { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; border-radius: 20px !important; }
+.difficulty-filter.active { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
+
+/* Membership */
+.va-user-membership-card { border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; background: var(--paper-light) !important; }
+.va-user-membership-card__title { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; }
+.va-user-membership-card__price { font-family: "Archivo Black","Anton",sans-serif !important; }
+
+/* Diary */
+.va-diary-snapshot-grid { display: flex; flex-direction: column; gap: 10px; }
+.va-diary-snapshot { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; padding: 14px !important; box-shadow: none !important; }
+.va-diary-snapshot__header { display: flex !important; align-items: center !important; gap: 10px !important; margin-bottom: 10px !important; }
+.va-diary-snapshot__header h3 { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.88rem !important; text-transform: uppercase !important; letter-spacing: 0.06em !important; color: var(--ink) !important; margin: 0 !important; }
+
+/* Diary status list — move names as pill tags (polibrary style) */
+.diary-status-list { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
+.diary-status-list li { display: inline-block !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; }
+.diary-status-list li .status-pill { display: inline-block !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 3px 10px !important; border: none !important; cursor: default !important; }
+.diary-status-list li .status-pill.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
+.diary-status-list li .status-pill.in_progress { background: #fff8e1 !important; color: #7a5800 !important; }
+.diary-status-list li .status-pill.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
+
+/* Metric bars — polibrary grid layout */
+.va-member-metric-list { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 10px !important; }
+.va-member-metric-list li { display: grid !important; grid-template-columns: 90px 1fr auto !important; align-items: center !important; gap: 10px !important; }
+.va-member-metric-list li span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--ink) !important; }
+.va-member-metric-list__bar { background: rgba(24,24,22,0.1) !important; border-radius: 10px !important; height: 6px !important; overflow: hidden !important; }
+.va-member-metric-list__fill { background: var(--olive) !important; height: 100% !important; border-radius: 10px !important; display: block !important; }
+.va-member-metric-list li strong { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; color: var(--muted-ink) !important; white-space: nowrap !important; }
+
+/* Dictionary toolbar */
+.moves-toolbar { display: flex !important; gap: 8px !important; margin-bottom: 10px !important; align-items: center !important; }
+.moves-toolbar input[type=search] { flex: 1 !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 7px 10px !important; background: var(--paper-light) !important; color: var(--ink) !important; }
+.moves-toolbar select { font-family: "IBM Plex Mono",monospace !important; font-size: 0.75rem !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 7px 10px !important; background: var(--paper-light) !important; color: var(--ink) !important; }
+.moves-toolbar .moves-sort-control { display: flex !important; align-items: center !important; gap: 6px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
+.difficulty-tabs { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; margin-bottom: 10px !important; }
+.difficulty-filter { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; background: none !important; border: 1px solid rgba(24,24,22,0.18) !important; border-radius: 20px !important; padding: 5px 12px !important; cursor: pointer !important; color: var(--muted-ink) !important; }
+.difficulty-filter.active { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
+
+/* Move cards grid — polibrary style */
+.va-user-move-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important; gap: 10px !important; }
+.va-user-move-card { display: flex !important; flex-direction: column !important; padding: 0 !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; background: var(--paper-light) !important; overflow: hidden !important; box-shadow: none !important; }
+.va-user-move-card__media { width: 100% !important; height: 120px !important; overflow: hidden !important; }
+.va-user-move-thumb { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; border-radius: 0 !important; }
+.va-user-move-placeholder { width: 100% !important; height: 100% !important; background: var(--paper-dark) !important; }
+.va-user-move-card__body { padding: 8px !important; display: flex !important; flex-direction: column !important; gap: 6px !important; }
+.va-user-move-card__top { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 4px !important; }
+.va-user-move-card__title { font-family: "IBM Plex Mono",monospace !important; font-size: 0.83rem !important; font-weight: 700 !important; color: var(--ink) !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+.va-user-move-card__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; color: var(--muted-ink) !important; }
+.move-status-chip { display: inline-block !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.58rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+.move-status-chip.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
+.move-status-chip.in_progress { background: #fff8e1 !important; color: #7a5800 !important; }
+.move-status-chip.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
+.move-status-chip.none { display: none !important; }
+
+/* Status form — compact circular buttons like polibrary ♥ ✏ ✓ ✕ */
+.va-user-move-status-form { display: flex !important; gap: 3px !important; flex-wrap: nowrap !important; }
+.va-user-move-status-form .status-pill { width: 28px !important; height: 28px !important; border-radius: 50% !important; border: 1px solid rgba(24,24,22,0.15) !important; background: none !important; cursor: pointer !important; font-size: 0 !important; color: transparent !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 0 !important; position: relative !important; }
+.va-user-move-status-form .status-pill::before { font-size: 0.72rem !important; color: var(--muted-ink) !important; }
+.va-user-move-status-form .status-pill.wishlist::before { content: "♥" !important; }
+.va-user-move-status-form .status-pill.in_progress::before { content: "✏" !important; }
+.va-user-move-status-form .status-pill.achieved::before { content: "✓" !important; }
+.va-user-move-status-form .status-pill.none::before { content: "✕" !important; }
+.va-user-move-status-form .status-pill.wishlist.is-active { background: #fde8f0 !important; border-color: #f0bbd4 !important; }
+.va-user-move-status-form .status-pill.wishlist.is-active::before { color: #9c2858 !important; }
+.va-user-move-status-form .status-pill.in_progress.is-active { background: #fff8e1 !important; border-color: #f5d87a !important; }
+.va-user-move-status-form .status-pill.in_progress.is-active::before { color: #7a5800 !important; }
+.va-user-move-status-form .status-pill.achieved.is-active { background: rgba(77,95,47,0.12) !important; border-color: var(--olive) !important; }
+.va-user-move-status-form .status-pill.achieved.is-active::before { color: var(--olive) !important; }
+
+/* Move actions */
+.va-user-move-actions { display: flex !important; gap: 4px !important; flex-wrap: wrap !important; align-items: center !important; }
+.va-user-like-button { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; background: none !important; border: 1px solid rgba(24,24,22,0.15) !important; border-radius: 10px !important; padding: 3px 8px !important; cursor: pointer !important; color: var(--muted-ink) !important; display: flex !important; align-items: center !important; gap: 4px !important; }
+.va-user-like-button.is-liked { background: #fde8f0 !important; border-color: #f0bbd4 !important; color: #9c2858 !important; }
+.button-secondary.va-proposal-open-button { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; background: none !important; border: 1px solid rgba(24,24,22,0.18) !important; border-radius: 10px !important; padding: 3px 8px !important; color: var(--muted-ink) !important; }
+
+/* Oracol share toggle */
+.oracol-share-toggle { display: flex !important; align-items: center !important; gap: 6px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--muted-ink) !important; cursor: pointer !important; margin-left: auto !important; text-transform: none !important; letter-spacing: 0 !important; }
+.modal-backdrop { position: fixed !important; inset: 0 !important; background: rgba(24,24,22,0.55) !important; z-index: 1200 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 16px !important; }
+.modal-backdrop[hidden] { display: none !important; }
+.modal-card { background: var(--paper) !important; border-radius: 8px !important; width: 100% !important; max-width: 420px !important; box-shadow: 0 8px 32px rgba(24,24,22,0.22) !important; padding: 20px 20px 24px !important; box-sizing: border-box !important; }
+.row-between { display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 14px !important; }
+.row-between h3 { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.95rem !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; margin: 0 !important; }
+.link-like { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; background: none !important; border: none !important; cursor: pointer !important; color: var(--muted-ink) !important; text-decoration: underline !important; padding: 0 !important; }
+
+/* Tab--active */
+.tab--active { color: var(--olive) !important; }
+
+/* ── BINGO ── */
+.va-bingo { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+
+/* Top strip: progress ring + reward — stack on mobile */
+.va-bingo__top { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+.va-bingo-summary { display: flex !important; align-items: center !important; gap: 14px !important; padding: 12px 14px !important; background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+.va-bingo-summary__ring { --size: 70px !important; width: 70px !important; height: 70px !important; flex: 0 0 70px !important; }
+.va-bingo-summary__ring .va-member-progress-ring__inner strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1.1rem !important; color: var(--olive) !important; }
+.va-bingo-summary__ring .va-member-progress-ring__inner span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; color: var(--muted-ink) !important; }
+.va-bingo-summary__text strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.88rem !important; letter-spacing: 0.04em !important; text-transform: uppercase !important; color: var(--ink) !important; display: block !important; }
+.va-bingo-summary__text p { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; margin: 2px 0 0 !important; }
+.va-bingo-reward { display: flex !important; align-items: center !important; gap: 12px !important; padding: 12px 14px !important; background: #fef3cd !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+.va-bingo-reward[data-active] { background: #fde8f0 !important; border-color: rgba(156,40,88,0.2) !important; }
+.va-bingo-reward__gift { width: 36px !important; height: 36px !important; flex: 0 0 36px !important; background: #fff !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+.va-bingo-reward strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; text-transform: uppercase !important; color: var(--ink) !important; display: block !important; }
+.va-bingo-reward p { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; color: var(--muted-ink) !important; margin: 2px 0 0 !important; }
+.va-bingo-reward p strong { color: #9c2858 !important; font-family: "IBM Plex Mono",monospace !important; }
+
+/* Layout: board full-width, sidebar below */
+.va-bingo__layout { display: flex !important; flex-direction: column !important; gap: 14px !important; }
+
+/* Board: 4-column grid that uses all available width */
+.va-bingo-board { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; width: 100% !important; }
+.va-bingo-cell-form { margin: 0 !important; }
+.va-bingo-cell { width: 100% !important; aspect-ratio: 1 / 1 !important; border-radius: 10px !important; border: 1.5px dashed rgba(77,95,47,0.35) !important; background: #fff !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 6px 4px 4px !important; gap: 3px !important; cursor: pointer !important; transition: background 0.12s !important; position: relative !important; }
+.va-bingo-cell:hover { background: var(--paper-dark) !important; }
+.va-bingo-cell.is-completed { background: #fff !important; border: 1.5px solid var(--olive) !important; }
+.va-bingo-cell__num { position: absolute !important; top: 4px !important; left: 5px !important; width: 18px !important; height: 18px !important; border-radius: 50% !important; background: rgba(77,95,47,0.12) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.55rem !important; font-weight: 700 !important; color: var(--ink) !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+.va-bingo-cell.is-completed .va-bingo-cell__num { background: var(--olive) !important; color: var(--paper-light) !important; }
+.va-bingo-cell__check { position: absolute !important; top: 4px !important; right: 5px !important; width: 18px !important; height: 18px !important; border-radius: 50% !important; background: var(--olive) !important; color: var(--paper-light) !important; display: none !important; align-items: center !important; justify-content: center !important; }
+.va-bingo-cell.is-completed .va-bingo-cell__check { display: inline-flex !important; }
+.va-bingo-cell__label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.55rem !important; font-weight: 700 !important; line-height: 1.2 !important; color: var(--ink) !important; text-align: center !important; margin-top: 10px !important; word-break: break-word !important; }
+
+/* Sidebar: horizontal cards on mobile */
+.va-bingo-side { display: flex !important; flex-direction: column !important; gap: 10px !important; }
+.va-bingo-side__card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; padding: 12px 14px !important; margin: 0 !important; box-shadow: none !important; }
+.va-bingo-list { list-style: none !important; padding: 0 !important; margin: 0 !important; display: flex !important; flex-direction: column !important; gap: 6px !important; }
+.va-bingo-list li { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--ink) !important; padding-left: 16px !important; position: relative !important; }
+.va-bingo-list li::before { content: "✦" !important; position: absolute !important; left: 0 !important; color: var(--olive) !important; font-size: 0.6rem !important; }
+.va-bingo-progress-list { list-style: none !important; padding: 0 !important; margin: 0 !important; display: flex !important; flex-direction: column !important; gap: 8px !important; }
+.va-bingo-progress-list li { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; display: flex !important; align-items: center !important; gap: 8px !important; color: var(--ink) !important; }
+.va-bingo-progress-list li strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1rem !important; color: var(--olive) !important; margin-left: auto !important; }
+.va-bingo-progress-list__dot { width: 10px !important; height: 10px !important; border-radius: 50% !important; flex: 0 0 10px !important; }
+.va-bingo-progress-list__dot--done { background: var(--olive) !important; }
+.va-bingo-progress-list__dot--remaining { background: rgba(24,24,22,0.15) !important; }
+.va-bingo-reward-text { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; margin: 0 !important; }
+
+/* Reset strip */
+.va-bingo-reset { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; padding: 12px 14px !important; background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; }
+.va-bingo-reset__text { display: flex !important; align-items: center !important; gap: 10px !important; }
+.va-bingo-reset__text strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; text-transform: uppercase !important; color: var(--ink) !important; display: block !important; }
+.va-bingo-reset__text p { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; color: var(--muted-ink) !important; margin: 2px 0 0 !important; }
+.va-btn.va-btn--ghost-olive { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; background: none !important; border: 1px solid var(--olive) !important; color: var(--olive) !important; border-radius: 4px !important; padding: 6px 12px !important; cursor: pointer !important; white-space: nowrap !important; }
+
+/* Bingo cell expand popup */
+.bingo-popup-backdrop { position: fixed !important; inset: 0 !important; background: rgba(24,24,22,0.55) !important; z-index: 1300 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 20px !important; }
+.bingo-popup-backdrop[hidden] { display: none !important; }
+.bingo-popup { background: var(--paper) !important; border-radius: 12px !important; width: 100% !important; max-width: 340px !important; padding: 24px 20px 20px !important; box-shadow: 0 12px 40px rgba(24,24,22,0.25) !important; position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 12px !important; text-align: center !important; box-sizing: border-box !important; }
+.bingo-popup__close { position: absolute !important; top: 10px !important; right: 12px !important; background: rgba(24,24,22,0.08) !important; border: none !important; font-size: 1.2rem !important; width: 28px !important; height: 28px !important; border-radius: 50% !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; color: var(--ink) !important; line-height: 1 !important; }
+.bingo-popup__num { width: 36px !important; height: 36px !important; border-radius: 50% !important; background: rgba(77,95,47,0.12) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; font-weight: 700 !important; color: var(--ink) !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+.bingo-popup__label { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1.1rem !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; margin: 0 !important; line-height: 1.15 !important; }
+.bingo-popup__btn { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; font-weight: 700 !important; background: var(--olive) !important; color: var(--paper-light) !important; border: none !important; border-radius: 6px !important; padding: 10px 20px !important; cursor: pointer !important; width: 100% !important; margin-top: 4px !important; }
+.bingo-popup__btn--unmark { background: none !important; border: 1px solid rgba(24,24,22,0.2) !important; color: var(--muted-ink) !important; }
+</style>
+
 {% endblock %}

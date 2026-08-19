@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="about-page">
+
+  {# ─── HEADER ─── #}
+  <header class="about-header page">
+    <div class="about-header__copy">
+      <h1 class="about-header__title">About Us</h1>
+      <p class="about-header__sub">{{ studio['tagline'] if studio and studio['tagline'] else 'A cozy little studio in the heart of Cluj-Napoca.' }}</p>
+    </div>
+    {% if session.get('role') == 'admin' %}
+    <button type="button" class="about-edit-btn" id="open-about-edit">✎ Edit page</button>
+    {% endif %}
+  </header>
+
+  {# ─── OUR SPACE ─── #}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">Our Space</h2>
+    </div>
+    <div class="about-space">
+      <p class="about-space__text">
+        {% if studio and studio['description'] %}{{ studio['description'] }}{% else %}A cozy studio with 4 powder-coated poles in the city centre of Cluj-Napoca. A welcoming little space made for movement, progress and joy.{% endif %}
+      </p>
+      <div class="about-space__img">
+        <img src="{{ url_for('static', filename='studio_layout.jpeg') }}" alt="Our studio space">
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  {# ─── MEET THE TEAM ─── #}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">Meet {% if studio and studio['owners'] %}{{ studio['owners'] }}{% else %}the team{% endif %}</h2>
+    </div>
+    <p class="about-bio">{{ studio['team_bio'] if studio and studio['team_bio'] else 'With a background of almost 4 years of pole, they are happy to share their passion and their space with anyone interested in trying, learning and growing.' }}</p>
+    <div class="about-team__grid">
+      {% for instructor in instructors %}
+      {% set name_lower = (instructor['preferred_name'] or instructor['full_name'] or '') | lower %}
+      {% if 'andra' in name_lower %}
+        {% set insta = '@andra_spins' %}
+      {% elif 'andi' in name_lower %}
+        {% set insta = '@aerial_andi' %}
+      {% else %}
+        {% set insta = '' %}
+      {% endif %}
+      <div class="about-team__member">
+        <div class="about-team__name">{{ instructor['preferred_name'] or instructor['full_name'] }}</div>
+        {% if insta %}
+        <a class="about-team__insta" href="https://instagram.com/{{ insta[1:] }}" target="_blank" rel="noopener">{{ insta }}</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  {# ─── WHY PEOPLE LOVE IT ─── #}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">Why people love it</h2>
+    </div>
+    <div class="about-features">
+      <div class="about-feature">
+        <div class="about-feature__icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--olive)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><circle cx="12" cy="12" r="2"/></svg></div>
+        <div class="about-feature__label">4 powder-coated poles</div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature__icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--olive)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div class="about-feature__label">City centre location</div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature__icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--olive)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div class="about-feature__label">Cozy community vibe</div>
+      </div>
+      <div class="about-feature">
+        <div class="about-feature__icon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="var(--olive)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+        <div class="about-feature__label">Open to all levels</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  {# ─── COME SAY HI ─── #}
+  <section class="vp-section page">
+    <div class="vp-section__head">
+      <h2 class="vp-section__title">Come say hi</h2>
+    </div>
+    <div class="about-cta">
+      <p class="about-cta__sub">We'd love to welcome you to our cozy little studio.</p>
+      <a href="{{ url_for('schedule') }}" class="btn btn--primary about-cta__btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Book your first spot
+      </a>
+    </div>
+  </section>
+
+</div>
+
+{% if session.get('role') == 'admin' %}
+<div id="modal-about-edit" class="about-modal-backdrop" hidden>
+  <div class="about-modal">
+    <div class="about-modal__head">
+      <h2 class="about-modal__title">Edit About Us</h2>
+      <button type="button" class="about-modal__close" id="close-about-edit">×</button>
+    </div>
+    <form method="post" action="{{ url_for('about_us_update') }}" class="about-modal__form">
+      <label class="about-mfield">
+        <span>Header tagline</span>
+        <input type="text" name="tagline" value="{{ studio['tagline'] if studio else '' }}" placeholder="A cozy little studio in the heart of Cluj-Napoca.">
+      </label>
+      <label class="about-mfield">
+        <span>Studio description</span>
+        <textarea name="description" rows="3" placeholder="Describe your studio space…">{{ studio['description'] if studio else '' }}</textarea>
+      </label>
+      <label class="about-mfield">
+        <span>Owners / instructors names</span>
+        <input type="text" name="owners" value="{{ studio['owners'] if studio else '' }}" placeholder="e.g. Andra &amp; Andi">
+      </label>
+      <label class="about-mfield">
+        <span>Team bio</span>
+        <textarea name="team_bio" rows="3" placeholder="A short paragraph about the team…">{{ studio['team_bio'] if studio else '' }}</textarea>
+      </label>
+      <div class="about-modal__actions">
+        <button type="button" class="btn btn--secondary" id="cancel-about-edit">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .about-edit-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); margin-top: 8px; }
+  .about-edit-btn:hover { background: var(--ink); color: var(--paper-light); }
+  .about-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .about-modal-backdrop[hidden] { display: none; }
+  .about-modal { background: var(--paper); border-radius: 8px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
+  .about-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
+  .about-modal__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
+  .about-modal__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); padding: 0 4px; line-height: 1; }
+  .about-modal__form { padding: 14px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .about-mfield { display: flex; flex-direction: column; gap: 4px; }
+  .about-mfield span { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .about-mfield input, .about-mfield textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; }
+  .about-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+</style>
+
+<script>
+(function () {
+  var modal = document.getElementById('modal-about-edit');
+  var openBtn = document.getElementById('open-about-edit');
+  var closeBtn = document.getElementById('close-about-edit');
+  var cancelBtn = document.getElementById('cancel-about-edit');
+  function open() { if (modal) { modal.hidden = false; document.body.style.overflow = 'hidden'; } }
+  function close() { if (modal) { modal.hidden = true; document.body.style.overflow = ''; } }
+  if (openBtn) openBtn.addEventListener('click', open);
+  if (closeBtn) closeBtn.addEventListener('click', close);
+  if (cancelBtn) cancelBtn.addEventListener('click', close);
+  if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+{% endif %}
+
+<style>
+  body { background: var(--paper); }
+  .about-page { padding-bottom: var(--s6); }
+
+  /* ── HEADER ── */
+  .about-header { padding-block: var(--s4) var(--s3); display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+  .about-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif; font-size: clamp(2rem,8vw,3.5rem); text-transform: uppercase; letter-spacing: -0.04em; color: var(--ink); margin: 0 0 6px; line-height: 0.95; }
+  .about-header__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; color: var(--muted-ink); margin: 0; line-height: 1.6; }
+
+  /* ── OUR SPACE ── */
+  .about-space { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; margin-top: var(--s2); }
+  .about-space__text { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; color: var(--muted-ink); line-height: 1.7; margin: 0; }
+  .about-space__img { border-radius: 8px; overflow: hidden; aspect-ratio: 4/3; }
+  .about-space__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ── TEAM ── */
+  .about-bio { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; color: var(--muted-ink); line-height: 1.7; margin: 0 0 16px; }
+  .about-team__grid { display: flex; gap: 20px; flex-wrap: wrap; }
+  .about-team__member { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .about-team__avatar { display: none; }
+  .about-team__insta { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; font-weight: 700; color: var(--olive); text-decoration: none; margin-top: 4px; display: inline-block; }
+  .about-team__insta:hover { text-decoration: underline; }
+  .about-team__name { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+  .about-team__role { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); }
+  .about-team__tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+  .about-tag { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.12); border-radius: 10px; padding: 2px 8px; color: var(--muted-ink); }
+
+  /* ── FEATURES ── */
+  .about-features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: var(--s2); }
+  .about-feature { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; text-align: center; }
+  .about-feature__label { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; color: var(--ink); line-height: 1.4; font-weight: 700; }
+
+  /* ── CTA ── */
+  .about-cta { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
+  .about-cta__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; color: var(--muted-ink); margin: 0; }
+  .about-cta__btn { white-space: nowrap; font-size: 0.78rem; display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+  @media (max-width: 500px) {
+    .about-space { grid-template-columns: 1fr; }
+    .about-features { grid-template-columns: repeat(2, 1fr); }
+    .about-cta { flex-direction: column; align-items: flex-start; }
+    .about-team__grid { justify-content: center; }
+  }
+</style>
+
+{% endblock %}

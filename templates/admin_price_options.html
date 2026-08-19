@@ -5,7 +5,6 @@
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Memberships &amp; Offers
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
   </h1>
   <p class="va-admin-header__subtitle">Pricing plans, drop-ins and special offers.</p>
 </header>
@@ -357,6 +356,15 @@
           {% endfor %}
         </select>
       </label>
+      {% if class_types %}
+      <label class="va-modal-label">Category
+        <select name="plan_category" required>
+          {% for ct in class_types %}
+            <option value="{{ ct['name'] }}">{{ ct['name'] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
       <div class="va-modal-card__footer">
         <button type="button" class="va-btn va-btn--ghost-olive" data-close-membership-modal="va-new-membership-modal">Cancel</button>
         <button type="submit" class="va-btn va-btn--olive">Add plan</button>

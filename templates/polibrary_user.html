@@ -1,0 +1,577 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="plib-page">
+
+  {# ─── HEADER ─── #}
+  <header class="plib-header page">
+    <div>
+      <h1 class="plib-header__title">Polibrary</h1>
+      <p class="plib-header__sub">Explore moves, track your progress and mark your goals.</p>
+    </div>
+  </header>
+
+  {# ─── POLE DICTIONARY ─── #}
+  <section class="plib-section page">
+    <div class="plib-section__head">
+      <h2 class="plib-section__title">Pole Dictionary</h2>
+    </div>
+
+    <div class="plib-filter">
+      {% for category in pole_categories %}
+      <button type="button" class="plib-filter__btn difficulty-filter{% if loop.first %} active{% endif %}" data-category="{{ category['key'] }}">{{ category['label'] }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="plib-search-row">
+      <input id="move_search_input" type="search" placeholder="Search move…" class="plib-search" aria-label="Search move by name">
+      <select id="move_sort_select" class="plib-sort" aria-label="Sort moves">
+        <option value="name_asc">Name A–Z</option>
+        <option value="name_desc">Name Z–A</option>
+        <option value="status">Status</option>
+      </select>
+      <div class="plib-view-toggle">
+        <button type="button" class="plib-view-btn" id="view-list" title="List view" style="font-size:1rem">☰</button>
+        <button type="button" class="plib-view-btn active" id="view-grid" title="Grid view" style="font-size:1rem">⊞</button>
+      </div>
+    </div>
+
+    {% for category in pole_categories %}
+    {% set moves = pole_moves_by_category.get(category['key'], []) %}
+    <div class="difficulty-panel plib-move-list is-grid" data-category="{{ category['key'] }}" {% if not loop.first %}hidden{% endif %}>
+      {% for move in moves %}
+      {% set current_status = move_status_map.get(move['id']) %}
+      <div class="plib-move-row" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details','') }}" data-move-desc="{{ (move.get('description') or '')|e }}">
+        <div class="plib-move-row__img">
+          {% set _fp = move['shared_photos'][0] if move['shared_photos'] else none %}
+          {% if _fp %}
+            <img src="{{ _fp['url'] }}" alt="{{ move['name'] }}" loading="lazy">
+            {% if move['shared_photos']|length > 1 %}<span class="plib-photo-count">{{ move['shared_photos']|length }} 📷</span>{% endif %}
+          {% elif move['official_image_url'] %}
+            <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" loading="lazy">
+          {% else %}
+            <div class="plib-move-row__no-img" aria-hidden="true"></div>
+          {% endif %}
+        </div>
+        <div class="plib-move-row__body">
+          <div class="plib-move-row__name">{{ move['name'] }}</div>
+          {% if category['key'] == 'combos' and move.get('combo_details') %}
+          <div class="plib-move-row__meta">{{ move['combo_details'] }}</div>
+          {% endif %}
+          {% if current_status %}
+          <span class="plib-status-chip plib-status-chip--{{ current_status }}">{{ current_status|replace('_',' ')|title }}</span>
+          {% endif %}
+        </div>
+        <div class="plib-move-row__actions">
+          {% if session.get('user_id') %}
+          <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form plib-status-form">
+            <button type="submit" name="status" value="wishlist" class="plib-btn plib-btn--wish{% if current_status == 'wishlist' %} active{% endif %}" title="Wishlist">♥</button>
+            <button type="submit" name="status" value="in_progress" class="plib-btn plib-btn--prog{% if current_status == 'in_progress' %} active{% endif %}" title="In Progress">✏</button>
+            <button type="submit" name="status" value="achieved" class="plib-btn plib-btn--done{% if current_status == 'achieved' %} active{% endif %}" title="Achieved">✓</button>
+            <button type="submit" name="status" value="none" class="plib-btn plib-btn--clear{% if not current_status %} active{% endif %}" title="Clear">✕</button>
+          </form>
+          <button type="button" class="plib-btn plib-btn--photo va-proposal-open-button" data-proposal-move-id="{{ move['id'] }}" data-proposal-move-name="{{ move['name']|e }}" title="Propose photo">
+            📷
+          </button>
+          {% endif %}
+        </div>
+      </div>
+      {% else %}
+      <p class="plib-empty">No moves in this category yet.</p>
+      {% endfor %}
+      <div class="plib-empty no-moves-match" hidden>No moves match your search.</div>
+    </div>
+    {% endfor %}
+  </section>
+
+</div>
+
+{# ─── MOVE DETAIL POPUP ─── #}
+<div id="plib-move-modal" class="plib-move-modal-backdrop" hidden>
+  <div class="plib-move-modal">
+    <button type="button" class="plib-move-modal__close" id="plib-modal-close">×</button>
+    <div class="plib-modal-gallery">
+      <div class="plib-modal-gallery__img" id="plib-modal-img"></div>
+      <div class="plib-modal-gallery__nav" id="plib-modal-nav" hidden>
+        <button type="button" class="plib-gallery-arrow" id="plib-slide-prev">‹</button>
+        <div class="plib-gallery-dots" id="plib-gallery-dots"></div>
+        <button type="button" class="plib-gallery-arrow" id="plib-slide-next">›</button>
+      </div>
+      <div class="plib-slide-author" id="plib-slide-author" style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);text-align:center;padding:4px 0 2px;min-height:1.2em"></div>
+    </div>
+    <div class="plib-move-modal__info">
+      <div class="plib-move-modal__cat" id="plib-modal-cat"></div>
+      <h3 class="plib-move-modal__name" id="plib-modal-name"></h3>
+      <div class="plib-move-modal__combo" id="plib-modal-combo"></div>
+      <div class="plib-move-modal__desc" id="plib-modal-desc" style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--muted-ink);line-height:1.5;margin-top:4px"></div>
+      <div class="plib-move-modal__status" id="plib-modal-status"></div>
+    </div>
+    {% if session.get('user_id') %}
+    <div class="plib-my-photos" id="plib-my-photos">
+      <div class="plib-my-photos__bar">
+        <span class="plib-my-photos__title">My Photos</span>
+        <button type="button" class="plib-btn plib-btn--photo va-proposal-open-button" id="plib-modal-add-btn" data-proposal-move-id="" data-proposal-move-name="" title="Add photo">📷 Add</button>
+      </div>
+      <div class="plib-my-photos__grid" id="plib-my-photos-grid"></div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ─── PHOTO PROPOSAL MODAL ─── #}
+<div id="move-photo-proposal-modal" class="plib-photo-modal-backdrop" hidden>
+  <div class="plib-photo-modal">
+    <div class="plib-photo-modal__head">
+      <h3 class="plib-photo-modal__title" id="move-photo-proposal-title">Propose a photo</h3>
+      <button type="button" class="plib-photo-modal__close" id="move-photo-proposal-close">×</button>
+    </div>
+    <form id="move-photo-proposal-form" method="post" enctype="multipart/form-data" class="plib-photo-modal__form">
+      <p class="plib-photo-modal__note">Upload a photo of yourself doing this move. It will appear in your personal polibrary instantly. You can share it with the community from there.</p>
+      <label class="plib-photo-field">
+        <span>Photo</span>
+        <input type="file" name="photo" accept="image/*" required>
+      </label>
+      <label class="plib-photo-field">
+        <span>Note <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+        <textarea name="note" rows="2" maxlength="500" placeholder="e.g. Taken at class on Tuesday…"></textarea>
+      </label>
+      <div class="plib-photo-modal__actions">
+        <button type="button" class="btn btn--secondary" id="move-photo-proposal-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary">Add photo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  body { background: var(--paper); }
+  .plib-page { padding-bottom: var(--s6); }
+
+  /* ── HEADER ── */
+  .plib-header { padding-block: var(--s4) var(--s3); }
+  .plib-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif; font-size: clamp(1.8rem,8vw,3rem); text-transform: uppercase; letter-spacing: -0.04em; color: var(--ink); margin: 0 0 4px; line-height: 0.95; }
+  .plib-header__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; color: var(--muted-ink); margin: 0; line-height: 1.5; }
+
+  /* ── SECTION ── */
+  .plib-section { padding-block: var(--s3); }
+  .plib-section__head { margin-bottom: 4px; }
+  .plib-section__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink); margin: 0; display: flex; align-items: center; gap: 10px; }
+  .plib-section__title::after { content: ''; flex: 1; height: 1px; background: rgba(24,24,22,0.15); }
+  .plib-section__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0 0 12px; }
+
+  /* ── DIARY GRID ── */
+  .plib-diary-grid { display: flex; flex-direction: column; gap: 10px; }
+  .plib-diary-card { background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 14px; }
+  .plib-diary-card__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .plib-diary-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 36px; }
+  .plib-diary-icon--wishlist { background: #6b1f4a; color: #fde8f0; }
+  .plib-diary-icon--in_progress { background: var(--olive); color: var(--paper-light); }
+  .plib-diary-icon--achieved { background: var(--olive); color: var(--paper-light); }
+  .plib-diary-card__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); margin: 0; }
+  .plib-diary-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .plib-diary-list li { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; background: var(--paper-dark); border-radius: 10px; padding: 3px 10px; color: var(--ink); }
+  .plib-diary-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0; }
+
+  /* ── STATS ── */
+  .plib-stats { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .plib-stat-row { display: grid; grid-template-columns: 90px 1fr auto; align-items: center; gap: 10px; }
+  .plib-stat-row__label { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--ink); }
+  .plib-stat-row__bar { background: rgba(24,24,22,0.1); border-radius: 10px; height: 6px; overflow: hidden; }
+  .plib-stat-row__fill { background: var(--olive); height: 100%; border-radius: 10px; min-width: 2px; transition: width 0.3s; }
+  .plib-stat-row__val { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); white-space: nowrap; }
+  .plib-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 12px; }
+  .plib-summary__item { background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; }
+  .plib-summary__val { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.1rem; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+  .plib-summary__lab { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+
+  /* ── VIEW TOGGLE ── */
+  .plib-view-toggle { display: flex; gap: 2px; border: 1px solid rgba(24,24,22,0.18); border-radius: 6px; overflow: hidden; flex: 0 0 auto; }
+  .plib-view-btn { width: 32px; height: 32px; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted-ink); }
+  .plib-view-btn.active { background: var(--olive); color: var(--paper-light); }
+
+  /* ── GRID VIEW ── */
+  .plib-move-list.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .plib-move-list.is-grid .plib-move-row { display: flex; flex-direction: column; gap: 0; padding: 0; border-bottom: none; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; overflow: hidden; cursor: pointer; }
+  .plib-move-list.is-grid .plib-move-row__img { width: 100%; height: 120px; border-radius: 0; flex: none; }
+  .plib-move-list.is-grid .plib-move-row__no-img { height: 120px; }
+  .plib-move-list.is-grid .plib-move-row__body { padding: 8px; }
+  .plib-move-list.is-grid .plib-move-row__actions { padding: 0 8px 8px; justify-content: flex-start; gap: 3px; width: 100%; flex-wrap: nowrap; }
+  .plib-move-list.is-grid .plib-status-form { display: flex; gap: 3px; flex-wrap: nowrap; flex: 0 0 auto; }
+
+  /* ── MOVE DETAIL MODAL ── */
+  .plib-move-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.65); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .plib-move-modal-backdrop[hidden] { display: none; }
+  .plib-move-modal { background: var(--paper); border-radius: 10px; max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 40px rgba(24,24,22,0.28); position: relative; }
+  .plib-move-modal__close { position: absolute; top: 10px; right: 12px; background: rgba(24,24,22,0.6); border: none; color: #fff; font-size: 1.3rem; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2; line-height: 1; }
+  .plib-move-modal__img-wrap { width: 100%; aspect-ratio: 1; background: var(--paper-dark); overflow: hidden; border-radius: 10px 10px 0 0; }
+  .plib-move-modal__img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plib-move-modal__img-wrap .plib-modal-no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--muted-ink); font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; }
+  .plib-move-modal__info { padding: 16px 18px 20px; }
+  .plib-move-modal__cat { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); margin-bottom: 4px; }
+  .plib-move-modal__name { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.3rem; text-transform: uppercase; letter-spacing: -0.03em; color: var(--ink); margin: 0 0 8px; }
+  .plib-move-modal__combo { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); margin-bottom: 6px; }
+  .plib-move-modal__status { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ── PHOTO PROPOSAL MODAL ── */
+  .plib-photo-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .plib-photo-modal-backdrop[hidden] { display: none; }
+  .plib-photo-modal { background: var(--paper); border-radius: 8px; width: 100%; max-width: 420px; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
+  .plib-photo-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; }
+  .plib-photo-modal__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.95rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
+  .plib-photo-modal__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); padding: 0 4px; line-height: 1; }
+  .plib-photo-modal__form { padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .plib-photo-modal__note { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); background: var(--paper-dark); border-radius: 4px; padding: 8px 10px; margin: 0; line-height: 1.5; }
+  .plib-photo-field { display: flex; flex-direction: column; gap: 4px; }
+  .plib-photo-field span { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .plib-photo-field input, .plib-photo-field textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; }
+  .plib-photo-modal__actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+  .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); transition: all 0.12s; }
+  .plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
+  .plib-search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .plib-search { flex: 1; font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 7px 10px; background: var(--paper-light); color: var(--ink); min-width: 0; }
+  @media (max-width: 500px) {
+    .plib-search { width: 100%; flex: 1 1 100%; }
+    .plib-search-row { flex-wrap: wrap; }
+  }
+  .plib-sort { font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 7px 10px; background: var(--paper-light); color: var(--ink); }
+
+  /* ── MOVE LIST ── */
+  .plib-move-list { display: flex; flex-direction: column; }
+  .plib-move-row { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dotted rgba(24,24,22,0.1); }
+  .plib-move-row:last-of-type { border-bottom: none; }
+  .plib-move-row__img { width: 52px; height: 52px; border-radius: 6px; overflow: hidden; background: var(--paper-dark); flex: 0 0 52px; }
+  .plib-move-row__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plib-move-row__no-img { width: 100%; height: 100%; background: var(--paper-dark); }
+  .plib-move-row__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .plib-move-row__name { font-family: "IBM Plex Mono",monospace; font-size: 0.83rem; font-weight: 700; color: var(--ink); }
+  .plib-move-row__meta { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); }
+  .plib-status-chip { display: inline-block; font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+  .plib-status-chip--wishlist { background: #fde8f0; color: #9c2858; }
+  .plib-status-chip--in_progress { background: #fff8e1; color: #7a5800; }
+  .plib-status-chip--achieved { background: rgba(77,95,47,0.12); color: var(--olive); }
+  .plib-move-row__actions { display: flex; gap: 3px; align-items: center; }
+  .plib-status-form { display: flex; gap: 3px; align-items: center; }
+  .plib-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(24,24,22,0.15); background: none; cursor: pointer; font-size: 0.72rem; color: var(--muted-ink); display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; }
+  .plib-btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .plib-btn--wish.active { background: #fde8f0; border-color: #f0bbd4; color: #9c2858; }
+  .plib-btn--prog.active { background: #fff8e1; border-color: #f5d87a; color: #7a5800; }
+  .plib-btn--done.active { background: rgba(77,95,47,0.12); border-color: var(--olive); color: var(--olive); }
+  .plib-btn--photo { color: var(--muted-ink); font-size: 0.9rem; }
+  .plib-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); padding: 16px 0; }
+
+  /* ── PHOTO COUNT BADGE ── */
+  .plib-move-row__img { position: relative; }
+  .plib-photo-count { position: absolute; bottom: 3px; right: 3px; background: rgba(24,24,22,0.72); color: #fff; font-family: "IBM Plex Mono",monospace; font-size: 0.52rem; padding: 1px 5px; border-radius: 8px; pointer-events: none; }
+
+  /* ── MODAL GALLERY ── */
+  .plib-modal-gallery { width: 100%; }
+  .plib-modal-gallery__img { width: 100%; aspect-ratio: 4/3; background: var(--paper-dark); border-radius: 10px 10px 0 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .plib-modal-gallery__img img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--paper-dark); }
+  .plib-modal-gallery__nav { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 6px 0 2px; }
+  .plib-gallery-arrow { background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; color: var(--ink); flex: 0 0 28px; }
+  .plib-gallery-dots { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .plib-gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(24,24,22,0.22); cursor: pointer; transition: background 0.15s; flex: 0 0 7px; }
+  .plib-gallery-dot.is-active { background: var(--olive); }
+  .plib-slide-author { display: block; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); padding: 4px 10px 0; text-align: center; }
+
+  /* ── MY PHOTOS (modal section) ── */
+  .plib-my-photos { padding: 12px 16px 16px; border-top: 1px solid rgba(24,24,22,0.1); }
+  .plib-my-photos__bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .plib-my-photos__title { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .plib-my-photos__grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .plib-my-photos__empty { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); margin: 0; }
+  .plib-my-photo-item { width: 68px; }
+  .plib-my-photo-thumb { width: 68px; height: 68px; object-fit: cover; border-radius: 6px; display: block; border: 2px solid rgba(24,24,22,0.1); }
+  .plib-my-photo-actions { display: flex; gap: 2px; margin-top: 3px; justify-content: center; align-items: center; }
+  .plib-my-photo-share { font-size: 0.55rem; padding: 1px 5px; border: 1px solid rgba(24,24,22,0.18); border-radius: 8px; background: none; cursor: pointer; color: var(--muted-ink); font-family: "IBM Plex Mono",monospace; white-space: nowrap; line-height: 1.4; }
+  .plib-my-photo-share.is-shared { background: rgba(77,95,47,0.12); border-color: var(--olive); color: var(--olive); }
+  .plib-my-photo-del { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(24,24,22,0.18); background: none; cursor: pointer; font-size: 0.6rem; color: var(--muted-ink); display: inline-flex; align-items: center; justify-content: center; }
+  .plib-my-photo-del:hover { background: #fde8f0; color: #9c2858; border-color: #f0bbd4; }
+
+  @media (max-width: 500px) {
+    .plib-summary { grid-template-columns: 1fr 1fr; }
+    .plib-stat-row { grid-template-columns: 70px 1fr auto; }
+  }
+</style>
+
+<script>
+var PLIB_SHARED_PHOTOS = {{ shared_photos_map | tojson }};
+{% if session.get('user_id') %}
+var PLIB_USER_PHOTOS = {{ user_own_photos_map | tojson }};
+{% else %}
+var PLIB_USER_PHOTOS = {};
+{% endif %}
+</script>
+<script>
+(function () {
+  var SHARED = PLIB_SHARED_PHOTOS;
+  var USER = PLIB_USER_PHOTOS;
+
+  // View toggle (list/grid)
+  var viewList = document.getElementById('view-list');
+  var viewGrid = document.getElementById('view-grid');
+  function setView(mode) {
+    var allPanels = document.querySelectorAll('.plib-move-list');
+    allPanels.forEach(function (p) {
+      p.classList.toggle('is-grid', mode === 'grid');
+    });
+    if (viewList) viewList.classList.toggle('active', mode === 'list');
+    if (viewGrid) viewGrid.classList.toggle('active', mode === 'grid');
+  }
+  if (viewList) viewList.addEventListener('click', function () { setView('list'); });
+  if (viewGrid) viewGrid.addEventListener('click', function () { setView('grid'); });
+  // default grid already set via class in HTML
+
+  // Move detail popup
+  var moveModal = document.getElementById('plib-move-modal');
+  var modalClose = document.getElementById('plib-modal-close');
+  var modalImg = document.getElementById('plib-modal-img');
+  var modalCat = document.getElementById('plib-modal-cat');
+  var modalName = document.getElementById('plib-modal-name');
+  var modalCombo = document.getElementById('plib-modal-combo');
+  var modalDesc = document.getElementById('plib-modal-desc');
+  var modalStatus = document.getElementById('plib-modal-status');
+  var modalNav = document.getElementById('plib-modal-nav');
+  var modalDots = document.getElementById('plib-gallery-dots');
+  var myPhotosGrid = document.getElementById('plib-my-photos-grid');
+  var modalAddBtn = document.getElementById('plib-modal-add-btn');
+  var currentSlides = [];
+  var currentSlideIdx = 0;
+
+  function renderModalSlide(idx) {
+    currentSlideIdx = idx;
+    var authorEl = document.getElementById('plib-slide-author');
+    if (!modalImg) return;
+    if (!currentSlides.length) {
+      modalImg.innerHTML = '<div class="plib-modal-no-img">No community photos yet</div>';
+      if (authorEl) authorEl.textContent = '';
+    } else {
+      var p = currentSlides[idx];
+      modalImg.innerHTML = '<img src="' + p.url + '" alt="">';
+      if (authorEl) authorEl.textContent = p.author ? '📷 ' + p.author : '';
+    }
+    if (modalDots) {
+      Array.prototype.forEach.call(modalDots.querySelectorAll('.plib-gallery-dot'), function(d, i) {
+        d.classList.toggle('is-active', i === idx);
+      });
+    }
+  }
+
+  function buildMyPhotos(moveId, moveName, userPhotos) {
+    if (!myPhotosGrid) return;
+    if (modalAddBtn) { modalAddBtn.setAttribute('data-proposal-move-id', moveId); modalAddBtn.setAttribute('data-proposal-move-name', moveName); }
+    myPhotosGrid.innerHTML = '';
+    if (!userPhotos || !userPhotos.length) {
+      myPhotosGrid.innerHTML = '<p class="plib-my-photos__empty">No photos yet.</p>';
+      return;
+    }
+    userPhotos.forEach(function(p) {
+      var item = document.createElement('div');
+      item.className = 'plib-my-photo-item';
+      var sc = p.shared ? ' is-shared' : '';
+      item.innerHTML = '<img src="' + p.url + '" class="plib-my-photo-thumb" alt="">' +
+        (p.note ? '<p style="font-family:\"IBM Plex Mono\",monospace;font-size:0.65rem;color:var(--muted-ink);margin:3px 4px 0;line-height:1.4">' + p.note + '</p>' : '') +
+        '<div class="plib-my-photo-actions">' +
+        '<button type="button" class="plib-my-photo-share' + sc + '" data-pid="' + p.id + '">' + (p.shared ? '👁 Shared' : 'Share') + '</button>' +
+        '<button type="button" class="plib-my-photo-del" data-pid="' + p.id + '">×</button>' +
+        '</div>';
+      myPhotosGrid.appendChild(item);
+      item.querySelector('.plib-my-photo-share').addEventListener('click', function() {
+        var btn = this; var pid = btn.getAttribute('data-pid');
+        fetch('/user/moves/photos/' + pid + '/share-toggle', {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}})
+          .then(function(r){return r.json();}).then(function(d){
+            if (!d.ok) return;
+            p.shared = d.shared;
+            btn.textContent = d.shared ? '👁 Shared' : 'Share';
+            btn.classList.toggle('is-shared', d.shared);
+          });
+      });
+      item.querySelector('.plib-my-photo-del').addEventListener('click', function() {
+        if (!confirm('Delete this photo?')) return;
+        var pid = this.getAttribute('data-pid');
+        fetch('/user/moves/photos/' + pid + '/delete', {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}})
+          .then(function(r){return r.json();}).then(function(d){
+            if (!d.ok) return;
+            item.remove();
+            if (USER[moveId]) USER[moveId] = USER[moveId].filter(function(x){return x.id !== parseInt(pid,10);});
+            if (!myPhotosGrid.querySelector('.plib-my-photo-item'))
+              myPhotosGrid.innerHTML = '<p class="plib-my-photos__empty">No photos yet.</p>';
+          });
+      });
+    });
+  }
+
+  function openMoveModal(row) {
+    var moveId = parseInt(row.getAttribute('data-move-id'), 10);
+    var name = row.getAttribute('data-move-fullname') || '';
+    var cat = row.getAttribute('data-move-category') || '';
+    var combo = row.getAttribute('data-move-combo') || '';
+    var desc = row.getAttribute('data-move-desc') || '';
+    var status = row.getAttribute('data-current-status') || 'none';
+
+    currentSlides = (SHARED && SHARED[moveId]) || [];
+    currentSlideIdx = 0;
+    if (modalDots) {
+      modalDots.innerHTML = '';
+      currentSlides.forEach(function(_, i) {
+        var dot = document.createElement('span');
+        dot.className = 'plib-gallery-dot' + (i === 0 ? ' is-active' : '');
+        dot.addEventListener('click', function() { renderModalSlide(i); });
+        modalDots.appendChild(dot);
+      });
+    }
+    renderModalSlide(0);
+    if (modalNav) modalNav.hidden = currentSlides.length <= 1;
+
+    if (modalCat) modalCat.textContent = cat;
+    if (modalName) modalName.textContent = name;
+    if (modalCombo) { modalCombo.textContent = combo; modalCombo.hidden = !combo; }
+    if (modalDesc) { modalDesc.textContent = desc; modalDesc.hidden = !desc; }
+    if (modalStatus) {
+      if (status && status !== 'none') {
+        modalStatus.innerHTML = '<span class="plib-status-chip plib-status-chip--' + status + '">' + status.replace('_',' ').replace(/\b\w/g,function(c){return c.toUpperCase();}) + '</span>';
+      } else { modalStatus.innerHTML = ''; }
+    }
+    buildMyPhotos(moveId, name, (USER && USER[moveId]) ? USER[moveId] : []);
+    if (moveModal) { moveModal.hidden = false; document.body.style.overflow = 'hidden'; }
+  }
+
+  var prevBtn = document.getElementById('plib-slide-prev');
+  var nextBtn = document.getElementById('plib-slide-next');
+  if (prevBtn) prevBtn.addEventListener('click', function(e) { e.stopPropagation(); if (currentSlides.length > 1) renderModalSlide((currentSlideIdx - 1 + currentSlides.length) % currentSlides.length); });
+  if (nextBtn) nextBtn.addEventListener('click', function(e) { e.stopPropagation(); if (currentSlides.length > 1) renderModalSlide((currentSlideIdx + 1) % currentSlides.length); });
+
+  document.querySelectorAll('.plib-move-row__img, .plib-move-row__body').forEach(function (el) {
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function () {
+      var row = el.closest('.plib-move-row');
+      if (row) openMoveModal(row);
+    });
+  });
+
+  if (modalClose) modalClose.addEventListener('click', function () { moveModal.hidden = true; document.body.style.overflow = ''; });
+  if (moveModal) moveModal.addEventListener('click', function (e) { if (e.target === moveModal) { moveModal.hidden = true; document.body.style.overflow = ''; } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && moveModal && !moveModal.hidden) { moveModal.hidden = true; document.body.style.overflow = ''; } });
+
+  // Category filter
+  var filterBtns = document.querySelectorAll('.plib-filter__btn');
+  var panels = document.querySelectorAll('.plib-move-list');
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterBtns.forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var cat = btn.getAttribute('data-category');
+      panels.forEach(function (p) { p.hidden = (p.getAttribute('data-category') !== cat); });
+    });
+  });
+
+  // Search + sort
+  var searchInput = document.getElementById('move_search_input');
+  var sortSelect = document.getElementById('move_sort_select');
+  function applyFilter() {
+    var q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    var sort = sortSelect ? sortSelect.value : 'name_asc';
+    panels.forEach(function (panel) {
+      if (panel.hidden) return;
+      var rows = Array.prototype.slice.call(panel.querySelectorAll('[data-move-row="1"]'));
+      var noMatch = panel.querySelector('.no-moves-match');
+      var visible = rows.filter(function (r) { return !q || r.getAttribute('data-move-name').indexOf(q) !== -1; });
+      visible.sort(function (a, b) {
+        var na = a.getAttribute('data-move-name'), nb = b.getAttribute('data-move-name');
+        var sa = a.getAttribute('data-current-status'), sb = b.getAttribute('data-current-status');
+        if (sort === 'name_desc') return nb.localeCompare(na);
+        if (sort === 'status') { var r = {'achieved':3,'in_progress':2,'wishlist':1,'none':0}; var d = (r[sb]||0)-(r[sa]||0); if (d) return d; }
+        return na.localeCompare(nb);
+      });
+      rows.forEach(function (r) { r.hidden = true; });
+      visible.forEach(function (r) { r.hidden = false; panel.appendChild(r); });
+      if (noMatch) noMatch.hidden = visible.length > 0;
+    });
+  }
+  if (searchInput) searchInput.addEventListener('input', applyFilter);
+  if (sortSelect) sortSelect.addEventListener('change', applyFilter);
+
+  // Diary sync on status form submit
+  var statusForms = document.querySelectorAll('.plib-status-form');
+  var diaryLists = {
+    wishlist: document.querySelector('.diary-status-list[data-diary-status="wishlist"]'),
+    in_progress: document.querySelector('.diary-status-list[data-diary-status="in_progress"]'),
+    achieved: document.querySelector('.diary-status-list[data-diary-status="achieved"]')
+  };
+  statusForms.forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = e.submitter;
+      var newStatus = btn ? btn.value : 'none';
+      var row = form.closest('[data-move-row]');
+      var moveId = row ? row.getAttribute('data-move-id') : null;
+      var moveName = row ? row.querySelector('.plib-move-row__name') : null;
+      moveName = moveName ? moveName.textContent.trim() : '';
+
+      var fd = new FormData();
+      fd.append('status', newStatus);
+      fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data.ok) return;
+          // update row chip
+          if (row) {
+            row.setAttribute('data-current-status', newStatus);
+            var chip = row.querySelector('.plib-status-chip');
+            if (chip) chip.remove();
+            if (newStatus !== 'none') {
+              var newChip = document.createElement('span');
+              newChip.className = 'plib-status-chip plib-status-chip--' + newStatus;
+              newChip.textContent = newStatus.replace('_',' ').replace(/\b\w/g, function(c){return c.toUpperCase();});
+              row.querySelector('.plib-move-row__body').appendChild(newChip);
+            }
+            // update buttons active state
+            form.querySelectorAll('.plib-btn').forEach(function (b) { b.classList.remove('active'); });
+            if (newStatus !== 'none') {
+              var activeBtn = form.querySelector('[value="' + newStatus + '"]');
+              if (activeBtn) activeBtn.classList.add('active');
+            }
+          }
+          // update diary lists
+          Object.keys(diaryLists).forEach(function (sk) {
+            var list = diaryLists[sk];
+            if (!list) return;
+            var existing = list.querySelector('li[data-move-id="' + moveId + '"]');
+            if (existing) existing.remove();
+          });
+          if (newStatus !== 'none' && diaryLists[newStatus]) {
+            var li = document.createElement('li');
+            li.setAttribute('data-move-id', moveId);
+            li.textContent = moveName;
+            diaryLists[newStatus].appendChild(li);
+          }
+        });
+    });
+  });
+
+  // Photo proposal modal
+  var modal = document.getElementById('move-photo-proposal-modal');
+  var closeBtn = document.getElementById('move-photo-proposal-close');
+  var cancelBtn = document.getElementById('move-photo-proposal-cancel');
+  var titleEl = document.getElementById('move-photo-proposal-title');
+  var formEl = document.getElementById('move-photo-proposal-form');
+  function closePhotoModal() { if (modal) { modal.hidden = true; document.body.style.overflow = ''; } }
+  document.querySelectorAll('.va-proposal-open-button').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var mid = btn.getAttribute('data-proposal-move-id');
+      var mname = btn.getAttribute('data-proposal-move-name');
+      formEl.action = '/user/moves/' + mid + '/proposals';
+      if (titleEl) titleEl.textContent = 'Add photo — ' + mname;
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  if (closeBtn) closeBtn.addEventListener('click', closePhotoModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closePhotoModal);
+  if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closePhotoModal(); });
+})();
+</script>
+
+{% endblock %}

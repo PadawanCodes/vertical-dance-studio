@@ -2,147 +2,172 @@
 {% block content %}
 {% include '_admin_tabs.html' %}
 
-<section class="card">
-  <h2>Class Calculator: {{ class_item['title'] }}</h2>
-  <p><strong>Instructor:</strong> {{ class_item['instructor'] }}</p>
-  <p><strong>When:</strong> {{ class_item['start_time'].replace('T', ' ')[:16] }}</p>
-  <p><a href="{{ url_for('admin_class_calculator') }}">← Back to Class Calculator</a></p>
+{# ── HEADER ── #}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Revenue</h1>
+  <p class="va-admin-header__subtitle">{{ class_item['title'] }} · {{ class_item['start_time'].replace('T', ' ')[:16] }}</p>
+</header>
+
+{# ── SUMMARY STATS ── #}
+{% set paid_count = enrollments | selectattr('paid_today') | list | length %}
+{% set membership_count = enrollments | selectattr('membership_status_display', 'equalto', 'active') | list | length %}
+<div class="calc-stats">
+  <div class="calc-stat">
+    <div class="calc-stat__icon calc-stat__icon--money">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+    </div>
+    <div class="calc-stat__label">Total collected</div>
+    <div class="calc-stat__val" data-class-total>{{ class_total }} RON</div>
+  </div>
+  <div class="calc-stat">
+    <div class="calc-stat__icon calc-stat__icon--olive">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+    </div>
+    <div class="calc-stat__label">Participants</div>
+    <div class="calc-stat__val">{{ enrollments | length }}</div>
+  </div>
+  <div class="calc-stat">
+    <div class="calc-stat__icon calc-stat__icon--plum">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </div>
+    <div class="calc-stat__label">With membership</div>
+    <div class="calc-stat__val">{{ membership_count }}</div>
+  </div>
+  <div class="calc-stat">
+    <div class="calc-stat__icon calc-stat__icon--mustard">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="calc-stat__label">Paid today</div>
+    <div class="calc-stat__val">{{ paid_count }}</div>
+  </div>
+</div>
+
+{# ── PARTICIPANT ROWS ── #}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="#e8b53b"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Participants</h2>
+    <a class="va-admin-card__link" href="{{ url_for('admin_classes') }}">← Back</a>
+  </header>
+
+  {% if enrollments %}
+  <div class="calc-list">
+    {% for person in enrollments %}
+    {% set participant_email = person['participant_email'] if person['participant_email'] else '' %}
+    {% set row_form_id = 'price-form-' ~ person['id'] %}
+    <div class="calc-row">
+      <form id="{{ row_form_id }}" method="post" action="{{ url_for('update_enrollment_price', enrollment_id=person['id']) }}" style="display:contents">
+        <input type="hidden" name="source" value="calculator">
+      </form>
+      <div class="calc-row__person">
+        <span class="calc-row__name">{{ person['participant_name'] }}</span>
+        <span class="calc-row__mem calc-row__mem--{{ person['membership_status_display'] | replace(' ', '_') }}">{{ person['membership_status_display'] }}</span>
+      </div>
+      <label class="calc-row__field">
+        <span class="calc-row__label">Plan</span>
+        <select name="price_option_id" form="{{ row_form_id }}" class="price-option-select calc-row__select" data-row-form-id="{{ row_form_id }}">
+          <option value="none" data-amount="0" {% if not person['price_option_id'] %}selected{% endif %}>None — 0 RON</option>
+          {% for option in price_options %}
+            <option value="{{ option['id'] }}" data-amount="{{ option['amount_ron'] }}" {% if person['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['label'] }} — {{ option['amount_ron'] }} RON</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="calc-row__payment">
+        <label class="calc-toggle">
+          <input type="checkbox" form="{{ row_form_id }}" class="paid-today-toggle calc-toggle__input" data-row-form-id="{{ row_form_id }}" {% if person['paid_today'] %}checked{% endif %}>
+          <span class="calc-toggle__track"></span>
+          <span class="calc-toggle__label">Paid</span>
+        </label>
+        <span class="calc-row__amount price-amount" data-row-form-id="{{ row_form_id }}">{{ person['price_ron'] if person['price_ron'] is not none else 0 }} RON</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="calc-total">
+    <span>Total collected</span>
+    <strong data-class-total>{{ class_total }} RON</strong>
+  </div>
+  {% else %}
+  <p class="va-admin-card__empty">No participants yet.</p>
+  {% endif %}
 </section>
 
-<section class="card">
-  <table class="class-calculator-table">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Status</th>
-        <th>Membership</th>
-        <th>Price Option</th>
-        <th>Paid today?</th>
-        <th>Amount (RON)</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for person in enrollments %}
-        <tr>
-          {% set participant_email = person['participant_email'] if person['participant_email'] else '' %}
-          {% set row_form_id = 'price-form-' ~ person['id'] %}
-          <td data-label="Name">{{ person['participant_name'] }}</td>
-          <td data-label="Email">
-            {% if participant_email.startswith('manual+') and participant_email.endswith('@local') %}
-              -
-            {% else %}
-              {{ participant_email if participant_email else '-' }}
-            {% endif %}
-          </td>
-          <td data-label="Status">{{ person['status'] }}</td>
-          <td data-label="Membership">{{ person['membership_status_display'] }}</td>
-          <td data-label="Price Option">
-            <form id="{{ row_form_id }}" method="post" action="{{ url_for('update_enrollment_price', enrollment_id=person['id']) }}" class="price-form">
-              <input type="hidden" name="source" value="calculator">
-            </form>
-            <select name="price_option_id" form="{{ row_form_id }}" class="price-option-select" data-row-form-id="{{ row_form_id }}">
-                <option value="none" data-amount="0" {% if not person['price_option_id'] %}selected{% endif %}>None (0 RON)</option>
-                {% for option in price_options %}
-                  <option value="{{ option['id'] }}" data-amount="{{ option['amount_ron'] }}" {% if person['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['label'] }} ({{ option['amount_ron'] }} RON, {{ option['classes_count'] }} class{% if option['classes_count'] != 1 %}es{% endif %}, {{ option['availability_window'] }})</option>
-                {% endfor %}
-            </select>
-          </td>
-          <td data-label="Paid today?">
-            <input type="checkbox" class="paid-today-toggle" data-row-form-id="{{ row_form_id }}" {% if person['paid_today'] %}checked{% endif %} />
-          </td>
-          <td data-label="Amount (RON)">
-              <input type="number" value="{{ person['price_ron'] if person['price_ron'] is not none else 0 }}" placeholder="RON" style="width: 6rem;" readonly class="price-amount" data-row-form-id="{{ row_form_id }}" />
-          </td>
-        </tr>
-      {% else %}
-        <tr class="calculator-empty-row"><td colspan="7">No participants yet.</td></tr>
-      {% endfor %}
-    </tbody>
-    {% if enrollments %}
-    <tfoot>
-      <tr>
-        <td colspan="6"><strong>Total</strong></td>
-        <td><strong data-class-total>{{ class_total }} RON</strong></td>
-      </tr>
-    </tfoot>
-    {% endif %}
-  </table>
-</section>
+<style>
+  .calc-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+  @media (min-width: 560px) { .calc-stats { grid-template-columns: repeat(4, 1fr); } }
+  .calc-stat { background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 14px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .calc-stat__icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .calc-stat__icon--money   { background: #fff8e1; color: #b8860b; }
+  .calc-stat__icon--olive   { background: var(--olive); color: var(--paper-light); }
+  .calc-stat__icon--plum    { background: #6b1f4a; color: #fde8f0; }
+  .calc-stat__icon--mustard { background: #f5d87a; color: #7a5800; }
+  .calc-stat__label { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
+  .calc-stat__val   { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.4rem; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+  .calc-list { display: flex; flex-direction: column; }
+  .calc-row  { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px dotted rgba(24,24,22,0.1); }
+  .calc-row:last-child { border-bottom: none; }
+  .calc-row__person { display: flex; align-items: center; gap: 8px; flex: 1 1 160px; min-width: 0; }
+  .calc-row__name  { font-family: "IBM Plex Mono",monospace; font-size: 0.84rem; font-weight: 700; color: var(--ink); }
+  .calc-row__mem   { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .calc-row__mem--active     { background: rgba(77,95,47,0.12); color: var(--olive); }
+  .calc-row__mem--not_active { background: var(--paper-dark); color: var(--muted-ink); }
+  .calc-row__mem--guest      { background: #fde8f0; color: #9c2858; }
+  .calc-row__field  { display: flex; flex-direction: column; gap: 2px; flex: 1 1 180px; }
+  .calc-row__label  { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .calc-row__select { font-family: "IBM Plex Mono",monospace; font-size: 0.76rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 6px 8px; background: var(--paper-light); color: var(--ink); width: 100%; }
+  .calc-row__payment { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .calc-row__amount { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.9rem; color: var(--olive); min-width: 60px; text-align: right; }
+  .calc-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .calc-toggle__input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .calc-toggle__track { width: 34px; height: 20px; border-radius: 10px; background: rgba(24,24,22,0.15); transition: background 0.15s; position: relative; flex: 0 0 34px; }
+  .calc-toggle__track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.2); transition: transform 0.15s; }
+  .calc-toggle__input:checked ~ .calc-toggle__track { background: var(--olive); }
+  .calc-toggle__input:checked ~ .calc-toggle__track::after { transform: translateX(14px); }
+  .calc-toggle__label { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; color: var(--muted-ink); }
+  .calc-total { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 0; border-top: 2px solid rgba(24,24,22,0.12); margin-top: 6px; }
+  .calc-total span   { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
+  .calc-total strong { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.4rem; letter-spacing: -0.04em; color: var(--olive); }
+</style>
 
 <script>
-  var recalculateTotal = function () {
+(function () {
+  var recalculate = function () {
     var total = 0;
-    document.querySelectorAll('.price-amount').forEach(function (input) {
-      var rowFormId = input.getAttribute('data-row-form-id');
-      var paidCheckbox = rowFormId ? document.querySelector('.paid-today-toggle[data-row-form-id="' + rowFormId + '"]') : null;
-      if (!paidCheckbox || !paidCheckbox.checked) {
-        return;
-      }
-      var value = parseFloat(input.value || '0');
-      if (!isNaN(value)) {
-        total += value;
-      }
+    document.querySelectorAll('.paid-today-toggle').forEach(function (cb) {
+      if (!cb.checked) return;
+      var id = cb.getAttribute('data-row-form-id');
+      var el = document.querySelector('.price-amount[data-row-form-id="' + id + '"]');
+      if (!el) return;
+      var v = parseFloat((el.textContent || '0').replace(/[^0-9.]/g, ''));
+      if (!isNaN(v)) total += v;
     });
-
-    var totalCell = document.querySelector('[data-class-total]');
-    if (totalCell) {
-      totalCell.textContent = total + ' RON';
-    }
+    document.querySelectorAll('[data-class-total]').forEach(function (el) { el.textContent = total + ' RON'; });
   };
 
   document.querySelectorAll('.price-option-select').forEach(function (select) {
-    var rowFormId = select.getAttribute('data-row-form-id');
-    var form = rowFormId ? document.getElementById(rowFormId) : null;
-    var amountInput = rowFormId ? document.querySelector('.price-amount[data-row-form-id="' + rowFormId + '"]') : null;
-    var paidCheckbox = rowFormId ? document.querySelector('.paid-today-toggle[data-row-form-id="' + rowFormId + '"]') : null;
-    if (!select || !form || !amountInput || !paidCheckbox) {
-      return;
-    }
-
+    var id = select.getAttribute('data-row-form-id');
+    var form = document.getElementById(id);
+    var amountEl = document.querySelector('.price-amount[data-row-form-id="' + id + '"]');
+    var cb = document.querySelector('.paid-today-toggle[data-row-form-id="' + id + '"]');
+    if (!form || !amountEl || !cb) return;
     var syncAmount = function () {
-      var selectedOption = select.options[select.selectedIndex];
-      var amount = selectedOption ? selectedOption.getAttribute('data-amount') : '';
-      amountInput.value = amount || '0';
+      var opt = select.options[select.selectedIndex];
+      amountEl.textContent = (opt ? opt.getAttribute('data-amount') : '0') + ' RON';
     };
-
-    var saveRow = function () {
+    var save = function () {
       var body = new URLSearchParams(new FormData(form));
       body.set('price_option_id', select.value);
-      if (paidCheckbox.checked) {
-        body.set('paid_today', 'on');
-      } else {
-        body.delete('paid_today');
-      }
-      fetch(form.action, {
-        method: 'POST',
-        body: body,
-        credentials: 'same-origin',
-      })
-        .then(function (response) {
-          if (!response.ok) {
-            throw new Error('Save failed');
-          }
-        })
-        .catch(function () {
-          alert('Could not auto-save this row. Please try again.');
-        });
+      if (cb.checked) body.set('paid_today', 'on'); else body.delete('paid_today');
+      fetch(form.action, { method: 'POST', body: body, credentials: 'same-origin' })
+        .catch(function () { alert('Could not save. Please try again.'); });
     };
-
-    select.addEventListener('change', function () {
-      syncAmount();
-      recalculateTotal();
-      saveRow();
-    });
-
-    paidCheckbox.addEventListener('change', function () {
-      recalculateTotal();
-      saveRow();
-    });
-
+    select.addEventListener('change', function () { syncAmount(); recalculate(); save(); });
+    cb.addEventListener('change', function () { recalculate(); save(); });
     syncAmount();
   });
-
-  recalculateTotal();
+  recalculate();
+})();
 </script>
 {% endblock %}

@@ -5,7 +5,6 @@
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Pole Dictionary
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
   </h1>
   <p class="va-admin-header__subtitle">Moves, combos, transitions and choreography catalog.</p>
 </header>
@@ -13,31 +12,62 @@
 {# === Tab strip === #}
 {% include '_admin_tabs.html' %}
 
+{# === PENDING PHOTO PROPOSALS === #}
+{% if pending_proposals %}
+<section class="va-admin-card" style="margin-bottom:14px;border-color:#f5d87a;background:#fffdf5;">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Photo proposals</h2>
+    <span class="va-admin-pill va-admin-pill--warn">{{ pending_proposals|length }} pending</span>
+  </header>
+  <div class="proposal-grid">
+    {% for p in pending_proposals %}
+    <div class="proposal-card">
+      {% if p['image_path'] %}
+      {% set img_path = p['image_path'].replace('\\', '/').strip('/') %}
+      <img src="{{ url_for('pole_move_media', path=img_path) }}" alt="Proposal for {{ p['move_name'] }}" class="proposal-card__img">
+      {% else %}
+      <div class="proposal-card__no-img">No image</div>
+      {% endif %}
+      <div class="proposal-card__info">
+        <div class="proposal-card__move">{{ p['move_name'] }} <span class="proposal-card__cat">{{ p['move_category'] }}</span></div>
+        <div class="proposal-card__submitter">By {{ p['submitter_name'] or p['submitter_email'] or 'Unknown' }}</div>
+        {% if p['note'] %}<div class="proposal-card__note">"{{ p['note'] }}"</div>{% endif %}
+        <div class="proposal-card__actions">
+          <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=p['id']) }}" style="display:inline">
+            <button type="submit" class="va-admin-action">✓ Approve</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=p['id']) }}" style="display:inline" onsubmit="return confirm('Reject this photo?')">
+            <button type="submit" class="va-admin-action va-admin-action--danger">✕ Reject</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
 {# === CATEGORY FILTER === #}
-<div class="va-admin-month-filter" style="margin: 14px 0;">
+<div class="plib-filter" style="margin-bottom:14px">
   {% for category in pole_categories %}
-    <a href="{{ url_for('admin_pole_dictionary', category=category['key']) }}" class="va-admin-pill-link {% if active_dictionary_tab == category['key'] %}is-active{% endif %}">{{ category['label'] }}</a>
+  <a href="{{ url_for('admin_pole_dictionary', category=category['key']) }}"
+     class="plib-filter__btn{% if active_dictionary_tab == category['key'] %} active{% endif %}">{{ category['label'] }}</a>
   {% endfor %}
 </div>
 
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">{{ active_dictionary_label }}</h2>
-  </header>
-
-  {% if active_dictionary_tab not in ['combos', 'transitions'] %}
-    <form method="post" action="{{ url_for('add_pole_move') }}" class="va-pole-add-form">
-      <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-      <input type="text" name="name" placeholder="New move name" required>
-      <button type="submit" class="va-btn va-btn--olive">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add move
-      </button>
-    </form>
-  {% endif %}
+{% if active_dictionary_tab not in ['combos', 'transitions'] %}
+  <form method="post" action="{{ url_for('add_pole_move') }}" class="va-pole-add-form" style="gap:8px;margin-bottom:16px">
+    <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+    <input type="text" name="name" placeholder="New move name" required style="border-radius:10px;border:1px solid rgba(24,24,22,0.2);padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:0.9rem;width:100%;box-sizing:border-box">
+    <button type="submit" class="va-add-class-bar" style="text-decoration:none;cursor:pointer;border:none;width:100%;font-family:'IBM Plex Mono',monospace;text-transform:none;letter-spacing:0;font-size:0.9rem">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add move
+    </button>
+  </form>
+{% endif %}
 
   {% if active_dictionary_tab == 'combos' %}
     <p class="va-section-sub" style="margin-top: 4px;">Each combo can include up to 20 moves from beginner/intermediate/advanced/dynamic tricks.</p>
@@ -321,54 +351,51 @@
       </form>
     </section>
   {% else %}
-    <div class="va-admin-table-wrap">
-      <table class="va-admin-table">
-        <thead>
-          <tr>
-            <th>Move name</th>
-            <th>Media</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for move in moves %}
-            <tr id="move-{{ move['id'] }}">
-              <td>
-                <div class="va-pole-move-cell">
-                  {% if move['official_image_url'] %}
-                    <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-pole-thumb">
-                  {% endif %}
-                  <input type="text" name="name" value="{{ move['name'] }}" required form="move-update-{{ move['id'] }}" class="va-pole-inline-input">
-                </div>
-              </td>
-              <td>
-                <div class="va-pole-meta-stack">
-                  <span>{{ move['like_count'] }} likes</span>
-                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
-                  {% if move['official_image_url'] %}
-                    <span class="va-admin-pill va-admin-pill--ok">Live photo</span>
-                  {% else %}
-                    <span class="va-admin-pill va-admin-pill--muted">No photo</span>
-                  {% endif %}
-                </div>
-              </td>
-              <td class="va-admin-row-actions">
-                <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" class="va-admin-action-form">
-                  <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-                  <button type="submit" class="va-admin-action">Save</button>
-                </form>
-                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab, edit_move_id=move['id']) }}#move-{{ move['id'] }}">Edit</a>
-                <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');" class="va-admin-action-form">
-                  <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
-                </form>
-              </td>
-            </tr>
-          {% else %}
-            <tr><td colspan="3" class="va-admin-card__empty" style="text-align:center;">No moves in this category yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="plib-move-list is-grid" style="margin-top:12px">
+      {% for move in moves %}
+        {% set all_photos = [] %}
+        {% if move['official_image_url'] %}{% set _ = all_photos.append({'url': move['official_image_url'], 'label': 'official'}) %}{% endif %}
+        {% for p in move['shared_photos'] %}{% set _ = all_photos.append({'url': p['url'], 'label': p['author'] or ''}) %}{% endfor %}
+        <div class="plib-move-row" style="position:relative" id="admin-move-{{ move['id'] }}">
+          {# ── mini carousel ── #}
+          <div class="plib-move-row__img" style="position:relative;cursor:default"
+               data-slides="{{ all_photos|tojson|e }}" data-idx="0">
+            {% if all_photos %}
+              <img src="{{ all_photos[0]['url'] }}" alt="{{ move['name'] }}" loading="lazy"
+                   class="admin-move-img">
+              {% if all_photos|length > 1 %}
+              <div style="position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:3px">
+                {% for p in all_photos %}
+                <span style="width:5px;height:5px;border-radius:50%;background:{% if loop.first %}#fff{% else %}rgba(255,255,255,0.5){% endif %};display:inline-block" class="admin-slide-dot-{{ move['id'] }}"></span>
+                {% endfor %}
+              </div>
+              <button type="button" onclick="adminSlide({{ move['id'] }}, -1)" style="position:absolute;left:2px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.9rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center">‹</button>
+              <button type="button" onclick="adminSlide({{ move['id'] }}, 1)" style="position:absolute;right:2px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.9rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center">›</button>
+              {% endif %}
+            {% else %}
+              <div class="plib-move-row__no-img" aria-hidden="true"></div>
+            {% endif %}
+          </div>
+          <div class="plib-move-row__body">
+            <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" style="display:contents">
+              <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+              <input class="va-pole-inline-input" type="text" name="name" value="{{ move['name'] }}" required style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;font-weight:700;color:var(--ink);border:none;background:transparent;padding:0;width:100%;outline:none">
+              <textarea name="description" placeholder="Description…" rows="2" style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);border:none;background:transparent;padding:0;width:100%;outline:none;resize:none;line-height:1.4;margin-top:2px">{{ move.get('description') or '' }}</textarea>
+              {# Image display controls removed #}
+            </form>
+          </div>
+          <div class="plib-move-row__actions" style="padding:0 6px 6px;gap:4px">
+            <button type="submit" form="move-update-{{ move['id'] }}" class="plib-btn" style="font-size:0.6rem;padding:3px 7px;background:var(--olive);color:#fff;border-radius:4px;border:none;cursor:pointer">Save</button>
+            <a href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab, edit_move_id=move['id']) }}#move-{{ move['id'] }}" class="plib-btn" style="font-size:0.6rem;padding:3px 7px;background:var(--paper-dark);color:var(--ink);border-radius:4px;text-decoration:none">📷</a>
+            <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');" style="display:inline">
+              <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+              <button type="submit" class="plib-btn" style="font-size:0.6rem;padding:3px 7px;background:#fde8e8;color:#c0392b;border-radius:4px;border:none;cursor:pointer">✕</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p class="va-admin-card__empty">No moves in this category yet.</p>
+      {% endfor %}
     </div>
   {% endif %}
 
@@ -444,6 +471,22 @@
 </section>
 {% if active_dictionary_tab == 'combos' %}
 <script>
+(function () {
+  // Mini carousel for admin move cards
+  window.adminSlide = function(moveId, dir) {
+    var card = document.querySelector('#admin-move-' + moveId + ' .plib-move-row__img');
+    if (!card) return;
+    var slides = JSON.parse(card.getAttribute('data-slides') || '[]');
+    if (slides.length <= 1) return;
+    var idx = parseInt(card.getAttribute('data-idx') || '0', 10);
+    idx = (idx + dir + slides.length) % slides.length;
+    card.setAttribute('data-idx', idx);
+    var img = card.querySelector('.admin-move-img');
+    if (img) img.src = slides[idx].url;
+    card.querySelectorAll('.admin-slide-dot-' + moveId).forEach(function(d, i) {
+      d.style.background = i === idx ? '#fff' : 'rgba(255,255,255,0.5)';
+    });
+  };
   (function () {
     var comboBuilders = document.querySelectorAll('.combo-builder');
 
@@ -585,6 +628,25 @@
       refreshDetails();
     });
   })();
+})();
 </script>
 {% endif %}
+
+<style>
+  /* ── Polibrary-style category filter ── */
+  .plib-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); text-decoration: none; display: inline-block; transition: all 0.12s; }
+  /* ── Photo proposals ── */
+  .proposal-grid { display: flex; flex-direction: column; gap: 10px; }
+  .proposal-card { display: flex; gap: 12px; align-items: flex-start; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 10px; }
+  .proposal-card__img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; flex: 0 0 90px; border: 1px solid rgba(24,24,22,0.1); }
+  .proposal-card__no-img { width: 90px; height: 90px; background: var(--paper-dark); border-radius: 6px; flex: 0 0 90px; display: flex; align-items: center; justify-content: center; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); }
+  .proposal-card__info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+  .proposal-card__move { font-family: "IBM Plex Mono",monospace; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+  .proposal-card__cat { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); margin-left: 6px; }
+  .proposal-card__submitter { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+  .proposal-card__note { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--ink); font-style: italic; }
+  .proposal-card__actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .va-admin-pill--warn { display: inline-block; background: #fff8e1; color: #7a5800; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+</style>
 {% endblock %}

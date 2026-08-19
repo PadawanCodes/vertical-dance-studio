@@ -24,12 +24,11 @@
 {%- endmacro %}
 
 {# === Title === #}
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    Welcome back, {{ dashboard_display_name }}!
-    <span class="cosmic-star" aria-hidden="true" style="--star-size:18px; --star-color:var(--mustard-500); margin-left:6px; vertical-align:middle;"></span>
-  </h1>
-  <p class="va-admin-header__subtitle">You've got this. Let's flow!</p>
+<header class="vp-header page">
+  <div class="vp-header__copy">
+    <h1 class="vp-header__title">Welcome back, {{ dashboard_display_name }}!</h1>
+    <p class="vp-header__sub">You've got this. Let's flow!</p>
+  </div>
 </header>
 
 {# === Tab strip === #}
@@ -285,5 +284,67 @@
     });
   })();
 </script>
+
+<style>
+/* ── DASHBOARD DESIGN SYSTEM ── */
+body { background: var(--paper) !important; font-family: "IBM Plex Mono","Courier New",monospace !important; }
+
+/* Header */
+.vp-header { display: flex; justify-content: space-between; align-items: flex-start; padding-block: var(--s5); }
+.vp-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; text-transform: uppercase !important; color: var(--ink) !important; margin: 0 0 6px !important; line-height: 1 !important; }
+.vp-header__sub { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; margin: 0 !important; }
+
+/* All headings */
+h1, h2, h3, h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
+
+/* All text */
+body, p, li, span, small, td, th, a, button, input, select, textarea, div, label, strong {
+  font-family: "IBM Plex Mono",monospace !important;
+}
+
+/* Section header — matches vp-section__head + vp-section__title */
+.va-admin-card { background: var(--paper-light) !important; border-color: rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+.va-admin-card__header { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: var(--s3, 12px) !important; }
+.va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; font-size: 0.78rem !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
+.va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
+.va-admin-card__empty { font-family: "IBM Plex Mono",monospace !important; color: var(--muted-ink) !important; font-size: 0.8rem !important; }
+.va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
+.va-admin-card__icon--olive { background: var(--olive) !important; }
+.va-admin-card__icon--plum { background: #6b1f4a !important; }
+.va-admin-card__icon--mustard { background: #b8860b !important; }
+.va-admin-card__link { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--olive) !important; text-decoration: none !important; display: flex !important; align-items: center !important; gap: 4px !important; white-space: nowrap !important; }
+
+/* Stat cards */
+.va-stat-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+.va-stat-card__label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.1em !important; color: var(--muted-ink) !important; }
+.va-stat-card__value { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1.6rem !important; letter-spacing: -0.04em !important; color: var(--olive) !important; line-height: 1 !important; }
+.va-stat-card__delta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; color: var(--muted-ink) !important; }
+
+/* Progress metric list */
+.va-member-metric-list { list-style: none !important; margin: 0 !important; padding: 0 !important; display: flex !important; flex-direction: column !important; gap: 10px !important; }
+.va-member-metric-list li span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; }
+.va-member-metric-list li strong { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--ink) !important; }
+.va-member-metric-list__fill { background: var(--olive) !important; }
+
+/* Membership row */
+.va-member-membership-row__name { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.88rem !important; text-transform: uppercase !important; color: var(--ink) !important; }
+.va-member-membership-row__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; color: var(--muted-ink) !important; margin-top: 2px !important; }
+.va-member-membership-row__stats strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1.2rem !important; color: var(--olive) !important; }
+.va-member-membership-row__stats span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; text-transform: uppercase !important; color: var(--muted-ink) !important; }
+.va-member-progressbar__fill { background: var(--olive) !important; }
+
+/* Quick action cards */
+.va-member-action-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; }
+.va-member-action-card span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.76rem !important; font-weight: 700 !important; color: var(--ink) !important; }
+
+/* Activity/news lists */
+.va-offer-list__name { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; color: var(--ink) !important; }
+.va-offer-list__price { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; color: var(--muted-ink) !important; }
+
+/* Table */
+.va-admin-table th { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
+.va-admin-table td { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; color: var(--ink) !important; }
+.va-admin-pill { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; }
+</style>
 
 {% endblock %}
