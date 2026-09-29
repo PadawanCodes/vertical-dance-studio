@@ -146,7 +146,16 @@
               <div class="ns-class-row__instructor">{{ cls["instructor"] }}</div>
               <div class="ns-class-row__action">
                 {% if user_status == "enrolled" %}
+                  {% if cls.get("can_drop") %}
+                  <form method="post" action="{{ url_for('drop_user_class', enrollment_id=cls['user_enrollment_id']) }}"
+                        onsubmit="return confirm('Drop this class?')" style="display:inline">
+                    <input type="hidden" name="source" value="schedule">
+                    <input type="hidden" name="week_start" value="{{ request.args.get('week_start', '') }}">
+                    <button type="submit" class="ns-book-btn ns-book-btn--drop" style="background:#fde8e8;color:#c0392b;border-color:#f5b8b8">DROP</button>
+                  </form>
+                  {% else %}
                   <span class="ns-enrolled-badge">Enrolled</span>
+                  {% endif %}
                 {% elif user_status == "waiting" %}
                   <span class="ns-waiting-badge">Waiting</span>
                 {% elif not session.get("user_id") %}

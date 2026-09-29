@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Piggy Bank 🐷</h1>
+  <p class="va-admin-header__subtitle">Revenue per class &amp; month</p>
+</header>
+
+{# ── ALL-TIME + MONTH SUMMARY STRIP ── #}
+<div class="piggy-strip">
+  <div class="piggy-strip__total">
+    <div class="piggy-strip__label">All time (net)</div>
+    <div class="piggy-strip__val">{{ total_all_time|int }} RON</div>
+  </div>
+  {% for month_key, month_label in months_labeled %}
+  <a href="{{ url_for('admin_piggy_bank', month=month_key) }}" class="piggy-strip__month{% if month_key == selected_month %} is-active{% endif %}">
+    <div class="piggy-strip__label">{{ month_label }}</div>
+    <div class="piggy-strip__val">{{ net_by_month.get(month_key, 0)|int }} RON</div>
+  </a>
+  {% endfor %}
+</div>
+
+{# ── ADJUSTMENTS: EXPENSES + OTHER INCOME ── #}
+{% if selected_month %}
+{% set month_adjs = adjustments_by_month.get(selected_month, []) %}
+{% set month_expenses = month_adjs | selectattr('adj_type','equalto','expense') | list %}
+{% set month_incomes  = month_adjs | selectattr('adj_type','equalto','income')  | list %}
+{% set class_rev = revenue_by_month.get(selected_month, 0) %}
+{% set total_expenses = month_expenses | sum(attribute='amount_ron') %}
+{% set total_incomes  = month_incomes  | sum(attribute='amount_ron') %}
+
+<div class="piggy-adj-row" id="piggy-adj-row-{{ selected_month }}">
+
+  {# EXPENSES #}
+  <div class="piggy-adj-card piggy-adj-card--expense">
+    <div class="piggy-adj-card__head">
+      <span class="piggy-adj-card__icon">📉</span>
+      <span class="piggy-adj-card__title">Expenses</span>
+      <span class="piggy-adj-card__total" id="piggy-exp-total-{{ selected_month }}">−{{ total_expenses|int }} RON</span>
+    </div>
+    <div class="piggy-adj-list" id="piggy-exp-list-{{ selected_month }}">
+      {% for adj in month_expenses %}
+      <div class="piggy-adj-item" id="piggy-adj-{{ adj['id'] }}">
+        <span class="piggy-adj-item__label">{{ adj['label'] }}</span>
+        {% if adj['note'] %}<span class="piggy-adj-item__note">{{ adj['note'] }}</span>{% endif %}
+        <span class="piggy-adj-item__amount">{{ adj['amount_ron']|int }} RON</span>
+        <button type="button" class="piggy-inline-del" onclick="piggyAdjDelete({{ adj['id'] }}, '{{ selected_month }}')">✕</button>
+      </div>
+      {% endfor %}
+    </div>
+    <form class="piggy-adj-form" onsubmit="piggyAdjAdd(event,this,'expense','{{ selected_month }}')">
+      <input type="text" name="label" required class="piggy-input" placeholder="Description" style="flex:2">
+      <input type="number" name="amount_ron" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON">
+      <input type="text" name="note" class="piggy-input" placeholder="Note (optional)" style="flex:1">
+      <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
+    </form>
+  </div>
+
+  {# OTHER INCOME #}
+  <div class="piggy-adj-card piggy-adj-card--income">
+    <div class="piggy-adj-card__head">
+      <span class="piggy-adj-card__icon">💰</span>
+      <span class="piggy-adj-card__title">Other income</span>
+      <span class="piggy-adj-card__total" id="piggy-inc-total-{{ selected_month }}">+{{ total_incomes|int }} RON</span>
+    </div>
+    <div class="piggy-adj-list" id="piggy-inc-list-{{ selected_month }}">
+      {% for adj in month_incomes %}
+      <div class="piggy-adj-item" id="piggy-adj-{{ adj['id'] }}">
+        <span class="piggy-adj-item__label">{{ adj['label'] }}</span>
+        {% if adj['note'] %}<span class="piggy-adj-item__note">{{ adj['note'] }}</span>{% endif %}
+        <span class="piggy-adj-item__amount">{{ adj['amount_ron']|int }} RON</span>
+        <button type="button" class="piggy-inline-del" onclick="piggyAdjDelete({{ adj['id'] }}, '{{ selected_month }}')">✕</button>
+      </div>
+      {% endfor %}
+    </div>
+    <form class="piggy-adj-form" onsubmit="piggyAdjAdd(event,this,'income','{{ selected_month }}')">
+      <input type="text" name="label" required class="piggy-input" placeholder="Description" style="flex:2">
+      <input type="number" name="amount_ron" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON">
+      <input type="text" name="note" class="piggy-input" placeholder="Note (optional)" style="flex:1">
+      <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
+    </form>
+  </div>
+
+</div>
+
+{# NET SUMMARY BAR #}
+<div class="piggy-net-bar" id="piggy-net-bar-{{ selected_month }}">
+  <span class="piggy-net-bar__item">Class revenue: <strong>{{ class_rev|int }} RON</strong></span>
+  <span class="piggy-net-bar__sep">−</span>
+  <span class="piggy-net-bar__item">Expenses: <strong>{{ total_expenses|int }} RON</strong></span>
+  <span class="piggy-net-bar__sep">+</span>
+  <span class="piggy-net-bar__item">Other income: <strong>{{ total_incomes|int }} RON</strong></span>
+  <span class="piggy-net-bar__sep">=</span>
+  <span class="piggy-net-bar__net">Net: <strong id="piggy-net-val-{{ selected_month }}">{{ net_by_month.get(selected_month, 0)|int }} RON</strong></span>
+</div>
+{% endif %}
+
+{# ── CLASSES FOR SELECTED MONTH ── #}
+{% set month_classes = classes_by_month.get(selected_month, []) %}
+{% if month_classes %}
+  {% for cls in month_classes %}
+  {% set cls_entries = entries_by_class.get(cls['id'], []) %}
+  {% set cls_enrs = enrollments_by_class.get(cls['id'], []) %}
+  {% set cls_total = revenue_by_class.get(cls['id'], 0) %}
+  <details class="va-admin-card piggy-class" id="class-{{ cls['id'] }}" {% if loop.first %}open{% endif %}>
+    <summary class="piggy-class__summary">
+      <div class="piggy-class__info">
+        <span class="piggy-class__title">{{ cls['title'] }}</span>
+        <span class="piggy-class__date">{{ cls['start_time'][:16].replace('T',' ') }}</span>
+        {% if cls['instructor'] %}<span class="piggy-class__instructor">{{ cls['instructor'] }}</span>{% endif %}
+        <span class="piggy-class__type">{{ cls['class_type'] }}</span>
+      </div>
+      <div class="piggy-class__right">
+        <span class="piggy-class__enr-count">{{ cls_enrs|selectattr('status','eq','enrolled')|list|length }} enrolled</span>
+        <span class="piggy-class__total{% if cls_total > 0 %} piggy-class__total--has{% endif %}">{{ cls_total|int }} RON</span>
+        <span class="piggy-chevron" aria-hidden="true">&#8964;</span>
+      </div>
+    </summary>
+
+    <div class="piggy-class__body">
+
+      {# Enrolled participants (quick reference) #}
+      {% set enrolled = cls_enrs|selectattr('status','eq','enrolled')|list %}
+      {% if enrolled %}
+      <div class="piggy-section">
+        <div class="piggy-section__label">Attendance</div>
+        <div class="piggy-attendees">
+          {% for enr in enrolled %}
+          <span class="piggy-attendee">{{ enr['participant_name'] }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {# Existing revenue entries #}
+      {% if cls_entries %}
+      <div class="piggy-section">
+        <div class="piggy-section__label">Revenue entries</div>
+        <div class="piggy-entries">
+          {% for entry in cls_entries %}
+          <div class="piggy-entry" id="entry-{{ entry['id'] }}">
+            <div class="piggy-entry__row">
+              <span class="piggy-entry__name">{{ entry['participant_label'] }}</span>
+              <span class="piggy-entry__type piggy-entry__type--{{ entry['entry_type'] }}">{{ 'Membership' if entry['entry_type'] == 'membership' else 'Class' }}</span>
+              <span class="piggy-entry__amount">{{ entry['amount_ron']|int }} RON</span>
+              {% if entry['note'] %}<span class="piggy-entry__note">{{ entry['note'] }}</span>{% endif %}
+              <div class="piggy-entry__actions">
+                <button type="button" class="piggy-btn piggy-btn--ghost" onclick="piggyToggleEdit({{ entry['id'] }})">Edit</button>
+                <form method="post" action="{{ url_for('admin_piggy_bank_delete_entry', entry_id=entry['id']) }}" style="display:inline" onsubmit="return confirm('Delete this entry?')">
+                  <input type="hidden" name="month" value="{{ selected_month }}">
+                  <button type="submit" class="piggy-btn piggy-btn--del">✕</button>
+                </form>
+              </div>
+            </div>
+            <form method="post" action="{{ url_for('admin_piggy_bank_update_entry', entry_id=entry['id']) }}"
+                  class="piggy-edit-form" id="edit-form-{{ entry['id'] }}" hidden>
+              <input type="hidden" name="month" value="{{ selected_month }}">
+              <input type="text" name="participant_label" value="{{ entry['participant_label'] }}" required class="piggy-input" placeholder="Name">
+              <input type="number" name="amount_ron" value="{{ entry['amount_ron'] }}" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON">
+              <select name="entry_type" class="piggy-select">
+                <option value="class" {% if entry['entry_type'] == 'class' %}selected{% endif %}>Class</option>
+                <option value="membership" {% if entry['entry_type'] == 'membership' %}selected{% endif %}>Membership</option>
+              </select>
+              <input type="text" name="note" value="{{ entry['note'] or '' }}" class="piggy-input" placeholder="Note (optional)">
+              <div class="piggy-edit-actions">
+                <button type="submit" class="piggy-btn piggy-btn--save">Save</button>
+                <button type="button" class="piggy-btn piggy-btn--ghost" onclick="piggyToggleEdit({{ entry['id'] }})">Cancel</button>
+              </div>
+            </form>
+          </div>
+          {% endfor %}
+          <div class="piggy-class-subtotal">Class total: <strong>{{ cls_total|int }} RON</strong></div>
+        </div>
+      </div>
+      {% endif %}
+
+      {# Add new entry form #}
+      <div class="piggy-section">
+        <div class="piggy-section__label">Add entry</div>
+        <form method="post" action="{{ url_for('admin_piggy_bank_add_entry') }}" class="piggy-add-form">
+          <input type="hidden" name="class_id" value="{{ cls['id'] }}">
+          <input type="hidden" name="month" value="{{ selected_month }}">
+          <input type="text" name="participant_label" required class="piggy-input" placeholder="Participant name"
+                 list="attendees-{{ cls['id'] }}">
+          <datalist id="attendees-{{ cls['id'] }}">
+            {% for enr in cls_enrs %}<option value="{{ enr['participant_name'] }}">{% endfor %}
+          </datalist>
+          <select name="entry_type" class="piggy-select piggy-option-select" data-amount-target="piggy-amount-{{ cls['id'] }}">
+            <option value="class" data-amount="">Single class — ?</option>
+            {% for po in price_options %}
+              {% if not po['is_membership'] %}
+              <option value="class" data-amount="{{ po['amount_ron'] }}">{{ po['name'] }} — {{ po['amount_ron']|int }} RON</option>
+              {% endif %}
+            {% endfor %}
+            {% for po in price_options %}
+              {% if po['is_membership'] %}
+              <option value="membership" data-amount="{{ po['amount_ron'] }}">{{ po['name'] }} (membership) — {{ po['amount_ron']|int }} RON</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+          <input type="number" name="amount_ron" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON" id="piggy-amount-{{ cls['id'] }}">
+          <input type="text" name="note" class="piggy-input" placeholder="Note (optional)">
+          <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
+        </form>
+      </div>
+
+    </div>
+  </details>
+  {% endfor %}
+{% else %}
+  {% if selected_month %}
+  <p class="va-admin-card__empty" style="padding:24px 0">No classes in this month.</p>
+  {% else %}
+  <p class="va-admin-card__empty" style="padding:24px 0">No classes found.</p>
+  {% endif %}
+{% endif %}
+
+<style>
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
+  h1,h2,h3 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing:-0.02em !important; }
+  .va-admin-header__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing:-0.04em !important; text-transform:uppercase !important; line-height:1 !important; margin:0 0 6px !important; }
+  .va-admin-header__subtitle { font-family:"IBM Plex Mono",monospace !important; font-size:0.8rem !important; color:var(--muted-ink) !important; }
+
+  /* Summary strip */
+  .piggy-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px; scrollbar-width:thin; }
+  .piggy-strip__total, .piggy-strip__month { flex:0 0 auto; background:var(--paper-light); border:1px solid rgba(24,24,22,0.1); border-radius:8px; padding:10px 16px; min-width:110px; text-decoration:none; }
+  .piggy-strip__total { border-color:var(--olive); background:rgba(77,95,47,0.06); }
+  .piggy-strip__month.is-active { border-color:var(--olive); background:rgba(77,95,47,0.08); }
+  .piggy-strip__label { font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted-ink); margin-bottom:4px; }
+  .piggy-strip__val { font-family:"Archivo Black","Anton",sans-serif; font-size:1.1rem; letter-spacing:-0.03em; color:var(--ink); }
+
+  /* Filter pills */
+  .plib-filter { display:flex; flex-wrap:wrap; gap:6px; }
+  .plib-filter__btn { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; background:none; border:1px solid rgba(24,24,22,0.18); border-radius:20px; padding:5px 12px; cursor:pointer; color:var(--muted-ink); text-decoration:none; display:inline-block; transition:all 0.12s; }
+  .plib-filter__btn.active, .plib-filter__btn:hover { background:var(--olive); color:var(--paper-light); border-color:var(--olive); }
+
+  /* Class cards */
+  .piggy-class { border:1px solid rgba(24,24,22,0.1) !important; border-radius:8px !important; background:var(--paper-light) !important; margin-bottom:10px; overflow:hidden; }
+  .piggy-class__summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; cursor:pointer; list-style:none; user-select:none; }
+  .piggy-class__summary::-webkit-details-marker { display:none; }
+  .piggy-class[open] .piggy-chevron { transform:rotate(180deg); }
+  .piggy-class__info { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex:1; min-width:0; }
+  .piggy-class__title { font-family:"Archivo Black","Anton",sans-serif; text-transform:uppercase; letter-spacing:-0.02em; font-size:0.9rem; color:var(--ink); }
+  .piggy-class__date, .piggy-class__instructor, .piggy-class__type { font-family:"IBM Plex Mono",monospace; font-size:0.68rem; color:var(--muted-ink); }
+  .piggy-class__right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+  .piggy-class__enr-count { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; color:var(--muted-ink); }
+  .piggy-class__total { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; font-weight:700; color:var(--muted-ink); white-space:nowrap; }
+  .piggy-class__total--has { color:var(--olive); }
+  .piggy-chevron { font-size:1rem; color:var(--muted-ink); transition:transform 0.18s; display:inline-block; line-height:1; }
+  .piggy-class__body { padding:0 16px 16px; border-top:1px solid rgba(24,24,22,0.08); display:flex; flex-direction:column; gap:14px; padding-top:14px; }
+
+  /* Sections */
+  .piggy-section { display:flex; flex-direction:column; gap:6px; }
+  .piggy-section__label { font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted-ink); }
+
+  /* Attendees */
+  .piggy-attendees { display:flex; flex-wrap:wrap; gap:5px; }
+  .piggy-attendee { font-family:"IBM Plex Mono",monospace; font-size:0.7rem; background:var(--paper-dark); border-radius:10px; padding:2px 8px; color:var(--ink); }
+
+  /* Entries */
+  .piggy-entries { display:flex; flex-direction:column; gap:6px; }
+  .piggy-entry { background:var(--paper-dark); border-radius:6px; overflow:hidden; }
+  .piggy-entry__row { display:flex; align-items:center; gap:8px; padding:8px 10px; flex-wrap:wrap; }
+  .piggy-entry__name { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; color:var(--ink); flex:1; min-width:80px; }
+  .piggy-entry__type { font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .piggy-entry__type--membership { background:#fff8e1; color:#7a5800; }
+  .piggy-entry__type--class { background:rgba(77,95,47,0.1); color:var(--olive); }
+  .piggy-entry__amount { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; font-weight:700; color:var(--olive); white-space:nowrap; }
+  .piggy-entry__note { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; color:var(--muted-ink); font-style:italic; flex:1; }
+  .piggy-entry__actions { display:flex; gap:4px; margin-left:auto; }
+  .piggy-class-subtotal { font-family:"IBM Plex Mono",monospace; font-size:0.75rem; color:var(--muted-ink); text-align:right; padding-top:4px; border-top:1px dotted rgba(24,24,22,0.1); }
+  .piggy-class-subtotal strong { color:var(--olive); }
+
+  /* Edit form */
+  .piggy-edit-form { display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; border-top:1px solid rgba(24,24,22,0.1); background:var(--paper-light); }
+  .piggy-edit-form[hidden] { display:none; }
+  .piggy-edit-actions { display:flex; gap:6px; width:100%; }
+
+  /* Add form */
+  .piggy-add-form { display:flex; flex-wrap:wrap; gap:6px; }
+
+  /* Inputs */
+  .piggy-input { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; border:1px solid rgba(24,24,22,0.2); border-radius:4px; padding:7px 10px; background:var(--paper-light); color:var(--ink); flex:1; min-width:140px; }
+  .piggy-input--sm { flex:0 0 90px; min-width:70px; }
+  .piggy-select { font-family:"IBM Plex Mono",monospace; font-size:0.75rem; border:1px solid rgba(24,24,22,0.2); border-radius:4px; padding:7px 8px; background:var(--paper-light); color:var(--ink); flex:0 0 auto; }
+
+  /* Buttons */
+  .piggy-btn { font-family:"IBM Plex Mono",monospace; font-size:0.68rem; font-weight:700; border-radius:4px; padding:6px 12px; cursor:pointer; border:1px solid rgba(24,24,22,0.2); background:none; color:var(--ink); white-space:nowrap; text-decoration:none; }
+  .piggy-btn--add { background:var(--olive); color:#fff; border-color:var(--olive); }
+  .piggy-btn--save { background:rgba(77,95,47,0.1); color:var(--olive); border-color:var(--olive); }
+  .piggy-btn--del { background:#fde8e8; color:#c0392b; border-color:#f0bbd4; }
+  .piggy-btn--ghost { background:none; color:var(--muted-ink); }
+  .piggy-btn:hover { opacity:0.85; }
+
+  /* ── Adjustments ── */
+  .piggy-adj-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  @media (max-width:640px) { .piggy-adj-row { grid-template-columns:1fr; } }
+  .piggy-adj-card { background:var(--paper-light); border:1px solid rgba(24,24,22,0.1); border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
+  .piggy-adj-card--expense { border-left:3px solid #c0392b; }
+  .piggy-adj-card--income  { border-left:3px solid var(--olive); }
+  .piggy-adj-card__head { display:flex; align-items:center; gap:8px; }
+  .piggy-adj-card__icon { font-size:1.1rem; }
+  .piggy-adj-card__title { font-family:"Archivo Black","Anton",sans-serif; font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink); flex:1; }
+  .piggy-adj-card__total { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; font-weight:700; white-space:nowrap; }
+  .piggy-adj-card--expense .piggy-adj-card__total { color:#c0392b; }
+  .piggy-adj-card--income  .piggy-adj-card__total { color:var(--olive); }
+  .piggy-adj-list { display:flex; flex-direction:column; gap:4px; }
+  .piggy-adj-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--paper-dark); border-radius:5px; padding:6px 8px; }
+  .piggy-adj-item__label { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; color:var(--ink); flex:1; min-width:80px; }
+  .piggy-adj-item__note { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; color:var(--muted-ink); font-style:italic; }
+  .piggy-adj-item__amount { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; white-space:nowrap; }
+  .piggy-adj-card--expense .piggy-adj-item__amount { color:#c0392b; }
+  .piggy-adj-card--income  .piggy-adj-item__amount { color:var(--olive); }
+  .piggy-adj-form { display:flex; flex-wrap:wrap; gap:6px; padding-top:4px; border-top:1px dashed rgba(24,24,22,0.1); }
+  /* ── Net summary bar ── */
+  .piggy-net-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--paper-light); border:1px solid rgba(24,24,22,0.12); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-family:"IBM Plex Mono",monospace; font-size:0.75rem; color:var(--muted-ink); }
+  .piggy-net-bar__sep { color:var(--muted-ink); font-weight:700; }
+  .piggy-net-bar__net { margin-left:auto; font-size:0.88rem; color:var(--ink); }
+  .piggy-net-bar__net strong { color:var(--olive); font-size:1rem; }
+
+  @media (max-width: 640px) {
+    .piggy-strip { gap:6px; }
+    .piggy-strip__total, .piggy-strip__month { min-width:90px; padding:8px 12px; }
+    .piggy-class__summary { flex-direction:column; align-items:flex-start; gap:6px; }
+    .piggy-class__right { width:100%; justify-content:space-between; }
+  }
+</style>
+
+<script>
+function piggyToggleEdit(id) {
+  var form = document.getElementById('edit-form-' + id);
+  if (!form) return;
+  form.hidden = !form.hidden;
+}
+
+function piggyAdjAdd(e, form, adjType, month) {
+  e.preventDefault();
+  var data = new URLSearchParams();
+  data.append('month', month);
+  data.append('adj_type', adjType);
+  data.append('label', form.querySelector('[name=label]').value);
+  data.append('amount_ron', form.querySelector('[name=amount_ron]').value);
+  data.append('note', form.querySelector('[name=note]') ? form.querySelector('[name=note]').value : '');
+  fetch('/admin/piggy-bank/adjustment/add', { method:'POST', body:data, credentials:'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (!res.ok) { alert(res.error || 'Error'); return; }
+      var listId = adjType === 'expense' ? 'piggy-exp-list-' + month : 'piggy-inc-list-' + month;
+      var list = document.getElementById(listId);
+      if (list) {
+        var row = document.createElement('div');
+        row.className = 'piggy-adj-item';
+        row.id = 'piggy-adj-' + res.id;
+        row.innerHTML = '<span class="piggy-adj-item__label">' + res.label + '</span>' +
+          (res.note ? '<span class="piggy-adj-item__note">' + res.note + '</span>' : '') +
+          '<span class="piggy-adj-item__amount">' + Math.round(res.amount_ron) + ' RON</span>' +
+          '<button type="button" class="piggy-inline-del" onclick="piggyAdjDelete(' + res.id + ',\'' + month + '\')">✕</button>';
+        list.appendChild(row);
+      }
+      _piggyRefreshTotals(month, res.net, res.expenses, res.incomes);
+      form.reset();
+    })
+    .catch(function(){ alert('Could not save.'); });
+}
+
+function piggyAdjDelete(adjId, month) {
+  if (!confirm('Delete this entry?')) return;
+  var data = new URLSearchParams();
+  fetch('/admin/piggy-bank/adjustment/' + adjId + '/delete', { method:'POST', body:data, credentials:'same-origin' })
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      if (!res.ok) { alert('Error'); return; }
+      var row = document.getElementById('piggy-adj-' + adjId);
+      if (row) row.remove();
+      _piggyRefreshTotals(month, res.net, res.expenses, res.incomes);
+    })
+    .catch(function(){ alert('Could not delete.'); });
+}
+
+function _piggyRefreshTotals(month, net, expenses, incomes) {
+  var netEl = document.getElementById('piggy-net-val-' + month);
+  if (netEl) netEl.textContent = Math.round(net) + ' RON';
+  var expEl = document.getElementById('piggy-exp-total-' + month);
+  if (expEl && expenses !== undefined) expEl.textContent = '\u2212' + Math.round(expenses) + ' RON';
+  var incEl = document.getElementById('piggy-inc-total-' + month);
+  if (incEl && incomes !== undefined) incEl.textContent = '+' + Math.round(incomes) + ' RON';
+  document.querySelectorAll('.piggy-strip__month').forEach(function(a){
+    if (a.href && a.href.indexOf('month=' + month) !== -1) {
+      var val = a.querySelector('.piggy-strip__val');
+      if (val) val.textContent = Math.round(net) + ' RON';
+    }
+  });
+}
+// Auto-populate RON amount from dropdown selection
+document.querySelectorAll('.piggy-option-select').forEach(function(sel) {
+  sel.addEventListener('change', function() {
+    var opt = sel.options[sel.selectedIndex];
+    var amount = opt.getAttribute('data-amount');
+    var targetId = sel.getAttribute('data-amount-target');
+    var input = document.getElementById(targetId);
+    if (input && amount) {
+      input.value = parseFloat(amount).toFixed(2);
+    }
+  });
+});
+// Open class card if URL hash matches
+(function() {
+  var hash = window.location.hash;
+  if (hash && hash.startsWith('#class-')) {
+    var el = document.querySelector(hash);
+    if (el) { el.open = true; el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  }
+})();
+</script>
+{% endblock %}

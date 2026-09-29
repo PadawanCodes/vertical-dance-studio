@@ -1,0 +1,108 @@
+2026-07-06T06:30:55.6122219Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-07-06T06:30:56.0994350Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-07-06T06:30:56.0996019Z Container start method called.
+2026-07-06T06:30:56.0996681Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.6:13209/appsvc/python:3.11_20260504.4.tuxprod for pdschedule., DetailsLevel: INFO
+2026-07-06T06:30:56.0998080Z Establishing network.
+2026-07-06T06:30:56.1006331Z Pulling image: appsvc/python:3.11_20260504.4.tuxprod.
+2026-07-06T06:30:56.1754901Z Container is starting.
+2026-07-06T06:30:56.1756242Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-07-06T06:30:56.1758127Z Establishing user namespace if not established already.
+2026-07-06T06:30:56.1759837Z Establishing network if not established already.
+2026-07-06T06:30:56.1761489Z Mounting volumes.
+2026-07-06T06:30:56.1763549Z Nested mountpoint 
+2026-07-06T06:30:56.1772977Z Nested mountpoint volatile/logs
+2026-07-06T06:30:56.2152580Z Nested mountpoint 
+2026-07-06T06:30:56.2161883Z Nested mountpoint 
+2026-07-06T06:30:56.2174580Z Nested mountpoint 
+2026-07-06T06:30:56.2204946Z Nested mountpoint 
+2026-07-06T06:30:56.2962577Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-07-06T06:30:56.2964366Z Creating container.
+2026-07-06T06:30:56.2965656Z Creating pipes for streaming container io.
+2026-07-06T06:30:56.2967104Z Creating stdout named pipe at /podr/container/pipe/8d9c46516853_pdschedule/stdout_3999bcfdf99e456ebe43de4ea98f2bd4.
+2026-07-06T06:30:56.2969529Z Successfully created stdout named pipe at: /podr/container/pipe/8d9c46516853_pdschedule/stdout_3999bcfdf99e456ebe43de4ea98f2bd4.
+2026-07-06T06:30:56.2970692Z Opening named pipe /podr/container/pipe/8d9c46516853_pdschedule/stdout_3999bcfdf99e456ebe43de4ea98f2bd4 for reading in non-blocking mode.
+2026-07-06T06:30:56.2972207Z Successfully opened named pipe: /podr/container/pipe/8d9c46516853_pdschedule/stdout_3999bcfdf99e456ebe43de4ea98f2bd4.
+2026-07-06T06:30:56.2973394Z Successfully removed non-blocking flag from /podr/container/pipe/8d9c46516853_pdschedule/stdout_3999bcfdf99e456ebe43de4ea98f2bd4.
+2026-07-06T06:30:56.2975286Z Creating stderr named pipe at /podr/container/pipe/8d9c46516853_pdschedule/stderr_55f3e86147a44e0eb9c479d47744e618.
+2026-07-06T06:30:56.2977141Z Successfully created stderr named pipe at: /podr/container/pipe/8d9c46516853_pdschedule/stderr_55f3e86147a44e0eb9c479d47744e618.
+2026-07-06T06:30:56.2995995Z Opening named pipe /podr/container/pipe/8d9c46516853_pdschedule/stderr_55f3e86147a44e0eb9c479d47744e618 for reading in non-blocking mode.
+2026-07-06T06:30:56.3000291Z Successfully opened named pipe: /podr/container/pipe/8d9c46516853_pdschedule/stderr_55f3e86147a44e0eb9c479d47744e618.
+2026-07-06T06:30:56.3005378Z Successfully removed non-blocking flag from /podr/container/pipe/8d9c46516853_pdschedule/stderr_55f3e86147a44e0eb9c479d47744e618.
+2026-07-06T06:30:56.3015280Z Creating container with image: appsvc/python:3.11_20260504.4.tuxprod from registry: 10.1.0.6:13209 and fully qualified image name: 10.1.0.6:13209/appsvc/python:3.11_20260504.4.tuxprod
+2026-07-06T06:30:56.4703152Z Starting container: 8d9c46516853_pdschedule.
+2026-07-06T06:30:56.4903056Z Starting watchers and probes.
+2026-07-06T06:30:56.4906912Z Starting metrics collection.
+2026-07-06T06:30:56.5020139Z Container is running.
+2026-07-06T06:30:56.5021620Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-07-06T06:30:56.5691237Z Container start method finished after 469 ms.
+2026-07-06T06:30:56.5702108Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-07-06T06:30:56.5703901Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-07-06T06:31:02.5601756Z Site startup probe succeeded after 5.9890657 seconds.
+2026-07-06T06:31:02.5956948Z State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 5.9890657 seconds., DetailsLevel: INFO
+2026-07-06T06:31:02.6749187Z Site is running with deployment version: 8f858886-2269-4dbe-a4d2-11580b1b84d8
+2026-07-06T06:31:02.6752007Z Site started.
+2026-07-06T06:31:02.6753042Z State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 07/06/2026 06:31:02 (UTC), DetailsLevel: INFO
+2026-07-06T06:31:02.6755780Z Site is running with patch version PYTHON-3.11.15
+2026-07-06T06:31:22.7915504Z State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 07/03/2026 12:31:01 (UTC), DetailsLevel: INFO
+2026-07-06T06:31:22.7922294Z State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 07/03/2026 12:31:01 (UTC), DetailsLevel: INFO
+2026-07-06T06:31:22.7925117Z Container is terminating. Grace period: 5 seconds.
+2026-07-06T06:31:22.7990375Z Stop and delete container. Retry count = 0
+2026-07-06T06:31:22.8000880Z Stopping container: a2ad2a38d719_pdschedule.
+2026-07-06T06:31:27.8488210Z Deleting container: a2ad2a38d719_pdschedule. Retry count = 0
+2026-07-06T06:31:27.9618008Z Container spec TerminationMessagePolicy  path 
+2026-07-06T06:31:27.9620655Z Container is terminated. Total time elapsed: 5169 ms.
+2026-07-06T06:31:27.9622386Z Site: pdschedule stopped.
+2026-07-06T06:38:36.1466274Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-07-06T06:38:36.4263358Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-07-06T06:38:36.4265209Z Container start method called.
+2026-07-06T06:38:36.4266185Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.4:13209/appsvc/python:3.11_20260504.4.tuxprod for pdschedule., DetailsLevel: INFO
+2026-07-06T06:38:36.4267674Z Establishing network.
+2026-07-06T06:38:36.4269082Z Pulling image: appsvc/python:3.11_20260504.4.tuxprod.
+2026-07-06T06:38:36.5214318Z Container is starting.
+2026-07-06T06:38:36.5222135Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-07-06T06:38:36.5227178Z Establishing user namespace if not established already.
+2026-07-06T06:38:36.5228984Z Establishing network if not established already.
+2026-07-06T06:38:36.5233099Z Mounting volumes.
+2026-07-06T06:38:36.5235158Z Nested mountpoint 
+2026-07-06T06:38:36.5245960Z Nested mountpoint volatile/logs
+2026-07-06T06:38:36.5281094Z Nested mountpoint 
+2026-07-06T06:38:36.5299861Z Nested mountpoint 
+2026-07-06T06:38:36.5330611Z Nested mountpoint 
+2026-07-06T06:38:36.5359073Z Nested mountpoint 
+2026-07-06T06:38:36.6066800Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-07-06T06:38:36.6068702Z Creating container.
+2026-07-06T06:38:36.6077858Z Creating pipes for streaming container io.
+2026-07-06T06:38:36.6083541Z Creating stdout named pipe at /podr/container/pipe/90fd628bb60d_pdschedule/stdout_1ec75d21b41645f0905f01f9313950f0.
+2026-07-06T06:38:36.6086446Z Successfully created stdout named pipe at: /podr/container/pipe/90fd628bb60d_pdschedule/stdout_1ec75d21b41645f0905f01f9313950f0.
+2026-07-06T06:38:36.6090521Z Opening named pipe /podr/container/pipe/90fd628bb60d_pdschedule/stdout_1ec75d21b41645f0905f01f9313950f0 for reading in non-blocking mode.
+2026-07-06T06:38:36.6092076Z Successfully opened named pipe: /podr/container/pipe/90fd628bb60d_pdschedule/stdout_1ec75d21b41645f0905f01f9313950f0.
+2026-07-06T06:38:36.6093620Z Successfully removed non-blocking flag from /podr/container/pipe/90fd628bb60d_pdschedule/stdout_1ec75d21b41645f0905f01f9313950f0.
+2026-07-06T06:38:36.6102453Z Creating stderr named pipe at /podr/container/pipe/90fd628bb60d_pdschedule/stderr_a52878a3e6c942ab9ba30b19c1b6bac0.
+2026-07-06T06:38:36.6104862Z Successfully created stderr named pipe at: /podr/container/pipe/90fd628bb60d_pdschedule/stderr_a52878a3e6c942ab9ba30b19c1b6bac0.
+2026-07-06T06:38:36.6106836Z Opening named pipe /podr/container/pipe/90fd628bb60d_pdschedule/stderr_a52878a3e6c942ab9ba30b19c1b6bac0 for reading in non-blocking mode.
+2026-07-06T06:38:36.6108481Z Successfully opened named pipe: /podr/container/pipe/90fd628bb60d_pdschedule/stderr_a52878a3e6c942ab9ba30b19c1b6bac0.
+2026-07-06T06:38:36.6117750Z Successfully removed non-blocking flag from /podr/container/pipe/90fd628bb60d_pdschedule/stderr_a52878a3e6c942ab9ba30b19c1b6bac0.
+2026-07-06T06:38:36.6122224Z Creating container with image: appsvc/python:3.11_20260504.4.tuxprod from registry: 10.1.0.4:13209 and fully qualified image name: 10.1.0.4:13209/appsvc/python:3.11_20260504.4.tuxprod
+2026-07-06T06:38:36.7565524Z Starting container: 90fd628bb60d_pdschedule.
+2026-07-06T06:38:36.7795906Z Starting watchers and probes.
+2026-07-06T06:38:36.7815586Z Starting metrics collection.
+2026-07-06T06:38:36.7837046Z Container is running.
+2026-07-06T06:38:36.7838581Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-07-06T06:38:36.8187916Z Container start method finished after 391 ms.
+2026-07-06T06:38:36.8205987Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-07-06T06:38:36.8206920Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-07-06T06:38:42.7302448Z Site startup probe succeeded after 5.9079514 seconds.
+2026-07-06T06:38:42.7648986Z State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 5.9079514 seconds., DetailsLevel: INFO
+2026-07-06T06:38:42.8293129Z Site is running with deployment version: 42c451aa-698a-4389-8ff0-2930191f75ad
+2026-07-06T06:38:42.8301083Z Site started.
+2026-07-06T06:38:42.8308493Z State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 07/06/2026 06:38:42 (UTC), DetailsLevel: INFO
+2026-07-06T06:38:42.8312418Z Site is running with patch version PYTHON-3.11.15
+2026-07-06T06:39:02.9293414Z State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 07/06/2026 06:31:02 (UTC), DetailsLevel: INFO
+2026-07-06T06:39:02.9298881Z State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 07/06/2026 06:31:02 (UTC), DetailsLevel: INFO
+2026-07-06T06:39:02.9301123Z Container is terminating. Grace period: 5 seconds.
+2026-07-06T06:39:02.9332962Z Stop and delete container. Retry count = 0
+2026-07-06T06:39:02.9334700Z Stopping container: 8d9c46516853_pdschedule.
+2026-07-06T06:39:09.7423373Z Deleting container: 8d9c46516853_pdschedule. Retry count = 0
+2026-07-06T06:39:09.8596455Z Container spec TerminationMessagePolicy  path 
+2026-07-06T06:39:09.8598579Z Container is terminated. Total time elapsed: 6929 ms.
+2026-07-06T06:39:09.8602844Z Site: pdschedule stopped.

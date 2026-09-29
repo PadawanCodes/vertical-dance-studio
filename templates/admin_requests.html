@@ -2,15 +2,14 @@
 {% block content %}
 
 {# === Title === #}
+{% include '_admin_tabs.html' %}
+
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Requests
   </h1>
   <p class="va-admin-header__subtitle">Member requests waiting for your decision.</p>
 </header>
-
-{# === Tab strip === #}
-{% include '_admin_tabs.html' %}
 
 {% macro render_request_row(req, show_actions=False) %}
   <tr>

@@ -1,0 +1,202 @@
+2026-08-19T11:34:52.8533438Z    _____                               
+2026-08-19T11:34:52.8535418Z   /  _  \ __________ _________   ____  
+2026-08-19T11:34:52.8535489Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-19T11:34:52.8535513Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-19T11:34:52.8535537Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-19T11:34:52.8535562Z         \/      \/                  \/ 
+2026-08-19T11:34:52.8535584Z A P P   S E R V I C E   O N   L I N U X
+2026-08-19T11:34:52.8535602Z 
+2026-08-19T11:34:52.8535670Z Documentation     : https://aka.ms/webapp-linux
+2026-08-19T11:34:52.8535699Z Python quickstart : https://aka.ms/python-qs
+2026-08-19T11:34:52.8535723Z Python version    : 3.11.15
+2026-08-19T11:34:52.8535747Z Instance name     : ln1sdlwk000O9N
+2026-08-19T11:34:52.8535776Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-08-19T11:34:52.8535796Z 
+2026-08-19T11:34:52.8535819Z App port          : 8000
+2026-08-19T11:34:52.8535876Z Port selected by  : Default for this image
+2026-08-19T11:34:52.8535905Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-19T11:34:52.8535928Z 
+2026-08-19T11:34:52.8535951Z Note: Any data outside '/home' is not persisted
+2026-08-19T11:34:52.8535972Z 
+2026-08-19T11:34:52.8536016Z ────────────────────────────────────────────────────────────────
+2026-08-19T11:34:52.8540462Z  Run 'apphelp' for available commands and aliases.
+2026-08-19T11:34:52.8540669Z  Run 'install-nettools' to install networking utilities.
+2026-08-19T11:34:52.8540716Z ────────────────────────────────────────────────────────────────
+2026-08-19T11:34:53.8194982Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-19T11:34:53.8247595Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-19T11:34:53.8501463Z Updating certificates in /etc/ssl/certs...
+2026-08-19T11:34:57.4521881Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-19T11:34:57.4666048Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-19T11:34:57.4720495Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-19T11:34:57.4867829Z 4 added, 0 removed; done.
+2026-08-19T11:34:57.4875525Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-19T11:34:57.4904318Z done.
+2026-08-19T11:34:57.4992451Z CA certificates copied and updated successfully.
+2026-08-19T11:34:57.5284566Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-19T11:34:57.6174997Z Starting periodic command scheduler: cron.
+2026-08-19T11:34:57.6182649Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-19T11:34:57.6594397Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-19T11:34:57.6624608Z Build Operation ID: 06a763c88ea6f957
+2026-08-19T11:34:57.6636102Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-08-19T11:34:57.6642029Z Output is compressed. Extracting it...
+2026-08-19T11:34:57.6649701Z Found zstd-compressed tarball.
+2026-08-19T11:34:57.6660250Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8defde5d487a8c3'...
+2026-08-19T11:34:57.6660506Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-19T11:34:58.5934294Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8defde5d487a8c3'
+2026-08-19T11:34:58.5935139Z App path is set to '/tmp/8defde5d487a8c3'
+2026-08-19T11:34:58.7136324Z Writing output script to '/opt/startup/startup.sh'
+2026-08-19T11:34:58.7577198Z Using packages from virtual environment antenv located at /tmp/8defde5d487a8c3/antenv.
+2026-08-19T11:34:58.7578180Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages'
+2026-08-19T11:34:58.8810501Z [2026-08-19 11:34:58 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-19T11:34:58.8820279Z [2026-08-19 11:34:58 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-19T11:34:58.8820664Z [2026-08-19 11:34:58 +0000] [1883] [INFO] Using worker: sync
+2026-08-19T11:34:58.8861650Z [2026-08-19 11:34:58 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-19T11:34:58.9591023Z [2026-08-19 11:34:58 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-19T11:34:59.0531932Z [2026-08-19 11:34:59 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-19T12:52:08.1788591Z [2026-08-19 12:52:08,172] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:52:08.1789270Z Traceback (most recent call last):
+2026-08-19T12:52:08.1789305Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:52:08.1789328Z     response = self.full_dispatch_request()
+2026-08-19T12:52:08.1789352Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789380Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:52:08.1789400Z     rv = self.handle_user_exception(e)
+2026-08-19T12:52:08.1789418Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789443Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:52:08.1789465Z     rv = self.dispatch_request()
+2026-08-19T12:52:08.1789484Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789508Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:52:08.1789580Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:52:08.1789608Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789627Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:52:08.1789649Z     return view_func(*args, **kwargs)
+2026-08-19T12:52:08.1789666Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789685Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:52:08.1789707Z     return save_class()
+2026-08-19T12:52:08.1789728Z            ^^^^^^^^^^^^
+2026-08-19T12:52:08.1789751Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:52:08.1789770Z     db.execute(
+2026-08-19T12:52:08.1789793Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T12:52:16.0102381Z [2026-08-19 12:52:16,009] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:52:16.0103062Z Traceback (most recent call last):
+2026-08-19T12:52:16.0103232Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:52:16.0103256Z     response = self.full_dispatch_request()
+2026-08-19T12:52:16.0103273Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103299Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:52:16.0103322Z     rv = self.handle_user_exception(e)
+2026-08-19T12:52:16.0103339Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103362Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:52:16.0103381Z     rv = self.dispatch_request()
+2026-08-19T12:52:16.0103400Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103426Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:52:16.0103451Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:52:16.0103477Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103531Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:52:16.0103552Z     return view_func(*args, **kwargs)
+2026-08-19T12:52:16.0103569Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103589Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:52:16.0103606Z     return save_class()
+2026-08-19T12:52:16.0103625Z            ^^^^^^^^^^^^
+2026-08-19T12:52:16.0103647Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:52:16.0103665Z     db.execute(
+2026-08-19T12:52:16.0103688Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T12:53:35.0529975Z [2026-08-19 12:53:35,048] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:53:35.0530606Z Traceback (most recent call last):
+2026-08-19T12:53:35.0530640Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:53:35.0530664Z     response = self.full_dispatch_request()
+2026-08-19T12:53:35.0530825Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0530851Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:53:35.0530873Z     rv = self.handle_user_exception(e)
+2026-08-19T12:53:35.0530895Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0530918Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:53:35.0530937Z     rv = self.dispatch_request()
+2026-08-19T12:53:35.0530955Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0530979Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:53:35.0531003Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:53:35.0531022Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0531042Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:53:35.0531060Z     return view_func(*args, **kwargs)
+2026-08-19T12:53:35.0531112Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0531134Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:53:35.0531150Z     return save_class()
+2026-08-19T12:53:35.0531166Z            ^^^^^^^^^^^^
+2026-08-19T12:53:35.0531188Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:53:35.0531205Z     db.execute(
+2026-08-19T12:53:35.0531227Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T12:55:33.9737009Z [2026-08-19 12:55:33,972] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:55:33.9737657Z Traceback (most recent call last):
+2026-08-19T12:55:33.9737691Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:55:33.9737710Z     response = self.full_dispatch_request()
+2026-08-19T12:55:33.9737729Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737752Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:55:33.9737772Z     rv = self.handle_user_exception(e)
+2026-08-19T12:55:33.9737793Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737815Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:55:33.9737834Z     rv = self.dispatch_request()
+2026-08-19T12:55:33.9737854Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737876Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:55:33.9737930Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:55:33.9737954Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737973Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:55:33.9737992Z     return view_func(*args, **kwargs)
+2026-08-19T12:55:33.9738011Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9738033Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:55:33.9738054Z     return save_class()
+2026-08-19T12:55:33.9738071Z            ^^^^^^^^^^^^
+2026-08-19T12:55:33.9738094Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:55:33.9738115Z     db.execute(
+2026-08-19T12:55:33.9738137Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T13:05:42.9876712Z    _____                               
+2026-08-19T13:05:42.9878478Z   /  _  \ __________ _________   ____  
+2026-08-19T13:05:42.9878632Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-19T13:05:42.9878666Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-19T13:05:42.9878695Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-19T13:05:42.9878726Z         \/      \/                  \/ 
+2026-08-19T13:05:42.9878753Z A P P   S E R V I C E   O N   L I N U X
+2026-08-19T13:05:42.9878778Z 
+2026-08-19T13:05:42.9878818Z Documentation     : https://aka.ms/webapp-linux
+2026-08-19T13:05:42.9878879Z Python quickstart : https://aka.ms/python-qs
+2026-08-19T13:05:42.9878909Z Python version    : 3.11.15
+2026-08-19T13:05:42.9878937Z Instance name     : ln1sdlwk000O9N
+2026-08-19T13:05:42.9878974Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-08-19T13:05:42.9879002Z 
+2026-08-19T13:05:42.9879030Z App port          : 8000
+2026-08-19T13:05:42.9879060Z Port selected by  : Default for this image
+2026-08-19T13:05:42.9879118Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-19T13:05:42.9879150Z 
+2026-08-19T13:05:42.9879178Z Note: Any data outside '/home' is not persisted
+2026-08-19T13:05:42.9879203Z 
+2026-08-19T13:05:42.9879261Z ────────────────────────────────────────────────────────────────
+2026-08-19T13:05:42.9879297Z  Run 'apphelp' for available commands and aliases.
+2026-08-19T13:05:42.9879326Z  Run 'install-nettools' to install networking utilities.
+2026-08-19T13:05:42.9879400Z ────────────────────────────────────────────────────────────────
+2026-08-19T13:05:43.3302827Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-19T13:05:43.3351143Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-19T13:05:43.3482482Z Updating certificates in /etc/ssl/certs...
+2026-08-19T13:05:48.1151660Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-19T13:05:48.1303672Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-19T13:05:48.1354411Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-19T13:05:48.1500517Z 4 added, 0 removed; done.
+2026-08-19T13:05:48.1501528Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-19T13:05:48.1534609Z done.
+2026-08-19T13:05:48.1602324Z CA certificates copied and updated successfully.
+2026-08-19T13:05:48.1906818Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-19T13:05:48.2997589Z Starting periodic command scheduler: cron.
+2026-08-19T13:05:48.3003741Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-19T13:05:48.3259407Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-19T13:05:48.3295614Z Build Operation ID: 21f4c8cc630ecd81
+2026-08-19T13:05:48.3333895Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-08-19T13:05:48.3334735Z Output is compressed. Extracting it...
+2026-08-19T13:05:48.3346307Z Found zstd-compressed tarball.
+2026-08-19T13:05:48.3351067Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8defdf2873d0202'...
+2026-08-19T13:05:48.3354579Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-19T13:05:49.2104135Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8defdf2873d0202'
+2026-08-19T13:05:49.2104965Z App path is set to '/tmp/8defdf2873d0202'
+2026-08-19T13:05:49.2645123Z Writing output script to '/opt/startup/startup.sh'
+2026-08-19T13:05:49.3100994Z Using packages from virtual environment antenv located at /tmp/8defdf2873d0202/antenv.
+2026-08-19T13:05:49.3101818Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8defdf2873d0202/antenv/lib/python3.11/site-packages'
+2026-08-19T13:05:49.4781863Z [2026-08-19 13:05:49 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-19T13:05:49.4788752Z [2026-08-19 13:05:49 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-19T13:05:49.4794328Z [2026-08-19 13:05:49 +0000] [1883] [INFO] Using worker: sync
+2026-08-19T13:05:49.4834168Z [2026-08-19 13:05:49 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-19T13:05:49.5492370Z [2026-08-19 13:05:49 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-19T13:05:49.5912115Z [2026-08-19 13:05:49 +0000] [1886] [INFO] Booting worker with pid: 1886

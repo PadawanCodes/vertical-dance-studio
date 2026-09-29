@@ -1,0 +1,40 @@
+2026-07-21T07:57:25.8861358Z [2026-07-21 07:57:25,882] ERROR in app: Exception on /admin/users/29/membership/edit [POST]
+2026-07-21T07:57:25.8861942Z Traceback (most recent call last):
+2026-07-21T07:57:25.8861982Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-21T07:57:25.8862009Z     response = self.full_dispatch_request()
+2026-07-21T07:57:25.8862032Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:25.8862059Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-21T07:57:25.8862082Z     rv = self.handle_user_exception(e)
+2026-07-21T07:57:25.8862104Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:25.8862131Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-21T07:57:25.8862151Z     rv = self.dispatch_request()
+2026-07-21T07:57:25.8862173Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:25.8862233Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-21T07:57:25.8862259Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-21T07:57:25.8862289Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:25.8862313Z   File "/tmp/8dede70b9b1be49/app.py", line 1160, in wrapper
+2026-07-21T07:57:25.8862336Z     return view_func(*args, **kwargs)
+2026-07-21T07:57:25.8862357Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:25.8862380Z   File "/tmp/8dede70b9b1be49/app.py", line 6781, in admin_edit_user_membership
+2026-07-21T07:57:25.8862403Z     db.execute(
+2026-07-21T07:57:25.8862429Z sqlite3.IntegrityError: CHECK constraint failed: status IN ('active', 'past')
+2026-07-21T07:57:31.0296735Z [2026-07-21 07:57:31,028] ERROR in app: Exception on /admin/users/29/membership/edit [POST]
+2026-07-21T07:57:31.0297899Z Traceback (most recent call last):
+2026-07-21T07:57:31.0297937Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-21T07:57:31.0297961Z     response = self.full_dispatch_request()
+2026-07-21T07:57:31.0297981Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:31.0298004Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-21T07:57:31.0298027Z     rv = self.handle_user_exception(e)
+2026-07-21T07:57:31.0298046Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:31.0298069Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-21T07:57:31.0298090Z     rv = self.dispatch_request()
+2026-07-21T07:57:31.0298108Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:31.0298155Z   File "/tmp/8dede70b9b1be49/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-21T07:57:31.0298180Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-21T07:57:31.0298202Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:31.0298225Z   File "/tmp/8dede70b9b1be49/app.py", line 1160, in wrapper
+2026-07-21T07:57:31.0298246Z     return view_func(*args, **kwargs)
+2026-07-21T07:57:31.0298266Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-21T07:57:31.0298289Z   File "/tmp/8dede70b9b1be49/app.py", line 6781, in admin_edit_user_membership
+2026-07-21T07:57:31.0298309Z     db.execute(
+2026-07-21T07:57:31.0298332Z sqlite3.IntegrityError: CHECK constraint failed: status IN ('active', 'past')

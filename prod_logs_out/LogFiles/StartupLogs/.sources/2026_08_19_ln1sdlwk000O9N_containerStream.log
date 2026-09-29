@@ -1,0 +1,92 @@
+2026-08-19T12:52:08.1788591Z [2026-08-19 12:52:08,172] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:52:08.1789270Z Traceback (most recent call last):
+2026-08-19T12:52:08.1789305Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:52:08.1789328Z     response = self.full_dispatch_request()
+2026-08-19T12:52:08.1789352Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789380Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:52:08.1789400Z     rv = self.handle_user_exception(e)
+2026-08-19T12:52:08.1789418Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789443Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:52:08.1789465Z     rv = self.dispatch_request()
+2026-08-19T12:52:08.1789484Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789508Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:52:08.1789580Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:52:08.1789608Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789627Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:52:08.1789649Z     return view_func(*args, **kwargs)
+2026-08-19T12:52:08.1789666Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:08.1789685Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:52:08.1789707Z     return save_class()
+2026-08-19T12:52:08.1789728Z            ^^^^^^^^^^^^
+2026-08-19T12:52:08.1789751Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:52:08.1789770Z     db.execute(
+2026-08-19T12:52:08.1789793Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T12:52:16.0102381Z [2026-08-19 12:52:16,009] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:52:16.0103062Z Traceback (most recent call last):
+2026-08-19T12:52:16.0103232Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:52:16.0103256Z     response = self.full_dispatch_request()
+2026-08-19T12:52:16.0103273Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103299Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:52:16.0103322Z     rv = self.handle_user_exception(e)
+2026-08-19T12:52:16.0103339Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103362Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:52:16.0103381Z     rv = self.dispatch_request()
+2026-08-19T12:52:16.0103400Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103426Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:52:16.0103451Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:52:16.0103477Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103531Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:52:16.0103552Z     return view_func(*args, **kwargs)
+2026-08-19T12:52:16.0103569Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:52:16.0103589Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:52:16.0103606Z     return save_class()
+2026-08-19T12:52:16.0103625Z            ^^^^^^^^^^^^
+2026-08-19T12:52:16.0103647Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:52:16.0103665Z     db.execute(
+2026-08-19T12:52:16.0103688Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T12:53:35.0529975Z [2026-08-19 12:53:35,048] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:53:35.0530606Z Traceback (most recent call last):
+2026-08-19T12:53:35.0530640Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:53:35.0530664Z     response = self.full_dispatch_request()
+2026-08-19T12:53:35.0530825Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0530851Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:53:35.0530873Z     rv = self.handle_user_exception(e)
+2026-08-19T12:53:35.0530895Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0530918Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:53:35.0530937Z     rv = self.dispatch_request()
+2026-08-19T12:53:35.0530955Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0530979Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:53:35.0531003Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:53:35.0531022Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0531042Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:53:35.0531060Z     return view_func(*args, **kwargs)
+2026-08-19T12:53:35.0531112Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:53:35.0531134Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:53:35.0531150Z     return save_class()
+2026-08-19T12:53:35.0531166Z            ^^^^^^^^^^^^
+2026-08-19T12:53:35.0531188Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:53:35.0531205Z     db.execute(
+2026-08-19T12:53:35.0531227Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes
+2026-08-19T12:55:33.9737009Z [2026-08-19 12:55:33,972] ERROR in app: Exception on /admin/classes/new [POST]
+2026-08-19T12:55:33.9737657Z Traceback (most recent call last):
+2026-08-19T12:55:33.9737691Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-19T12:55:33.9737710Z     response = self.full_dispatch_request()
+2026-08-19T12:55:33.9737729Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737752Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-19T12:55:33.9737772Z     rv = self.handle_user_exception(e)
+2026-08-19T12:55:33.9737793Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737815Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-19T12:55:33.9737834Z     rv = self.dispatch_request()
+2026-08-19T12:55:33.9737854Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737876Z   File "/tmp/8defde5d487a8c3/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-19T12:55:33.9737930Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-19T12:55:33.9737954Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9737973Z   File "/tmp/8defde5d487a8c3/app.py", line 1282, in wrapper
+2026-08-19T12:55:33.9737992Z     return view_func(*args, **kwargs)
+2026-08-19T12:55:33.9738011Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-19T12:55:33.9738033Z   File "/tmp/8defde5d487a8c3/app.py", line 8545, in admin_new_class
+2026-08-19T12:55:33.9738054Z     return save_class()
+2026-08-19T12:55:33.9738071Z            ^^^^^^^^^^^^
+2026-08-19T12:55:33.9738094Z   File "/tmp/8defde5d487a8c3/app.py", line 9107, in save_class
+2026-08-19T12:55:33.9738115Z     db.execute(
+2026-08-19T12:55:33.9738137Z sqlite3.IntegrityError: NOT NULL constraint failed: classes.duration_minutes

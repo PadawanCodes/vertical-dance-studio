@@ -1,0 +1,21 @@
+2026-07-24T07:22:28.2861224Z [2026-07-24 07:22:28,282] ERROR in app: Exception on /admin/users [GET]
+2026-07-24T07:22:28.2861867Z Traceback (most recent call last):
+2026-07-24T07:22:28.2861902Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:22:28.2861922Z     response = self.full_dispatch_request()
+2026-07-24T07:22:28.2861940Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2861962Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:22:28.2861979Z     rv = self.handle_user_exception(e)
+2026-07-24T07:22:28.2861996Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862020Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-24T07:22:28.2862036Z     rv = self.dispatch_request()
+2026-07-24T07:22:28.2862053Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862074Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-24T07:22:28.2862140Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-24T07:22:28.2862162Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862182Z   File "/tmp/8dee953efa7bc3b/app.py", line 1221, in wrapper
+2026-07-24T07:22:28.2862201Z     return view_func(*args, **kwargs)
+2026-07-24T07:22:28.2862221Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862242Z   File "/tmp/8dee953efa7bc3b/app.py", line 6576, in admin_users
+2026-07-24T07:22:28.2862264Z     cat_prefix = "PS" if (membership.get("category") or "pole_sport") == "pole_sport" else "OT"
+2026-07-24T07:22:28.2862290Z                           ^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862310Z AttributeError: 'sqlite3.Row' object has no attribute 'get'

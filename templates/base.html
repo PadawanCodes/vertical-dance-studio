@@ -56,12 +56,11 @@
         </button>
       </header>
       <nav class="va-drawer-nav" aria-label="Main">
-        <a class="va-drawer-nav__item {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'about_us' %}is-active{% endif %}" href="{{ url_for('about_us') }}">About Us</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'schedule' %}is-active{% endif %}" href="{{ url_for('schedule') }}">Schedule</a>
         <a class="va-drawer-nav__item {% if request.endpoint in ['admin_class_overview','admin_classes'] %}is-active{% endif %}" href="{{ url_for('admin_class_overview') }}">Classes &amp; Events</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'memberships_page' %}is-active{% endif %}" href="{{ url_for('memberships_page') }}">Vertical Plans</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'polibrary' %}is-active{% endif %}" href="{{ url_for('polibrary') }}">Polibrary</a>
-        <a class="va-drawer-nav__item {% if request.endpoint == 'about_us' %}is-active{% endif %}" href="{{ url_for('about_us') }}">About Us</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
       </nav>
       <a class="va-drawer-logout" href="{{ url_for('logout') }}">
@@ -84,33 +83,16 @@
         <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts" class="va-header__logo">
       </a>
 
-      <nav class="va-nav" aria-label="Main">
-        <a class="va-nav__item {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
-        <a class="va-nav__item {% if request.endpoint in ['user_account', 'account_preview'] %}is-active{% endif %}" href="{{ url_for('user_account') }}">My Account</a>
-        <a class="va-nav__item {% if request.endpoint == 'schedule' %}is-active{% endif %}" href="{{ url_for('schedule') }}">Schedule</a>
-        <a class="va-nav__item {% if request.endpoint == 'user_stats' %}is-active{% endif %}" href="{{ url_for('user_stats') }}">Stats</a>
-        {% if show_community_nav %}
-          <a class="va-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
-        {% endif %}
-      </nav>
-
       <div class="va-header__user">
-        <span class="va-user-pill va-user-pill--member">
-          <span class="va-user-pill__avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-          </span>
-          <span class="va-user-pill__label">Hi, <strong>{{ session.get('user_name') or session.get('user_email') or 'there' }}</strong>{% if header_membership_summary %}<small class="va-user-pill__meta">{{ header_membership_summary }}</small>{% endif %}</span>
-        </span>
+        <span class="va-header__user-name">Hi, {{ session.get('user_name') or session.get('user_email') or 'there' }}</span>
+        <a class="va-mobile-admin-pill" href="{{ url_for('user_account') }}" aria-label="My account">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        </a>
         <a class="va-logout" href="{{ url_for('logout') }}">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Log out
         </a>
       </div>
-
-      <a class="va-mobile-admin-pill va-mobile-admin-pill--member" href="{{ url_for('user_account') }}" aria-label="My account">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-      </a>
-      <span class="va-mobile-hello" aria-hidden="true">Hi, {{ session.get('user_name') or session.get('user_email') or 'there' }}</span>
     </div>
   </header>
 
@@ -126,16 +108,12 @@
         </button>
       </header>
       <nav class="va-drawer-nav" aria-label="Main">
-        <a class="va-drawer-nav__item {% if request.endpoint == 'home' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+        <a class="va-drawer-nav__item {% if request.endpoint == 'about_us' %}is-active{% endif %}" href="{{ url_for('about_us') }}">About Us</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'schedule' %}is-active{% endif %}" href="{{ url_for('schedule') }}">Schedule</a>
-        <a class="va-drawer-nav__item {% if request.endpoint in ['admin_class_overview'] %}is-active{% endif %}" href="{{ url_for('admin_class_overview') }}">Classes &amp; Events</a>
+        <a class="va-drawer-nav__item {% if request.endpoint in ['admin_class_overview','classes_events'] %}is-active{% endif %}" href="{{ url_for('classes_events') }}">Classes &amp; Events</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'memberships_page' %}is-active{% endif %}" href="{{ url_for('memberships_page') }}">Vertical Plans</a>
         <a class="va-drawer-nav__item {% if request.endpoint == 'polibrary' %}is-active{% endif %}" href="{{ url_for('polibrary') }}">Polibrary</a>
-        <a class="va-drawer-nav__item {% if request.endpoint == 'about_us' %}is-active{% endif %}" href="{{ url_for('about_us') }}">About Us</a>
-        <a class="va-drawer-nav__item {% if request.endpoint == 'user_stats' %}is-active{% endif %}" href="{{ url_for('user_stats') }}">Stats</a>
-        {% if show_community_nav %}
-          <a class="va-drawer-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
-        {% endif %}
+        <a class="va-drawer-nav__item {% if request.endpoint == 'community' %}is-active{% endif %}" href="{{ url_for('community') }}">Community</a>
       </nav>
       <a class="va-drawer-logout" href="{{ url_for('logout') }}">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>

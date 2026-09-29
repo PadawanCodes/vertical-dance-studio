@@ -1,0 +1,13 @@
+2026-08-25T04:37:51  Startup Request, url: /dump, method: GET, type: request, pid: 832,1,48, ScmType: None, SCM_DO_BUILD_DURING_DEPLOYMENT: 1
+2026-08-25T04:38:11    Error occurred, type: error, text: Unable to open /home/LogFiles/StartupLogs/.sources/2026_08_24_ln1sdlwk000O9N_containerStream.log, System.IO.FileNotFoundException: Could not find file '/home/LogFiles/StartupLogs/.sources/2026_08_24_ln1sdlwk000O9N_containerStream.log'.
+File name: '/home/LogFiles/StartupLogs/.sources/2026_08_24_ln1sdlwk000O9N_containerStream.log'
+   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at Kudu.Core.Infrastructure.ZipArchiveExtensions.AddFileAsync(ZipArchive zipArchive, FileInfoBase file, ITracer tracer, String directoryNameInArchive) in /tmp/KuduLite/Kudu.Core/Infrastructure/ZipArchiveExtensions.cs:line 165
+2026-08-25T04:38:11    Error occurred, type: error, text: Unable to open /home/LogFiles/StartupLogs/.sources/2026_08_24_ln1sdlwk000O9N_status.log, System.IO.FileNotFoundException: Could not find file '/home/LogFiles/StartupLogs/.sources/2026_08_24_ln1sdlwk000O9N_status.log'.
+File name: '/home/LogFiles/StartupLogs/.sources/2026_08_24_ln1sdlwk000O9N_status.log'
+   at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)
+   at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)
+   at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
+   at Kudu.Core.Infrastructure.ZipArchiveExtensions.AddFileAsync(ZipArchive zipArchive, FileInfoBase file, ITracer tracer, String directoryNameInArchive) in /tmp/KuduLite/Kudu.Core/Infrastructure/ZipArchiveExtensions.cs:line 165

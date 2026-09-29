@@ -1,0 +1,36 @@
+2026-07-24T12:39:19.6235466Z [2026-07-24 12:39:19,619] ERROR in app: Exception on /classes/77/join [POST]
+2026-07-24T12:39:19.6235995Z Traceback (most recent call last):
+2026-07-24T12:39:19.6236024Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T12:39:19.6236044Z     response = self.full_dispatch_request()
+2026-07-24T12:39:19.6236063Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236086Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T12:39:19.6236103Z     rv = self.handle_user_exception(e)
+2026-07-24T12:39:19.6236126Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236148Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-24T12:39:19.6236167Z     rv = self.dispatch_request()
+2026-07-24T12:39:19.6236187Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236212Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-24T12:39:19.6236275Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-24T12:39:19.6236300Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236322Z   File "/tmp/8dee9806988cf3f/app.py", line 2998, in join_class
+2026-07-24T12:39:19.6236342Z     class_category = _class_type_to_category(selected_class.get("class_type", ""))
+2026-07-24T12:39:19.6236363Z                                              ^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236380Z AttributeError: 'sqlite3.Row' object has no attribute 'get'
+2026-07-24T12:39:27.2526632Z [2026-07-24 12:39:27,250] ERROR in app: Exception on /classes/77/join [POST]
+2026-07-24T12:39:27.2527265Z Traceback (most recent call last):
+2026-07-24T12:39:27.2527298Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T12:39:27.2527327Z     response = self.full_dispatch_request()
+2026-07-24T12:39:27.2527350Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527373Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T12:39:27.2527540Z     rv = self.handle_user_exception(e)
+2026-07-24T12:39:27.2527563Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527584Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-24T12:39:27.2527601Z     rv = self.dispatch_request()
+2026-07-24T12:39:27.2527617Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527638Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-24T12:39:27.2527658Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-24T12:39:27.2527676Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527696Z   File "/tmp/8dee9806988cf3f/app.py", line 2998, in join_class
+2026-07-24T12:39:27.2527714Z     class_category = _class_type_to_category(selected_class.get("class_type", ""))
+2026-07-24T12:39:27.2527732Z                                              ^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527751Z AttributeError: 'sqlite3.Row' object has no attribute 'get'

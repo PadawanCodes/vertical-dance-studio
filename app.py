@@ -29,7 +29,7 @@ PRICE_AVAILABILITY_OPTIONS = ["1 day", "3 weeks", "5 weeks", "9 weeks", "13 week
 DEAL_AVAILABILITY_OPTIONS = ["1 day", "3 days", "1 week", "2 weeks", "1 month", "Open ended"]
 DEFAULT_PRICE_AVAILABILITY = "5 weeks"
 CLASS_ENROLLMENT_STATUSES = ["open", "closed"]
-CLASS_TYPE_OPTIONS = ["Pole tricks & Flows", "Open training"]
+CLASS_TYPE_OPTIONS = ["Pole Sport", "Open Training"]
 CLASS_LEVEL_OPTIONS = ["beginner", "high beginner", "intermediate", "high intermediate", "all levels"]
 POLE_MOVE_CATEGORIES = [
     ("beginner", "Beginner"),
@@ -501,6 +501,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS user_move_likes (
             user_id INTEGER NOT NULL,
             pole_move_id INTEGER NOT NULL,
+            reaction TEXT NOT NULL DEFAULT 'like',
             created_at TEXT NOT NULL,
             PRIMARY KEY (user_id, pole_move_id),
             FOREIGN KEY (user_id) REFERENCES users(id),
@@ -567,6 +568,40 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             text TEXT NOT NULL,
             sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS revenue_entries (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            class_id INTEGER NOT NULL,
+            participant_label TEXT NOT NULL,
+            amount_ron REAL NOT NULL DEFAULT 0,
+            entry_type TEXT NOT NULL DEFAULT 'class',
+            note TEXT,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (class_id) REFERENCES classes(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS piggy_month_adjustments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            month TEXT NOT NULL,
+            adj_type TEXT NOT NULL DEFAULT 'expense',
+            label TEXT NOT NULL,
+            amount_ron REAL NOT NULL DEFAULT 0,
+            note TEXT,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS home_promo_cards (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            tag TEXT NOT NULL DEFAULT 'CHECKOUT',
+            title TEXT NOT NULL,
+            body TEXT,
+            cta_label TEXT,
+            cta_url TEXT,
+            accent_color TEXT NOT NULL DEFAULT '#6b1f4a',
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            is_active INTEGER NOT NULL DEFAULT 1,
             created_at TEXT NOT NULL
         );
 
@@ -708,6 +743,11 @@ def init_db():
         )
     # Migrate: allow 'inactive' status (was only 'active'/'past')
     db.execute("UPDATE user_memberships SET status = 'inactive' WHERE status NOT IN ('active', 'past', 'inactive')")
+    # Migrate legacy 2-value membership categories to class-type "lane" names so a
+    # user can hold one active membership per lane (Pole sport / Open training /
+    # Spinning Pole). Idempotent — safe to run on every startup.
+    db.execute("UPDATE user_memberships SET category = 'Pole sport' WHERE lower(category) = 'pole_sport'")
+    db.execute("UPDATE user_memberships SET category = 'Open training' WHERE lower(category) = 'open_training'")
     # Auto-expire active memberships whose end_date has already passed
     db.execute(
         """
@@ -767,11 +807,14 @@ def init_db():
         f"UPDATE classes SET enrollment_status = 'open' WHERE enrollment_status IS NULL OR enrollment_status NOT IN ({class_status_placeholders})",
         CLASS_ENROLLMENT_STATUSES,
     )
-    class_type_placeholders = ",".join("?" for _ in CLASS_TYPE_OPTIONS)
+    # Reset only truly NULL class_type values — do NOT reset valid custom types stored in class_types table
     db.execute(
-        f"UPDATE classes SET class_type = ? WHERE class_type IS NULL OR class_type NOT IN ({class_type_placeholders})",
-        [CLASS_TYPE_OPTIONS[0], *CLASS_TYPE_OPTIONS],
+        "UPDATE classes SET class_type = ? WHERE class_type IS NULL",
+        [CLASS_TYPE_OPTIONS[0]],
     )
+    # One-time rename: map old hardcoded class_type values to new DB-driven class type names
+    db.execute("UPDATE classes SET class_type = 'Pole Sport' WHERE class_type IN ('Pole tricks & Flows', 'Pole tricks &amp; Flows')")
+    db.execute("UPDATE classes SET class_type = 'Open Training' WHERE class_type = 'Open training'")
     # Add is_event to classes (marks one-time events vs recurring schedule classes)
     if "is_event" not in class_columns:
         db.execute("ALTER TABLE classes ADD COLUMN is_event INTEGER NOT NULL DEFAULT 0")
@@ -829,6 +872,11 @@ def init_db():
         db.execute("ALTER TABLE price_options ADD COLUMN plan_category TEXT NOT NULL DEFAULT 'pole_sport'")
     if "plan_categories" not in price_columns:
         db.execute("ALTER TABLE price_options ADD COLUMN plan_categories TEXT")
+
+    # revenue_entries: add plan_label column if missing
+    re_cols = {c["name"] for c in db.execute("PRAGMA table_info(revenue_entries)").fetchall()}
+    if "plan_label" not in re_cols:
+        db.execute("ALTER TABLE revenue_entries ADD COLUMN plan_label TEXT")
 
     # studio: add tagline column if missing
     studio_cols = {c["name"] for c in db.execute("PRAGMA table_info(studio)").fetchall()}
@@ -1160,6 +1208,11 @@ def init_db():
         # Previously approved proposals were already public — keep them shared
         db.execute("UPDATE move_photo_proposals SET shared_with_others = 1 WHERE status = 'approved'")
 
+    # Add reaction column to user_move_likes if missing
+    _like_cols = {c["name"] for c in db.execute("PRAGMA table_info(user_move_likes)").fetchall()}
+    if "reaction" not in _like_cols:
+        db.execute("ALTER TABLE user_move_likes ADD COLUMN reaction TEXT NOT NULL DEFAULT 'like'")
+
     db.commit()
 
 
@@ -1324,6 +1377,9 @@ def get_requested_week_start(value):
 
 
 def schedule_redirect_response():
+    next_raw = (request.form.get("next") or request.args.get("next") or "").strip()
+    if next_raw.startswith("/") and not next_raw.startswith("//"):
+        return redirect(next_raw)
     week_start_raw = request.form.get("week_start") or request.args.get("week_start")
     if (week_start_raw or "").strip():
         week_start = get_requested_week_start(week_start_raw)
@@ -1797,27 +1853,76 @@ def _class_type_to_category(class_type):
     return 'open_training' if (class_type or '').strip().lower() == 'open training' else 'pole_sport'
 
 
+def _price_option_matches_class_type(price_option, class_type_name):
+    """Return True when a price option covers the given class type."""
+    class_type_lower = (class_type_name or "").strip().lower()
+    if not class_type_lower:
+        return False
+
+    categories_raw = (price_option.get("plan_categories") or "")
+    categories = [c.strip().lower() for c in categories_raw.split(",") if c.strip()]
+    if categories:
+        return class_type_lower in categories
+
+    plan_category_raw = (price_option.get("plan_category") or "")
+    plan_category_norm = plan_category_raw.replace("_", " ").strip().lower()
+    if plan_category_norm and plan_category_norm == class_type_lower:
+        return True
+
+    legacy_norm = _class_type_to_category(class_type_name).replace("_", " ").strip().lower()
+    return bool(plan_category_norm and plan_category_norm == legacy_norm)
+
+
+@app.template_filter('category_abbrev')
+def category_abbrev_filter(plan_categories, legacy_category=None):
+    """Return short badge text from plan_categories or legacy_category.
+    e.g. 'Pole Sport' -> 'PS', 'Open Training' -> 'OT', 'Spinning Pole' -> 'SP'
+    Multiple: 'Pole Sport, Open Training' -> 'PS · OT'"""
+    try:
+        if plan_categories:
+            cats = [c.strip() for c in str(plan_categories).split(',') if c.strip()]
+            abbrevs = [''.join(w[0].upper() for w in cat.replace('_', ' ').split() if w) for cat in cats]
+            return ' · '.join(a for a in abbrevs if a)
+        if legacy_category:
+            norm = str(legacy_category).replace('_', ' ').strip()
+            return ''.join(w[0].upper() for w in norm.split() if w)
+    except Exception:
+        pass
+    return ''
+
+
 def get_instructor_class_types(db, user_id):
     """Return the set of class_type names assigned to this instructor.
     Returns None if the user is admin (no restriction).
-    Returns an empty set if instructor has no assignments yet."""
+    Returns an empty set if instructor has no assignments yet.
+
+    Values are normalized to lowercase for consistent comparisons."""
     role = db.execute("SELECT role FROM users WHERE id = ?", (user_id,)).fetchone()
     if not role or role["role"] == "admin":
         return None
+    # Guard: if table doesn't exist yet (first deploy), return empty set so filter shows nothing
+    table_exists = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='instructor_class_types'"
+    ).fetchone()
+    if not table_exists:
+        return set()
     rows = db.execute(
         "SELECT class_type_name FROM instructor_class_types WHERE instructor_user_id = ?",
         (user_id,),
     ).fetchall()
-    return {row["class_type_name"] for row in rows}
+    return {row["class_type_name"].strip().lower() for row in rows}
 
 
-def _find_active_membership_for_class(db, user_id, class_type_name):
+def _find_active_membership_for_class(db, user_id, class_type_name, class_start_time=None):
     """Return the price_option_id of the user's active membership that covers this class type.
 
-    Matching order:
-    1. Membership whose plan_categories (comma-separated) contains the class type name (exact, case-insensitive).
-    2. Legacy fallback: membership whose category matches the hardcoded _class_type_to_category() value.
-    Returns None if no match found.
+    Each active membership is bound to exactly one class-type lane (its
+    ``category``). Matching order:
+    1. Membership whose bound ``category`` equals the class type (exact, case-insensitive).
+    2. Legacy fallback: membership whose ``plan_categories`` list contains the class type.
+    3. Legacy fallback: membership whose category matches the hardcoded 2-value mapping.
+    The target class must also fall inside the membership's date window when
+    ``class_start_time`` is provided. Returns None if no match is found.
     """
     if not class_type_name:
         return None
@@ -1830,19 +1935,28 @@ def _find_active_membership_for_class(db, user_id, class_type_name):
         FROM user_memberships um
         LEFT JOIN price_options po ON po.id = um.price_option_id
         WHERE um.user_id = ? AND um.status = 'active'
+                    AND (? IS NULL OR um.start_date IS NULL OR date(um.start_date) <= date(?))
+                    AND (? IS NULL OR um.end_date IS NULL OR date(um.end_date) >= date(?))
         ORDER BY um.id DESC
         """,
-        (user_id,),
+                (user_id, class_start_time, class_start_time, class_start_time, class_start_time),
     ).fetchall()
-    # 1. Try plan_categories match
+    # 1. Bound lane match (authoritative)
     for mem in active_memberships:
+        if (mem["category"] or "").strip().lower() == class_type_lower:
+            return mem["price_option_id"]
+    # 2. Legacy fallback: plan_categories coverage (only for memberships whose
+    #    bound category is empty/unknown, to avoid cross-lane deduction)
+    for mem in active_memberships:
+        if (mem["category"] or "").strip():
+            continue
         cats = [c.strip().lower() for c in (mem["plan_categories"] or "").split(",") if c.strip()]
         if class_type_lower in cats:
             return mem["price_option_id"]
-    # 2. Legacy fallback
+    # 3. Legacy 2-value fallback
     legacy_category = _class_type_to_category(class_type_name)
     for mem in active_memberships:
-        if mem["category"] == legacy_category:
+        if (mem["category"] or "").strip().lower() == legacy_category:
             return mem["price_option_id"]
     return None
 
@@ -1886,6 +2000,16 @@ def compute_membership_classes_left(db, user_email, membership_row):
     if membership_row["end_date"]:
         date_filters.append("datetime(c.start_time) <= datetime(?)")
         params.append(membership_row["end_date"] + "T23:59:59")
+
+    # Lane filter: when a membership is bound to a specific class-type lane,
+    # only count enrollments in classes of that type. This keeps counts correct
+    # even when the same plan is assigned to a user twice (once per lane).
+    lane = None
+    if "category" in membership_row.keys():
+        lane = (membership_row["category"] or "").strip() or None
+    if lane:
+        date_filters.append("lower(c.class_type) = lower(?)")
+        params.append(lane)
 
     extra_filter_sql = ""
     if date_filters:
@@ -1953,7 +2077,7 @@ def expire_membership_if_exhausted(db, user_id, user_email):
     active_memberships = db.execute(
         """
         SELECT id, price_option_id, membership_name, availability_window,
-               classes_count, classes_used_offset, start_date, end_date
+               classes_count, classes_used_offset, start_date, end_date, category
         FROM user_memberships
         WHERE user_id = ? AND status = 'active'
         """,
@@ -2426,36 +2550,43 @@ def build_user_dashboard_context(db, user_id, user_email):
         item["image_url"] = url_for("static", filename="studio.jpeg")
         upcoming_enrollments.append(item)
 
-    active_membership = db.execute(
+    active_memberships = db.execute(
         """
-        SELECT id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date
+         SELECT id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date,
+             COALESCE(category, 'pole_sport') AS category
         FROM user_memberships
         WHERE user_id = ? AND status = 'active'
         ORDER BY id DESC
-        LIMIT 1
         """,
         (user_id,),
-    ).fetchone()
+    ).fetchall()
 
-    membership_card = None
-    if active_membership:
-        remaining_classes, total_classes = compute_membership_classes_left(db, user_email, active_membership)
+    membership_cards = []
+    for membership in active_memberships:
+        remaining_classes, total_classes = compute_membership_classes_left(db, user_email, membership)
         used_classes = max(total_classes - remaining_classes, 0)
         end_date_label = None
-        if active_membership["end_date"]:
+        if membership["end_date"]:
             try:
-                end_date_label = datetime.fromisoformat(active_membership["end_date"]).strftime("%d %b %Y")
+                end_date_label = datetime.fromisoformat(membership["end_date"]).strftime("%d %b %Y")
             except ValueError:
-                end_date_label = active_membership["end_date"]
-        membership_card = {
-            "name": active_membership["membership_name"],
-            "availability_window": active_membership["availability_window"],
-            "classes_total": total_classes,
-            "classes_used": used_classes,
-            "classes_remaining": remaining_classes,
-            "expiry_label": end_date_label,
-            "usage_percent": round((used_classes * 100 / total_classes), 1) if total_classes else 0,
-        }
+                end_date_label = membership["end_date"]
+        category_abbrev = category_abbrev_filter("", membership["category"])
+        membership_cards.append(
+            {
+                "name": membership["membership_name"],
+                "availability_window": membership["availability_window"],
+                "classes_total": total_classes,
+                "classes_used": used_classes,
+                "classes_remaining": remaining_classes,
+                "expiry_label": end_date_label,
+                "usage_percent": round((used_classes * 100 / total_classes), 1) if total_classes else 0,
+                "category_abbrev": category_abbrev,
+            }
+        )
+
+    membership_card = membership_cards[0] if membership_cards else None
+    membership_remaining_total = sum(item["classes_remaining"] for item in membership_cards)
 
     moves_by_category = get_pole_moves_by_category(viewer_user_id=user_id)
     status_rows = db.execute(
@@ -2546,6 +2677,9 @@ def build_user_dashboard_context(db, user_id, user_email):
         "dashboard_user": user_profile,
         "dashboard_display_name": display_name,
         "dashboard_upcoming_enrollments": upcoming_enrollments,
+        "dashboard_memberships": membership_cards,
+        "dashboard_membership_count": len(membership_cards),
+        "dashboard_membership_total_remaining": membership_remaining_total,
         "dashboard_membership": membership_card,
         "dashboard_progress_stats": progress_stats,
         "dashboard_total_completed_moves": total_completed_moves,
@@ -2674,7 +2808,11 @@ def home():
         if (o["name"] or "").strip().lower() != "firemsn pass"
     ]
     if not role or role in ('admin', 'user', 'instructor'):
-        return render_template("index_public.html", classes=classes[:6], events_this_month=events_this_month, all_plans=all_plans)
+        db = get_db()
+        promo_cards = db.execute(
+            "SELECT * FROM home_promo_cards WHERE is_active=1 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+        return render_template("index_public.html", classes=classes, events_this_month=events_this_month, all_plans=all_plans, promo_cards=promo_cards)
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
     announcements = get_announcements(db, limit=20)
     return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
@@ -3079,16 +3217,17 @@ def join_class(class_id):
 
     db = get_db()
 
-    if session.get("user_id") and session.get("role") == "user":
-        terms_row = db.execute(
-            "SELECT class_terms_accepted_at FROM users WHERE id = ?",
-            (session.get("user_id"),),
-        ).fetchone()
-        if not (terms_row and terms_row["class_terms_accepted_at"]):
-            msg = "Please accept the Class attendance terms & conditions in My Account before booking."
-            if is_ajax: return ajax_error(msg)
-            flash(msg, "error")
-            return schedule_redirect_response()
+    if session.get("user_id") and session.get("role") in ("user", "instructor"):
+        if session.get("role") == "user":
+            terms_row = db.execute(
+                "SELECT class_terms_accepted_at FROM users WHERE id = ?",
+                (session.get("user_id"),),
+            ).fetchone()
+            if not (terms_row and terms_row["class_terms_accepted_at"]):
+                msg = "Please accept the Class attendance terms & conditions in My Account before booking."
+                if is_ajax: return ajax_error(msg)
+                flash(msg, "error")
+                return schedule_redirect_response()
         name = (session.get("user_name") or "").strip()
         email = (session.get("user_email") or "").strip().lower()
     else:
@@ -3146,7 +3285,7 @@ def join_class(class_id):
         status = "enrolled" if enrolled_count < selected_class["capacity"] else "waiting"
 
         membership_price_option_id = None
-        if session.get("user_id") and session.get("role") == "user":
+        if session.get("user_id") and session.get("role") == "user" and not selected_class["is_event"]:
             db.execute(
                 """
                 UPDATE user_memberships
@@ -3161,7 +3300,7 @@ def join_class(class_id):
             sync_user_membership_status(db, session.get("user_id"))
             class_type_name = selected_class["class_type"] if selected_class["class_type"] else ""
             membership_price_option_id = _find_active_membership_for_class(
-                db, session.get("user_id"), class_type_name
+                db, session.get("user_id"), class_type_name, selected_class["start_time"]
             ) or membership_price_option_id
 
         user_notes = (request.form.get("user_notes") or "").strip()[:1200] or None
@@ -3188,12 +3327,13 @@ def join_class(class_id):
                 pre_expire_mem = db.execute(
                     """
                     SELECT id, membership_name, classes_count, classes_used_offset,
-                           start_date, end_date, expiry_reminder_sent, price_option_id
+                           start_date, end_date, expiry_reminder_sent, price_option_id, category
                     FROM user_memberships
                     WHERE user_id = ? AND status = 'active' AND price_option_id = ?
+                      AND (category IS NULL OR category = '' OR lower(category) = lower(?))
                     ORDER BY id DESC LIMIT 1
                     """,
-                    (session.get("user_id"), membership_price_option_id),
+                    (session.get("user_id"), membership_price_option_id, class_type_name),
                 ).fetchone()
                 if pre_expire_mem:
                     remaining, _ = compute_membership_classes_left(db, email, pre_expire_mem)
@@ -3352,7 +3492,7 @@ def clear_admin_session():
 
 def safe_next_path(default_endpoint):
     next_path = request.form.get("next") or request.args.get("next")
-    if next_path and next_path.startswith("/"):
+    if next_path and next_path.startswith("/") and not next_path.startswith("/login"):
         return next_path
     return url_for(default_endpoint)
 
@@ -3443,7 +3583,7 @@ def login():
             session["admin_name"] = user["full_name"]
             session["admin_email"] = user["email"]
             flash("Logged in as girlboss, another day another slay!", "success")
-            return redirect(safe_next_path("admin_dashboard"))
+            return redirect(url_for("home"))
 
         if user["role"] == "instructor":
             session["role"] = "instructor"
@@ -3697,7 +3837,7 @@ def user_account():
 
     enrollment_rows = db.execute(
         """
-        SELECT e.id, c.id AS class_id, c.title, c.start_time, e.status, e.user_notes
+        SELECT e.id, c.id AS class_id, c.title, c.start_time, c.instructor, c.is_event, e.status, e.user_notes
         FROM enrollments e
         JOIN classes c ON c.id = e.class_id
         WHERE e.participant_email = ? COLLATE NOCASE
@@ -3708,19 +3848,28 @@ def user_account():
 
     upcoming_enrollments = []
     past_enrollments = []
+    upcoming_events = []
+    past_events = []
     now_value = get_current_time()
     for row in enrollment_rows:
         item = dict(row)
         class_start = parse_class_time(row["start_time"])
         item["formatted_time"] = class_start.strftime("%Y-%m-%d %H:%M")
+        is_event = bool(row["is_event"])
         if class_start < now_value:
-            past_enrollments.append(item)
+            if is_event:
+                past_events.append(item)
+            else:
+                past_enrollments.append(item)
         else:
             item["can_drop"] = (class_start - now_value) > timedelta(hours=4)
-            upcoming_enrollments.append(item)
+            if is_event:
+                upcoming_events.append(item)
+            else:
+                upcoming_enrollments.append(item)
 
     attendance_lists_by_class = {}
-    upcoming_class_ids = [item["class_id"] for item in upcoming_enrollments]
+    upcoming_class_ids = [item["class_id"] for item in upcoming_enrollments] + [item["class_id"] for item in upcoming_events]
     if upcoming_class_ids:
         placeholders = ",".join("?" for _ in upcoming_class_ids)
         attendance_rows = db.execute(
@@ -3747,6 +3896,8 @@ def user_account():
             )
 
     for item in upcoming_enrollments:
+        item["attendance_list"] = attendance_lists_by_class.get(item["class_id"], [])
+    for item in upcoming_events:
         item["attendance_list"] = attendance_lists_by_class.get(item["class_id"], [])
 
     moves_by_category = get_pole_moves_by_category(viewer_user_id=session.get("user_id"))
@@ -3806,6 +3957,8 @@ def user_account():
         platform_start_label=platform_start_label,
         upcoming_enrollments=upcoming_enrollments,
         past_enrollments=past_enrollments,
+        upcoming_events=upcoming_events,
+        past_events=past_events,
         training_requests=training_requests,
         pole_categories=get_pole_categories(),
         pole_moves_by_category=moves_by_category,
@@ -3838,10 +3991,7 @@ def _placeholder_or_login(title, subtitle=""):
 
 @app.get("/classes-events")
 def classes_events():
-    return _placeholder_or_login(
-        "Classes & Events",
-        "Workshops, themed sessions and special events will live here. Coming soon.",
-    )
+    return admin_class_overview()
 
 
 @app.get("/memberships")
@@ -3905,7 +4055,7 @@ def my_diary():
 def community():
     db = get_db()
     role = session.get("role")
-    if role not in {"admin", "user"}:
+    if role not in {"admin", "user", "instructor"}:
         return redirect(url_for("login", next=request.path))
 
     viewer_id = session.get("user_id") or session.get("admin_user_id")
@@ -4488,7 +4638,7 @@ def get_open_training_requests(db, status=None, requester_user_id=None):
         params.append(requester_user_id)
     sql = """
         SELECT r.id, r.requester_user_id, r.start_time, r.status, r.notes,
-               r.created_at, r.decided_at, r.approved_class_id,
+               r.created_at, r.decided_at, r.approved_class_id, r.price_ron,
                u.full_name AS requester_name, u.email AS requester_email
         FROM open_training_requests r
         JOIN users u ON u.id = r.requester_user_id
@@ -4897,17 +5047,7 @@ def update_user_profile_oracol():
 @app.get("/admin/user-experience")
 @admin_required
 def admin_user_experience():
-    db = get_db()
-    field_config = get_user_experience_fields(db)
-    return render_template(
-        "admin_user_experience.html",
-        active_admin_tab="members",
-        active_admin_subtab="user_experience",
-        basic_fields=field_config.get("basic", []),
-        oracol_fields=field_config.get("oracol", []),
-        basic_builtin_keys=get_builtin_user_experience_keys("basic"),
-        oracol_builtin_keys=get_builtin_user_experience_keys("oracol"),
-    )
+    return redirect(url_for("admin_settings", tab="ux"))
 
 
 @app.post("/admin/user-experience")
@@ -5061,7 +5201,7 @@ def admin_update_user_experience():
 @user_required
 def update_user_move_status(move_id):
     new_status = request.form.get("status", "").strip()
-    valid_statuses = {"achieved", "in_progress", "wishlist", "none"}
+    valid_statuses = {"achieved", "in_progress", "wishlist", "both_sides", "none"}
     wants_json = request.headers.get("X-Requested-With") == "XMLHttpRequest" or "application/json" in (
         request.headers.get("Accept") or ""
     )
@@ -5101,11 +5241,16 @@ def update_user_move_status(move_id):
 
     db.commit()
     if wants_json:
+        like_count = db.execute(
+            "SELECT COUNT(*) FROM user_move_status WHERE pole_move_id = ? AND status = 'wishlist'",
+            (move_id,),
+        ).fetchone()[0]
         return jsonify(
             {
                 "ok": True,
                 "status": new_status,
                 "label": (new_status or "none").replace("_", " ").title(),
+                "like_count": like_count,
             }
         )
     flash("Move status updated.", "success")
@@ -5354,30 +5499,7 @@ def admin_logout():
 @app.get("/admin/bingo")
 @admin_required
 def admin_bingo():
-    db = get_db()
-    items = db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall()
-    users_raw = db.execute(
-        "SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name"
-    ).fetchall()
-    # Attach completion counts per user
-    users = []
-    for u in users_raw:
-        state = db.execute(
-            "SELECT COUNT(*) FROM user_bingo_state WHERE user_id=? AND is_completed=1", (u["id"],)
-        ).fetchone()[0]
-        checked = db.execute(
-            "SELECT COUNT(*) FROM user_bingo_checked WHERE user_id=?", (u["id"],)
-        ).fetchone()[0]
-        has_card = db.execute(
-            "SELECT COUNT(*) FROM user_bingo_cards WHERE user_id=?", (u["id"],)
-        ).fetchone()[0]
-        users.append(dict(u) | {"completed": max(state, checked), "has_card": has_card > 0})
-    return render_template(
-        "admin_bingo.html",
-        active_admin_tab="bingo",
-        bingo_items=items,
-        users=users,
-    )
+    return redirect(url_for("admin_settings", tab="bingo"))
 
 
 @app.post("/admin/bingo/items/add")
@@ -5545,6 +5667,8 @@ def admin_dashboard():
 
     # --- Real stats ---------------------------------------------------------
     active_members = db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0]
+    active_memberships = db.execute("SELECT COUNT(*) FROM user_memberships WHERE status = 'active'").fetchone()[0]
+    pending_requests = db.execute("SELECT COUNT(*) FROM enrollments WHERE status = 'waiting'").fetchone()[0]
 
     upcoming_classes_count = 0
     today_classes = []
@@ -5589,14 +5713,401 @@ def admin_dashboard():
         # stats
         stats={
             "active_members": active_members,
-            "upcoming_classes": upcoming_classes_count,
-            "monthly_revenue": None,   # placeholder
-            "trial_bookings": None,    # placeholder
+            "active_memberships": active_memberships,
+            "pending_requests": pending_requests,
+            "monthly_revenue": None,
         },
         today_classes=today_classes,
+        upcoming_to_plan=[c for c in schedule_rows if not c.get("is_past")][:6],
         recent_members=recent_members,
         price_options=price_options,
         class_types=class_types,
+    )
+
+
+@app.get("/admin/piggy-bank")
+@admin_required
+def admin_piggy_bank():
+    db = get_db()
+    selected_month = request.args.get("month", "")
+
+    classes = db.execute(
+        "SELECT id, title, start_time, instructor, class_type FROM classes WHERE is_event = 0 ORDER BY start_time DESC"
+    ).fetchall()
+
+    all_entries = db.execute(
+        """SELECT re.id, re.class_id, re.participant_label, re.amount_ron, re.entry_type, re.note, re.created_at
+           FROM revenue_entries re ORDER BY re.created_at ASC"""
+    ).fetchall()
+
+    # Group classes by month
+    months_seen = []
+    classes_by_month = {}
+    for cls in classes:
+        mk = (cls["start_time"] or "")[:7]
+        if not mk:
+            continue
+        if mk not in classes_by_month:
+            months_seen.append(mk)
+            classes_by_month[mk] = []
+        classes_by_month[mk].append(dict(cls))
+
+    # Format month labels
+    months_labeled = []
+    for mk in months_seen:
+        try:
+            label = datetime.strptime(mk, "%Y-%m").strftime("%B %Y")
+        except Exception:
+            label = mk
+        months_labeled.append((mk, label))
+
+    # Revenue entries by class_id
+    entries_by_class = {}
+    for entry in all_entries:
+        entries_by_class.setdefault(entry["class_id"], []).append(dict(entry))
+
+    # Revenue totals by month (via class start_time)
+    class_month_map = {cls["id"]: (cls["start_time"] or "")[:7] for cls in classes}
+    revenue_by_month = {}
+    total_all_time = 0.0
+    for entry in all_entries:
+        mk = class_month_map.get(entry["class_id"], "")
+        if mk:
+            revenue_by_month[mk] = revenue_by_month.get(mk, 0.0) + (entry["amount_ron"] or 0)
+        total_all_time += (entry["amount_ron"] or 0)
+
+    revenue_by_class = {cid: sum(e["amount_ron"] or 0 for e in ents) for cid, ents in entries_by_class.items()}
+
+    # Enrollments by class
+    class_ids = [cls["id"] for cls in classes]
+    enrollments_by_class = {}
+    if class_ids:
+        ph = ",".join("?" for _ in class_ids)
+        for enr in db.execute(
+            f"SELECT id, class_id, participant_name, status FROM enrollments WHERE class_id IN ({ph}) ORDER BY status, participant_name",
+            class_ids,
+        ).fetchall():
+            enrollments_by_class.setdefault(enr["class_id"], []).append(dict(enr))
+
+    if not selected_month and months_seen:
+        selected_month = months_seen[0]
+
+    # Adjustments (expenses / other income) per month
+    all_adjustments = db.execute(
+        "SELECT * FROM piggy_month_adjustments ORDER BY created_at ASC"
+    ).fetchall()
+    adjustments_by_month = {}
+    for adj in all_adjustments:
+        adjustments_by_month.setdefault(adj["month"], []).append(dict(adj))
+
+    # Net monthly totals (class revenue +/- adjustments)
+    net_by_month = dict(revenue_by_month)
+    for adj in all_adjustments:
+        mk = adj["month"]
+        delta = (adj["amount_ron"] or 0)
+        if adj["adj_type"] == "expense":
+            delta = -delta
+        net_by_month[mk] = net_by_month.get(mk, 0.0) + delta
+
+    total_all_time_net = sum(net_by_month.values())
+
+    return render_template(
+        "admin_piggy_bank.html",
+        months_labeled=months_labeled,
+        classes_by_month=classes_by_month,
+        entries_by_class=entries_by_class,
+        revenue_by_month=revenue_by_month,
+        net_by_month=net_by_month,
+        revenue_by_class=revenue_by_class,
+        total_all_time=total_all_time_net,
+        enrollments_by_class=enrollments_by_class,
+        selected_month=selected_month,
+        adjustments_by_month=adjustments_by_month,
+        price_options=get_price_options(),
+        active_admin_tab="piggy_bank",
+    )
+
+
+@app.post("/admin/piggy-bank/adjustment/add")
+@admin_required
+def admin_piggy_bank_add_adjustment():
+    month = request.form.get("month", "").strip()
+    adj_type = request.form.get("adj_type", "expense").strip()
+    label = request.form.get("label", "").strip()
+    amount_ron = request.form.get("amount_ron", type=float)
+    note = request.form.get("note", "").strip() or None
+    if not month or not label or amount_ron is None:
+        return jsonify({"ok": False, "error": "Missing fields"}), 400
+    db = get_db()
+    db.execute(
+        "INSERT INTO piggy_month_adjustments (month, adj_type, label, amount_ron, note, created_at) VALUES (?,?,?,?,?,?)",
+        (month, adj_type, label, amount_ron, note, datetime.utcnow().isoformat()),
+    )
+    db.commit()
+    new_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+    net = _piggy_net_for_month(db, month)
+    return jsonify({"ok": True, "id": new_id, "label": label, "adj_type": adj_type,
+                    "amount_ron": amount_ron, "note": note or "",
+                    "net": net["net"], "expenses": net["expenses"], "incomes": net["incomes"]})
+
+
+@app.post("/admin/piggy-bank/adjustment/<int:adj_id>/delete")
+@admin_required
+def admin_piggy_bank_delete_adjustment(adj_id):
+    db = get_db()
+    row = db.execute("SELECT month FROM piggy_month_adjustments WHERE id=?", (adj_id,)).fetchone()
+    month = row["month"] if row else ""
+    db.execute("DELETE FROM piggy_month_adjustments WHERE id=?", (adj_id,))
+    db.commit()
+    net = _piggy_net_for_month(db, month)
+    return jsonify({"ok": True, "net": net["net"], "expenses": net["expenses"], "incomes": net["incomes"]})
+
+
+def _piggy_net_for_month(db, month):
+    cids = [r[0] for r in db.execute(
+        "SELECT id FROM classes WHERE substr(start_time,1,7)=? AND is_event=0", (month,)
+    ).fetchall()]
+    revenue = 0.0
+    if cids:
+        ph = ",".join("?" for _ in cids)
+        revenue = db.execute(f"SELECT COALESCE(SUM(amount_ron),0) FROM revenue_entries WHERE class_id IN ({ph})", cids).fetchone()[0] or 0
+    adjs = db.execute("SELECT adj_type, amount_ron FROM piggy_month_adjustments WHERE month=?", (month,)).fetchall()
+    expenses = sum(r["amount_ron"] for r in adjs if r["adj_type"] == "expense")
+    incomes  = sum(r["amount_ron"] for r in adjs if r["adj_type"] == "income")
+    net = revenue - expenses + incomes
+    return {"net": net, "expenses": expenses, "incomes": incomes, "revenue": revenue}
+
+
+@app.post("/admin/piggy-bank/entry/add")
+@admin_or_instructor_required
+def admin_piggy_bank_add_entry():
+    class_id = request.form.get("class_id", type=int)
+    participant_label = request.form.get("participant_label", "").strip()
+    amount_ron = request.form.get("amount_ron", type=float)
+    entry_type = request.form.get("entry_type", "class").strip()
+    plan_label = request.form.get("plan_label", "").strip() or None
+    plan_option_id = request.form.get("plan_option_id", type=int)
+    note = request.form.get("note", "").strip()
+    month = request.form.get("month", "")
+    is_ajax = request.form.get('redirect_to') == 'ajax'
+    if not class_id or not participant_label or amount_ron is None:
+        if is_ajax:
+            return jsonify({"ok": False, "error": "Missing required fields."}), 400
+        flash("Missing required fields.", "error")
+        return redirect(url_for("admin_piggy_bank", month=month))
+    db = get_db()
+    class_row = db.execute("SELECT class_type FROM classes WHERE id = ?", (class_id,)).fetchone()
+    class_type_value = (class_row["class_type"] if class_row else "") or ""
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        allowed_types = {t.strip().lower() for t in (instructor_types or set())}
+        if class_type_value.strip().lower() not in allowed_types:
+            if is_ajax:
+                return jsonify({"ok": False, "error": "You don't have access to add revenue for this class."}), 403
+            flash("You don't have access to add revenue for this class.", "error")
+            return redirect(url_for("admin_classes"))
+
+    if entry_type == "membership":
+        if not plan_option_id:
+            if is_ajax:
+                return jsonify({"ok": False, "error": "Please choose a valid membership plan."}), 400
+            flash("Please choose a valid membership plan.", "error")
+            return redirect(url_for("admin_classes"))
+
+        plan_option = db.execute(
+            """
+            SELECT
+                id,
+                name,
+                is_membership,
+                plan_category,
+                plan_categories,
+                amount_ron,
+                classes_count,
+                ROUND(CAST(amount_ron AS REAL) / classes_count, 2) AS price_per_class_ron
+            FROM price_options
+            WHERE id = ?
+            LIMIT 1
+            """,
+            (plan_option_id,),
+        ).fetchone()
+        if not plan_option or not plan_option["is_membership"]:
+            if is_ajax:
+                return jsonify({"ok": False, "error": "Selected membership plan was not found."}), 400
+            flash("Selected membership plan was not found.", "error")
+            return redirect(url_for("admin_classes"))
+
+        if not _price_option_matches_class_type(dict(plan_option), class_type_value):
+            if is_ajax:
+                return jsonify({"ok": False, "error": "This membership is not allowed for this class type."}), 403
+            flash("This membership is not allowed for this class type.", "error")
+            return redirect(url_for("admin_classes"))
+
+        per_class_amount = plan_option["price_per_class_ron"]
+        if per_class_amount is None:
+            classes_count = plan_option["classes_count"] or 0
+            if classes_count and classes_count > 0:
+                per_class_amount = round(float(plan_option["amount_ron"] or 0) / float(classes_count), 2)
+        if per_class_amount is None:
+            if is_ajax:
+                return jsonify({"ok": False, "error": "Membership plan is missing classes count for per-class pricing."}), 400
+            flash("Membership plan is missing classes count for per-class pricing.", "error")
+            return redirect(url_for("admin_classes"))
+
+        amount_ron = float(per_class_amount)
+        plan_label = plan_option["name"]
+    db.execute(
+        "INSERT INTO revenue_entries (class_id, participant_label, amount_ron, entry_type, plan_label, note, created_at) VALUES (?,?,?,?,?,?,?)",
+        (class_id, participant_label, amount_ron, entry_type, plan_label, note or None, datetime.utcnow().isoformat()),
+    )
+    db.commit()
+    # Compute new total for this class
+    new_total = db.execute(
+        "SELECT COALESCE(SUM(amount_ron),0) FROM revenue_entries WHERE class_id=?", (int(class_id),)
+    ).fetchone()[0] or 0
+    last_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+    if is_ajax:
+        return jsonify({"ok": True, "id": last_id, "participant_label": participant_label,
+                "amount_ron": amount_ron, "entry_type": entry_type, "new_total": new_total})
+    if request.form.get('redirect_to') == 'admin_classes':
+        return redirect(url_for('admin_classes', past_month=month) + f'#class-{class_id}')
+    return redirect(url_for("admin_piggy_bank", month=month) + f"#class-{class_id}")
+
+
+@app.post("/admin/piggy-bank/entry/<int:entry_id>/update")
+@admin_required
+def admin_piggy_bank_update_entry(entry_id):
+    participant_label = request.form.get("participant_label", "").strip()
+    amount_ron = request.form.get("amount_ron", type=float)
+    entry_type = request.form.get("entry_type", "class").strip()
+    note = request.form.get("note", "").strip()
+    month = request.form.get("month", "")
+    if not participant_label or amount_ron is None:
+        flash("Missing required fields.", "error")
+        return redirect(url_for("admin_piggy_bank", month=month))
+    db = get_db()
+    row = db.execute("SELECT class_id FROM revenue_entries WHERE id = ?", (entry_id,)).fetchone()
+    class_id = row["class_id"] if row else None
+    db.execute(
+        "UPDATE revenue_entries SET participant_label=?, amount_ron=?, entry_type=?, note=? WHERE id=?",
+        (participant_label, amount_ron, entry_type, note or None, entry_id),
+    )
+    db.commit()
+    return redirect(url_for("admin_piggy_bank", month=month) + (f"#class-{class_id}" if class_id else ""))
+
+
+@app.post("/admin/piggy-bank/entry/<int:entry_id>/delete")
+@admin_or_instructor_required
+def admin_piggy_bank_delete_entry(entry_id):
+    month = request.form.get("month", "")
+    is_ajax = request.form.get('redirect_to') == 'ajax'
+    db = get_db()
+    row = db.execute("SELECT class_id FROM revenue_entries WHERE id = ?", (entry_id,)).fetchone()
+    class_id = row["class_id"] if row else None
+    if session.get("role") == "instructor" and class_id is not None:
+        class_row = db.execute("SELECT class_type FROM classes WHERE id = ?", (class_id,)).fetchone()
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        allowed_types = {t.strip().lower() for t in (instructor_types or set())}
+        class_type_value = (class_row["class_type"] if class_row else "") or ""
+        if class_type_value.strip().lower() not in allowed_types:
+            if is_ajax:
+                return jsonify({"ok": False, "error": "You don't have access to delete revenue for this class."}), 403
+            flash("You don't have access to delete revenue for this class.", "error")
+            return redirect(url_for("admin_classes"))
+    db.execute("DELETE FROM revenue_entries WHERE id = ?", (entry_id,))
+    db.commit()
+    new_total = db.execute(
+        "SELECT COALESCE(SUM(amount_ron),0) FROM revenue_entries WHERE class_id=?", (class_id or 0,)
+    ).fetchone()[0] or 0
+    if is_ajax:
+        return jsonify({"ok": True, "new_total": new_total})
+    if request.form.get('redirect_to') == 'admin_classes':
+        return redirect(url_for('admin_classes', past_month=month) + (f'#class-{class_id}' if class_id else ''))
+    return redirect(url_for("admin_piggy_bank", month=month) + (f"#class-{class_id}" if class_id else ""))
+
+
+
+@app.get("/admin/settings")
+@admin_required
+def admin_settings():
+    db = get_db()
+    tab = request.args.get("tab", "reports")
+
+    # ── Reports data ──
+    total_classes_held = db.execute("SELECT COUNT(*) FROM classes WHERE datetime(start_time) < datetime('now')").fetchone()[0]
+    total_attendances = db.execute(
+        "SELECT COUNT(*) FROM enrollments e JOIN classes c ON c.id = e.class_id WHERE e.status='enrolled' AND datetime(c.start_time)<datetime('now')"
+    ).fetchone()[0]
+    total_unique_attendees = db.execute(
+        "SELECT COUNT(DISTINCT lower(e.participant_email)) FROM enrollments e JOIN classes c ON c.id = e.class_id WHERE e.status='enrolled' AND datetime(c.start_time)<datetime('now')"
+    ).fetchone()[0]
+    total_moves_achieved = db.execute("SELECT COUNT(*) FROM user_move_status WHERE status='achieved'").fetchone()[0]
+    revenue_rows = db.execute(
+        """SELECT substr(c.start_time,1,7) AS month, re.entry_type,
+                  COALESCE(re.plan_label, re.entry_type) AS plan_label,
+                  COUNT(*) AS cnt, SUM(re.amount_ron) AS total_ron
+           FROM revenue_entries re JOIN classes c ON c.id = re.class_id
+           GROUP BY month, plan_label ORDER BY month DESC, total_ron DESC"""
+    ).fetchall()
+    revenue_by_month_plan = {}
+    for row in revenue_rows:
+        revenue_by_month_plan.setdefault(row["month"], []).append(dict(row))
+    revenue_months = list(revenue_by_month_plan.keys())
+
+    # ── T&Cs data ──
+    terms = {}
+    for kind, meta in TERMS_KINDS.items():
+        row = db.execute("SELECT label, text, updated_at FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
+        terms[kind] = {
+            "label": row["label"] if row else meta["label"],
+            "text": row["text"] if row else TERMS_TEXT.get(kind, ""),
+            "updated_at": row["updated_at"][:10] if row and row["updated_at"] else "never",
+            "description": meta["description"],
+            "column": meta["column"],
+        }
+    members_terms = db.execute(
+        "SELECT id, full_name, email, class_terms_accepted_at, pt_terms_accepted_at FROM users WHERE role='user' ORDER BY full_name COLLATE NOCASE, email"
+    ).fetchall()
+
+    # ── Promo cards data ──
+    promo_cards = db.execute("SELECT * FROM home_promo_cards ORDER BY sort_order ASC, id ASC").fetchall()
+
+    # ── User experience data ──
+    field_config = get_user_experience_fields(db)
+
+    # ── Bingo data ──
+    bingo_items = db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall()
+    bingo_users = []
+    for u in db.execute("SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name").fetchall():
+        state = db.execute("SELECT COUNT(*) FROM user_bingo_state WHERE user_id=? AND is_completed=1", (u["id"],)).fetchone()[0]
+        checked = db.execute("SELECT COUNT(*) FROM user_bingo_checked WHERE user_id=?", (u["id"],)).fetchone()[0]
+        has_card = db.execute("SELECT COUNT(*) FROM user_bingo_cards WHERE user_id=?", (u["id"],)).fetchone()[0]
+        bingo_users.append(dict(u) | {"completed": max(state, checked), "has_card": has_card > 0})
+
+    return render_template(
+        "admin_settings.html",
+        active_admin_tab="settings",
+        active_tab=tab,
+        # reports
+        total_classes_held=total_classes_held,
+        total_attendances=total_attendances,
+        total_unique_attendees=total_unique_attendees,
+        total_moves_achieved=total_moves_achieved,
+        revenue_by_month_plan=revenue_by_month_plan,
+        revenue_months=revenue_months,
+        # terms
+        terms=terms,
+        members=members_terms,
+        # promo cards
+        promo_cards=promo_cards,
+        # user experience
+        basic_fields=field_config.get("basic", []),
+        oracol_fields=field_config.get("oracol", []),
+        basic_builtin_keys=get_builtin_user_experience_keys("basic"),
+        oracol_builtin_keys=get_builtin_user_experience_keys("oracol"),
+        # bingo
+        bingo_items=bingo_items,
+        bingo_users=bingo_users,
     )
 
 
@@ -5638,7 +6149,58 @@ def admin_terms():
            ORDER BY full_name COLLATE NOCASE, email"""
     ).fetchall()
 
-    return render_template("admin_terms.html", terms=terms, members=members, active_admin_tab="terms")
+    return redirect(url_for("admin_settings", tab="terms"))
+
+
+@app.route("/admin/promo-cards", methods=["GET", "POST"])
+@admin_required
+def admin_promo_cards():
+    db = get_db()
+    if request.method == "POST":
+        action = request.form.get("action", "")
+        if action == "add":
+            db.execute(
+                "INSERT INTO home_promo_cards (tag,title,body,cta_label,cta_url,accent_color,sort_order,is_active,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (request.form.get("tag","CHECKOUT").strip(),
+                 request.form.get("title","").strip(),
+                 request.form.get("body","").strip() or None,
+                 request.form.get("cta_label","").strip() or None,
+                 request.form.get("cta_url","").strip() or None,
+                 request.form.get("accent_color","#6b1f4a").strip(),
+                 int(request.form.get("sort_order",0) or 0),
+                 1 if request.form.get("is_active") else 0,
+                 datetime.utcnow().isoformat())
+            )
+            db.commit()
+        elif action == "edit":
+            card_id = request.form.get("card_id", type=int)
+            if card_id:
+                db.execute(
+                    "UPDATE home_promo_cards SET tag=?, title=?, body=?, cta_label=?, cta_url=?, accent_color=?, sort_order=?, is_active=? WHERE id=?",
+                    (request.form.get("tag", "CHECKOUT").strip(),
+                     request.form.get("title", "").strip(),
+                     request.form.get("body", "").strip() or None,
+                     request.form.get("cta_label", "").strip() or None,
+                     request.form.get("cta_url", "").strip() or None,
+                     request.form.get("accent_color", "#6b1f4a").strip(),
+                     int(request.form.get("sort_order", 0) or 0),
+                     1 if request.form.get("is_active") else 0,
+                     card_id)
+                )
+                db.commit()
+        elif action == "delete":
+            card_id = request.form.get("card_id",type=int)
+            if card_id:
+                db.execute("DELETE FROM home_promo_cards WHERE id=?", (card_id,))
+                db.commit()
+        elif action == "toggle":
+            card_id = request.form.get("card_id",type=int)
+            if card_id:
+                db.execute("UPDATE home_promo_cards SET is_active = CASE WHEN is_active=1 THEN 0 ELSE 1 END WHERE id=?", (card_id,))
+                db.commit()
+        return redirect(url_for("admin_promo_cards"))
+    cards = db.execute("SELECT * FROM home_promo_cards ORDER BY sort_order ASC, id ASC").fetchall()
+    return redirect(url_for("admin_settings", tab="promo"))
 
 
 @app.route("/admin/studio", methods=["GET", "POST"])
@@ -6772,17 +7334,28 @@ def admin_stats():
         "SELECT COUNT(*) FROM user_move_status WHERE status = 'achieved'"
     ).fetchone()[0]
 
-    return render_template(
-        "admin_stats.html",
-        show_overview=True,
-        show_admin_tabs=True,
-        total_classes_held=total_classes_held,
-        total_attendances=total_attendances,
-        total_unique_attendees=total_unique_attendees,
-        total_moves_achieved=total_moves_achieved,
-        active_admin_tab="stats",
-        **_stats_leaderboards(db),
-    )
+    # ── Revenue stats (from piggy bank entries) ──────────────────────────────
+    revenue_rows = db.execute(
+        """
+        SELECT substr(c.start_time,1,7) AS month,
+               re.entry_type,
+               COALESCE(re.plan_label, re.entry_type) AS plan_label,
+               COUNT(*) AS cnt,
+               SUM(re.amount_ron) AS total_ron
+        FROM revenue_entries re
+        JOIN classes c ON c.id = re.class_id
+        GROUP BY month, plan_label
+        ORDER BY month DESC, total_ron DESC
+        """
+    ).fetchall()
+
+    revenue_by_month_plan = {}
+    for row in revenue_rows:
+        m = row["month"]
+        revenue_by_month_plan.setdefault(m, []).append(dict(row))
+    revenue_months = list(revenue_by_month_plan.keys())
+
+    return redirect(url_for("admin_settings", tab="reports"))
 
 
 @app.get("/admin/users")
@@ -6855,7 +7428,9 @@ def admin_users():
 
     membership_options = db.execute(
         """
-        SELECT id, name, availability_window, classes_count
+        SELECT id, name, availability_window, classes_count,
+               COALESCE(plan_categories, '') AS plan_categories,
+               COALESCE(plan_category, 'pole_sport') AS plan_category
         FROM price_options
         WHERE is_membership = 1
           AND lower(name) != 'firemsn pass'
@@ -6865,11 +7440,20 @@ def admin_users():
 
     active_membership_rows = db.execute(
         """
-        SELECT id, user_id, price_option_id, membership_name, availability_window, classes_count, classes_used_offset, start_date, end_date, category
+        SELECT id, user_id, price_option_id, membership_name, availability_window,
+               classes_count, classes_used_offset, start_date, end_date, category
         FROM user_memberships
         WHERE status = 'active'
         """
     ).fetchall()
+    # Build plan_categories lookup separately to avoid JOIN issues
+    _po_cats = {row["id"]: (row["plan_categories"] or "") for row in db.execute(
+        "SELECT id, COALESCE(plan_categories, '') AS plan_categories FROM price_options"
+    ).fetchall()}
+    active_membership_rows = [
+        dict(row, plan_categories=_po_cats.get(row["price_option_id"], ""))
+        for row in active_membership_rows
+    ]
     # active_memberships_by_user: user_id → list of active membership rows (supports multiple categories)
     active_memberships_by_user = {}
     for row in active_membership_rows:
@@ -6902,7 +7486,11 @@ def admin_users():
         classes_left_by_membership[membership["id"]] = remaining_classes
         # Build per-user label: "5/10" for one, "PS 5/10 · OT 3/8" for two
         label = f"{remaining_classes}/{total_classes}"
-        cat_prefix = "PS" if ((membership["category"] if membership["category"] else "pole_sport") == "pole_sport") else "OT"
+        # Abbreviate the bound lane name: "Pole sport"->PS, "Open training"->OT,
+        # "Spinning Pole"->SP. Handle legacy snake_case values too.
+        _cat = (membership["category"] or "pole_sport")
+        _cat_norm = _cat.replace("_", " ").strip()
+        cat_prefix = "".join(w[0].upper() for w in _cat_norm.split() if w) or "PS"
         existing = classes_left_label_by_user.get(membership["user_id"])
         if existing:
             classes_left_label_by_user[membership["user_id"]] = f"{existing} · {cat_prefix} {label}"
@@ -6974,7 +7562,9 @@ def admin_assign_user_membership(user_id):
 
     membership_option = db.execute(
         """
-        SELECT id, name, availability_window, classes_count, COALESCE(plan_category, 'pole_sport') AS plan_category
+        SELECT id, name, availability_window, classes_count,
+               COALESCE(plan_category, 'pole_sport') AS plan_category,
+               COALESCE(plan_categories, '') AS plan_categories
         FROM price_options
         WHERE id = ? AND is_membership = 1
         """,
@@ -6984,7 +7574,41 @@ def admin_assign_user_membership(user_id):
         flash("Membership option not found.", "error")
         return redirect(url_for("admin_users"))
 
-    plan_category = membership_option["plan_category"]
+    # ── Determine the lane (class type) this membership is bound to ──
+    # Each membership instance is bound to exactly ONE class-type lane
+    # (e.g. "Pole sport", "Open training", "Spinning Pole"). A user may hold
+    # one active membership per lane. The plan's plan_categories lists which
+    # lanes it is *eligible* for; the admin picks one of those at assign time.
+    valid_class_types = [
+        row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+    ]
+    eligible_lanes = [
+        c.strip() for c in (membership_option["plan_categories"] or "").split(",")
+        if c.strip() and c.strip() in valid_class_types
+    ]
+    if not eligible_lanes:
+        # Legacy plan with no plan_categories set — fall back to its singular
+        # plan_category mapped to a class-type name.
+        _legacy = (membership_option["plan_category"] or "pole_sport").strip().lower()
+        _legacy_name = "Open training" if _legacy == "open_training" else "Pole sport"
+        eligible_lanes = [_legacy_name] if _legacy_name in valid_class_types else (valid_class_types[:1] or [_legacy_name])
+
+    chosen_lane = (request.form.get("membership_category") or "").strip()
+    if not chosen_lane:
+        # If the plan only covers one lane, bind to it automatically.
+        if len(eligible_lanes) == 1:
+            chosen_lane = eligible_lanes[0]
+        else:
+            flash("Please choose which class type this membership is for.", "error")
+            return redirect(url_for("admin_users"))
+    # Case-insensitive resolution against the plan's eligible lanes
+    _match = next((l for l in eligible_lanes if l.lower() == chosen_lane.lower()), None)
+    if not _match:
+        flash("Selected class type is not covered by this membership.", "error")
+        return redirect(url_for("admin_users"))
+    plan_category = _match
 
     classes_left = membership_option["classes_count"]
     if classes_left_raw:
@@ -7011,11 +7635,11 @@ def admin_assign_user_membership(user_id):
     )
 
     existing_active = db.execute(
-        "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' AND category = ? LIMIT 1",
+        "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' AND lower(category) = lower(?) LIMIT 1",
         (user_id, plan_category),
     ).fetchone()
     if existing_active and new_status == 'active':
-        flash(f"Cannot add a new active {plan_category.replace('_', ' ')} membership — the user already has one active. Deactivate or delete it first.", "error")
+        flash(f"Cannot add a new active {plan_category} membership — the user already has one active for this class type. Deactivate or delete it first.", "error")
         db.commit()
         return redirect(url_for("admin_users"))
 
@@ -7059,7 +7683,8 @@ def admin_assign_user_membership(user_id):
     )
     sync_user_membership_status(db, user_id)
 
-    # Backfill price_option_id on future enrollments of matching class type that have no membership linked yet
+    # Backfill price_option_id on future enrollments of the matching class-type
+    # lane that have no membership linked yet.
     db.execute(
         """
         UPDATE enrollments
@@ -7069,7 +7694,7 @@ def admin_assign_user_membership(user_id):
           AND class_id IN (
               SELECT id FROM classes
               WHERE datetime(start_time) >= datetime('now')
-                AND CASE WHEN class_type = 'Open training' THEN 'open_training' ELSE 'pole_sport' END = ?
+                AND lower(class_type) = lower(?)
           )
         """,
         (membership_option["id"], user["email"], plan_category),
@@ -7115,12 +7740,12 @@ def admin_edit_user_membership(user_id):
     # Support editing a specific membership by id, fallback to active
     if membership_id_raw.isdigit():
         target_membership = db.execute(
-            "SELECT id, status FROM user_memberships WHERE id = ? AND user_id = ?",
+            "SELECT id, status, category FROM user_memberships WHERE id = ? AND user_id = ?",
             (int(membership_id_raw), user_id),
         ).fetchone()
     else:
         target_membership = db.execute(
-            "SELECT id, status FROM user_memberships WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
+            "SELECT id, status, category FROM user_memberships WHERE user_id = ? AND status = 'active' ORDER BY id DESC LIMIT 1",
             (user_id,),
         ).fetchone()
 
@@ -7133,22 +7758,48 @@ def admin_edit_user_membership(user_id):
         new_status = target_membership["status"]  # keep existing if not provided
 
     membership_option = db.execute(
-        "SELECT id, name, availability_window, classes_count, COALESCE(plan_category, 'pole_sport') AS plan_category FROM price_options WHERE id = ? AND is_membership = 1",
+        """
+        SELECT id, name, availability_window, classes_count,
+               COALESCE(plan_category, 'pole_sport') AS plan_category,
+               COALESCE(plan_categories, '') AS plan_categories
+        FROM price_options WHERE id = ? AND is_membership = 1
+        """,
         (membership_option_id,),
     ).fetchone()
     if not membership_option:
         flash("Membership option not found.", "error")
         return redirect(url_for("admin_users"))
 
-    plan_category = membership_option["plan_category"]
+    # Resolve the lane (class type) this membership is bound to. Prefer an
+    # explicit choice from the form; otherwise keep the membership's current
+    # lane; otherwise fall back to the plan's first eligible lane.
+    valid_class_types = [
+        row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+    ]
+    eligible_lanes = [
+        c.strip() for c in (membership_option["plan_categories"] or "").split(",")
+        if c.strip() and c.strip() in valid_class_types
+    ]
+    if not eligible_lanes:
+        _legacy = (membership_option["plan_category"] or "pole_sport").strip().lower()
+        _legacy_name = "Open training" if _legacy == "open_training" else "Pole sport"
+        eligible_lanes = [_legacy_name] if _legacy_name in valid_class_types else (valid_class_types[:1] or [_legacy_name])
 
-    if new_status == "active" and target_membership["status"] != "active":
+    chosen_lane = (request.form.get("membership_category") or "").strip() or (target_membership["category"] or "").strip()
+    _match = next((l for l in eligible_lanes if l.lower() == (chosen_lane or "").lower()), None)
+    if not _match:
+        _match = eligible_lanes[0]
+    plan_category = _match
+
+    if new_status == "active" and (target_membership["status"] != "active" or (target_membership["category"] or "").lower() != plan_category.lower()):
         other_active = db.execute(
-            "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' AND id != ? AND category = ? LIMIT 1",
+            "SELECT id FROM user_memberships WHERE user_id = ? AND status = 'active' AND id != ? AND lower(category) = lower(?) LIMIT 1",
             (user_id, target_membership["id"], plan_category),
         ).fetchone()
         if other_active:
-            flash(f"Cannot activate this membership — the user already has an active {plan_category.replace('_', ' ')} membership.", "error")
+            flash(f"Cannot activate this membership — the user already has an active {plan_category} membership.", "error")
             return redirect(url_for("admin_users"))
 
     classes_left = membership_option["classes_count"]
@@ -7189,6 +7840,7 @@ def admin_edit_user_membership(user_id):
         "classes_used_offset": 0,  # neutral offset so we just get raw used count
         "start_date": start_date_raw,
         "end_date": end_date_raw,
+        "category": plan_category,
     }
     _, _ = compute_membership_classes_left(db, user_email, temp_membership)
     # Recompute: used = total - remaining (with offset=0) → used = total - raw_remaining
@@ -7706,6 +8358,28 @@ def admin_upload_pole_move_photo(move_id):
     return redirect_to_admin_move(get_move_redirect_category(move), move_id)
 
 
+@app.post("/admin/pole-dictionary/<int:move_id>/image-position")
+@admin_or_instructor_required
+def admin_set_move_image_position(move_id):
+    db = get_db()
+    move = db.execute("SELECT id, category FROM pole_moves WHERE id = ?", (move_id,)).fetchone()
+    if not move:
+        flash("Move not found.", "error")
+        return redirect(url_for("admin_pole_dictionary"))
+    valid_positions = {
+        "left top", "center top", "right top",
+        "left center", "center center", "right center",
+        "left bottom", "center bottom", "right bottom",
+    }
+    position = (request.form.get("image_position") or "center center").strip()
+    if position not in valid_positions:
+        position = "center center"
+    db.execute("UPDATE pole_moves SET image_position = ? WHERE id = ?", (position, move_id))
+    db.commit()
+    flash("Photo focus updated.", "success")
+    return redirect_to_admin_move(get_move_redirect_category(move), move_id)
+
+
 @app.post("/admin/pole-dictionary/proposals/<int:proposal_id>/approve")
 @admin_or_instructor_required
 def admin_approve_pole_move_photo_proposal(proposal_id):
@@ -7822,12 +8496,13 @@ def propose_user_move_photo(move_id):
 
     proposer_name = (session.get("user_name") or session.get("user_email") or "User").strip()
     proposer_email = (session.get("user_email") or "").strip().lower() or None
+    share_with_others = 1 if request.form.get("share_with_others") in ("1", "on", "true") else 0
     db.execute(
         """
         INSERT INTO move_photo_proposals (
-            pole_move_id, user_id, proposer_name, proposer_email, image_path, note, status, created_at
+            pole_move_id, user_id, proposer_name, proposer_email, image_path, note, status, shared_with_others, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)
+        VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)
         """,
         (
             move_id,
@@ -7836,11 +8511,15 @@ def propose_user_move_photo(move_id):
             proposer_email,
             relative_path,
             note,
+            share_with_others,
             datetime.utcnow().isoformat(),
         ),
     )
     db.commit()
-    flash(f"Photo added for {move['name']}.", "success")
+    if share_with_others:
+        flash(f"Photo added for {move['name']} and shared with the community.", "success")
+    else:
+        flash(f"Photo added for {move['name']}. Only you can see it.", "success")
     return redirect(url_for("user_account", tab="dictionary"))
 
 
@@ -7951,6 +8630,23 @@ def polibrary():
             if _m["user_own_photos"]:
                 user_own_photos_map[_m["id"]] = _m["user_own_photos"]
 
+    # Reaction counts (like/love/nope) across all users per move
+    reaction_count_rows = db.execute(
+        "SELECT pole_move_id, reaction, COUNT(*) AS cnt FROM user_move_likes GROUP BY pole_move_id, reaction"
+    ).fetchall()
+    reaction_count_map = {}
+    for _r in reaction_count_rows:
+        reaction_count_map.setdefault(_r["pole_move_id"], {})[_r["reaction"]] = _r["cnt"]
+
+    # Viewer's current reaction per move
+    viewer_reaction_map = {}
+    if viewer_user_id:
+        viewer_reaction_rows = db.execute(
+            "SELECT pole_move_id, reaction FROM user_move_likes WHERE user_id = ?",
+            (viewer_user_id,),
+        ).fetchall()
+        viewer_reaction_map = {row["pole_move_id"]: row["reaction"] for row in viewer_reaction_rows}
+
     return render_template(
         "polibrary_user.html",
         pole_moves_by_category=moves_by_category,
@@ -7961,7 +8657,56 @@ def polibrary():
         active_user_tab="dictionary",
         shared_photos_map=shared_photos_map,
         user_own_photos_map=user_own_photos_map,
+        reaction_count_map=reaction_count_map,
+        viewer_reaction_map=viewer_reaction_map,
     )
+
+
+@app.post("/polibrary/moves/<int:move_id>/react")
+def polibrary_react(move_id):
+    if not session.get("user_id"):
+        return jsonify({"ok": False, "message": "Not logged in"}), 401
+    reaction = request.form.get("reaction", "").strip()
+    valid_reactions = {"like", "love", "nope"}
+    if reaction not in valid_reactions:
+        return jsonify({"ok": False, "message": "Invalid reaction"}), 400
+    db = get_db()
+    move = db.execute("SELECT id FROM pole_moves WHERE id = ?", (move_id,)).fetchone()
+    if not move:
+        return jsonify({"ok": False, "message": "Move not found"}), 404
+    user_id = session["user_id"]
+    existing = db.execute(
+        "SELECT reaction FROM user_move_likes WHERE user_id = ? AND pole_move_id = ?",
+        (user_id, move_id),
+    ).fetchone()
+    if existing and existing["reaction"] == reaction:
+        # Toggle off — same button clicked again
+        db.execute(
+            "DELETE FROM user_move_likes WHERE user_id = ? AND pole_move_id = ?",
+            (user_id, move_id),
+        )
+        active_reaction = None
+    else:
+        db.execute(
+            """
+            INSERT INTO user_move_likes (user_id, pole_move_id, reaction, created_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id, pole_move_id)
+            DO UPDATE SET reaction = excluded.reaction, created_at = excluded.created_at
+            """,
+            (user_id, move_id, reaction, datetime.utcnow().isoformat()),
+        )
+        active_reaction = reaction
+    db.commit()
+    count_rows = db.execute(
+        "SELECT reaction, COUNT(*) AS cnt FROM user_move_likes WHERE pole_move_id = ? GROUP BY reaction",
+        (move_id,),
+    ).fetchall()
+    counts = {"like": 0, "love": 0, "nope": 0}
+    for row in count_rows:
+        if row["reaction"] in counts:
+            counts[row["reaction"]] = row["cnt"]
+    return jsonify({"ok": True, "active_reaction": active_reaction, "counts": counts})
 
 
 @app.get("/admin/class-overview")
@@ -8012,11 +8757,24 @@ def admin_class_overview():
         item["time_label"] = start.strftime("%H:%M")
         past_list.append(item)
 
+    # Which upcoming events has the current viewer (user/instructor) already joined?
+    enrolled_event_ids = set()
+    viewer_email = (session.get("user_email") or "").strip().lower()
+    if viewer_email and upcoming_list:
+        ev_ids = [item["id"] for item in upcoming_list]
+        placeholders = ",".join("?" for _ in ev_ids)
+        rows = db.execute(
+            f"SELECT class_id FROM enrollments WHERE participant_email = ? COLLATE NOCASE AND class_id IN ({placeholders})",
+            [viewer_email, *ev_ids],
+        ).fetchall()
+        enrolled_event_ids = {row["class_id"] for row in rows}
+
     return render_template(
         "admin_class_overview.html",
         class_types=class_types,
         upcoming=upcoming_list,
         past_events=past_list,
+        enrolled_event_ids=enrolled_event_ids,
         class_totals_by_id={row["class_id"]: row["class_total"] or 0 for row in db.execute(
             "SELECT class_id, COALESCE(SUM(CASE WHEN paid_today=1 THEN COALESCE(price_ron,0) ELSE 0 END),0) AS class_total FROM enrollments GROUP BY class_id"
         ).fetchall()},
@@ -8107,9 +8865,14 @@ def admin_classes():
     instructor_types = None
     if session.get("role") == "instructor":
         instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        # Always enforce filtering for instructors — if no types assigned or DB says admin, show nothing
+        if instructor_types is None:
+            instructor_types = set()
     classes = get_schedule_rows()
     if instructor_types is not None:
-        classes = [c for c in classes if (c.get("class_type") or "") in instructor_types]
+        instructor_types_lower = {t.strip().lower() for t in instructor_types}
+        # Also exclude classes with no class_type set
+        classes = [c for c in classes if (c.get("class_type") or "").strip().lower() in instructor_types_lower]
     upcoming_classes = [class_item for class_item in classes if not class_item["is_past"]]
     past_classes = sorted(
         [class_item for class_item in classes if class_item["is_past"]],
@@ -8148,6 +8911,102 @@ def admin_classes():
             if parse_class_time(class_item["start_time"]).strftime("%Y-%m") == selected_past_month
         ]
 
+    # Revenue entries from piggy bank for past classes
+    past_class_ids = [c["id"] for c in past_classes]
+    piggy_entries_by_class = {}
+    piggy_totals_by_class = {}
+    enrollments_by_past_class = {}
+    membership_candidates_by_class_id = {}
+    membership_plan_options_by_class_id = {}
+    if past_class_ids:
+        ph = ",".join("?" for _ in past_class_ids)
+        for entry in db.execute(
+            f"SELECT * FROM revenue_entries WHERE class_id IN ({ph}) ORDER BY created_at ASC",
+            past_class_ids,
+        ).fetchall():
+            piggy_entries_by_class.setdefault(entry["class_id"], []).append(dict(entry))
+            piggy_totals_by_class[entry["class_id"]] = piggy_totals_by_class.get(entry["class_id"], 0) + (entry["amount_ron"] or 0)
+        for enr in db.execute(
+            f"SELECT * FROM enrollments WHERE class_id IN ({ph}) ORDER BY status, participant_name",
+            past_class_ids,
+        ).fetchall():
+            enrollments_by_past_class.setdefault(enr["class_id"], []).append(dict(enr))
+
+    price_options = [dict(p) for p in get_price_options()]
+    allowed_price_option_ids_by_class_id = {}
+    if past_classes:
+        participant_emails = {
+            (enr.get("participant_email") or "").strip().lower()
+            for class_id in past_class_ids
+            for enr in enrollments_by_past_class.get(class_id, [])
+            if (enr.get("participant_email") or "").strip()
+        }
+        users_by_email = {}
+        if participant_emails:
+            ph_users = ",".join("?" for _ in participant_emails)
+            user_rows = db.execute(
+                f"""
+                SELECT id, full_name, lower(email) AS email
+                FROM users
+                WHERE lower(email) IN ({ph_users})
+                """,
+                list(participant_emails),
+            ).fetchall()
+            users_by_email = {row["email"]: dict(row) for row in user_rows}
+
+        active_lane_rows = db.execute(
+            """
+            SELECT user_id, lower(category) AS lane
+            FROM user_memberships
+            WHERE status = 'active'
+            """
+        ).fetchall()
+        active_lane_pairs = {(row["user_id"], row["lane"]) for row in active_lane_rows}
+
+        for class_item in past_classes:
+            class_id = class_item["id"]
+            class_type = (class_item.get("class_type") or "").strip()
+            class_type_lower = class_type.lower()
+
+            membership_plan_options_by_class_id[class_id] = [
+                option
+                for option in price_options
+                if option.get("is_membership") and _price_option_matches_class_type(option, class_type)
+            ]
+
+            seen_emails = set()
+            class_candidates = []
+            for enrollment in enrollments_by_past_class.get(class_id, []):
+                if (enrollment.get("status") or "") != "enrolled":
+                    continue
+                participant_email = (enrollment.get("participant_email") or "").strip().lower()
+                if not participant_email or participant_email in seen_emails:
+                    continue
+                seen_emails.add(participant_email)
+                user_row = users_by_email.get(participant_email)
+                if not user_row:
+                    continue
+                if (user_row["id"], class_type_lower) in active_lane_pairs:
+                    continue
+                class_candidates.append(
+                    {
+                        "user_id": user_row["id"],
+                        "full_name": user_row.get("full_name") or enrollment.get("participant_name") or participant_email,
+                        "participant_email": participant_email,
+                    }
+                )
+            membership_candidates_by_class_id[class_id] = class_candidates
+
+    if instructor_types is not None:
+        for class_item in classes:
+            class_id = class_item["id"]
+            class_type = class_item.get("class_type") or ""
+            allowed_ids = set()
+            for option in price_options:
+                if not option.get("is_membership") or _price_option_matches_class_type(option, class_type):
+                    allowed_ids.add(option["id"])
+            allowed_price_option_ids_by_class_id[class_id] = allowed_ids
+
     return render_template(
         "admin_classes.html",
         upcoming_classes=upcoming_classes,
@@ -8158,8 +9017,163 @@ def admin_classes():
         class_totals_by_id={row["class_id"]: row["class_total"] or 0 for row in get_db().execute(
             "SELECT class_id, COALESCE(SUM(CASE WHEN paid_today=1 THEN COALESCE(price_ron,0) ELSE 0 END),0) AS class_total FROM enrollments GROUP BY class_id"
         ).fetchall()},
+        piggy_entries_by_class=piggy_entries_by_class,
+        piggy_totals_by_class=piggy_totals_by_class,
+        enrollments_by_past_class=enrollments_by_past_class,
+        membership_candidates_by_class_id=membership_candidates_by_class_id,
+        membership_plan_options_by_class_id=membership_plan_options_by_class_id,
+        price_options=price_options,
+        allowed_price_option_ids_by_class_id=allowed_price_option_ids_by_class_id,
         active_admin_tab="classes",
     )
+
+
+@app.post("/admin/classes/<int:class_id>/memberships/assign")
+@admin_or_instructor_required
+def admin_assign_membership_from_class(class_id):
+    db = get_db()
+    class_item = db.execute(
+        "SELECT id, class_type, start_time FROM classes WHERE id = ?",
+        (class_id,),
+    ).fetchone()
+    if not class_item:
+        flash("Class not found.", "error")
+        return redirect(url_for("admin_classes"))
+
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        allowed_types = {t.strip().lower() for t in (instructor_types or set())}
+        if (class_item["class_type"] or "").strip().lower() not in allowed_types:
+            flash("You don't have access to assign memberships for this class.", "error")
+            return redirect(url_for("admin_classes"))
+
+    participant_email = (request.form.get("participant_email") or "").strip().lower()
+    membership_option_raw = (request.form.get("membership_option_id") or "").strip()
+    start_date_raw = (request.form.get("start_date") or "").strip()
+    classes_left_raw = (request.form.get("classes_left") or "").strip()
+    past_month = (request.form.get("past_month") or "all").strip() or "all"
+
+    if not participant_email or not membership_option_raw.isdigit():
+        flash("Choose a participant and a membership plan.", "error")
+        return redirect(url_for("admin_classes", past_month=past_month))
+
+    user_row = db.execute(
+        "SELECT id, email FROM users WHERE lower(email) = ? LIMIT 1",
+        (participant_email,),
+    ).fetchone()
+    if not user_row:
+        flash("Selected participant is not a registered user.", "error")
+        return redirect(url_for("admin_classes", past_month=past_month))
+
+    membership_option_id = int(membership_option_raw)
+    membership_option = db.execute(
+        """
+        SELECT id, name, availability_window, classes_count,
+               COALESCE(plan_category, 'pole_sport') AS plan_category,
+               COALESCE(plan_categories, '') AS plan_categories
+        FROM price_options
+        WHERE id = ? AND is_membership = 1
+        """,
+        (membership_option_id,),
+    ).fetchone()
+    if not membership_option:
+        flash("Membership option not found.", "error")
+        return redirect(url_for("admin_classes", past_month=past_month))
+
+    class_type = (class_item["class_type"] or "").strip()
+    if not _price_option_matches_class_type(dict(membership_option), class_type):
+        flash("This membership is not allowed for the selected class type.", "error")
+        return redirect(url_for("admin_classes", past_month=past_month))
+
+    if start_date_raw:
+        try:
+            start_date = datetime.fromisoformat(start_date_raw)
+        except ValueError:
+            flash("Start date must be valid.", "error")
+            return redirect(url_for("admin_classes", past_month=past_month))
+    else:
+        start_date = parse_class_time(class_item["start_time"])
+
+    classes_left = membership_option["classes_count"]
+    if classes_left_raw:
+        if not classes_left_raw.isdigit():
+            flash("Classes left must be a number.", "error")
+            return redirect(url_for("admin_classes", past_month=past_month))
+        classes_left = int(classes_left_raw)
+        if classes_left < 0:
+            flash("Classes left must be 0 or more.", "error")
+            return redirect(url_for("admin_classes", past_month=past_month))
+
+    classes_used_offset = membership_option["classes_count"] - classes_left
+
+    db.execute(
+        """
+        UPDATE user_memberships
+        SET status = 'past'
+        WHERE user_id = ?
+          AND status = 'active'
+          AND end_date IS NOT NULL
+          AND date(end_date) < date('now')
+        """,
+        (user_row["id"],),
+    )
+
+    existing_active = db.execute(
+        """
+        SELECT id
+        FROM user_memberships
+        WHERE user_id = ? AND status = 'active' AND lower(category) = lower(?)
+        LIMIT 1
+        """,
+        (user_row["id"], class_type),
+    ).fetchone()
+    if existing_active:
+        flash(f"This user already has an active {class_type} membership.", "error")
+        db.commit()
+        return redirect(url_for("admin_classes", past_month=past_month))
+
+    end_date_value = compute_membership_end_date(start_date, membership_option["availability_window"])
+    if not end_date_value:
+        flash("Could not calculate membership end date from availability.", "error")
+        return redirect(url_for("admin_classes", past_month=past_month))
+
+    db.execute(
+        """
+        INSERT INTO user_memberships (
+            user_id,
+            price_option_id,
+            membership_name,
+            availability_window,
+            classes_count,
+            classes_used_offset,
+            start_date,
+            end_date,
+            status,
+            category,
+            created_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            user_row["id"],
+            membership_option["id"],
+            membership_option["name"],
+            membership_option["availability_window"],
+            membership_option["classes_count"],
+            classes_used_offset,
+            start_date.date().isoformat(),
+            end_date_value.date().isoformat(),
+            "active",
+            class_type,
+            datetime.utcnow().isoformat(),
+        ),
+    )
+    db.commit()
+    sync_user_membership_status(db, user_row["id"])
+    db.commit()
+
+    flash("Membership assigned successfully.", "success")
+    return redirect(url_for("admin_classes", past_month=past_month))
 
 
 @app.get("/admin/class-planning")
@@ -8257,6 +9271,44 @@ def admin_class_calculator_detail(class_id):
         active_admin_tab="classes",
         active_admin_subtab="class_calculator",
     )
+
+
+@app.get("/admin/api/user-note-history")
+@admin_or_instructor_required
+def admin_user_note_history():
+    email = request.args.get("email", "").strip().lower()
+    if not email:
+        return jsonify({"notes": []})
+    db = get_db()
+    rows = db.execute(
+        """
+        SELECT e.id, e.admin_notes, c.title AS class_title, c.start_time,
+               (SELECT GROUP_CONCAT(pm.name, ', ')
+                FROM enrollment_moves em
+                JOIN pole_moves pm ON pm.id = em.pole_move_id
+                WHERE em.enrollment_id = e.id
+                ORDER BY pm.name) AS assigned_moves
+        FROM enrollments e
+        JOIN classes c ON c.id = e.class_id
+        WHERE lower(e.participant_email) = ?
+          AND (
+            (e.admin_notes IS NOT NULL AND trim(e.admin_notes) != '')
+            OR e.id IN (SELECT enrollment_id FROM enrollment_moves)
+          )
+        ORDER BY c.start_time DESC
+        """,
+        (email,),
+    ).fetchall()
+    notes = [
+        {
+            "class_title": row["class_title"],
+            "class_date": (row["start_time"] or "")[:16].replace("T", " "),
+            "admin_notes": row["admin_notes"] or "",
+            "assigned_moves": row["assigned_moves"] or "",
+        }
+        for row in rows
+    ]
+    return jsonify({"notes": notes})
 
 
 @app.get("/admin/classes/<int:class_id>/plan")
@@ -8551,7 +9603,8 @@ def admin_new_class():
         "SELECT name, is_event FROM class_types ORDER BY is_event ASC, sort_order ASC, id ASC"
     ).fetchall()
     if instructor_types is not None:
-        db_class_types = [ct for ct in db_class_types if ct["name"] in instructor_types]
+        allowed = {t.strip().lower() for t in instructor_types}
+        db_class_types = [ct for ct in db_class_types if (ct["name"] or "").strip().lower() in allowed]
     return render_template(
         "class_form.html",
         title="Add Class",
@@ -8574,7 +9627,9 @@ def admin_edit_class(class_id):
     # Instructors can only edit classes of their assigned types
     if session.get("role") == "instructor":
         instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
-        if instructor_types is not None and (class_item["class_type"] or "") not in instructor_types:
+        if instructor_types is not None and (class_item["class_type"] or "").strip().lower() not in {
+            t.strip().lower() for t in instructor_types
+        }:
             flash("You don't have access to edit this class.", "error")
             return redirect(url_for("admin_classes"))
     if is_class_in_past(class_item):
@@ -8589,7 +9644,8 @@ def admin_edit_class(class_id):
         "SELECT name, is_event FROM class_types ORDER BY is_event ASC, sort_order ASC, id ASC"
     ).fetchall()
     if instructor_types is not None:
-        db_class_types = [ct for ct in db_class_types if ct["name"] in instructor_types]
+        allowed = {t.strip().lower() for t in instructor_types}
+        db_class_types = [ct for ct in db_class_types if (ct["name"] or "").strip().lower() in allowed]
     return render_template(
         "class_form.html",
         title="Edit Class",
@@ -8636,7 +9692,9 @@ def admin_attendance(class_id):
     # Instructors can only view attendance for their assigned class types
     if session.get("role") == "instructor":
         instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
-        if instructor_types is not None and (class_item["class_type"] or "") not in instructor_types:
+        if instructor_types is not None and (class_item["class_type"] or "").strip().lower() not in {
+            t.strip().lower() for t in instructor_types
+        }:
             flash("You don't have access to this class.", "error")
             return redirect(url_for("admin_classes"))
 
@@ -8673,7 +9731,7 @@ def admin_attendance(class_id):
         """
         SELECT u.id, u.full_name, u.email, u.membership_status
         FROM users u
-        WHERE u.role = 'user'
+        WHERE u.role IN ('user', 'instructor')
           AND lower(u.email) NOT IN (
             SELECT lower(e.participant_email)
             FROM enrollments e
@@ -8687,40 +9745,235 @@ def admin_attendance(class_id):
     is_past_class = is_class_in_past(class_item)
     price_options_by_id = {option["id"]: dict(option) for option in get_price_options()}
 
-    # Build membership name + classes-left info for each enrolled person
+    # Build membership name + classes-left info — only show the membership that matches this class type
+    class_type_lower = (class_item["class_type"] or "").strip().lower()
     membership_info_by_email = {}
-    emails_with_membership = [
+    # Map each participant to the plan they used to book THIS class (if any)
+    enrollment_plan_by_email = {}
+    for person in enrollments_view:
+        _pe = (person.get("participant_email") or "").lower()
+        if _pe and person.get("price_option_id"):
+            enrollment_plan_by_email.setdefault(_pe, person["price_option_id"])
+    participant_user_emails = [
         (person["participant_email"] or "").lower()
         for person in enrollments_view
-        if person.get("price_option_id")
+        if person.get("participant_email")
     ]
-    if emails_with_membership:
-        placeholders2 = ",".join("?" for _ in emails_with_membership)
+    if participant_user_emails:
+        class_start_time = class_item["start_time"]
+        class_type_for_attendance = (class_item["class_type"] or "").strip().lower()
+
+        def _used_before_class_for_membership(user_email, membership_row):
+            filters = []
+            params = [user_email, membership_row["price_option_id"], class_start_time]
+            if membership_row["start_date"]:
+                filters.append("datetime(c.start_time) >= datetime(?)")
+                params.append(membership_row["start_date"])
+            if membership_row["end_date"]:
+                filters.append("datetime(c.start_time) <= datetime(?)")
+                params.append(membership_row["end_date"] + "T23:59:59")
+            lane_value = (membership_row["category"] or "").strip()
+            if lane_value:
+                filters.append("lower(c.class_type) = lower(?)")
+                params.append(lane_value)
+
+            extra_sql = ""
+            if filters:
+                extra_sql = " AND " + " AND ".join(filters)
+
+            used_before = db.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM enrollments e
+                JOIN classes c ON c.id = e.class_id
+                WHERE e.participant_email = ? COLLATE NOCASE
+                  AND e.price_option_id = ?
+                  AND e.status = 'enrolled'
+                  AND datetime(c.start_time) < datetime(?)
+                  {extra_sql}
+                """,
+                params,
+            ).fetchone()[0]
+
+            penalty_filters = []
+            penalty_params = [user_email, membership_row["price_option_id"], class_start_time]
+            if membership_row["start_date"]:
+                penalty_filters.append("datetime(ldc.class_start_time) >= datetime(?)")
+                penalty_params.append(membership_row["start_date"])
+            if membership_row["end_date"]:
+                penalty_filters.append("datetime(ldc.class_start_time) <= datetime(?)")
+                penalty_params.append(membership_row["end_date"] + "T23:59:59")
+            penalty_filter_sql = ""
+            if penalty_filters:
+                penalty_filter_sql = " AND " + " AND ".join(penalty_filters)
+
+            late_drops_before = db.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM late_drop_membership_charges ldc
+                WHERE ldc.participant_email = ? COLLATE NOCASE
+                  AND ldc.price_option_id = ?
+                  AND datetime(ldc.class_start_time) < datetime(?)
+                  {penalty_filter_sql}
+                """,
+                penalty_params,
+            ).fetchone()[0]
+
+            offset = membership_row["classes_used_offset"] or 0
+            return used_before + late_drops_before + max(0, offset)
+
+        def _lane_enrollments_before_class(user_email, membership_row):
+            filters = ["lower(c.class_type) = lower(?)"]
+            params = [user_email, class_start_time, class_type_for_attendance]
+            if membership_row["start_date"]:
+                filters.append("datetime(c.start_time) >= datetime(?)")
+                params.append(membership_row["start_date"])
+            if membership_row["end_date"]:
+                filters.append("datetime(c.start_time) <= datetime(?)")
+                params.append(membership_row["end_date"] + "T23:59:59")
+
+            where_extra = ""
+            if filters:
+                where_extra = " AND " + " AND ".join(filters)
+
+            lane_count = db.execute(
+                f"""
+                SELECT COUNT(*)
+                FROM enrollments e
+                JOIN classes c ON c.id = e.class_id
+                WHERE e.participant_email = ? COLLATE NOCASE
+                  AND e.status = 'enrolled'
+                  AND datetime(c.start_time) < datetime(?)
+                  {where_extra}
+                """,
+                params,
+            ).fetchone()[0]
+            return lane_count
+
+        placeholders2 = ",".join("?" for _ in participant_user_emails)
         membership_rows = db.execute(
             f"""
-            SELECT lower(u.email) AS email, um.id, um.price_option_id,
+            SELECT lower(u.email) AS email, um.id, um.user_id, um.price_option_id, um.status,
                    um.start_date, um.end_date, um.classes_used_offset,
-                   po.name AS membership_name, po.classes_count
+                   COALESCE(um.category, '') AS category,
+                   po.name AS membership_name, po.classes_count,
+                   COALESCE(po.plan_categories, '') AS plan_categories,
+                   COALESCE(po.plan_category, '') AS plan_category
             FROM users u
             JOIN user_memberships um ON um.user_id = u.id
             JOIN price_options po ON po.id = um.price_option_id
-            WHERE um.status = 'active'
+            WHERE um.status IN ('active', 'past')
               AND lower(u.email) IN ({placeholders2})
-            ORDER BY um.id DESC
+            ORDER BY CASE um.status WHEN 'active' THEN 0 ELSE 1 END, um.id DESC
             """,
-            emails_with_membership,
+            participant_user_emails,
         ).fetchall()
+        legacy_category = _class_type_to_category(class_item["class_type"])
         seen = set()
+        status_changed_user_ids = set()
         for row in membership_rows:
             email = row["email"]
             if email in seen:
                 continue
+            # A 'past' membership is only relevant here if it's the exact plan the
+            # participant used to book THIS class (e.g. it just went 'past' because
+            # this was their final class). Otherwise skip stale expired memberships.
+            if row["status"] != "active" and enrollment_plan_by_email.get(email) != row["price_option_id"]:
+                continue
+            # Match by the membership's bound lane (class type). Fall back to the
+            # plan's coverage list / legacy category only for un-migrated rows.
+            bound = (row["category"] or "").strip().lower()
+            if bound:
+                if bound != class_type_lower:
+                    continue
+            else:
+                cats = [c.strip().lower() for c in (row["plan_categories"] or "").split(",") if c.strip()]
+                if not cats:
+                    _LEGACY_CLASS_TYPES = {"pole sport", "open training"}
+                    if class_type_lower not in _LEGACY_CLASS_TYPES:
+                        continue
+                    if row["plan_category"] != legacy_category:
+                        continue
+                elif class_type_lower not in cats:
+                    continue
+            remaining, total_classes = compute_membership_classes_left(db, email, row)
+            # Exhausted memberships are only relevant in attendance when this
+            # exact plan was used to book this class (the true "last class"
+            # scenario). Otherwise hide stale exhausted memberships.
+            if remaining <= 0:
+                is_enrollment_plan_match = enrollment_plan_by_email.get(email) == row["price_option_id"]
+                used_before = _used_before_class_for_membership(email, row) if total_classes > 0 else 0
+                lane_used_before = _lane_enrollments_before_class(email, row) if total_classes > 0 else 0
+                is_true_last_class_now = (
+                    is_enrollment_plan_match
+                    and total_classes > 0
+                    and used_before == (total_classes - 1)
+                    and lane_used_before == (total_classes - 1)
+                )
+                if is_true_last_class_now:
+                    seen.add(email)
+                    membership_info_by_email[email] = {
+                        "name": row["membership_name"],
+                        "classes_left": 0,
+                    }
+                    continue
+                if row["status"] == "active":
+                    db.execute("UPDATE user_memberships SET status = 'past' WHERE id = ?", (row["id"],))
+                    status_changed_user_ids.add(row["user_id"])
+                continue
+
             seen.add(email)
-            remaining, _ = compute_membership_classes_left(db, email, row)
             membership_info_by_email[email] = {
                 "name": row["membership_name"],
                 "classes_left": remaining,
             }
+        if status_changed_user_ids:
+            for user_id in status_changed_user_ids:
+                sync_user_membership_status(db, user_id)
+            db.commit()
+
+    # ── Pole diary per participant ──
+    participant_emails = {
+        (person.get("participant_email") or "").strip().lower()
+        for person in enrollments_view
+        if person.get("participant_email")
+        and not (
+            person["participant_email"].startswith("manual+")
+            and person["participant_email"].endswith("@local")
+        )
+    }
+    user_id_by_email = {}
+    if participant_emails:
+        _ph = ",".join("?" for _ in participant_emails)
+        _rows = db.execute(
+            f"SELECT id, lower(email) AS email_key FROM users WHERE lower(email) IN ({_ph})",
+            list(participant_emails),
+        ).fetchall()
+        user_id_by_email = {r["email_key"]: r["id"] for r in _rows}
+    diary_by_user_id = {}
+    if user_id_by_email:
+        _uids = list(user_id_by_email.values())
+        _ph2 = ",".join("?" for _ in _uids)
+        _diary_rows = db.execute(
+            f"""
+            SELECT ums.user_id, ums.status, pm.name
+            FROM user_move_status ums
+            JOIN pole_moves pm ON pm.id = ums.pole_move_id
+            WHERE ums.user_id IN ({_ph2})
+            ORDER BY pm.name ASC
+            """,
+            _uids,
+        ).fetchall()
+        for _r in _diary_rows:
+            diary_by_user_id.setdefault(
+                _r["user_id"], {"achieved": [], "in_progress": [], "wishlist": []}
+            )[_r["status"]].append(_r["name"])
+    for person in enrollments_view:
+        _ek = (person.get("participant_email") or "").strip().lower()
+        person["pole_diary"] = diary_by_user_id.get(
+            user_id_by_email.get(_ek), {"achieved": [], "in_progress": [], "wishlist": []}
+        )
+
     return render_template(
         "class_attendance.html",
         class_item=class_item,
@@ -8769,7 +10022,7 @@ def admin_add_participant(class_id):
             return redirect(url_for("admin_attendance", class_id=class_id))
 
         user = db.execute(
-            "SELECT id, full_name, email FROM users WHERE id = ? AND role = 'user'",
+            "SELECT id, full_name, email FROM users WHERE id = ? AND role IN ('user', 'instructor')",
             (existing_user_id,),
         ).fetchone()
         if not user:
@@ -8788,9 +10041,14 @@ def admin_add_participant(class_id):
         participant_email = user["email"]
 
         # Look up user's active membership matching the class type to pre-fill price_option_id
-        attended_class = db.execute("SELECT class_type FROM classes WHERE id = ?", (class_id,)).fetchone()
+        attended_class = db.execute("SELECT class_type, is_event FROM classes WHERE id = ?", (class_id,)).fetchone()
         class_type_name = attended_class["class_type"] if attended_class else ""
-        membership_price_option_id = _find_active_membership_for_class(db, existing_user_id, class_type_name)
+        if attended_class and attended_class["is_event"]:
+            membership_price_option_id = None
+        else:
+            membership_price_option_id = _find_active_membership_for_class(
+                db, existing_user_id, class_type_name, class_item["start_time"]
+            )
     else:
         if not participant_name:
             flash("Participant name is required.", "error")
@@ -9000,9 +10258,11 @@ def promote_waiting(enrollment_id):
             "SELECT u.id FROM users u WHERE lower(u.email) = lower(?) AND u.role = 'user'",
             (enrollment["participant_email"],),
         ).fetchone()
-        if user_row:
+        if user_row and not (class_item and class_item["is_event"]):
             class_type_name = class_item["class_type"] if class_item and class_item["class_type"] else ""
-            matched_price_option_id = _find_active_membership_for_class(db, user_row["id"], class_type_name)
+            matched_price_option_id = _find_active_membership_for_class(
+                db, user_row["id"], class_type_name, class_item["start_time"]
+            )
             if matched_price_option_id:
                 db.execute(
                     "UPDATE enrollments SET status = 'enrolled', price_option_id = ? WHERE id = ?",
@@ -9058,12 +10318,12 @@ def save_class(class_id=None):
     class_level = get_valid_class_level(request.form.get("class_level", ""))
     class_type = get_valid_class_type(request.form.get("class_type", ""))
     duration_minutes_raw = (request.form.get("duration_minutes") or "").strip()
-    duration_minutes = None
+    duration_minutes = 90  # default
     if duration_minutes_raw:
         try:
             duration_minutes = int(duration_minutes_raw)
             if duration_minutes <= 0:
-                duration_minutes = None
+                duration_minutes = 90
         except ValueError:
             pass
     event_fee_raw = (request.form.get("event_fee") or "").strip()
@@ -9092,6 +10352,16 @@ def save_class(class_id=None):
         return redirect(request.url)
 
     db = get_db()
+
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(
+            db, session.get("admin_user_id") or session.get("user_id")
+        )
+        allowed_types = {t.strip().lower() for t in (instructor_types or set())}
+        if not class_type.strip().lower() in allowed_types:
+            flash("You can only create or edit classes for your assigned class types.", "error")
+            return redirect(request.url)
+
     previous_status = None
     existing_class = None
     if class_id is not None:

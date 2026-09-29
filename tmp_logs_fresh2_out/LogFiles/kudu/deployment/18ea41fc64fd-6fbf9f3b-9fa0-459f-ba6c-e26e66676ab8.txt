@@ -1,0 +1,97 @@
+2026-03-03T08:28:01  Fetching changes.
+2026-03-03T08:28:01    Starting  LocalZipHandler
+2026-03-03T08:28:01    Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/66689476-4491-4400-8679-ac79e49ca71c.zip (0.05 MB) to /tmp/zipdeploy/extracted
+2026-03-03T08:28:05  Updating submodules.
+2026-03-03T08:28:05  Preparing deployment for commit id '8aebd61c-a'.
+2026-03-03T08:28:06  PreDeployment: context.CleanOutputPath False
+2026-03-03T08:28:06  PreDeployment: context.OutputPath /home/site/wwwroot
+2026-03-03T08:28:06  Repository path is /tmp/zipdeploy/extracted
+2026-03-03T08:28:06  Running oryx build...
+2026-03-03T08:28:06    Command: oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform python --platform-version 3.11 -p virtualenv_name=antenv --log-file /tmp/build-debug.log  -i /tmp/8de78fecb1f0043 --compress-destination-dir | tee /tmp/oryx-build.log
+2026-03-03T08:28:07    Operation performed by Microsoft Oryx, https://github.com/Microsoft/Oryx
+2026-03-03T08:28:07    You can report issues at https://github.com/Microsoft/Oryx/issues
+2026-03-03T08:28:07    
+2026-03-03T08:28:07    Oryx Version: 0.2.20260204.1+0fdbe200b286be083841ff7fa201c6c2316dc6b9, Commit: 0fdbe200b286be083841ff7fa201c6c2316dc6b9, ReleaseTagName: 20260204.1
+2026-03-03T08:28:07    
+2026-03-03T08:28:07    Build Operation ID: 4550ffded7c891ae
+2026-03-03T08:28:07    Repository Commit : 8aebd61c-a432-4dc7-ae78-478c65f8d1d6
+2026-03-03T08:28:07    OS Type           : bullseye
+2026-03-03T08:28:07    Image Type        : githubactions
+2026-03-03T08:28:07    
+2026-03-03T08:28:07    Primary SDK Storage URL: https://oryx-cdn.microsoft.io
+2026-03-03T08:28:07    Backup SDK Storage URL: 
+2026-03-03T08:28:07    Detecting platforms...
+2026-03-03T08:28:07    External SDK provider is enabled.
+2026-03-03T08:28:07    Requesting metadata for platform python from external SDK provider
+2026-03-03T08:28:07    Requesting metadata for platform python from external SDK provider
+2026-03-03T08:28:08    Detected following platforms:
+2026-03-03T08:28:08      python: 3.11.14
+2026-03-03T08:28:08    
+2026-03-03T08:28:08    Using intermediate directory '/tmp/8de78fecb1f0043'.
+2026-03-03T08:28:08    
+2026-03-03T08:28:08    Copying files to the intermediate directory...
+2026-03-03T08:28:08    Copying files to intermediate directory done in 0 sec(s).
+2026-03-03T08:28:08    
+2026-03-03T08:28:08    Source directory     : /tmp/8de78fecb1f0043
+2026-03-03T08:28:08    Destination directory: /home/site/wwwroot
+2026-03-03T08:28:08    
+2026-03-03T08:28:08    Running build script snippets...
+2026-03-03T08:28:08    Python Version: /tmp/oryx/platforms/python/3.11.14/bin/python3.11
+2026-03-03T08:28:08    Creating directory for command manifest file if it does not exist
+2026-03-03T08:28:08    Removing existing manifest file
+2026-03-03T08:28:08    Python Virtual Environment: antenv
+2026-03-03T08:28:08    Creating virtual environment...
+2026-03-03T08:28:08    Executing: /tmp/oryx/platforms/python/3.11.14/bin/python3.11 -m venv antenv --copies --system-site-packages
+2026-03-03T08:28:12    Activating virtual environment...
+2026-03-03T08:28:12    Fast build is enabled
+2026-03-03T08:28:12    Installing uv...
+2026-03-03T08:28:12    Collecting uv
+2026-03-03T08:28:12      Using cached uv-0.10.7-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+2026-03-03T08:28:12    Using cached uv-0.10.7-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (23.2 MB)
+2026-03-03T08:28:13    Installing collected packages: uv
+2026-03-03T08:28:13    Successfully installed uv-0.10.7
+2026-03-03T08:28:13    
+2026-03-03T08:28:13    [notice] A new release of pip is available: 24.0 -> 26.0.1
+2026-03-03T08:28:13    [notice] To update, run: pip install --upgrade pip
+2026-03-03T08:28:13    Running uv pip install...
+2026-03-03T08:28:14    Using Python 3.11.14 environment at: antenv
+2026-03-03T08:28:14    Resolved 9 packages in 6ms
+2026-03-03T08:28:14    Installed 9 packages in 13ms
+2026-03-03T08:28:14    Bytecode compiled 1037 files in 399ms
+2026-03-03T08:28:14     + blinker==1.9.0
+2026-03-03T08:28:14     + click==8.3.1
+2026-03-03T08:28:14     + flask==3.0.3
+2026-03-03T08:28:14     + gunicorn==22.0.0
+2026-03-03T08:28:14     + itsdangerous==2.2.0
+2026-03-03T08:28:14     + jinja2==3.1.6
+2026-03-03T08:28:14     + markupsafe==3.0.3
+2026-03-03T08:28:14     + packaging==26.0
+2026-03-03T08:28:14     + werkzeug==3.1.6
+2026-03-03T08:28:14    uv pip install done in 2 sec(s).
+2026-03-03T08:28:14    Not a vso image, so not writing build commands
+2026-03-03T08:28:14    Build script snippets done in 6 sec(s).
+2026-03-03T08:28:14    Preparing output...
+2026-03-03T08:28:14    Compressing source directory directly to destination (optimized path)...
+2026-03-03T08:28:14    Using zstd for compression
+2026-03-03T08:28:15    Copied the compressed output to '/home/site/wwwroot'
+2026-03-03T08:28:15    Direct compression with zstd done in 1 sec(s).
+2026-03-03T08:28:15    
+2026-03-03T08:28:15    Removing existing manifest file
+2026-03-03T08:28:15    Creating a manifest file...
+2026-03-03T08:28:15    Manifest file created.
+2026-03-03T08:28:15    Copying .ostype to manifest output directory.
+2026-03-03T08:28:15    
+2026-03-03T08:28:15    Total execution done in 7 sec(s).
+2026-03-03T08:28:15  Running post deployment command(s)...
+2026-03-03T08:28:16  
+2026-03-03T08:28:16  Generating summary of Oryx build
+2026-03-03T08:28:16  Parsing the build logs
+2026-03-03T08:28:16  Found 0 issue(s)
+2026-03-03T08:28:16  
+2026-03-03T08:28:17  Build Summary :
+2026-03-03T08:28:17  ===============
+2026-03-03T08:28:17  Errors (0)
+2026-03-03T08:28:17  Warnings (0)
+2026-03-03T08:28:18  
+2026-03-03T08:28:18  Triggering container recycle for OneDeploy by adding/updating restartTrigger.txt to the site root path
+2026-03-03T08:28:18  Deployment successful. deployer = OneDeploy deploymentPath = OneDeploy

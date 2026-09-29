@@ -1,0 +1,590 @@
+2026-08-28T02:16:36.7464891Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-28T02:16:37.6923993Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-28T02:16:37.6976447Z Container start method called.
+2026-08-28T02:16:37.7038468Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T02:16:37.7040578Z Establishing network.
+2026-08-28T02:16:37.7044778Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T02:16:37.9629459Z Image appsvc/python:3.11_20260710.8.tuxprod is pulled from registry 10.1.0.6:13209
+2026-08-28T02:16:37.9692454Z Container is starting.
+2026-08-28T02:16:37.9694278Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T02:16:37.9696307Z Establishing user namespace if not established already.
+2026-08-28T02:16:37.9698273Z Establishing network if not established already.
+2026-08-28T02:16:37.9700129Z Mounting volumes.
+2026-08-28T02:16:37.9727483Z Nested mountpoint 
+2026-08-28T02:16:37.9804068Z Nested mountpoint volatile/logs
+2026-08-28T02:16:37.9910115Z Nested mountpoint 
+2026-08-28T02:16:38.0038030Z Nested mountpoint 
+2026-08-28T02:16:38.0053425Z Nested mountpoint 
+2026-08-28T02:16:38.0161542Z Nested mountpoint 
+2026-08-28T02:16:38.1349453Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T02:16:38.1356810Z Creating container.
+2026-08-28T02:16:38.1367208Z Creating pipes for streaming container io.
+2026-08-28T02:16:38.1374342Z Creating stdout named pipe at /podr/container/pipe/91dc19af845d_pdschedule/stdout_ab399a65c69f48ec9a93a09c0f698d79.
+2026-08-28T02:16:38.1382925Z Successfully created stdout named pipe at: /podr/container/pipe/91dc19af845d_pdschedule/stdout_ab399a65c69f48ec9a93a09c0f698d79.
+2026-08-28T02:16:38.1392076Z Opening named pipe /podr/container/pipe/91dc19af845d_pdschedule/stdout_ab399a65c69f48ec9a93a09c0f698d79 for reading in non-blocking mode.
+2026-08-28T02:16:38.1394121Z Successfully opened named pipe: /podr/container/pipe/91dc19af845d_pdschedule/stdout_ab399a65c69f48ec9a93a09c0f698d79.
+2026-08-28T02:16:38.1402477Z Successfully removed non-blocking flag from /podr/container/pipe/91dc19af845d_pdschedule/stdout_ab399a65c69f48ec9a93a09c0f698d79.
+2026-08-28T02:16:38.1418107Z Creating stderr named pipe at /podr/container/pipe/91dc19af845d_pdschedule/stderr_cb1d4b27f56347cab78e09c9941eda03.
+2026-08-28T02:16:38.1429983Z Successfully created stderr named pipe at: /podr/container/pipe/91dc19af845d_pdschedule/stderr_cb1d4b27f56347cab78e09c9941eda03.
+2026-08-28T02:16:38.1434177Z Opening named pipe /podr/container/pipe/91dc19af845d_pdschedule/stderr_cb1d4b27f56347cab78e09c9941eda03 for reading in non-blocking mode.
+2026-08-28T02:16:38.1436038Z Successfully opened named pipe: /podr/container/pipe/91dc19af845d_pdschedule/stderr_cb1d4b27f56347cab78e09c9941eda03.
+2026-08-28T02:16:38.1437303Z Successfully removed non-blocking flag from /podr/container/pipe/91dc19af845d_pdschedule/stderr_cb1d4b27f56347cab78e09c9941eda03.
+2026-08-28T02:16:38.1464105Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.6:13209 and fully qualified image name: 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T02:16:38.7582820Z Starting container: 91dc19af845d_pdschedule.
+2026-08-28T02:16:38.8536937Z Starting watchers and probes.
+2026-08-28T02:16:38.8684327Z Starting metrics collection.
+2026-08-28T02:16:38.8731683Z Container is running.
+2026-08-28T02:16:38.8732617Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T02:16:38.9919906Z Container start method finished after 1294 ms.
+2026-08-28T02:16:38.9922029Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T02:16:38.9922586Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T02:16:53.9481821Z Site startup probe succeeded after 14.9167997 seconds.
+2026-08-28T02:16:54.0148713Z State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 14.9167997 seconds., DetailsLevel: INFO
+2026-08-28T02:16:54.0926302Z Site is running with deployment version: 70c3a3db-a1f7-484c-a8ab-fcd2dd6391c7
+2026-08-28T02:16:54.0928098Z Site started.
+2026-08-28T02:16:54.0928786Z State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/28/2026 02:16:54 (UTC), DetailsLevel: INFO
+2026-08-28T02:16:54.0974373Z Site is running with patch version PYTHON-3.11.15
+2026-08-28T15:34:27.7508946Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-28T15:34:28.1393518Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-28T15:34:28.1394497Z Container start method called.
+2026-08-28T15:34:28.1395090Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T15:34:28.1395957Z Establishing network.
+2026-08-28T15:34:28.1396806Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T15:34:28.2189141Z Container is starting.
+2026-08-28T15:34:28.2190677Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T15:34:28.2191887Z Establishing user namespace if not established already.
+2026-08-28T15:34:28.2193419Z Establishing network if not established already.
+2026-08-28T15:34:28.2199763Z Mounting volumes.
+2026-08-28T15:34:28.2209363Z Nested mountpoint 
+2026-08-28T15:34:28.2231634Z Nested mountpoint volatile/logs
+2026-08-28T15:34:28.2267847Z Nested mountpoint 
+2026-08-28T15:34:28.2272536Z Nested mountpoint 
+2026-08-28T15:34:28.2276490Z Nested mountpoint 
+2026-08-28T15:34:28.2344349Z Nested mountpoint 
+2026-08-28T15:34:28.3073062Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T15:34:28.3073924Z Creating container.
+2026-08-28T15:34:28.3074584Z Creating pipes for streaming container io.
+2026-08-28T15:34:28.3075178Z Creating stdout named pipe at /podr/container/pipe/db4c97ab020c_pdschedule/stdout_5d6a0eb199024264b5115dfcd8855948.
+2026-08-28T15:34:28.3076722Z Successfully created stdout named pipe at: /podr/container/pipe/db4c97ab020c_pdschedule/stdout_5d6a0eb199024264b5115dfcd8855948.
+2026-08-28T15:34:28.3077238Z Opening named pipe /podr/container/pipe/db4c97ab020c_pdschedule/stdout_5d6a0eb199024264b5115dfcd8855948 for reading in non-blocking mode.
+2026-08-28T15:34:28.3077853Z Successfully opened named pipe: /podr/container/pipe/db4c97ab020c_pdschedule/stdout_5d6a0eb199024264b5115dfcd8855948.
+2026-08-28T15:34:28.3078388Z Successfully removed non-blocking flag from /podr/container/pipe/db4c97ab020c_pdschedule/stdout_5d6a0eb199024264b5115dfcd8855948.
+2026-08-28T15:34:28.3079436Z Creating stderr named pipe at /podr/container/pipe/db4c97ab020c_pdschedule/stderr_de44f6c8f1af40cfb5e9e243c9f33c2e.
+2026-08-28T15:34:28.3080390Z Successfully created stderr named pipe at: /podr/container/pipe/db4c97ab020c_pdschedule/stderr_de44f6c8f1af40cfb5e9e243c9f33c2e.
+2026-08-28T15:34:28.3080844Z Opening named pipe /podr/container/pipe/db4c97ab020c_pdschedule/stderr_de44f6c8f1af40cfb5e9e243c9f33c2e for reading in non-blocking mode.
+2026-08-28T15:34:28.3081384Z Successfully opened named pipe: /podr/container/pipe/db4c97ab020c_pdschedule/stderr_de44f6c8f1af40cfb5e9e243c9f33c2e.
+2026-08-28T15:34:28.3081882Z Successfully removed non-blocking flag from /podr/container/pipe/db4c97ab020c_pdschedule/stderr_de44f6c8f1af40cfb5e9e243c9f33c2e.
+2026-08-28T15:34:28.3082622Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.6:13209 and fully qualified image name: 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T15:34:28.4921470Z Starting container: db4c97ab020c_pdschedule.
+2026-08-28T15:34:28.5105491Z Starting watchers and probes.
+2026-08-28T15:34:28.5107692Z Starting metrics collection.
+2026-08-28T15:34:28.5108835Z Container is running.
+2026-08-28T15:34:28.5109594Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:34:28.5308924Z Container start method finished after 391 ms.
+2026-08-28T15:34:28.5310285Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:34:28.5310472Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T15:34:34.1794941Z Site startup probe succeeded after 5.647868 seconds.
+2026-08-28T15:34:34.2139786Z State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 5.647868 seconds., DetailsLevel: INFO
+2026-08-28T15:34:34.2786150Z Site is running with deployment version: 4215f28d-7d29-4c18-b5cd-62529495ca2d
+2026-08-28T15:34:34.2789831Z Site started.
+2026-08-28T15:34:34.2790773Z State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/28/2026 15:34:34 (UTC), DetailsLevel: INFO
+2026-08-28T15:34:34.2792612Z Site is running with patch version PYTHON-3.11.15
+2026-08-28T15:34:54.4077272Z State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/28/2026 02:16:54 (UTC), DetailsLevel: INFO
+2026-08-28T15:34:54.4130796Z State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/28/2026 02:16:54 (UTC), DetailsLevel: INFO
+2026-08-28T15:34:54.4170396Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T15:34:54.4267875Z Stop and delete container. Retry count = 0
+2026-08-28T15:34:54.4276165Z Stopping container: 91dc19af845d_pdschedule.
+2026-08-28T15:34:59.4869354Z Deleting container: 91dc19af845d_pdschedule. Retry count = 0
+2026-08-28T15:34:59.6080855Z Container spec TerminationMessagePolicy  path 
+2026-08-28T15:34:59.6109298Z Container is terminated. Total time elapsed: 5192 ms.
+2026-08-28T15:34:59.6154194Z Site: pdschedule stopped.
+2026-08-28T15:51:08.1733487Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-28T15:51:08.4343294Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-28T15:51:08.4344281Z Container start method called.
+2026-08-28T15:51:08.4344810Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T15:51:08.4345654Z Establishing network.
+2026-08-28T15:51:08.4346420Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T15:51:08.5095767Z Container is starting.
+2026-08-28T15:51:08.5096924Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T15:51:08.5097837Z Establishing user namespace if not established already.
+2026-08-28T15:51:08.5098490Z Establishing network if not established already.
+2026-08-28T15:51:08.5099257Z Mounting volumes.
+2026-08-28T15:51:08.5100803Z Nested mountpoint 
+2026-08-28T15:51:08.5123089Z Nested mountpoint volatile/logs
+2026-08-28T15:51:08.5223509Z Nested mountpoint 
+2026-08-28T15:51:08.5251511Z Nested mountpoint 
+2026-08-28T15:51:08.5279951Z Nested mountpoint 
+2026-08-28T15:51:08.5370477Z Nested mountpoint 
+2026-08-28T15:51:08.5920294Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T15:51:08.5921158Z Creating container.
+2026-08-28T15:51:08.5921785Z Creating pipes for streaming container io.
+2026-08-28T15:51:08.5922338Z Creating stdout named pipe at /podr/container/pipe/999efa970d2e_pdschedule/stdout_469d679d18ab4f9da2c7de19b7c831ad.
+2026-08-28T15:51:08.5923804Z Successfully created stdout named pipe at: /podr/container/pipe/999efa970d2e_pdschedule/stdout_469d679d18ab4f9da2c7de19b7c831ad.
+2026-08-28T15:51:08.5924315Z Opening named pipe /podr/container/pipe/999efa970d2e_pdschedule/stdout_469d679d18ab4f9da2c7de19b7c831ad for reading in non-blocking mode.
+2026-08-28T15:51:08.5924933Z Successfully opened named pipe: /podr/container/pipe/999efa970d2e_pdschedule/stdout_469d679d18ab4f9da2c7de19b7c831ad.
+2026-08-28T15:51:08.5925479Z Successfully removed non-blocking flag from /podr/container/pipe/999efa970d2e_pdschedule/stdout_469d679d18ab4f9da2c7de19b7c831ad.
+2026-08-28T15:51:08.5926492Z Creating stderr named pipe at /podr/container/pipe/999efa970d2e_pdschedule/stderr_ef6b436a5c864c5fb35a98dfea0a0501.
+2026-08-28T15:51:08.5927346Z Successfully created stderr named pipe at: /podr/container/pipe/999efa970d2e_pdschedule/stderr_ef6b436a5c864c5fb35a98dfea0a0501.
+2026-08-28T15:51:08.5927845Z Opening named pipe /podr/container/pipe/999efa970d2e_pdschedule/stderr_ef6b436a5c864c5fb35a98dfea0a0501 for reading in non-blocking mode.
+2026-08-28T15:51:08.5928410Z Successfully opened named pipe: /podr/container/pipe/999efa970d2e_pdschedule/stderr_ef6b436a5c864c5fb35a98dfea0a0501.
+2026-08-28T15:51:08.5928826Z Successfully removed non-blocking flag from /podr/container/pipe/999efa970d2e_pdschedule/stderr_ef6b436a5c864c5fb35a98dfea0a0501.
+2026-08-28T15:51:08.5929625Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T15:51:08.7250895Z Starting container: 999efa970d2e_pdschedule.
+2026-08-28T15:51:08.7384749Z Starting watchers and probes.
+2026-08-28T15:51:08.7388708Z Starting metrics collection.
+2026-08-28T15:51:08.7390313Z Container is running.
+2026-08-28T15:51:08.7391401Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:51:08.7585515Z Container start method finished after 324 ms.
+2026-08-28T15:51:08.7587135Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:51:08.7587554Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T15:51:14.7592132Z Container has finished running with exit code: 1.
+2026-08-28T15:51:14.7593440Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T15:51:14.7599289Z Stop and delete container. Retry count = 0
+2026-08-28T15:51:14.7607336Z Stopping container: 999efa970d2e_pdschedule.
+2026-08-28T15:51:14.7950530Z Deleting container: 999efa970d2e_pdschedule. Retry count = 0
+2026-08-28T15:51:14.9291128Z Container spec TerminationMessagePolicy  path 
+2026-08-28T15:51:14.9293402Z Container is terminated. Total time elapsed: 169 ms.
+2026-08-28T15:51:14.9294408Z Site container: pdschedule terminated during site startup.
+2026-08-28T15:51:14.9325315Z State: Stopping, Action: CancellingStartup, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:51:14.9364251Z Site startup probe failed after 6.1762646 seconds.
+2026-08-28T15:51:15.0018808Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:51:15.0103896Z Failed to start site. Revert by stopping site.
+2026-08-28T15:51:15.0122177Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:51:15.0124491Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:51:15.0124733Z Site: pdschedule stopped.
+2026-08-28T15:51:35.3544670Z State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/28/2026 15:34:34 (UTC), DetailsLevel: INFO
+2026-08-28T15:51:35.3562297Z State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/28/2026 15:34:34 (UTC), DetailsLevel: INFO
+2026-08-28T15:51:35.3563490Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T15:51:35.3620136Z Stop and delete container. Retry count = 0
+2026-08-28T15:51:35.3620857Z Stopping container: db4c97ab020c_pdschedule.
+2026-08-28T15:51:40.4163590Z Deleting container: db4c97ab020c_pdschedule. Retry count = 0
+2026-08-28T15:51:40.5339232Z Container spec TerminationMessagePolicy  path 
+2026-08-28T15:51:40.5340662Z Container is terminated. Total time elapsed: 5177 ms.
+2026-08-28T15:51:40.5342872Z Site: pdschedule stopped.
+2026-08-28T15:51:15.0281855Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:51:15.1387814Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:51:15.2116875Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:51:15 (UTC), DetailsLevel: ERR
+2026-08-28T15:51:15.3362993Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:51:15 (UTC), DetailsLevel: ERR
+2026-08-28T15:51:40.7185770Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:51:15 (UTC), DetailsLevel: ERR
+2026-08-28T15:51:40.8866810Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:51:15 (UTC), DetailsLevel: ERR
+2026-08-28T15:51:40.8868065Z Container start method called.
+2026-08-28T15:51:40.8868966Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T15:51:40.8869752Z Establishing network.
+2026-08-28T15:51:40.8870537Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T15:51:40.9539586Z Container is starting.
+2026-08-28T15:51:40.9540590Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T15:51:40.9543195Z Establishing user namespace if not established already.
+2026-08-28T15:51:40.9544282Z Establishing network if not established already.
+2026-08-28T15:51:40.9545357Z Mounting volumes.
+2026-08-28T15:51:40.9546980Z Nested mountpoint 
+2026-08-28T15:51:40.9576605Z Nested mountpoint volatile/logs
+2026-08-28T15:51:40.9605735Z Nested mountpoint 
+2026-08-28T15:51:40.9632106Z Nested mountpoint 
+2026-08-28T15:51:40.9664949Z Nested mountpoint 
+2026-08-28T15:51:40.9760772Z Nested mountpoint 
+2026-08-28T15:51:41.0521527Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T15:51:41.0522395Z Creating container.
+2026-08-28T15:51:41.0522941Z Creating pipes for streaming container io.
+2026-08-28T15:51:41.0523472Z Creating stdout named pipe at /podr/container/pipe/91207701e225_pdschedule/stdout_5518655ee5ac4d1b99b24368843c8497.
+2026-08-28T15:51:41.0524917Z Successfully created stdout named pipe at: /podr/container/pipe/91207701e225_pdschedule/stdout_5518655ee5ac4d1b99b24368843c8497.
+2026-08-28T15:51:41.0525512Z Opening named pipe /podr/container/pipe/91207701e225_pdschedule/stdout_5518655ee5ac4d1b99b24368843c8497 for reading in non-blocking mode.
+2026-08-28T15:51:41.0526210Z Successfully opened named pipe: /podr/container/pipe/91207701e225_pdschedule/stdout_5518655ee5ac4d1b99b24368843c8497.
+2026-08-28T15:51:41.0526818Z Successfully removed non-blocking flag from /podr/container/pipe/91207701e225_pdschedule/stdout_5518655ee5ac4d1b99b24368843c8497.
+2026-08-28T15:51:41.0528423Z Creating stderr named pipe at /podr/container/pipe/91207701e225_pdschedule/stderr_393b41789b594fd8b8683fbfa2107834.
+2026-08-28T15:51:41.0529709Z Successfully created stderr named pipe at: /podr/container/pipe/91207701e225_pdschedule/stderr_393b41789b594fd8b8683fbfa2107834.
+2026-08-28T15:51:41.0530836Z Opening named pipe /podr/container/pipe/91207701e225_pdschedule/stderr_393b41789b594fd8b8683fbfa2107834 for reading in non-blocking mode.
+2026-08-28T15:51:41.0533389Z Successfully opened named pipe: /podr/container/pipe/91207701e225_pdschedule/stderr_393b41789b594fd8b8683fbfa2107834.
+2026-08-28T15:51:41.0534138Z Successfully removed non-blocking flag from /podr/container/pipe/91207701e225_pdschedule/stderr_393b41789b594fd8b8683fbfa2107834.
+2026-08-28T15:51:41.0538776Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T15:51:41.1953741Z Starting container: 91207701e225_pdschedule.
+2026-08-28T15:51:41.2125160Z Starting watchers and probes.
+2026-08-28T15:51:41.2127731Z Starting metrics collection.
+2026-08-28T15:51:41.2138194Z Container is running.
+2026-08-28T15:51:41.2141389Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:51:41.2519547Z Container start method finished after 365 ms.
+2026-08-28T15:51:41.2546015Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:51:41.2546772Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T15:52:16.9256820Z Container has finished running with exit code: 3.
+2026-08-28T15:52:16.9258107Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T15:52:16.9271493Z Stop and delete container. Retry count = 0
+2026-08-28T15:52:16.9272526Z Stopping container: 91207701e225_pdschedule.
+2026-08-28T15:52:16.9431183Z Deleting container: 91207701e225_pdschedule. Retry count = 0
+2026-08-28T15:52:17.0614049Z Container spec TerminationMessagePolicy  path 
+2026-08-28T15:52:17.0629052Z Container is terminated. Total time elapsed: 136 ms.
+2026-08-28T15:52:17.0629895Z Site container: pdschedule terminated during site startup.
+2026-08-28T15:52:17.0631335Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:51:14, LastErrorDetails: Container exited with exit code 1 during startup after 6.2s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:52:17.0661873Z Site startup probe failed after 35.8107907 seconds.
+2026-08-28T15:52:17.1215400Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:52:17.1227526Z Failed to start site. Revert by stopping site.
+2026-08-28T15:52:17.1228646Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:52:17.1230465Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:52:17.1230714Z Site: pdschedule stopped.
+2026-08-28T15:52:17.1257464Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:52:17.2757510Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:52:17.3259039Z Site: pdschedule will be blocked for 1 minutes till 08/28/2026 15:53:17
+2026-08-28T15:52:17.3260778Z State: Blocked, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site: pdschedule will be blocked for 1 minutes till 08/28/2026 15:53:17, DetailsLevel: WARN
+2026-08-28T15:52:17.3334595Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:52:17 (UTC), DetailsLevel: WARN
+2026-08-28T15:52:17.6137671Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:52:17 (UTC), DetailsLevel: WARN
+2026-08-28T15:52:59.5522610Z State: Blocked, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 15:53:17, DetailsLevel: WARN
+2026-08-28T15:52:59.5522961Z Start site prohibitted because the site is being blocked.
+2026-08-28T15:53:17.3290088Z Site: pdschedule is unblocked.
+2026-08-28T15:57:59.7756459Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 15:53:17, DetailsLevel: WARN
+2026-08-28T15:58:00.0166508Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 15:53:17, DetailsLevel: WARN
+2026-08-28T15:58:00.0167803Z Container start method called.
+2026-08-28T15:58:00.0168394Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T15:58:00.0168919Z Establishing network.
+2026-08-28T15:58:00.0169527Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T15:58:00.0891592Z Container is starting.
+2026-08-28T15:58:00.0895569Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T15:58:00.0897363Z Establishing user namespace if not established already.
+2026-08-28T15:58:00.0898234Z Establishing network if not established already.
+2026-08-28T15:58:00.0899211Z Mounting volumes.
+2026-08-28T15:58:00.0906308Z Nested mountpoint 
+2026-08-28T15:58:00.0923794Z Nested mountpoint volatile/logs
+2026-08-28T15:58:00.0954417Z Nested mountpoint 
+2026-08-28T15:58:00.0976383Z Nested mountpoint 
+2026-08-28T15:58:00.0982781Z Nested mountpoint 
+2026-08-28T15:58:00.1010549Z Nested mountpoint 
+2026-08-28T15:58:00.1609849Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T15:58:00.1610663Z Creating container.
+2026-08-28T15:58:00.1611197Z Creating pipes for streaming container io.
+2026-08-28T15:58:00.1611811Z Creating stdout named pipe at /podr/container/pipe/d42330c6c7de_pdschedule/stdout_b8a6bdef0ac043059f8ff2b7172f5897.
+2026-08-28T15:58:00.1613172Z Successfully created stdout named pipe at: /podr/container/pipe/d42330c6c7de_pdschedule/stdout_b8a6bdef0ac043059f8ff2b7172f5897.
+2026-08-28T15:58:00.1613622Z Opening named pipe /podr/container/pipe/d42330c6c7de_pdschedule/stdout_b8a6bdef0ac043059f8ff2b7172f5897 for reading in non-blocking mode.
+2026-08-28T15:58:00.1614294Z Successfully opened named pipe: /podr/container/pipe/d42330c6c7de_pdschedule/stdout_b8a6bdef0ac043059f8ff2b7172f5897.
+2026-08-28T15:58:00.1615246Z Successfully removed non-blocking flag from /podr/container/pipe/d42330c6c7de_pdschedule/stdout_b8a6bdef0ac043059f8ff2b7172f5897.
+2026-08-28T15:58:00.1616655Z Creating stderr named pipe at /podr/container/pipe/d42330c6c7de_pdschedule/stderr_40108ad220424aa29bf0dce7b8702436.
+2026-08-28T15:58:00.1617985Z Successfully created stderr named pipe at: /podr/container/pipe/d42330c6c7de_pdschedule/stderr_40108ad220424aa29bf0dce7b8702436.
+2026-08-28T15:58:00.1618514Z Opening named pipe /podr/container/pipe/d42330c6c7de_pdschedule/stderr_40108ad220424aa29bf0dce7b8702436 for reading in non-blocking mode.
+2026-08-28T15:58:00.1619456Z Successfully opened named pipe: /podr/container/pipe/d42330c6c7de_pdschedule/stderr_40108ad220424aa29bf0dce7b8702436.
+2026-08-28T15:58:00.1620015Z Successfully removed non-blocking flag from /podr/container/pipe/d42330c6c7de_pdschedule/stderr_40108ad220424aa29bf0dce7b8702436.
+2026-08-28T15:58:00.1621059Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T15:58:00.2801134Z Starting container: d42330c6c7de_pdschedule.
+2026-08-28T15:58:00.2965177Z Starting watchers and probes.
+2026-08-28T15:58:00.2967755Z Starting metrics collection.
+2026-08-28T15:58:00.2990410Z Container is running.
+2026-08-28T15:58:00.2994184Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:58:00.3121448Z Container start method finished after 295 ms.
+2026-08-28T15:58:00.3122891Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T15:58:00.3123151Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T15:58:05.7171268Z Container has finished running with exit code: 1.
+2026-08-28T15:58:05.7172280Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T15:58:05.7176561Z Stop and delete container. Retry count = 0
+2026-08-28T15:58:05.7177350Z Stopping container: d42330c6c7de_pdschedule.
+2026-08-28T15:58:05.7308095Z Deleting container: d42330c6c7de_pdschedule. Retry count = 0
+2026-08-28T15:58:06.5612938Z Container spec TerminationMessagePolicy  path 
+2026-08-28T15:58:06.5620241Z Container is terminated. Total time elapsed: 844 ms.
+2026-08-28T15:58:06.5621966Z Site container: pdschedule terminated during site startup.
+2026-08-28T15:58:06.5622917Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:52:17, LastErrorDetails: Container exited with exit code 3 during startup after 35.9s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:58:06.5657147Z Site startup probe failed after 6.2529821 seconds.
+2026-08-28T15:58:06.6280749Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:58:06.6293063Z Failed to start site. Revert by stopping site.
+2026-08-28T15:58:06.6294081Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:58:06.6324700Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:58:06.6324978Z Site: pdschedule stopped.
+2026-08-28T15:58:06.6340919Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:58:06.7440035Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T15:58:06.8135311Z Site: pdschedule will be blocked for 1 minutes till 08/28/2026 15:59:06
+2026-08-28T15:58:06.8163740Z State: Blocked, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site: pdschedule will be blocked for 1 minutes till 08/28/2026 15:59:06, DetailsLevel: WARN
+2026-08-28T15:58:06.8169250Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:58:06 (UTC), DetailsLevel: WARN
+2026-08-28T15:58:06.9886493Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:58:06 (UTC), DetailsLevel: WARN
+2026-08-28T15:59:06.8124827Z Site: pdschedule is unblocked.
+2026-08-28T16:03:00.0715318Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:58:06 (UTC), DetailsLevel: WARN
+2026-08-28T16:03:00.2969392Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 15:58:06 (UTC), DetailsLevel: WARN
+2026-08-28T16:03:00.2970136Z Container start method called.
+2026-08-28T16:03:00.2970580Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T16:03:00.2974376Z Establishing network.
+2026-08-28T16:03:00.2976169Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T16:03:00.3755639Z Container is starting.
+2026-08-28T16:03:00.3756510Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T16:03:00.3757283Z Establishing user namespace if not established already.
+2026-08-28T16:03:00.3761155Z Establishing network if not established already.
+2026-08-28T16:03:00.3768718Z Mounting volumes.
+2026-08-28T16:03:00.3776118Z Nested mountpoint 
+2026-08-28T16:03:00.3796680Z Nested mountpoint volatile/logs
+2026-08-28T16:03:00.3826083Z Nested mountpoint 
+2026-08-28T16:03:00.3840826Z Nested mountpoint 
+2026-08-28T16:03:00.3862875Z Nested mountpoint 
+2026-08-28T16:03:00.3896108Z Nested mountpoint 
+2026-08-28T16:03:00.4574342Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T16:03:00.4578802Z Creating container.
+2026-08-28T16:03:00.4579633Z Creating pipes for streaming container io.
+2026-08-28T16:03:00.4580258Z Creating stdout named pipe at /podr/container/pipe/221eaf26c18c_pdschedule/stdout_94d9e0df455d4fdbaf95597d6794a7ae.
+2026-08-28T16:03:00.4581982Z Successfully created stdout named pipe at: /podr/container/pipe/221eaf26c18c_pdschedule/stdout_94d9e0df455d4fdbaf95597d6794a7ae.
+2026-08-28T16:03:00.4582479Z Opening named pipe /podr/container/pipe/221eaf26c18c_pdschedule/stdout_94d9e0df455d4fdbaf95597d6794a7ae for reading in non-blocking mode.
+2026-08-28T16:03:00.4583279Z Successfully opened named pipe: /podr/container/pipe/221eaf26c18c_pdschedule/stdout_94d9e0df455d4fdbaf95597d6794a7ae.
+2026-08-28T16:03:00.4583874Z Successfully removed non-blocking flag from /podr/container/pipe/221eaf26c18c_pdschedule/stdout_94d9e0df455d4fdbaf95597d6794a7ae.
+2026-08-28T16:03:00.4584969Z Creating stderr named pipe at /podr/container/pipe/221eaf26c18c_pdschedule/stderr_638fdb1c87f342428fb79e74dc754ae2.
+2026-08-28T16:03:00.4586096Z Successfully created stderr named pipe at: /podr/container/pipe/221eaf26c18c_pdschedule/stderr_638fdb1c87f342428fb79e74dc754ae2.
+2026-08-28T16:03:00.4586637Z Opening named pipe /podr/container/pipe/221eaf26c18c_pdschedule/stderr_638fdb1c87f342428fb79e74dc754ae2 for reading in non-blocking mode.
+2026-08-28T16:03:00.4587376Z Successfully opened named pipe: /podr/container/pipe/221eaf26c18c_pdschedule/stderr_638fdb1c87f342428fb79e74dc754ae2.
+2026-08-28T16:03:00.4587927Z Successfully removed non-blocking flag from /podr/container/pipe/221eaf26c18c_pdschedule/stderr_638fdb1c87f342428fb79e74dc754ae2.
+2026-08-28T16:03:00.4588848Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T16:03:00.6166606Z Starting container: 221eaf26c18c_pdschedule.
+2026-08-28T16:03:00.6354454Z Starting watchers and probes.
+2026-08-28T16:03:00.6356688Z Starting metrics collection.
+2026-08-28T16:03:00.6357739Z Container is running.
+2026-08-28T16:03:00.6359318Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:03:00.6678376Z Container start method finished after 369 ms.
+2026-08-28T16:03:00.6681804Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:03:00.6692957Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T16:03:06.1423039Z Container has finished running with exit code: 3.
+2026-08-28T16:03:06.1424766Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T16:03:06.1428794Z Stop and delete container. Retry count = 0
+2026-08-28T16:03:06.1429522Z Stopping container: 221eaf26c18c_pdschedule.
+2026-08-28T16:03:06.1578683Z Deleting container: 221eaf26c18c_pdschedule. Retry count = 0
+2026-08-28T16:03:07.0266940Z Container spec TerminationMessagePolicy  path 
+2026-08-28T16:03:07.0272530Z Container is terminated. Total time elapsed: 884 ms.
+2026-08-28T16:03:07.0273485Z Site container: pdschedule terminated during site startup.
+2026-08-28T16:03:07.0274313Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 15:58:06, LastErrorDetails: Container exited with exit code 1 during startup after 6.3s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:03:07.0306187Z Site startup probe failed after 6.3606121 seconds.
+2026-08-28T16:03:07.0879450Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:03:07.0955751Z Failed to start site. Revert by stopping site.
+2026-08-28T16:03:07.0960196Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:03:07.0966092Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:03:07.0966500Z Site: pdschedule stopped.
+2026-08-28T16:03:07.1017783Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:03:07.2138790Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:03:07.2798007Z Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:05:07
+2026-08-28T16:03:07.2798932Z State: Blocked, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:05:07, DetailsLevel: WARN
+2026-08-28T16:03:07.2801240Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:03:07 (UTC), DetailsLevel: WARN
+2026-08-28T16:03:07.4800082Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:03:07 (UTC), DetailsLevel: WARN
+2026-08-28T16:05:07.2792091Z Site: pdschedule is unblocked.
+2026-08-28T16:08:00.3860875Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:03:07 (UTC), DetailsLevel: WARN
+2026-08-28T16:08:00.7283446Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:03:07 (UTC), DetailsLevel: WARN
+2026-08-28T16:08:00.7284971Z Container start method called.
+2026-08-28T16:08:00.7285837Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T16:08:00.7295864Z Establishing network.
+2026-08-28T16:08:00.7296876Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T16:08:00.8030239Z Container is starting.
+2026-08-28T16:08:00.8031280Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T16:08:00.8032227Z Establishing user namespace if not established already.
+2026-08-28T16:08:00.8033027Z Establishing network if not established already.
+2026-08-28T16:08:00.8033859Z Mounting volumes.
+2026-08-28T16:08:00.8042183Z Nested mountpoint 
+2026-08-28T16:08:00.8066536Z Nested mountpoint volatile/logs
+2026-08-28T16:08:00.8091749Z Nested mountpoint 
+2026-08-28T16:08:00.8145891Z Nested mountpoint 
+2026-08-28T16:08:00.8151321Z Nested mountpoint 
+2026-08-28T16:08:00.8279829Z Nested mountpoint 
+2026-08-28T16:08:00.8890907Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T16:08:00.8891966Z Creating container.
+2026-08-28T16:08:00.8892660Z Creating pipes for streaming container io.
+2026-08-28T16:08:00.8893280Z Creating stdout named pipe at /podr/container/pipe/59c5175b83a8_pdschedule/stdout_2781b6c6507a4ce2aae53c1352ea7685.
+2026-08-28T16:08:00.8897308Z Successfully created stdout named pipe at: /podr/container/pipe/59c5175b83a8_pdschedule/stdout_2781b6c6507a4ce2aae53c1352ea7685.
+2026-08-28T16:08:00.8898783Z Opening named pipe /podr/container/pipe/59c5175b83a8_pdschedule/stdout_2781b6c6507a4ce2aae53c1352ea7685 for reading in non-blocking mode.
+2026-08-28T16:08:00.8899697Z Successfully opened named pipe: /podr/container/pipe/59c5175b83a8_pdschedule/stdout_2781b6c6507a4ce2aae53c1352ea7685.
+2026-08-28T16:08:00.8902080Z Successfully removed non-blocking flag from /podr/container/pipe/59c5175b83a8_pdschedule/stdout_2781b6c6507a4ce2aae53c1352ea7685.
+2026-08-28T16:08:00.8911723Z Creating stderr named pipe at /podr/container/pipe/59c5175b83a8_pdschedule/stderr_09ef1efe8b3841b0862ff957aabdab0a.
+2026-08-28T16:08:00.8913267Z Successfully created stderr named pipe at: /podr/container/pipe/59c5175b83a8_pdschedule/stderr_09ef1efe8b3841b0862ff957aabdab0a.
+2026-08-28T16:08:00.8913924Z Opening named pipe /podr/container/pipe/59c5175b83a8_pdschedule/stderr_09ef1efe8b3841b0862ff957aabdab0a for reading in non-blocking mode.
+2026-08-28T16:08:00.8914656Z Successfully opened named pipe: /podr/container/pipe/59c5175b83a8_pdschedule/stderr_09ef1efe8b3841b0862ff957aabdab0a.
+2026-08-28T16:08:00.8915235Z Successfully removed non-blocking flag from /podr/container/pipe/59c5175b83a8_pdschedule/stderr_09ef1efe8b3841b0862ff957aabdab0a.
+2026-08-28T16:08:00.8916632Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T16:08:01.0577237Z Starting container: 59c5175b83a8_pdschedule.
+2026-08-28T16:08:01.0782865Z Starting watchers and probes.
+2026-08-28T16:08:01.0819510Z Starting metrics collection.
+2026-08-28T16:08:01.0821935Z Container is running.
+2026-08-28T16:08:01.0823729Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:08:01.1055145Z Container start method finished after 376 ms.
+2026-08-28T16:08:01.1061197Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:08:01.1061978Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T16:08:06.8858978Z Container has finished running with exit code: 3.
+2026-08-28T16:08:06.8860397Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T16:08:06.8864900Z Stop and delete container. Retry count = 0
+2026-08-28T16:08:06.8865662Z Stopping container: 59c5175b83a8_pdschedule.
+2026-08-28T16:08:06.9012821Z Deleting container: 59c5175b83a8_pdschedule. Retry count = 0
+2026-08-28T16:08:07.7725709Z Container spec TerminationMessagePolicy  path 
+2026-08-28T16:08:07.7730179Z Container is terminated. Total time elapsed: 886 ms.
+2026-08-28T16:08:07.7730973Z Site container: pdschedule terminated during site startup.
+2026-08-28T16:08:07.7731784Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:03:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.4s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:08:07.7771846Z Site startup probe failed after 6.6705498 seconds.
+2026-08-28T16:08:07.8565066Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:08:07.8586375Z Failed to start site. Revert by stopping site.
+2026-08-28T16:08:07.8587605Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:08:07.8589476Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:08:07.8589691Z Site: pdschedule stopped.
+2026-08-28T16:08:07.8631818Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:08:07.9680674Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:08:08.0640311Z Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:10:08
+2026-08-28T16:08:08.0641857Z State: Blocked, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:10:08, DetailsLevel: WARN
+2026-08-28T16:08:08.0644593Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:08:08 (UTC), DetailsLevel: WARN
+2026-08-28T16:08:08.2861000Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:08:08 (UTC), DetailsLevel: WARN
+2026-08-28T16:10:08.0666378Z Site: pdschedule is unblocked.
+2026-08-28T16:12:56.8530707Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:08:08 (UTC), DetailsLevel: WARN
+2026-08-28T16:12:57.0761708Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:08:08 (UTC), DetailsLevel: WARN
+2026-08-28T16:12:57.0762825Z Container start method called.
+2026-08-28T16:12:57.0763463Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T16:12:57.0764132Z Establishing network.
+2026-08-28T16:12:57.0765121Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T16:12:57.1500401Z Container is starting.
+2026-08-28T16:12:57.1501482Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T16:12:57.1502030Z Establishing user namespace if not established already.
+2026-08-28T16:12:57.1502644Z Establishing network if not established already.
+2026-08-28T16:12:57.1503309Z Mounting volumes.
+2026-08-28T16:12:57.1504447Z Nested mountpoint 
+2026-08-28T16:12:57.1521099Z Nested mountpoint volatile/logs
+2026-08-28T16:12:57.1618271Z Nested mountpoint 
+2026-08-28T16:12:57.1624172Z Nested mountpoint 
+2026-08-28T16:12:57.1653537Z Nested mountpoint 
+2026-08-28T16:12:57.1680161Z Nested mountpoint 
+2026-08-28T16:12:57.2252233Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T16:12:57.2252871Z Creating container.
+2026-08-28T16:12:57.2253312Z Creating pipes for streaming container io.
+2026-08-28T16:12:57.2253796Z Creating stdout named pipe at /podr/container/pipe/31f937f5682e_pdschedule/stdout_cdb5e90a62c244b1bb1cc9b4f925ddb3.
+2026-08-28T16:12:57.2262643Z Successfully created stdout named pipe at: /podr/container/pipe/31f937f5682e_pdschedule/stdout_cdb5e90a62c244b1bb1cc9b4f925ddb3.
+2026-08-28T16:12:57.2263442Z Opening named pipe /podr/container/pipe/31f937f5682e_pdschedule/stdout_cdb5e90a62c244b1bb1cc9b4f925ddb3 for reading in non-blocking mode.
+2026-08-28T16:12:57.2264207Z Successfully opened named pipe: /podr/container/pipe/31f937f5682e_pdschedule/stdout_cdb5e90a62c244b1bb1cc9b4f925ddb3.
+2026-08-28T16:12:57.2264736Z Successfully removed non-blocking flag from /podr/container/pipe/31f937f5682e_pdschedule/stdout_cdb5e90a62c244b1bb1cc9b4f925ddb3.
+2026-08-28T16:12:57.2265733Z Creating stderr named pipe at /podr/container/pipe/31f937f5682e_pdschedule/stderr_771e97ce399b4282b687bc955224fd82.
+2026-08-28T16:12:57.2266723Z Successfully created stderr named pipe at: /podr/container/pipe/31f937f5682e_pdschedule/stderr_771e97ce399b4282b687bc955224fd82.
+2026-08-28T16:12:57.2267207Z Opening named pipe /podr/container/pipe/31f937f5682e_pdschedule/stderr_771e97ce399b4282b687bc955224fd82 for reading in non-blocking mode.
+2026-08-28T16:12:57.2267891Z Successfully opened named pipe: /podr/container/pipe/31f937f5682e_pdschedule/stderr_771e97ce399b4282b687bc955224fd82.
+2026-08-28T16:12:57.2268377Z Successfully removed non-blocking flag from /podr/container/pipe/31f937f5682e_pdschedule/stderr_771e97ce399b4282b687bc955224fd82.
+2026-08-28T16:12:57.2269251Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T16:12:57.3804713Z Starting container: 31f937f5682e_pdschedule.
+2026-08-28T16:12:57.4006115Z Starting watchers and probes.
+2026-08-28T16:12:57.4009118Z Starting metrics collection.
+2026-08-28T16:12:57.4011199Z Container is running.
+2026-08-28T16:12:57.4033828Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:12:57.4230540Z Container start method finished after 346 ms.
+2026-08-28T16:12:57.4231916Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:12:57.4232151Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T16:13:32.8663952Z Container has finished running with exit code: 3.
+2026-08-28T16:13:32.8665604Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T16:13:32.8669290Z Stop and delete container. Retry count = 0
+2026-08-28T16:13:32.8670019Z Stopping container: 31f937f5682e_pdschedule.
+2026-08-28T16:13:32.8791677Z Deleting container: 31f937f5682e_pdschedule. Retry count = 0
+2026-08-28T16:13:32.9987898Z Container spec TerminationMessagePolicy  path 
+2026-08-28T16:13:32.9989713Z Container is terminated. Total time elapsed: 132 ms.
+2026-08-28T16:13:32.9990408Z Site container: pdschedule terminated during site startup.
+2026-08-28T16:13:32.9991640Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:08:07, LastErrorDetails: Container exited with exit code 3 during startup after 6.7s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:13:33.0043214Z Site startup probe failed after 35.5806792 seconds.
+2026-08-28T16:13:33.0719330Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:13:33.0744291Z Failed to start site. Revert by stopping site.
+2026-08-28T16:13:33.0745585Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:13:33.0747559Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:13:33.0747781Z Site: pdschedule stopped.
+2026-08-28T16:13:33.0770105Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:13:33.2089597Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:13:33.2560470Z Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:15:33
+2026-08-28T16:13:33.2561470Z State: Blocked, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:15:33, DetailsLevel: WARN
+2026-08-28T16:13:33.2564027Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:13:33 (UTC), DetailsLevel: WARN
+2026-08-28T16:13:33.4731713Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:13:33 (UTC), DetailsLevel: WARN
+2026-08-28T16:13:45.9128806Z State: Blocked, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:15:33, DetailsLevel: WARN
+2026-08-28T16:13:45.9129137Z Start site prohibitted because the site is being blocked.
+2026-08-28T16:13:49.8144818Z State: Blocked, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:15:33, DetailsLevel: WARN
+2026-08-28T16:13:49.8145111Z Start site prohibitted because the site is being blocked.
+2026-08-28T16:14:27.0345484Z State: Blocked, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:15:33, DetailsLevel: WARN
+2026-08-28T16:14:27.0347986Z Start site prohibitted because the site is being blocked.
+2026-08-28T16:15:33.2610776Z Site: pdschedule is unblocked.
+2026-08-28T16:15:59.0750023Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:15:33, DetailsLevel: WARN
+2026-08-28T16:15:59.3364740Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:15:33, DetailsLevel: WARN
+2026-08-28T16:15:59.3365616Z Container start method called.
+2026-08-28T16:15:59.3366099Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T16:15:59.3366705Z Establishing network.
+2026-08-28T16:15:59.3367367Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T16:15:59.4084540Z Container is starting.
+2026-08-28T16:15:59.4085759Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T16:15:59.4086606Z Establishing user namespace if not established already.
+2026-08-28T16:15:59.4087289Z Establishing network if not established already.
+2026-08-28T16:15:59.4087990Z Mounting volumes.
+2026-08-28T16:15:59.4089642Z Nested mountpoint 
+2026-08-28T16:15:59.4138982Z Nested mountpoint volatile/logs
+2026-08-28T16:15:59.4186595Z Nested mountpoint 
+2026-08-28T16:15:59.4212145Z Nested mountpoint 
+2026-08-28T16:15:59.4231465Z Nested mountpoint 
+2026-08-28T16:15:59.4246782Z Nested mountpoint 
+2026-08-28T16:15:59.5193367Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T16:15:59.5194303Z Creating container.
+2026-08-28T16:15:59.5195106Z Creating pipes for streaming container io.
+2026-08-28T16:15:59.5195770Z Creating stdout named pipe at /podr/container/pipe/3a4e4ff118f5_pdschedule/stdout_730f2af012374e4783dacb938eb02a31.
+2026-08-28T16:15:59.5197547Z Successfully created stdout named pipe at: /podr/container/pipe/3a4e4ff118f5_pdschedule/stdout_730f2af012374e4783dacb938eb02a31.
+2026-08-28T16:15:59.5198186Z Opening named pipe /podr/container/pipe/3a4e4ff118f5_pdschedule/stdout_730f2af012374e4783dacb938eb02a31 for reading in non-blocking mode.
+2026-08-28T16:15:59.5198988Z Successfully opened named pipe: /podr/container/pipe/3a4e4ff118f5_pdschedule/stdout_730f2af012374e4783dacb938eb02a31.
+2026-08-28T16:15:59.5209665Z Successfully removed non-blocking flag from /podr/container/pipe/3a4e4ff118f5_pdschedule/stdout_730f2af012374e4783dacb938eb02a31.
+2026-08-28T16:15:59.5211377Z Creating stderr named pipe at /podr/container/pipe/3a4e4ff118f5_pdschedule/stderr_0fae9e4ae7204b4c818e59f0c2efab7c.
+2026-08-28T16:15:59.5212432Z Successfully created stderr named pipe at: /podr/container/pipe/3a4e4ff118f5_pdschedule/stderr_0fae9e4ae7204b4c818e59f0c2efab7c.
+2026-08-28T16:15:59.5213043Z Opening named pipe /podr/container/pipe/3a4e4ff118f5_pdschedule/stderr_0fae9e4ae7204b4c818e59f0c2efab7c for reading in non-blocking mode.
+2026-08-28T16:15:59.5213828Z Successfully opened named pipe: /podr/container/pipe/3a4e4ff118f5_pdschedule/stderr_0fae9e4ae7204b4c818e59f0c2efab7c.
+2026-08-28T16:15:59.5214335Z Successfully removed non-blocking flag from /podr/container/pipe/3a4e4ff118f5_pdschedule/stderr_0fae9e4ae7204b4c818e59f0c2efab7c.
+2026-08-28T16:15:59.5220696Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T16:15:59.6543448Z Starting container: 3a4e4ff118f5_pdschedule.
+2026-08-28T16:15:59.6733654Z Starting watchers and probes.
+2026-08-28T16:15:59.6748678Z Starting metrics collection.
+2026-08-28T16:15:59.6749935Z Container is running.
+2026-08-28T16:15:59.6750622Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:15:59.7062260Z Container start method finished after 369 ms.
+2026-08-28T16:15:59.7063892Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:15:59.7064176Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T16:16:05.0691981Z Container has finished running with exit code: 1.
+2026-08-28T16:16:05.0693632Z Container is terminating. Grace period: 5 seconds.
+2026-08-28T16:16:05.0697559Z Stop and delete container. Retry count = 0
+2026-08-28T16:16:05.0698279Z Stopping container: 3a4e4ff118f5_pdschedule.
+2026-08-28T16:16:05.0822145Z Deleting container: 3a4e4ff118f5_pdschedule. Retry count = 0
+2026-08-28T16:16:05.7341786Z Container spec TerminationMessagePolicy  path 
+2026-08-28T16:16:05.7343227Z Container is terminated. Total time elapsed: 664 ms.
+2026-08-28T16:16:05.7343855Z Site container: pdschedule terminated during site startup.
+2026-08-28T16:16:05.7345035Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:13:33, LastErrorDetails: Container exited with exit code 3 during startup after 35.6s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:16:05.7388515Z Site startup probe failed after 6.0319817 seconds.
+2026-08-28T16:16:05.8241004Z State: Stopping, Action: CancellingStartup, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:16:05.8252837Z Failed to start site. Revert by stopping site.
+2026-08-28T16:16:05.8253867Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:16:05.8339572Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:16:05.8340041Z Site: pdschedule stopped.
+2026-08-28T16:16:05.8379568Z State: Stopping, Action: UnmountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:16:05.9366044Z State: Stopping, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site container: pdschedule terminated during site startup. Cancelling site startup., DetailsLevel: ERR
+2026-08-28T16:16:05.9805971Z Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:18:05
+2026-08-28T16:16:05.9807060Z State: Blocked, Action: StoppingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site: pdschedule will be blocked for 2 minutes till 08/28/2026 16:18:05, DetailsLevel: WARN
+2026-08-28T16:16:05.9811045Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:16:05 (UTC), DetailsLevel: WARN
+2026-08-28T16:16:06.1407774Z State: Stopped, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site stopped at 08/28/2026 16:16:05 (UTC), DetailsLevel: WARN
+2026-08-28T16:16:35.5824894Z State: Blocked, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:18:05, DetailsLevel: WARN
+2026-08-28T16:16:35.5825221Z Start site prohibitted because the site is being blocked.
+2026-08-28T16:17:17.6558247Z State: Blocked, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:18:05, DetailsLevel: WARN
+2026-08-28T16:17:17.6558585Z Start site prohibitted because the site is being blocked.
+2026-08-28T16:18:05.9783302Z Site: pdschedule is unblocked.
+2026-08-28T16:20:27.5020952Z State: Starting, Action: EstablishingSiteNetworks, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:18:05, DetailsLevel: WARN
+2026-08-28T16:20:27.7317243Z State: Starting, Action: StartingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site is blocked due to multiple, consecutive cold start failures. Site scheduled to be unblocked at 08/28/2026 16:18:05, DetailsLevel: WARN
+2026-08-28T16:20:27.7318277Z Container start method called.
+2026-08-28T16:20:27.7322876Z State: Starting, Action: PullingImage, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-28T16:20:27.7348937Z Establishing network.
+2026-08-28T16:20:27.7358677Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-28T16:20:27.7972192Z Container is starting.
+2026-08-28T16:20:27.7973164Z State: Starting, Action: MountingVolumes, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-28T16:20:27.7974158Z Establishing user namespace if not established already.
+2026-08-28T16:20:27.7975559Z Establishing network if not established already.
+2026-08-28T16:20:27.7985456Z Mounting volumes.
+2026-08-28T16:20:27.7986877Z Nested mountpoint 
+2026-08-28T16:20:27.8002867Z Nested mountpoint volatile/logs
+2026-08-28T16:20:27.8021217Z Nested mountpoint 
+2026-08-28T16:20:27.8038875Z Nested mountpoint 
+2026-08-28T16:20:27.8054511Z Nested mountpoint 
+2026-08-28T16:20:27.8070618Z Nested mountpoint 
+2026-08-28T16:20:27.8739095Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-28T16:20:27.8741683Z Creating container.
+2026-08-28T16:20:27.8752352Z Creating pipes for streaming container io.
+2026-08-28T16:20:27.8754494Z Creating stdout named pipe at /podr/container/pipe/beaca9fa1ddf_pdschedule/stdout_d9740aa1016e4799991f2145c9f1765a.
+2026-08-28T16:20:27.8757015Z Successfully created stdout named pipe at: /podr/container/pipe/beaca9fa1ddf_pdschedule/stdout_d9740aa1016e4799991f2145c9f1765a.
+2026-08-28T16:20:27.8758271Z Opening named pipe /podr/container/pipe/beaca9fa1ddf_pdschedule/stdout_d9740aa1016e4799991f2145c9f1765a for reading in non-blocking mode.
+2026-08-28T16:20:27.8762214Z Successfully opened named pipe: /podr/container/pipe/beaca9fa1ddf_pdschedule/stdout_d9740aa1016e4799991f2145c9f1765a.
+2026-08-28T16:20:27.8765300Z Successfully removed non-blocking flag from /podr/container/pipe/beaca9fa1ddf_pdschedule/stdout_d9740aa1016e4799991f2145c9f1765a.
+2026-08-28T16:20:27.8767128Z Creating stderr named pipe at /podr/container/pipe/beaca9fa1ddf_pdschedule/stderr_1f1bbf355fc54be7bbe96ef45f03bf62.
+2026-08-28T16:20:27.8768425Z Successfully created stderr named pipe at: /podr/container/pipe/beaca9fa1ddf_pdschedule/stderr_1f1bbf355fc54be7bbe96ef45f03bf62.
+2026-08-28T16:20:27.8769976Z Opening named pipe /podr/container/pipe/beaca9fa1ddf_pdschedule/stderr_1f1bbf355fc54be7bbe96ef45f03bf62 for reading in non-blocking mode.
+2026-08-28T16:20:27.8773560Z Successfully opened named pipe: /podr/container/pipe/beaca9fa1ddf_pdschedule/stderr_1f1bbf355fc54be7bbe96ef45f03bf62.
+2026-08-28T16:20:27.8782981Z Successfully removed non-blocking flag from /podr/container/pipe/beaca9fa1ddf_pdschedule/stderr_1f1bbf355fc54be7bbe96ef45f03bf62.
+2026-08-28T16:20:27.8788998Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-28T16:20:27.9981194Z Starting container: beaca9fa1ddf_pdschedule.
+2026-08-28T16:20:28.0186572Z Starting watchers and probes.
+2026-08-28T16:20:28.0197929Z Starting metrics collection.
+2026-08-28T16:20:28.0199467Z Container is running.
+2026-08-28T16:20:28.0203548Z State: Starting, Action: CreatingContainer, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:20:28.0446407Z Container start method finished after 312 ms.
+2026-08-28T16:20:28.0448028Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-28T16:20:28.0448366Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-28T16:20:33.4756824Z Site startup probe succeeded after 5.4304484 seconds.
+2026-08-28T16:20:33.5064247Z State: Starting, Action: WarmUpProbeSucceeded, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site startup probe succeeded after 5.4304484 seconds., DetailsLevel: INFO
+2026-08-28T16:20:33.5728768Z Site is running with deployment version: 15b7a5b6-8ae6-49b1-9eff-9dab77b608f4
+2026-08-28T16:20:33.5731033Z Site started.
+2026-08-28T16:20:33.5731997Z State: Started, Action: None, LastError: ContainerStartupFailure, LastErrorTimestamp: 08/28/2026 16:16:05, LastErrorDetails: Container exited with exit code 1 during startup after 6.1s. Please inspect your container logs for more details., Details: Site started at 08/28/2026 16:20:33 (UTC), DetailsLevel: INFO
+2026-08-28T16:20:33.5782233Z Site is running with patch version PYTHON-3.11.15

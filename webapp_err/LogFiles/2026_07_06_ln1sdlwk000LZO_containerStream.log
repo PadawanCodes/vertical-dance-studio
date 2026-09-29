@@ -1,0 +1,228 @@
+2026-07-06T06:40:30.9514330Z [2026-07-06 06:40:30,947] ERROR in app: Exception on /about [GET]
+2026-07-06T06:40:30.9514892Z Traceback (most recent call last):
+2026-07-06T06:40:30.9514927Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:30.9514951Z     response = self.full_dispatch_request()
+2026-07-06T06:40:30.9514973Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9514998Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:30.9515021Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:30.9515042Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515067Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:30.9515091Z     rv = self.dispatch_request()
+2026-07-06T06:40:30.9515112Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515168Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:30.9515194Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:30.9515219Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515245Z   File "/tmp/8dedb2929d33eaa/app.py", line 7167, in about_us
+2026-07-06T06:40:30.9515271Z     return render_template("about_us.html", studio=studio, instructors=instructors)
+2026-07-06T06:40:30.9515294Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515321Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:30.9515346Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:30.9515369Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515395Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:30.9515438Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:30.9515462Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515487Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:30.9515510Z     return self._load_template(name, globals)
+2026-07-06T06:40:30.9515533Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515560Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:30.9515584Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:30.9515607Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515633Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:30.9515657Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:30.9515698Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515728Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:30.9515785Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:30.9515808Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515833Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:30.9515857Z     raise TemplateNotFound(template)
+2026-07-06T06:40:30.9515878Z jinja2.exceptions.TemplateNotFound: about_us.html
+2026-07-06T06:40:39.5038799Z [2026-07-06 06:40:39,499] ERROR in app: Exception on /admin/class-overview [GET]
+2026-07-06T06:40:39.5039412Z Traceback (most recent call last):
+2026-07-06T06:40:39.5039449Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:39.5039472Z     response = self.full_dispatch_request()
+2026-07-06T06:40:39.5039492Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039517Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:39.5039539Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:39.5039560Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039584Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:39.5039603Z     rv = self.dispatch_request()
+2026-07-06T06:40:39.5039622Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039674Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:39.5039696Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:39.5039723Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039745Z   File "/tmp/8dedb2929d33eaa/app.py", line 7274, in admin_class_overview
+2026-07-06T06:40:39.5039766Z     return render_template(
+2026-07-06T06:40:39.5039785Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039809Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:39.5039831Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:39.5039852Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039877Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:39.5039921Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:39.5039944Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039971Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:39.5039993Z     return self._load_template(name, globals)
+2026-07-06T06:40:39.5040016Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040044Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:39.5040068Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:39.5040091Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040119Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:39.5040143Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:39.5040205Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040231Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:39.5040253Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:39.5040277Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040303Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:39.5040326Z     raise TemplateNotFound(template)
+2026-07-06T06:40:39.5040354Z jinja2.exceptions.TemplateNotFound: admin_class_overview.html
+2026-07-06T06:40:41.7949864Z [2026-07-06 06:40:41,793] ERROR in app: Exception on /memberships [GET]
+2026-07-06T06:40:41.7950501Z Traceback (most recent call last):
+2026-07-06T06:40:41.7950542Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:41.7950665Z     response = self.full_dispatch_request()
+2026-07-06T06:40:41.7950691Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950718Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:41.7950738Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:41.7950762Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950786Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:41.7950812Z     rv = self.dispatch_request()
+2026-07-06T06:40:41.7950833Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950860Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:41.7950886Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:41.7950910Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950956Z   File "/tmp/8dedb2929d33eaa/app.py", line 3566, in memberships_page
+2026-07-06T06:40:41.7950983Z     return render_template(
+2026-07-06T06:40:41.7951004Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951034Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:41.7951059Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:41.7951086Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951115Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:41.7951140Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:41.7951165Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951191Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:41.7951232Z     return self._load_template(name, globals)
+2026-07-06T06:40:41.7951253Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951279Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:41.7951303Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:41.7951329Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951355Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:41.7951378Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:41.7951402Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951429Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:41.7951452Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:41.7951490Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951520Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:41.7951543Z     raise TemplateNotFound(template)
+2026-07-06T06:40:41.7951564Z jinja2.exceptions.TemplateNotFound: memberships_public.html
+2026-07-06T06:40:43.9729807Z [2026-07-06 06:40:43,972] ERROR in app: Exception on /polibrary [GET]
+2026-07-06T06:40:43.9730408Z Traceback (most recent call last):
+2026-07-06T06:40:43.9730450Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:43.9730475Z     response = self.full_dispatch_request()
+2026-07-06T06:40:43.9730499Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730526Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:43.9730651Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:43.9730675Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730703Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:43.9730727Z     rv = self.dispatch_request()
+2026-07-06T06:40:43.9730751Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730780Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:43.9730808Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:43.9730833Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730856Z   File "/tmp/8dedb2929d33eaa/app.py", line 7217, in polibrary
+2026-07-06T06:40:43.9730877Z     return render_template(
+2026-07-06T06:40:43.9730898Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730945Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:43.9730971Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:43.9730997Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731023Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:43.9731047Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:43.9731069Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731098Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:43.9731119Z     return self._load_template(name, globals)
+2026-07-06T06:40:43.9731143Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731172Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:43.9731219Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:43.9731242Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731265Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:43.9731288Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:43.9731312Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731337Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:43.9731360Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:43.9731383Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731416Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:43.9731438Z     raise TemplateNotFound(template)
+2026-07-06T06:40:43.9731475Z jinja2.exceptions.TemplateNotFound: polibrary_user.html
+2026-07-06T06:41:06.1702722Z [2026-07-06 06:41:06,166] ERROR in app: Exception on /polibrary [GET]
+2026-07-06T06:41:06.1703263Z Traceback (most recent call last):
+2026-07-06T06:41:06.1703309Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:41:06.1703348Z     response = self.full_dispatch_request()
+2026-07-06T06:41:06.1703376Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703407Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:41:06.1703433Z     rv = self.handle_user_exception(e)
+2026-07-06T06:41:06.1703457Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703490Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:41:06.1703610Z     rv = self.dispatch_request()
+2026-07-06T06:41:06.1703635Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703662Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:41:06.1703688Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:41:06.1703824Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703849Z   File "/tmp/8dedb2929d33eaa/app.py", line 7217, in polibrary
+2026-07-06T06:41:06.1703871Z     return render_template(
+2026-07-06T06:41:06.1703893Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703919Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:41:06.1703944Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:41:06.1703971Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704020Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:41:06.1704045Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:41:06.1704068Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704096Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:41:06.1704121Z     return self._load_template(name, globals)
+2026-07-06T06:41:06.1704142Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704166Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:41:06.1704189Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:41:06.1704216Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704241Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:41:06.1704279Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:41:06.1704302Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704330Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:41:06.1704353Z     return self._get_source_fast(environment, template)
+2026-07-06T06:41:06.1704376Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704402Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:41:06.1704423Z     raise TemplateNotFound(template)
+2026-07-06T06:41:06.1704447Z jinja2.exceptions.TemplateNotFound: polibrary_user.html
+2026-07-06T06:41:08.6033270Z [2026-07-06 06:41:08,602] ERROR in app: Exception on /about [GET]
+2026-07-06T06:41:08.6033862Z Traceback (most recent call last):
+2026-07-06T06:41:08.6033901Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:41:08.6033924Z     response = self.full_dispatch_request()
+2026-07-06T06:41:08.6033947Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6033974Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:41:08.6033996Z     rv = self.handle_user_exception(e)
+2026-07-06T06:41:08.6034018Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034042Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:41:08.6034062Z     rv = self.dispatch_request()
+2026-07-06T06:41:08.6034083Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034140Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:41:08.6034168Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:41:08.6034195Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034222Z   File "/tmp/8dedb2929d33eaa/app.py", line 7167, in about_us
+2026-07-06T06:41:08.6034248Z     return render_template("about_us.html", studio=studio, instructors=instructors)
+2026-07-06T06:41:08.6034275Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034301Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:41:08.6034325Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:41:08.6034355Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034383Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:41:08.6034431Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:41:08.6034456Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034481Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:41:08.6034509Z     return self._load_template(name, globals)
+2026-07-06T06:41:08.6034529Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034555Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:41:08.6034582Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:41:08.6034607Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034632Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:41:08.6034655Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:41:08.6034697Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034723Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:41:08.6034745Z     return self._get_source_fast(environment, template)
+2026-07-06T06:41:08.6034766Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034791Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:41:08.6034813Z     raise TemplateNotFound(template)
+2026-07-06T06:41:08.6034835Z jinja2.exceptions.TemplateNotFound: about_us.html

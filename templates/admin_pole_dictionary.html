@@ -2,15 +2,14 @@
 {% block content %}
 
 {# === Title === #}
+{% include '_admin_tabs.html' %}
+
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Pole Dictionary
   </h1>
   <p class="va-admin-header__subtitle">Moves, combos, transitions and choreography catalog.</p>
 </header>
-
-{# === Tab strip === #}
-{% include '_admin_tabs.html' %}
 
 {# === PENDING PHOTO PROPOSALS === #}
 {% if pending_proposals %}
@@ -351,45 +350,44 @@
       </form>
     </section>
   {% else %}
-    <div class="plib-move-list is-grid" style="margin-top:12px">
+    <div class="plib-search-row" style="margin-bottom:10px">
+      <input id="admin-move-search" type="search" placeholder="Search move…" class="plib-search" aria-label="Search move by name">
+    </div>
+    <div class="plib-move-list is-grid admin-dict-grid">
       {% for move in moves %}
         {% set all_photos = [] %}
         {% if move['official_image_url'] %}{% set _ = all_photos.append({'url': move['official_image_url'], 'label': 'official'}) %}{% endif %}
         {% for p in move['shared_photos'] %}{% set _ = all_photos.append({'url': p['url'], 'label': p['author'] or ''}) %}{% endfor %}
-        <div class="plib-move-row" style="position:relative" id="admin-move-{{ move['id'] }}">
-          {# ── mini carousel ── #}
-          <div class="plib-move-row__img" style="position:relative;cursor:default"
-               data-slides="{{ all_photos|tojson|e }}" data-idx="0">
+        <div class="plib-move-row admin-dict-card" id="admin-move-{{ move['id'] }}"
+             data-move-name="{{ move['name']|lower }}">
+          <div class="plib-move-row__img" style="position:relative" data-slides="{{ all_photos|tojson|e }}" data-idx="0">
             {% if all_photos %}
-              <img src="{{ all_photos[0]['url'] }}" alt="{{ move['name'] }}" loading="lazy"
-                   class="admin-move-img">
+              <img src="{{ all_photos[0]['url'] }}" alt="{{ move['name'] }}" loading="lazy" class="admin-move-img" style="object-position: {{ move['image_position'] or 'center' }};">
               {% if all_photos|length > 1 %}
               <div style="position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:3px">
-                {% for p in all_photos %}
-                <span style="width:5px;height:5px;border-radius:50%;background:{% if loop.first %}#fff{% else %}rgba(255,255,255,0.5){% endif %};display:inline-block" class="admin-slide-dot-{{ move['id'] }}"></span>
-                {% endfor %}
+                {% for p in all_photos %}<span style="width:5px;height:5px;border-radius:50%;background:{% if loop.first %}#fff{% else %}rgba(255,255,255,0.5){% endif %};display:inline-block" class="admin-slide-dot-{{ move['id'] }}"></span>{% endfor %}
               </div>
               <button type="button" onclick="adminSlide({{ move['id'] }}, -1)" style="position:absolute;left:2px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.9rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center">‹</button>
               <button type="button" onclick="adminSlide({{ move['id'] }}, 1)" style="position:absolute;right:2px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.9rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center">›</button>
               {% endif %}
             {% else %}
-              <div class="plib-move-row__no-img" aria-hidden="true"></div>
+              <div class="plib-move-row__no-img" aria-hidden="true">
+                <span class="admin-no-img-label">{{ move['name'] }}</span>
+              </div>
             {% endif %}
           </div>
           <div class="plib-move-row__body">
             <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" style="display:contents">
               <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-              <input class="va-pole-inline-input" type="text" name="name" value="{{ move['name'] }}" required style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;font-weight:700;color:var(--ink);border:none;background:transparent;padding:0;width:100%;outline:none">
-              <textarea name="description" placeholder="Description…" rows="2" style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);border:none;background:transparent;padding:0;width:100%;outline:none;resize:none;line-height:1.4;margin-top:2px">{{ move.get('description') or '' }}</textarea>
-              {# Image display controls removed #}
+              <input class="admin-dict-name-input" type="text" name="name" value="{{ move['name'] }}" required>
             </form>
           </div>
-          <div class="plib-move-row__actions" style="padding:0 6px 6px;gap:4px">
-            <button type="submit" form="move-update-{{ move['id'] }}" class="plib-btn" style="font-size:0.6rem;padding:3px 7px;background:var(--olive);color:#fff;border-radius:4px;border:none;cursor:pointer">Save</button>
-            <a href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab, edit_move_id=move['id']) }}#move-{{ move['id'] }}" class="plib-btn" style="font-size:0.6rem;padding:3px 7px;background:var(--paper-dark);color:var(--ink);border-radius:4px;text-decoration:none">📷</a>
-            <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');" style="display:inline">
+          <div class="plib-move-row__actions admin-dict-actions">
+            <button type="submit" form="move-update-{{ move['id'] }}" class="plib-btn plib-btn--save" title="Save name">✓</button>
+            <a href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab, edit_move_id=move['id']) }}#admin-move-{{ move['id'] }}" class="plib-btn" title="Photos">📷</a>
+            <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');" style="display:contents">
               <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
-              <button type="submit" class="plib-btn" style="font-size:0.6rem;padding:3px 7px;background:#fde8e8;color:#c0392b;border-radius:4px;border:none;cursor:pointer">✕</button>
+              <button type="submit" class="plib-btn plib-btn--del" title="Delete">✕</button>
             </form>
           </div>
         </div>
@@ -424,6 +422,27 @@
             </label>
             <button type="submit" class="va-btn va-btn--olive">Save official photo</button>
           </form>
+          {% if edit_move['official_image_url'] %}
+          {% set _pos = edit_move['image_position'] or 'center center' %}
+          <form method="post" action="{{ url_for('admin_set_move_image_position', move_id=edit_move['id']) }}" class="va-pole-focus">
+            <div class="va-pole-focus__label">Grid focus <em>— which part of the photo shows in the grid</em></div>
+            <div class="va-pole-focus__preview">
+              <img src="{{ edit_move['official_image_url'] }}" alt="" id="va-focus-preview" style="object-position: {{ _pos }};">
+            </div>
+            <div class="va-pole-focus__grid">
+              {% for py in ['top','center','bottom'] %}
+                {% for px in ['left','center','right'] %}
+                  {% set val = px ~ ' ' ~ py %}
+                  <label class="va-pole-focus__cell{% if _pos == val %} is-active{% endif %}">
+                    <input type="radio" name="image_position" value="{{ val }}" {% if _pos == val %}checked{% endif %}>
+                    <span></span>
+                  </label>
+                {% endfor %}
+              {% endfor %}
+            </div>
+            <button type="submit" class="va-btn va-btn--olive">Save focus</button>
+          </form>
+          {% endif %}
         </article>
 
         <article class="va-pole-media-card">
@@ -633,10 +652,37 @@
 {% endif %}
 
 <style>
-  /* ── Polibrary-style category filter ── */
-  .plib-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  /* ── Full polibrary grid CSS (not in shared stylesheet) ── */
+  .plib-move-list.is-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 400px) { .plib-move-list.is-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 540px) { .plib-move-list.is-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+  .plib-move-list.is-grid .plib-move-row { display: flex; flex-direction: column; gap: 0; padding: 0; border-bottom: none; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 16px; overflow: hidden; }
+  .plib-move-list.is-grid .plib-move-row__img { width: 100%; aspect-ratio: 4/3; height: auto; border-radius: 0; flex: none; overflow: hidden; background: var(--paper-dark); }
+  .plib-move-list.is-grid .plib-move-row__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plib-move-list.is-grid .plib-move-row__no-img { width: 100%; aspect-ratio: 4/3; height: auto; background: var(--paper-dark); display: flex; align-items: center; justify-content: center; }
+  .plib-move-list.is-grid .plib-move-row__body { padding: 8px; }
+  .plib-move-list.is-grid .plib-move-row__actions { padding: 0 8px 8px; display: flex; justify-content: flex-start; gap: 3px; width: 100%; flex-wrap: nowrap; box-sizing: border-box; }
+  /* Admin-specific extras */
+  .admin-no-img-label { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; color: var(--muted-ink); text-align: center; padding: 0 8px; line-height: 1.4; }
+  .admin-dict-name-input { font-family: "IBM Plex Mono",monospace; font-size: 0.83rem; font-weight: 700; color: var(--ink); border: none; background: transparent; padding: 0; width: 100%; outline: none; }
+  .admin-dict-name-input:focus { outline: 1px solid var(--olive); border-radius: 2px; background: var(--paper-light); padding: 1px 3px; }
+  .plib-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(24,24,22,0.15); background: none; cursor: pointer; font-size: 0.72rem; color: var(--muted-ink); display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; text-decoration: none; }
+  .plib-btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .plib-btn--save { background: rgba(77,95,47,0.1); color: var(--olive); border-color: var(--olive); }
+  .plib-btn--save:hover { background: var(--olive); color: #fff; }
+  .plib-btn--del { background: #fde8e8; color: #c0392b; border-color: #f0bbd4; }
+  .plib-btn--del:hover { background: #c0392b; color: #fff; }
+  /* Search row */
+  .plib-search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .plib-search { flex: 1; font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 7px 10px; background: var(--paper-light); color: var(--ink); min-width: 0; }
+  /* Polibrary-style category filter — 3-per-row on mobile */
+  .plib-filter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; justify-items: center; }
+  @media (min-width: 480px) { .plib-filter { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; } }
+  .plib-filter .plib-filter__btn { width: 100%; text-align: center; }
+  @media (min-width: 480px) { .plib-filter .plib-filter__btn { width: auto; } }
   .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); text-decoration: none; display: inline-block; transition: all 0.12s; }
-  /* ── Photo proposals ── */
+  .plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
+  /* Photo proposals */
   .proposal-grid { display: flex; flex-direction: column; gap: 10px; }
   .proposal-card { display: flex; gap: 12px; align-items: flex-start; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 10px; }
   .proposal-card__img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; flex: 0 0 90px; border: 1px solid rgba(24,24,22,0.1); }
@@ -648,5 +694,47 @@
   .proposal-card__note { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--ink); font-style: italic; }
   .proposal-card__actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .va-admin-pill--warn { display: inline-block; background: #fff8e1; color: #7a5800; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+
+  /* ── Grid focus picker ── */
+  .va-pole-focus { margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(24,24,22,0.18); display: flex; flex-direction: column; gap: 10px; }
+  .va-pole-focus__label { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
+  .va-pole-focus__label em { font-weight: 400; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--muted-ink); }
+  .va-pole-focus__preview { width: 100%; aspect-ratio: 4/3; border-radius: 8px; overflow: hidden; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.12); max-width: 220px; }
+  .va-pole-focus__preview img { width: 100%; height: 100%; object-fit: cover; display: block; transition: object-position 0.15s; }
+  .va-pole-focus__grid { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 4px; }
+  .va-pole-focus__cell { position: relative; border: 1px solid rgba(24,24,22,0.2); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: var(--paper-light); }
+  .va-pole-focus__cell input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .va-pole-focus__cell span { width: 8px; height: 8px; border-radius: 50%; background: rgba(24,24,22,0.25); }
+  .va-pole-focus__cell.is-active { background: var(--olive); border-color: var(--olive); }
+  .va-pole-focus__cell.is-active span { background: var(--paper-light); }
 </style>
+<script>
+  (function () {
+    var grid = document.querySelector('.va-pole-focus__grid');
+    if (!grid) return;
+    var preview = document.getElementById('va-focus-preview');
+    grid.addEventListener('change', function (e) {
+      var input = e.target.closest('input[name="image_position"]');
+      if (!input) return;
+      if (preview) preview.style.objectPosition = input.value;
+      grid.querySelectorAll('.va-pole-focus__cell').forEach(function (c) {
+        c.classList.toggle('is-active', c.querySelector('input').checked);
+      });
+    });
+  })();
+</script>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('admin-move-search');
+  if (!searchInput) return;
+  searchInput.addEventListener('input', function () {
+    var q = searchInput.value.trim().toLowerCase();
+    document.querySelectorAll('.admin-dict-card').forEach(function (card) {
+      var name = card.getAttribute('data-move-name') || '';
+      card.style.display = (!q || name.includes(q)) ? '' : 'none';
+    });
+  });
+})();
+</script>
 {% endblock %}

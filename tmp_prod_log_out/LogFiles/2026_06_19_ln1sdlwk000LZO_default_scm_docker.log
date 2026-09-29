@@ -1,0 +1,169 @@
+2026-06-19T11:46:40.0689651Z Deploy Async
+2026-06-19T11:46:43.2475401Z Operation performed by Microsoft Oryx, https://github.com/Microsoft/Oryx
+2026-06-19T11:46:43.3557990Z You can report issues at https://github.com/Microsoft/Oryx/issues
+2026-06-19T11:46:43.3629696Z 
+2026-06-19T11:46:43.3707109Z Oryx Version: 0.2.20260513.1+5c94136d0d5c06204a00d688dc7aea902452e52c, Commit: 5c94136d0d5c06204a00d688dc7aea902452e52c, ReleaseTagName: 20260513.1
+2026-06-19T11:46:43.3794484Z 
+2026-06-19T11:46:43.3898850Z Build Operation ID: 40c6f754b64864f0
+2026-06-19T11:46:43.3989190Z Repository Commit : b1864547-078d-4bfe-ba3a-0976738dbd4a
+2026-06-19T11:46:43.4098243Z OS Type           : bullseye
+2026-06-19T11:46:43.4307141Z Image Type        : githubactions
+2026-06-19T11:46:43.4387710Z 
+2026-06-19T11:46:43.4458002Z Primary SDK Storage URL: https://oryx-cdn.microsoft.io
+2026-06-19T11:46:43.4507033Z Backup SDK Storage URL: 
+2026-06-19T11:46:43.4630825Z ACR SDK Registry URL: (not set)
+2026-06-19T11:46:43.4738189Z SDK provider status:
+2026-06-19T11:46:43.4814625Z   External ACR SDK provider: Enabled
+2026-06-19T11:46:43.4929076Z   External SDK provider: Enabled
+2026-06-19T11:46:43.5007553Z   Direct ACR SDK provider: Disabled
+2026-06-19T11:46:43.5066602Z   Blob SDK provider: Enabled
+2026-06-19T11:46:43.5133417Z External ACR SDK provider is enabled. Only using user-specified platform: python
+2026-06-19T11:46:43.5240509Z Detecting platforms...
+2026-06-19T11:46:43.7473072Z External ACR provider resolved version '3.11.15' for python.
+2026-06-19T11:46:43.7684123Z Version resolved using external ACR SDK provider.
+2026-06-19T11:46:43.7800594Z Detected following platforms:
+2026-06-19T11:46:43.7913946Z   python: 3.11.15
+2026-06-19T11:46:43.9033770Z 
+2026-06-19T11:46:43.9262857Z Using intermediate directory '/tmp/8decdf86e4dfd1c'.
+2026-06-19T11:46:43.9347704Z 
+2026-06-19T11:46:43.9419051Z Copying files to the intermediate directory...
+2026-06-19T11:46:43.9814629Z Copying files to intermediate directory done in 0 sec(s).
+2026-06-19T11:46:43.9974820Z 
+2026-06-19T11:46:44.0091847Z Source directory     : /tmp/8decdf86e4dfd1c
+2026-06-19T11:46:44.0238271Z Destination directory: /home/site/wwwroot
+2026-06-19T11:46:44.0346718Z 
+2026-06-19T11:46:44.0925264Z Running build script snippets...
+2026-06-19T11:46:44.1092809Z Python Version: /tmp/oryx/platforms/python/3.11.15/bin/python3.11
+2026-06-19T11:46:44.1250261Z Creating directory for command manifest file if it does not exist
+2026-06-19T11:46:44.1488629Z Removing existing manifest file
+2026-06-19T11:46:44.1675723Z Python Virtual Environment: antenv
+2026-06-19T11:46:44.1836407Z Creating virtual environment...
+2026-06-19T11:46:44.1962090Z Executing: /tmp/oryx/platforms/python/3.11.15/bin/python3.11 -m venv antenv --copies --system-site-packages
+2026-06-19T11:46:47.6548271Z Activating virtual environment...
+2026-06-19T11:46:47.6948632Z Fast build is enabled
+2026-06-19T11:46:47.7072226Z Installing uv...
+2026-06-19T11:46:48.8649882Z Collecting uv
+2026-06-19T11:46:48.9207309Z   Downloading uv-0.11.22-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+2026-06-19T11:46:49.0424599Z Downloading uv-0.11.22-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (25.4 MB)
+2026-06-19T11:46:50.4808800Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 25.4/25.4 MB 7.6 MB/s eta 0:00:00
+2026-06-19T11:46:50.6043657Z Installing collected packages: uv
+2026-06-19T11:46:50.9980994Z Successfully installed uv-0.11.22
+2026-06-19T11:46:51.4821906Z 
+2026-06-19T11:46:51.4869709Z [notice] A new release of pip is available: 24.0 -> 26.1.2
+2026-06-19T11:46:51.5010044Z [notice] To update, run: pip install --upgrade pip
+2026-06-19T11:46:51.6495060Z Running uv pip install...
+2026-06-19T11:46:52.2382610Z Using Python 3.11.15 environment at: antenv
+2026-06-19T11:46:52.2509149Z Resolved 9 packages in 84ms
+2026-06-19T11:46:52.2723613Z Installed 9 packages in 9ms
+2026-06-19T11:46:52.2776884Z Bytecode compiled 1040 files in 401ms
+2026-06-19T11:46:52.2831468Z  + blinker==1.9.0
+2026-06-19T11:46:52.2891064Z  + click==8.4.1
+2026-06-19T11:46:52.3200207Z  + flask==3.0.3
+2026-06-19T11:46:52.3301210Z  + gunicorn==22.0.0
+2026-06-19T11:46:52.3412057Z  + itsdangerous==2.2.0
+2026-06-19T11:46:52.3802670Z  + jinja2==3.1.6
+2026-06-19T11:46:52.3910033Z  + markupsafe==3.0.3
+2026-06-19T11:46:52.4036428Z  + packaging==26.2
+2026-06-19T11:46:52.4132049Z  + werkzeug==3.1.8
+2026-06-19T11:46:52.4215755Z uv pip install done in 5 sec(s).
+2026-06-19T11:46:52.4308315Z Not a vso image, so not writing build commands
+2026-06-19T11:46:52.4467871Z 
+2026-06-19T11:46:52.4527239Z Copying 'requirements.txt' to destination directory...
+2026-06-19T11:46:52.4662022Z Done copying requirements.txt to destination directory.
+2026-06-19T11:46:52.4810957Z Build script snippets done in 8 sec(s).
+2026-06-19T11:46:52.4879678Z Preparing output...
+2026-06-19T11:46:52.4961186Z Compressing source directory directly to destination (optimized path)...
+2026-06-19T11:46:52.5074912Z Using zstd for compression
+2026-06-19T11:46:53.2500498Z Copied the compressed output to '/home/site/wwwroot'
+2026-06-19T11:46:53.2632591Z Direct compression with zstd done in 1 sec(s).
+2026-06-19T11:46:53.2756872Z 
+2026-06-19T11:46:53.3233881Z Removing existing manifest file
+2026-06-19T11:46:53.3348901Z Creating a manifest file...
+2026-06-19T11:46:53.3439554Z Manifest file created.
+2026-06-19T11:46:53.3523158Z Copying .ostype to manifest output directory.
+2026-06-19T11:46:53.3615964Z 
+2026-06-19T11:46:53.3669886Z Total execution done in 10 sec(s).
+2026-06-19T13:44:53.8488477Z Deploy Async
+2026-06-19T13:44:56.6545414Z Operation performed by Microsoft Oryx, https://github.com/Microsoft/Oryx
+2026-06-19T13:44:56.6683353Z You can report issues at https://github.com/Microsoft/Oryx/issues
+2026-06-19T13:44:56.6764596Z 
+2026-06-19T13:44:56.6830635Z Oryx Version: 0.2.20260513.1+5c94136d0d5c06204a00d688dc7aea902452e52c, Commit: 5c94136d0d5c06204a00d688dc7aea902452e52c, ReleaseTagName: 20260513.1
+2026-06-19T13:44:56.6911997Z 
+2026-06-19T13:44:56.7037580Z Build Operation ID: c7fb901a364e5427
+2026-06-19T13:44:56.7149666Z Repository Commit : 216f6d2e-53ad-4a96-bdd3-6ad26a0c8c13
+2026-06-19T13:44:56.7335869Z OS Type           : bullseye
+2026-06-19T13:44:56.7449363Z Image Type        : githubactions
+2026-06-19T13:44:56.7556184Z 
+2026-06-19T13:44:56.7670546Z Primary SDK Storage URL: https://oryx-cdn.microsoft.io
+2026-06-19T13:44:56.7821060Z Backup SDK Storage URL: 
+2026-06-19T13:44:56.7906134Z ACR SDK Registry URL: (not set)
+2026-06-19T13:44:56.8018922Z SDK provider status:
+2026-06-19T13:44:56.8122218Z   External ACR SDK provider: Enabled
+2026-06-19T13:44:56.8221141Z   External SDK provider: Enabled
+2026-06-19T13:44:56.8302199Z   Direct ACR SDK provider: Disabled
+2026-06-19T13:44:56.8378435Z   Blob SDK provider: Enabled
+2026-06-19T13:44:56.8450730Z External ACR SDK provider is enabled. Only using user-specified platform: python
+2026-06-19T13:44:56.8554185Z Detecting platforms...
+2026-06-19T13:44:57.6776412Z External ACR provider resolved version '3.11.15' for python.
+2026-06-19T13:44:57.7062374Z Version resolved using external ACR SDK provider.
+2026-06-19T13:44:57.7264628Z Detected following platforms:
+2026-06-19T13:44:57.7508043Z   python: 3.11.15
+2026-06-19T13:44:57.8676782Z 
+2026-06-19T13:44:57.8896952Z Using intermediate directory '/tmp/8dece08f25eb4a2'.
+2026-06-19T13:44:57.9049691Z 
+2026-06-19T13:44:57.9111822Z Copying files to the intermediate directory...
+2026-06-19T13:44:57.9450272Z Copying files to intermediate directory done in 0 sec(s).
+2026-06-19T13:44:57.9535973Z 
+2026-06-19T13:44:57.9640243Z Source directory     : /tmp/8dece08f25eb4a2
+2026-06-19T13:44:57.9737623Z Destination directory: /home/site/wwwroot
+2026-06-19T13:44:57.9880590Z 
+2026-06-19T13:44:58.0337844Z Running build script snippets...
+2026-06-19T13:44:58.0467559Z Python Version: /tmp/oryx/platforms/python/3.11.15/bin/python3.11
+2026-06-19T13:44:58.0599065Z Creating directory for command manifest file if it does not exist
+2026-06-19T13:44:58.0802735Z Removing existing manifest file
+2026-06-19T13:44:58.0959128Z Python Virtual Environment: antenv
+2026-06-19T13:44:58.1218970Z Creating virtual environment...
+2026-06-19T13:44:58.1372367Z Executing: /tmp/oryx/platforms/python/3.11.15/bin/python3.11 -m venv antenv --copies --system-site-packages
+2026-06-19T13:45:01.6054218Z Activating virtual environment...
+2026-06-19T13:45:01.6395449Z Fast build is enabled
+2026-06-19T13:45:01.6568977Z Installing uv...
+2026-06-19T13:45:02.4371979Z Collecting uv
+2026-06-19T13:45:02.4497006Z   Using cached uv-0.11.22-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB)
+2026-06-19T13:45:02.4656274Z Using cached uv-0.11.22-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (25.4 MB)
+2026-06-19T13:45:02.6960815Z Installing collected packages: uv
+2026-06-19T13:45:03.1072795Z Successfully installed uv-0.11.22
+2026-06-19T13:45:03.4755887Z 
+2026-06-19T13:45:03.4833882Z [notice] A new release of pip is available: 24.0 -> 26.1.2
+2026-06-19T13:45:03.4921182Z [notice] To update, run: pip install --upgrade pip
+2026-06-19T13:45:03.5955956Z Running uv pip install...
+2026-06-19T13:45:04.1668378Z Using Python 3.11.15 environment at: antenv
+2026-06-19T13:45:04.2107077Z Resolved 9 packages in 73ms
+2026-06-19T13:45:04.2280035Z Installed 9 packages in 14ms
+2026-06-19T13:45:04.2568162Z Bytecode compiled 1040 files in 397ms
+2026-06-19T13:45:04.2669655Z  + blinker==1.9.0
+2026-06-19T13:45:04.2750183Z  + click==8.4.1
+2026-06-19T13:45:04.2869393Z  + flask==3.0.3
+2026-06-19T13:45:04.2988625Z  + gunicorn==22.0.0
+2026-06-19T13:45:04.3123295Z  + itsdangerous==2.2.0
+2026-06-19T13:45:04.3212939Z  + jinja2==3.1.6
+2026-06-19T13:45:04.3314354Z  + markupsafe==3.0.3
+2026-06-19T13:45:04.3443862Z  + packaging==26.2
+2026-06-19T13:45:04.3557147Z  + werkzeug==3.1.8
+2026-06-19T13:45:04.3690213Z uv pip install done in 3 sec(s).
+2026-06-19T13:45:04.3809622Z Not a vso image, so not writing build commands
+2026-06-19T13:45:04.3908377Z 
+2026-06-19T13:45:04.3976502Z Copying 'requirements.txt' to destination directory...
+2026-06-19T13:45:04.4074753Z Done copying requirements.txt to destination directory.
+2026-06-19T13:45:04.4165112Z Build script snippets done in 6 sec(s).
+2026-06-19T13:45:04.4248420Z Preparing output...
+2026-06-19T13:45:04.4343477Z Compressing source directory directly to destination (optimized path)...
+2026-06-19T13:45:04.4482238Z Using zstd for compression
+2026-06-19T13:45:05.0937129Z Copied the compressed output to '/home/site/wwwroot'
+2026-06-19T13:45:05.1037217Z Direct compression with zstd done in 1 sec(s).
+2026-06-19T13:45:05.1153793Z 
+2026-06-19T13:45:05.1256651Z Removing existing manifest file
+2026-06-19T13:45:05.1431954Z Creating a manifest file...
+2026-06-19T13:45:05.1492508Z Manifest file created.
+2026-06-19T13:45:05.1552000Z Copying .ostype to manifest output directory.
+2026-06-19T13:45:05.1855145Z 
+2026-06-19T13:45:05.2278592Z Total execution done in 8 sec(s).

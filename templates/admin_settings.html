@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Settings</h1>
+  <p class="va-admin-header__subtitle">Reports, T&amp;Cs, promo cards and user experience configuration.</p>
+</header>
+
+{# ── Section tabs ── #}
+<div class="settings-tabs">
+  <a href="{{ url_for('admin_settings', tab='reports') }}" class="settings-tab{% if active_tab == 'reports' %} is-active{% endif %}">Reports</a>
+  <a href="{{ url_for('admin_settings', tab='terms') }}" class="settings-tab{% if active_tab == 'terms' %} is-active{% endif %}">T&amp;Cs</a>
+  <a href="{{ url_for('admin_settings', tab='promo') }}" class="settings-tab{% if active_tab == 'promo' %} is-active{% endif %}">Promo Cards</a>
+  <a href="{{ url_for('admin_settings', tab='ux') }}" class="settings-tab{% if active_tab == 'ux' %} is-active{% endif %}">User Experience</a>
+  <a href="{{ url_for('admin_settings', tab='bingo') }}" class="settings-tab{% if active_tab == 'bingo' %} is-active{% endif %}">Bingo</a>
+</div>
+
+{# ══════════════════ REPORTS ══════════════════ #}
+{% if active_tab == 'reports' %}
+
+<section class="va-admin-card" style="margin-bottom:14px">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Overview</h2>
+  </header>
+  <div class="va-stat-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:4px 0 8px">
+    {% for label, val in [('Classes held', total_classes_held), ('Total attendances', total_attendances), ('Unique attendees', total_unique_attendees), ('Moves achieved', total_moves_achieved)] %}
+    <div class="va-stat-card va-stat-card--placeholder">
+      <div class="va-stat-card__body">
+        <div class="va-stat-card__label">{{ label }}</div>
+        <div class="va-stat-card__value">{{ val }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if revenue_months %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Revenue breakdown by month</h2>
+  </header>
+  {% for month in revenue_months %}
+  {% set rows = revenue_by_month_plan[month] %}
+  {% set month_total = rows | sum(attribute='total_ron') %}
+  <div style="margin-bottom:18px">
+    <div style="font-family:'Archivo Black',sans-serif;font-size:0.82rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+      <span>{{ month }}</span>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--olive);font-weight:700">{{ month_total|int }} RON total</span>
+    </div>
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table" style="width:100%">
+        <thead><tr><th>Plan / type</th><th style="text-align:center">Count</th><th style="text-align:right">Revenue (RON)</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;font-weight:700;color:var(--ink)">{{ row['plan_label'] }}</span>
+              {% if row['entry_type'] == 'membership' %}<span style="font-family:'IBM Plex Mono',monospace;font-size:0.6rem;background:#fff8e1;color:#7a5800;padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:700">Membership</span>
+              {% else %}<span style="font-family:'IBM Plex Mono',monospace;font-size:0.6rem;background:rgba(77,95,47,0.1);color:var(--olive);padding:1px 7px;border-radius:10px;margin-left:6px;font-weight:700">Class</span>{% endif %}
+            </td>
+            <td style="text-align:center;font-family:'IBM Plex Mono',monospace;font-size:0.82rem">{{ row['cnt'] }}</td>
+            <td style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:0.82rem;font-weight:700;color:var(--olive)">{{ row['total_ron']|int }}</td>
+          </tr>
+          {% endfor %}
+          <tr style="border-top:2px solid rgba(24,24,22,0.12)">
+            <td colspan="2" style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted-ink);text-transform:uppercase;letter-spacing:0.08em">Month total</td>
+            <td style="text-align:right;font-family:'Archivo Black',sans-serif;font-size:0.95rem;color:var(--olive)">{{ month_total|int }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p class="va-admin-card__empty" style="padding:20px 0">No revenue entries recorded yet. Add entries via the Classes page.</p>
+{% endif %}
+
+{# ══════════════════ T&CS ══════════════════ #}
+{% elif active_tab == 'terms' %}
+
+{% for kind, data in terms.items() %}
+<section class="va-admin-card" style="margin-bottom:14px">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">{{ data['label'] }}</h2>
+    <span style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink)">Last updated: {{ data['updated_at'] }}</span>
+  </header>
+  <p style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--muted-ink);margin:0 0 12px">{{ data['description'] }}</p>
+  <form method="post" action="{{ url_for('admin_terms') }}">
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <label class="va-modal-label">Label
+      <input type="text" name="label" value="{{ data['label'] }}" class="va-modal-input" style="margin-bottom:8px">
+    </label>
+    <label class="va-modal-label">Text
+      <textarea name="text" rows="6" class="va-modal-input" style="font-size:0.8rem;resize:vertical">{{ data['text'] }}</textarea>
+    </label>
+    <button type="submit" class="va-admin-add-btn" style="margin-top:10px">Save {{ data['label'] }}</button>
+  </form>
+</section>
+{% endfor %}
+
+{% if members %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Acceptance status</h2>
+  </header>
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead><tr><th>Member</th><th>Class T&amp;Cs</th><th>PT T&amp;Cs</th></tr></thead>
+      <tbody>
+        {% for m in members %}
+        <tr>
+          <td>{{ m['full_name'] or m['email'] }}</td>
+          <td>{% if m['class_terms_accepted_at'] %}<span class="va-admin-pill va-admin-pill--ok">{{ m['class_terms_accepted_at'][:10] }}</span>{% else %}<span class="va-admin-pill va-admin-pill--muted">Not accepted</span>{% endif %}</td>
+          <td>{% if m['pt_terms_accepted_at'] %}<span class="va-admin-pill va-admin-pill--ok">{{ m['pt_terms_accepted_at'][:10] }}</span>{% else %}<span class="va-admin-pill va-admin-pill--muted">Not accepted</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{# ══════════════════ PROMO CARDS ══════════════════ #}
+{% elif active_tab == 'promo' %}
+
+<section class="va-admin-card" style="margin-bottom:14px">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Current cards ({{ promo_cards|length }})</h2>
+  </header>
+  {% if promo_cards %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead><tr><th>Colour</th><th>Tag</th><th>Title</th><th>CTA</th><th>Order</th><th>Active</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for card in promo_cards %}
+        <tr>
+          <td><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:{{ card['accent_color'] }};border:1px solid rgba(0,0,0,0.15)"></span></td>
+          <td style="font-size:0.65rem;text-transform:uppercase;font-weight:700;color:var(--muted-ink)">{{ card['tag'] }}</td>
+          <td style="font-weight:700">{{ card['title'] }}</td>
+          <td>{% if card['cta_label'] %}<a href="{{ card['cta_url'] or '#' }}" style="font-size:0.72rem;color:var(--olive)">{{ card['cta_label'] }}</a>{% else %}—{% endif %}</td>
+          <td>{{ card['sort_order'] }}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_promo_cards') }}" style="display:inline">
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="card_id" value="{{ card['id'] }}">
+              <button type="submit" class="va-admin-action">{{ '✓ On' if card['is_active'] else '✗ Off' }}</button>
+            </form>
+          </td>
+          <td style="white-space:nowrap">
+            <button type="button" class="va-admin-action promo-edit-btn"
+              data-id="{{ card['id'] }}"
+              data-tag="{{ card['tag']|e }}"
+              data-title="{{ card['title']|e }}"
+              data-body="{{ (card['body'] or '')|e }}"
+              data-cta_label="{{ (card['cta_label'] or '')|e }}"
+              data-cta_url="{{ (card['cta_url'] or '')|e }}"
+              data-accent_color="{{ card['accent_color'] }}"
+              data-sort_order="{{ card['sort_order'] }}"
+              data-is_active="{{ 1 if card['is_active'] else 0 }}">Edit</button>
+            <form method="post" action="{{ url_for('admin_promo_cards') }}" onsubmit="return confirm('Delete?')" style="display:inline">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="card_id" value="{{ card['id'] }}">
+              <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="va-admin-card__empty">No promo cards yet.</p>
+  {% endif %}
+</section>
+
+<section class="va-admin-card" id="promo-form-section">
+  <header class="va-admin-card__header"><h2 class="va-admin-card__title" id="promo-form-title">Add card</h2></header>
+  <form method="post" action="{{ url_for('admin_promo_cards') }}" id="promo-form">
+    <input type="hidden" name="action" id="promo-action" value="add">
+    <input type="hidden" name="card_id" id="promo-card-id" value="">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <label class="va-modal-label">Tag<input type="text" name="tag" id="promo-tag" value="CHECKOUT" class="va-modal-input" maxlength="20"></label>
+      <label class="va-modal-label">Accent colour<input type="color" name="accent_color" id="promo-accent" value="#6b1f4a" style="width:60px;height:38px;border:1px solid rgba(24,24,22,0.2);border-radius:4px;padding:3px;cursor:pointer"></label>
+      <label class="va-modal-label">Sort order<input type="number" name="sort_order" id="promo-sort" value="0" min="0" class="va-modal-input" style="width:80px"></label>
+      <label class="va-modal-label" style="flex-direction:row;align-items:center;gap:8px;padding-top:20px"><input type="checkbox" name="is_active" id="promo-active" checked> Active</label>
+    </div>
+    <label class="va-modal-label" style="margin-bottom:8px">Title<input type="text" name="title" id="promo-title" required class="va-modal-input"></label>
+    <label class="va-modal-label" style="margin-bottom:8px">Body<textarea name="body" id="promo-body" class="va-modal-input" rows="2"></textarea></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <label class="va-modal-label">CTA label<input type="text" name="cta_label" id="promo-cta-label" class="va-modal-input"></label>
+      <label class="va-modal-label">CTA URL<input type="text" name="cta_url" id="promo-cta-url" class="va-modal-input"></label>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="submit" class="va-admin-add-btn" id="promo-submit-btn">+ Add card</button>
+      <button type="button" class="va-admin-action" id="promo-cancel-btn" style="display:none">Cancel edit</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  (function () {
+    var form = document.getElementById('promo-form');
+    if (!form) return;
+    var titleEl = document.getElementById('promo-form-title');
+    var actionEl = document.getElementById('promo-action');
+    var cardIdEl = document.getElementById('promo-card-id');
+    var submitBtn = document.getElementById('promo-submit-btn');
+    var cancelBtn = document.getElementById('promo-cancel-btn');
+
+    function resetForm() {
+      actionEl.value = 'add';
+      cardIdEl.value = '';
+      titleEl.textContent = 'Add card';
+      submitBtn.textContent = '+ Add card';
+      cancelBtn.style.display = 'none';
+      form.reset();
+    }
+
+    document.querySelectorAll('.promo-edit-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        actionEl.value = 'edit';
+        cardIdEl.value = btn.dataset.id;
+        document.getElementById('promo-tag').value = btn.dataset.tag || '';
+        document.getElementById('promo-accent').value = btn.dataset.accent_color || '#6b1f4a';
+        document.getElementById('promo-sort').value = btn.dataset.sort_order || '0';
+        document.getElementById('promo-active').checked = btn.dataset.is_active === '1';
+        document.getElementById('promo-title').value = btn.dataset.title || '';
+        document.getElementById('promo-body').value = btn.dataset.body || '';
+        document.getElementById('promo-cta-label').value = btn.dataset.cta_label || '';
+        document.getElementById('promo-cta-url').value = btn.dataset.cta_url || '';
+        titleEl.textContent = 'Edit card';
+        submitBtn.textContent = 'Save changes';
+        cancelBtn.style.display = 'inline-block';
+        document.getElementById('promo-form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    cancelBtn.addEventListener('click', resetForm);
+  })();
+</script>
+
+{# ══════════════════ USER EXPERIENCE ══════════════════ #}
+{% elif active_tab == 'ux' %}
+
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">User experience fields</h2>
+  </header>
+  <p style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--muted-ink);margin:0 0 16px">Edit labels, visibility and add/remove custom fields for Basic Info and Oracol profiles.</p>
+
+  <form method="post" action="{{ url_for('admin_update_user_experience') }}" class="stack" style="gap: 16px;">
+    <input type="hidden" name="action" id="ux-action" value="save_all">
+    <input type="hidden" name="delete_section" id="delete-section" value="">
+    <input type="hidden" name="delete_field_key" id="delete-field-key" value="">
+
+    <div>
+      <h3 style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-ink);margin-bottom:8px">Basic Info fields</h3>
+      <table class="ux-table va-admin-table">
+        <thead><tr><th>Order</th><th>Visible</th><th>Label</th><th>Remove</th></tr></thead>
+        <tbody class="ux-sortable" data-section="basic">
+          {% for field in basic_fields %}
+          <tr draggable="true" data-field-key="{{ field['field_key'] }}">
+            <td><span class="drag-handle" title="Drag to reorder">↕</span><input type="hidden" name="order__basic__{{ field['field_key'] }}" value="{{ field['sort_order'] }}"></td>
+            <td><input type="checkbox" name="enabled__basic__{{ field['field_key'] }}" {% if field['is_enabled'] %}checked{% endif %}></td>
+            <td><input type="text" name="label__basic__{{ field['field_key'] }}" value="{{ field['field_label'] }}" class="va-modal-input" style="padding:4px 8px;font-size:0.78rem"></td>
+            <td>
+              {% if field['field_key'] not in basic_builtin_keys %}
+              <button type="button" class="va-admin-action va-admin-action--danger delete-field-btn" data-section="basic" data-key="{{ field['field_key'] }}">Remove</button>
+              {% else %}<span style="color:var(--muted-ink);font-size:0.72rem">Built-in</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <input type="text" name="new_field_label_basic" placeholder="New field label" class="va-modal-input" style="flex:1;padding:6px 10px">
+        <button type="submit" name="action" value="add_basic" class="va-admin-add-btn">+ Add field</button>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-ink);margin-bottom:8px">Oracol fields</h3>
+      <table class="ux-table va-admin-table">
+        <thead><tr><th>Order</th><th>Visible</th><th>Label</th><th>Remove</th></tr></thead>
+        <tbody class="ux-sortable" data-section="oracol">
+          {% for field in oracol_fields %}
+          <tr draggable="true" data-field-key="{{ field['field_key'] }}">
+            <td><span class="drag-handle" title="Drag to reorder">↕</span><input type="hidden" name="order__oracol__{{ field['field_key'] }}" value="{{ field['sort_order'] }}"></td>
+            <td><input type="checkbox" name="enabled__oracol__{{ field['field_key'] }}" {% if field['is_enabled'] %}checked{% endif %}></td>
+            <td><input type="text" name="label__oracol__{{ field['field_key'] }}" value="{{ field['field_label'] }}" class="va-modal-input" style="padding:4px 8px;font-size:0.78rem"></td>
+            <td>
+              {% if field['field_key'] not in oracol_builtin_keys %}
+              <button type="button" class="va-admin-action va-admin-action--danger delete-field-btn" data-section="oracol" data-key="{{ field['field_key'] }}">Remove</button>
+              {% else %}<span style="color:var(--muted-ink);font-size:0.72rem">Built-in</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
+        <input type="text" name="new_field_label_oracol" placeholder="New field label" class="va-modal-input" style="flex:1;padding:6px 10px">
+        <button type="submit" name="action" value="add_oracol" class="va-admin-add-btn">+ Add field</button>
+      </div>
+    </div>
+
+    <button type="submit" name="action" value="save_all" class="va-admin-add-btn">Save all fields</button>
+  </form>
+</section>
+{% endif %}
+
+<style>
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
+  h1,h2,h3 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing:-0.02em !important; }
+  .va-admin-header__title { font-family:"Archivo Black","Anton",sans-serif !important; font-size:clamp(1.6rem,5vw,2.4rem) !important; letter-spacing:-0.04em !important; text-transform:uppercase !important; line-height:1 !important; margin:0 0 6px !important; }
+  .va-admin-header__subtitle { font-family:"IBM Plex Mono",monospace !important; font-size:0.8rem !important; color:var(--muted-ink) !important; }
+  .va-admin-card { background:var(--paper-light) !important; border:1px solid rgba(24,24,22,0.1) !important; border-radius:8px !important; box-shadow:none !important; }
+  .va-admin-card__header { display:flex !important; align-items:center !important; gap:12px !important; margin-bottom:12px !important; }
+  .va-admin-card__title { font-family:"Archivo Black","Anton",sans-serif !important; text-transform:uppercase !important; letter-spacing:0.12em !important; font-size:0.78rem !important; color:var(--ink) !important; margin:0 !important; flex:1 !important; display:flex !important; align-items:center !important; gap:12px !important; }
+  .va-admin-card__title::after { content:'' !important; flex:1 !important; height:1px !important; background:rgba(24,24,22,0.15) !important; display:block !important; }
+  .va-admin-table { width:100%; border-collapse:collapse; }
+  .va-admin-table th { font-family:"IBM Plex Mono",monospace !important; font-size:0.62rem !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:0.08em !important; color:var(--muted-ink) !important; padding:8px 10px !important; border-bottom:1px solid rgba(24,24,22,0.1) !important; text-align:left !important; }
+  .va-admin-table td { font-family:"IBM Plex Mono",monospace !important; font-size:0.78rem !important; color:var(--ink) !important; padding:10px !important; border-bottom:1px dotted rgba(24,24,22,0.08) !important; vertical-align:middle !important; }
+  .va-admin-pill--ok { display:inline-block; background:rgba(77,95,47,0.12); color:var(--olive); font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; border-radius:10px; padding:2px 8px; }
+  .va-admin-pill--muted { display:inline-block; background:var(--paper-dark); color:var(--muted-ink); font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; border-radius:10px; padding:2px 8px; }
+  .va-admin-action { font-family:"IBM Plex Mono",monospace !important; font-size:0.68rem !important; font-weight:700 !important; background:none !important; border:1px solid rgba(24,24,22,0.2) !important; border-radius:4px !important; padding:4px 10px !important; cursor:pointer !important; color:var(--ink) !important; }
+  .va-admin-action--danger { border-color:#c0392b !important; color:#c0392b !important; }
+  .va-modal-label { font-family:"IBM Plex Mono",monospace; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted-ink); display:flex; flex-direction:column; gap:5px; }
+  .va-modal-input { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; border:1px solid rgba(24,24,22,0.2); border-radius:4px; padding:8px 10px; background:var(--paper-light); color:var(--ink); width:100%; box-sizing:border-box; }
+  /* Settings tabs */
+  .settings-tabs { display:flex; gap:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .settings-tab { font-family:"IBM Plex Mono",monospace; font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; padding:7px 14px; border-radius:4px; border:1px solid rgba(24,24,22,0.2); background:none; color:var(--muted-ink); text-decoration:none; transition:all 0.12s; }
+  .settings-tab:hover { background:var(--paper-dark); color:var(--ink); }
+  .settings-tab.is-active { background:var(--olive); color:var(--paper-light); border-color:var(--olive); }
+  /* Drag handles */
+  .drag-handle { cursor:grab; font-size:1rem; color:var(--muted-ink); margin-right:4px; }
+</style>
+
+<script>
+document.querySelectorAll('.delete-field-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    if (!confirm('Remove this field?')) return;
+    document.getElementById('ux-action').value = 'delete_field';
+    document.getElementById('delete-section').value = btn.getAttribute('data-section');
+    document.getElementById('delete-field-key').value = btn.getAttribute('data-key');
+    btn.closest('form').submit();
+  });
+});
+</script>
+
+{# ═══════════════════ BINGO ═══════════════════ #}
+{% if active_tab == 'bingo' %}
+
+<section class="va-admin-card" style="margin-bottom:14px">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Bingo Items</h2>
+  </header>
+  {% if bingo_items %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead><tr><th>Item</th><th>Sort</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for item in bingo_items %}
+        <tr>
+          <td>{{ item['text'] }}</td>
+          <td>{{ item['sort_order'] }}</td>
+          <td class="va-admin-row-actions">
+            <form method="post" action="{{ url_for('admin_bingo_item_delete', item_id=item['id']) }}" onsubmit="return confirm('Delete this item?')" style="display:inline">
+              <input type="hidden" name="redirect_to" value="settings">
+              <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="va-admin-card__empty">No bingo items yet.</p>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('admin_bingo_item_add') }}" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <input type="hidden" name="redirect_to" value="settings">
+    <input type="text" name="text" required placeholder="New bingo item..." class="plan-notes-textarea" style="flex:1;min-width:200px;resize:none;height:auto;padding:8px 10px">
+    <button type="submit" class="va-admin-add-btn">+ Add item</button>
+  </form>
+</section>
+
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Member bingo cards</h2>
+  </header>
+  {% if bingo_users %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead><tr><th>Member</th><th>Has card</th><th>Completed</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for user in bingo_users %}
+        <tr>
+          <td>{{ user['full_name'] or user['email'] }}</td>
+          <td>{{ '✓' if user['has_card'] else '—' }}</td>
+          <td>{{ user['completed'] }}</td>
+          <td class="va-admin-row-actions">
+            <a href="{{ url_for('admin_bingo_user', user_id=user['id']) }}" class="va-admin-action">View card</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="va-admin-card__empty">No members yet.</p>
+  {% endif %}
+</section>
+
+{% endif %}
+
+{% endblock %}

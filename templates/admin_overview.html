@@ -3,17 +3,14 @@
 
 <div class="dash">
 
-  {# ── Title ── #}
-  <header class="dash__header">
-    <h1 class="dash__title">
-      Admin Dashboard
-      <svg viewBox="0 0 16 16" width="18" height="18" fill="#b08300" aria-hidden="true" style="vertical-align:middle;margin-left:6px"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
-    </h1>
-    <p class="dash__sub">Manage members, classes, memberships, offers and studio activity.</p>
-  </header>
-
   {# ── Tabs ── #}
   {% include '_admin_tabs.html' %}
+
+  {# ── Title ── #}
+  <header class="va-admin-header">
+    <h1 class="va-admin-header__title">Admin Dashboard</h1>
+    <p class="va-admin-header__subtitle">Manage members, classes, memberships, offers and studio activity.</p>
+  </header>
 
   {# ── Stat cards ── #}
   <section class="dash-stats">
@@ -24,74 +21,71 @@
       <div class="dash-stat__body">
         <p class="dash-stat__label">Active Members</p>
         <p class="dash-stat__value">{{ stats.active_members }}</p>
-        <p class="dash-stat__hint">+ this month coming soon</p>
       </div>
-      <svg class="dash-stat__trend dash-stat__trend--up" viewBox="0 0 24 14" width="32" height="18"><polyline points="0,13 6,7 12,10 18,3 24,7" fill="none" stroke="#2a9d8f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
 
-    <a class="dash-stat" href="{{ url_for('schedule') }}">
+    <a class="dash-stat" href="{{ url_for('admin_users') }}">
       <div class="dash-stat__icon dash-stat__icon--rose">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c0444a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c0444a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
       </div>
       <div class="dash-stat__body">
-        <p class="dash-stat__label">Upcoming Classes</p>
-        <p class="dash-stat__value">{{ stats.upcoming_classes }}</p>
-        <p class="dash-stat__hint">+ this week coming soon</p>
+        <p class="dash-stat__label">Active Memberships</p>
+        <p class="dash-stat__value">{{ stats.active_memberships }}</p>
       </div>
-      <svg class="dash-stat__trend dash-stat__trend--down" viewBox="0 0 24 14" width="32" height="18"><polyline points="0,3 6,7 12,5 18,10 24,8" fill="none" stroke="#e45c5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
 
-    <div class="dash-stat dash-stat--muted">
+    <a class="dash-stat" href="{{ url_for('admin_piggy_bank') }}">
       <div class="dash-stat__icon dash-stat__icon--amber">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#b08300" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       </div>
       <div class="dash-stat__body">
         <p class="dash-stat__label">Monthly Revenue</p>
         <p class="dash-stat__value dash-stat__value--em">&mdash;</p>
-        <p class="dash-stat__hint">Coming soon</p>
+        <p class="dash-stat__hint">View Piggy Bank →</p>
       </div>
-      <svg class="dash-stat__trend dash-stat__trend--up" viewBox="0 0 24 14" width="32" height="18"><polyline points="0,12 8,7 14,9 20,4 24,6" fill="none" stroke="#2a9d8f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
+    </a>
 
-    <div class="dash-stat dash-stat--muted">
-      <div class="dash-stat__icon dash-stat__icon--tan">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2a3a0e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L14 9 L21 12 L14 15 L12 22 L10 15 L3 12 L10 9 Z"/></svg>
+    <a class="dash-stat{% if stats.pending_requests > 0 %} dash-stat--alert{% endif %}" href="{{ url_for('admin_bookings') }}">
+      <div class="dash-stat__icon dash-stat__icon--rose">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#c0444a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
       </div>
       <div class="dash-stat__body">
-        <p class="dash-stat__label">Trial Bookings</p>
-        <p class="dash-stat__value dash-stat__value--em">&mdash;</p>
-        <p class="dash-stat__hint">Coming soon</p>
+        <p class="dash-stat__label">Pending Requests</p>
+        <p class="dash-stat__value{% if stats.pending_requests > 0 %} dash-stat__value--alert{% endif %}">{{ stats.pending_requests }}</p>
+        <p class="dash-stat__hint">Waiting list bookings</p>
       </div>
-      <svg class="dash-stat__trend dash-stat__trend--up" viewBox="0 0 24 14" width="32" height="18"><polyline points="0,12 8,7 14,9 20,4 24,6" fill="none" stroke="#2a9d8f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
+    </a>
   </section>
 
-  {# ── Today's Tasks (Today's Schedule) ── #}
+  {# ── Plan Upcoming Classes ── #}
   <section class="dash-card">
     <div class="dash-card__head">
-      <h2 class="dash-card__title">Today's Tasks</h2>
-      <a class="dash-card__link" href="{{ url_for('schedule') }}">View all <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <h2 class="dash-card__title">Plan upcoming classes</h2>
+      <a class="dash-card__link" href="{{ url_for('admin_classes') }}">View all <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
     </div>
-    {% if today_classes %}
+    {% if upcoming_to_plan %}
       <ul class="dash-task-list">
-        {% for cls in today_classes %}
+        {% for cls in upcoming_to_plan %}
           <li class="dash-task">
             <span class="dash-task__check"></span>
-            <span class="dash-task__label">{{ cls['title'] }} — {{ cls['time_label'] if cls.get('time_label') else cls.get('formatted_time','') }}</span>
-            <span class="dash-task__badge">{{ cls['enrolled_count'] }}</span>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <div style="flex:1;min-width:0">
+              <div class="dash-task__label">{{ cls['title'] }}</div>
+              <div style="font-size:0.72rem;color:#5a6040">{{ cls.get('formatted_time','')[:16].replace('T',' ') }}{% if cls['instructor'] %} · {{ cls['instructor'] }}{% endif %}</div>
+            </div>
+            <span class="dash-task__badge">{{ cls['enrolled_count'] }} enrolled</span>
+            <a href="{{ url_for('admin_plan_class', class_id=cls['id']) }}" style="font-size:0.72rem;font-weight:700;color:var(--olive);text-decoration:none;white-space:nowrap">Plan →</a>
           </li>
         {% endfor %}
       </ul>
     {% else %}
-      <p class="dash-empty">No classes today.</p>
+      <p class="dash-empty">No upcoming classes.</p>
     {% endif %}
   </section>
 
-  {# ── Recent Activity (Recent Members) ── #}
+  {# ── Recent Activity ── #}
   <section class="dash-card">
     <div class="dash-card__head">
-      <h2 class="dash-card__title">Recent Activity</h2>
+      <h2 class="dash-card__title">Recent activity</h2>
       <a class="dash-card__link" href="{{ url_for('admin_users') }}">View all <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
     </div>
     {% if recent_members %}
@@ -117,7 +111,7 @@
   {# ── Quick Actions ── #}
   <section class="dash-card">
     <div class="dash-card__head">
-      <h2 class="dash-card__title">Quick Actions</h2>
+      <h2 class="dash-card__title">Quick actions</h2>
     </div>
     <div class="dash-quick">
       <a href="{{ url_for('admin_users') }}" class="dash-quick-btn">
@@ -158,6 +152,8 @@
     border: 1.5px solid #ddd7cc; text-decoration: none; color: inherit;
   }
   .dash-stat--muted { cursor: default; }
+  .dash-stat--alert { border-color: #e45c5c !important; }
+  .dash-stat__value--alert { color: #c0444a !important; }
   .dash-stat__icon {
     width: 44px; height: 44px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; margin-bottom: 6px;

@@ -66,7 +66,7 @@
           {% endif %}
           <svg class="co-row__chev" id="chev-{{ ct['id'] }}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </div>
-        <div class="co-row__detail" id="detail-{{ ct['id'] }}" hidden>
+        <div class="co-row__detail" id="detail-{{ ct['id'] }}">
           {% if ct['description'] %}
             <p class="co-detail__desc">{{ ct['description'] }}</p>
           {% endif %}
@@ -160,10 +160,12 @@
           <span class="co-row__badge co-row__badge--default">{{ ev['date_label'] }} · {{ ev['time_label'] }}</span>
           {# ── inline widgets always visible ── #}
           <div class="co-row__widgets">
+            {% if session.get('role') == 'admin' %}
             <span class="co-widget co-widget--money">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
               {{ class_totals_by_id.get(ev['id'], 0) | int }} RON
             </span>
+            {% endif %}
             <span class="co-widget co-widget--plan">
               <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
               {{ ev['enrolled_count'] or 0 }}/{{ ev['capacity'] }}
@@ -238,21 +240,39 @@
           </div>
           {# ── WIDGETS ── #}
           <div class="co-widgets">
+            {% if session.get('role') == 'admin' %}
             <div class="co-widget co-widget--money">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
               <span class="co-widget__label">Revenue</span>
               <span class="co-widget__val">{{ class_totals_by_id.get(ev['id'], 0) | int }} RON</span>
             </div>
+            {% endif %}
             <div class="co-widget co-widget--plan">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
               <span class="co-widget__label">Spots left</span>
               <span class="co-widget__val">{{ [0, ev['capacity'] - (ev['enrolled_count'] or 0)] | max }} / {{ ev['capacity'] }}</span>
             </div>
+            {% if session.get('role') == 'admin' %}
             <a class="co-widget co-widget--link" href="{{ url_for('admin_class_calculator_detail', class_id=ev['id']) }}">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
               <span>Full breakdown →</span>
             </a>
+            {% endif %}
           </div>
+          {% if session.get('role') in ['user', 'instructor'] %}
+          <div class="co-event-join">
+            {% if ev['id'] in enrolled_event_ids %}
+              <span class="co-event-joined">✓ You're going</span>
+            {% elif (ev['capacity'] - (ev['enrolled_count'] or 0)) <= 0 %}
+              <span class="co-event-full">Event full</span>
+            {% else %}
+              <form method="post" action="{{ url_for('join_class', class_id=ev['id']) }}">
+                <input type="hidden" name="next" value="{{ url_for('classes_events') }}">
+                <button type="submit" class="btn btn--primary co-event-join__btn">Join event{% if ev['event_fee'] %} · {{ ev['event_fee'] | int }} RON{% endif %}</button>
+              </form>
+            {% endif %}
+          </div>
+          {% endif %}
         </div>
       </div>
       {% endfor %}
@@ -475,7 +495,7 @@
       </label>
       <div class="vp-modal__actions">
         <button type="button" class="btn btn--secondary" data-close-modal="modal-add-type">Cancel</button>
-        <button type="submit" class="btn btn--primary">Add class type</button>
+        <button type="submit" class="va-admin-add-btn">+ Add class type</button>
       </div>
     </form>
   </div>
@@ -574,7 +594,7 @@
   .co-row__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
   .co-row__dot--olive { background: var(--olive); }
   .co-row__dot--popular { background: var(--mustard, #e2ae24); }
-  .co-row__name { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+  .co-row__name { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.92rem; font-weight: 400; text-transform: uppercase; letter-spacing: -0.01em; color: var(--ink); }
   .co-row__badge { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
   .co-row__badge--popular  { background: #fff8e1; color: #8a6200; border-color: #f5d87a; }
   .co-row__badge--default  { background: var(--paper-dark); color: var(--muted-ink); border-color: rgba(24,24,22,0.15); }
@@ -605,6 +625,12 @@
   .co-widget__val { font-weight: 700; }
   .co-widget--link { background: none; border-color: rgba(24,24,22,0.15); color: var(--ink); text-decoration: none; font-size: 0.65rem; }
   @media (max-width: 500px) { .co-row__widgets { display: none; } }
+
+  /* ── EVENT JOIN (user/instructor) ── */
+  .co-event-join { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(24,24,22,0.1); display: flex; align-items: center; gap: 10px; }
+  .co-event-join__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 8px; }
+  .co-event-joined { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; color: var(--olive); background: rgba(77,95,47,0.12); border-radius: 8px; padding: 6px 12px; }
+  .co-event-full { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; color: var(--muted-ink); background: var(--paper-dark); border-radius: 8px; padding: 6px 12px; }
 
   /* ── EVENTS ── */
   .co-ev__date { min-width: 80px; }
@@ -690,15 +716,10 @@
     if (chev) chev.classList.toggle('open', !detail.hidden);
   };
 
-  // On mobile, expand all class type rows by default
-  if (window.innerWidth <= 500) {
-    document.querySelectorAll('[id^="detail-"]').forEach(function (el) {
-      el.hidden = false;
-    });
-    document.querySelectorAll('[id^="chev-"]').forEach(function (el) {
-      el.classList.add('open');
-    });
-  }
+  // All class type rows start expanded — rotate chevrons accordingly
+  document.querySelectorAll('[id^="chev-"]').forEach(function (el) {
+    el.classList.add('open');
+  });
 
   // Edit event buttons
   document.querySelectorAll('[data-edit-ev]').forEach(function (btn) {

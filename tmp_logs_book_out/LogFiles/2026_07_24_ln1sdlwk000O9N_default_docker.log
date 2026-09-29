@@ -1,0 +1,665 @@
+2026-07-24T06:39:36.2609198Z    _____                               
+2026-07-24T06:39:36.2610786Z   /  _  \ __________ _________   ____  
+2026-07-24T06:39:36.2611012Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-24T06:39:36.2611039Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-24T06:39:36.2611064Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-24T06:39:36.2611094Z         \/      \/                  \/ 
+2026-07-24T06:39:36.2611123Z A P P   S E R V I C E   O N   L I N U X
+2026-07-24T06:39:36.2611143Z 
+2026-07-24T06:39:36.2611208Z Documentation     : https://aka.ms/webapp-linux
+2026-07-24T06:39:36.2611234Z Python quickstart : https://aka.ms/python-qs
+2026-07-24T06:39:36.2611255Z Python version    : 3.11.15
+2026-07-24T06:39:36.2611276Z Instance name     : ln1sdlwk000O9N
+2026-07-24T06:39:36.2611308Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-07-24T06:39:36.2611329Z 
+2026-07-24T06:39:36.2611349Z App port          : 8000
+2026-07-24T06:39:36.2611400Z Port selected by  : Default for this image
+2026-07-24T06:39:36.2611425Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-24T06:39:36.2611489Z 
+2026-07-24T06:39:36.2611511Z Note: Any data outside '/home' is not persisted
+2026-07-24T06:39:36.2611529Z 
+2026-07-24T06:39:36.2611579Z ────────────────────────────────────────────────────────────────
+2026-07-24T06:39:36.2611641Z  Run 'apphelp' for available commands and aliases.
+2026-07-24T06:39:36.2611665Z  Run 'install-nettools' to install networking utilities.
+2026-07-24T06:39:36.2611700Z ────────────────────────────────────────────────────────────────
+2026-07-24T06:39:36.6684356Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-24T06:39:36.6806539Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-24T06:39:36.7025923Z Updating certificates in /etc/ssl/certs...
+2026-07-24T06:39:40.1417123Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-24T06:39:40.1609302Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-24T06:39:40.1649497Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-24T06:39:40.1784693Z 4 added, 0 removed; done.
+2026-07-24T06:39:40.1788015Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-24T06:39:40.1806584Z done.
+2026-07-24T06:39:40.1847350Z CA certificates copied and updated successfully.
+2026-07-24T06:39:40.2197721Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-24T06:39:40.3686366Z Starting periodic command scheduler: cron.
+2026-07-24T06:39:40.3710238Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-24T06:39:40.4403855Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-24T06:39:40.4472190Z Build Operation ID: e0038a9645d82e50
+2026-07-24T06:39:40.4484750Z Output is compressed. Extracting it...
+2026-07-24T06:39:40.4485601Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-24T06:39:40.4490346Z Found zstd-compressed tarball.
+2026-07-24T06:39:40.4493460Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dee94e44581f7a'...
+2026-07-24T06:39:40.4493645Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-24T06:39:41.4387005Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8dee94e44581f7a'
+2026-07-24T06:39:41.4388399Z App path is set to '/tmp/8dee94e44581f7a'
+2026-07-24T06:39:41.5084914Z Writing output script to '/opt/startup/startup.sh'
+2026-07-24T06:39:41.5582276Z Using packages from virtual environment antenv located at /tmp/8dee94e44581f7a/antenv.
+2026-07-24T06:39:41.5587679Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages'
+2026-07-24T06:39:41.6681258Z [2026-07-24 06:39:41 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-07-24T06:39:41.6686625Z [2026-07-24 06:39:41 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-07-24T06:39:41.6686814Z [2026-07-24 06:39:41 +0000] [1883] [INFO] Using worker: sync
+2026-07-24T06:39:41.6725899Z [2026-07-24 06:39:41 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-24T06:39:41.7504546Z [2026-07-24 06:39:41 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-24T06:39:41.8489976Z [2026-07-24 06:39:41 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-07-24T06:39:42.9056497Z [2026-07-24 06:39:42,901] ERROR in app: Exception on /robots933456.txt [GET]
+2026-07-24T06:39:42.9057053Z Traceback (most recent call last):
+2026-07-24T06:39:42.9057106Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:39:42.9057240Z     response = self.full_dispatch_request()
+2026-07-24T06:39:42.9057266Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:39:42.9057296Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:39:42.9057321Z     rv = self.handle_user_exception(e)
+2026-07-24T06:39:42.9057345Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:39:42.9057376Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:39:42.9057402Z     rv = self.preprocess_request()
+2026-07-24T06:39:42.9057460Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:39:42.9057487Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:39:42.9057513Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:39:42.9057535Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:39:42.9057560Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:39:42.9057586Z     ensure_bootstrap_once()
+2026-07-24T06:39:42.9057629Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:39:42.9057679Z     init_db()
+2026-07-24T06:39:42.9057704Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:39:42.9057726Z     db.execute(
+2026-07-24T06:39:42.9057750Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:40:10.5471156Z [2026-07-24 06:40:10,546] ERROR in app: Exception on / [GET]
+2026-07-24T06:40:10.5471799Z Traceback (most recent call last):
+2026-07-24T06:40:10.5471839Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:40:10.5471871Z     response = self.full_dispatch_request()
+2026-07-24T06:40:10.5472033Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:40:10.5472063Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:40:10.5472082Z     rv = self.handle_user_exception(e)
+2026-07-24T06:40:10.5472100Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:40:10.5472123Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:40:10.5472150Z     rv = self.preprocess_request()
+2026-07-24T06:40:10.5472170Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:40:10.5472192Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:40:10.5472210Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:40:10.5472232Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:40:10.5472252Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:40:10.5472270Z     ensure_bootstrap_once()
+2026-07-24T06:40:10.5472292Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:40:10.5472344Z     init_db()
+2026-07-24T06:40:10.5472367Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:40:10.5472386Z     db.execute(
+2026-07-24T06:40:10.5472411Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:45:10.7733063Z [2026-07-24 06:45:10,772] ERROR in app: Exception on / [GET]
+2026-07-24T06:45:10.7733638Z Traceback (most recent call last):
+2026-07-24T06:45:10.7733667Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:45:10.7733688Z     response = self.full_dispatch_request()
+2026-07-24T06:45:10.7733706Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:45:10.7733727Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:45:10.7733745Z     rv = self.handle_user_exception(e)
+2026-07-24T06:45:10.7733763Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:45:10.7733786Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:45:10.7733806Z     rv = self.preprocess_request()
+2026-07-24T06:45:10.7733824Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:45:10.7733847Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:45:10.7733866Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:45:10.7733919Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:45:10.7733944Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:45:10.7733962Z     ensure_bootstrap_once()
+2026-07-24T06:45:10.7733986Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:45:10.7734005Z     init_db()
+2026-07-24T06:45:10.7734025Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:45:10.7734045Z     db.execute(
+2026-07-24T06:45:10.7734067Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:46:18.5087543Z [2026-07-24 06:46:18,507] ERROR in app: Exception on /admin/classes [GET]
+2026-07-24T06:46:18.5088532Z Traceback (most recent call last):
+2026-07-24T06:46:18.5088590Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:46:18.5088622Z     response = self.full_dispatch_request()
+2026-07-24T06:46:18.5088783Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:18.5088812Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:46:18.5088829Z     rv = self.handle_user_exception(e)
+2026-07-24T06:46:18.5088847Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:18.5088868Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:46:18.5088886Z     rv = self.preprocess_request()
+2026-07-24T06:46:18.5088907Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:18.5088928Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:46:18.5088946Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:46:18.5088963Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:18.5088983Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:46:18.5088999Z     ensure_bootstrap_once()
+2026-07-24T06:46:18.5089018Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:46:18.5089069Z     init_db()
+2026-07-24T06:46:18.5089090Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:46:18.5089108Z     db.execute(
+2026-07-24T06:46:18.5089130Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:46:21.5896973Z [2026-07-24 06:46:21,585] ERROR in app: Exception on /admin/classes [GET]
+2026-07-24T06:46:21.5897610Z Traceback (most recent call last):
+2026-07-24T06:46:21.5897647Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:46:21.5897671Z     response = self.full_dispatch_request()
+2026-07-24T06:46:21.5897702Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:21.5897731Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:46:21.5897760Z     rv = self.handle_user_exception(e)
+2026-07-24T06:46:21.5897780Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:21.5897947Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:46:21.5897969Z     rv = self.preprocess_request()
+2026-07-24T06:46:21.5897986Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:21.5898007Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:46:21.5898027Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:46:21.5898044Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:21.5898064Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:46:21.5898084Z     ensure_bootstrap_once()
+2026-07-24T06:46:21.5898108Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:46:21.5898125Z     init_db()
+2026-07-24T06:46:21.5898145Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:46:21.5898162Z     db.execute(
+2026-07-24T06:46:21.5898181Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:46:24.7434757Z [2026-07-24 06:46:24,742] ERROR in app: Exception on /admin [GET]
+2026-07-24T06:46:24.7435388Z Traceback (most recent call last):
+2026-07-24T06:46:24.7435433Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:46:24.7435461Z     response = self.full_dispatch_request()
+2026-07-24T06:46:24.7435479Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:24.7435511Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:46:24.7435531Z     rv = self.handle_user_exception(e)
+2026-07-24T06:46:24.7435548Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:24.7435571Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:46:24.7435596Z     rv = self.preprocess_request()
+2026-07-24T06:46:24.7435620Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:24.7435651Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:46:24.7435800Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:46:24.7435825Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:24.7435845Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:46:24.7435866Z     ensure_bootstrap_once()
+2026-07-24T06:46:24.7435889Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:46:24.7435909Z     init_db()
+2026-07-24T06:46:24.7435930Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:46:24.7435947Z     db.execute(
+2026-07-24T06:46:24.7435969Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:46:57.0357206Z [2026-07-24 06:46:57,034] ERROR in app: Exception on /admin/users [GET]
+2026-07-24T06:46:57.0357916Z Traceback (most recent call last):
+2026-07-24T06:46:57.0357962Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:46:57.0358126Z     response = self.full_dispatch_request()
+2026-07-24T06:46:57.0358150Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:57.0358173Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:46:57.0358192Z     rv = self.handle_user_exception(e)
+2026-07-24T06:46:57.0358208Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:57.0358228Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:46:57.0358244Z     rv = self.preprocess_request()
+2026-07-24T06:46:57.0358260Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:57.0358281Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:46:57.0358298Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:46:57.0358317Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:46:57.0358334Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:46:57.0358353Z     ensure_bootstrap_once()
+2026-07-24T06:46:57.0358407Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:46:57.0358424Z     init_db()
+2026-07-24T06:46:57.0358447Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:46:57.0358475Z     db.execute(
+2026-07-24T06:46:57.0358495Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:47:07.7470326Z [2026-07-24 06:47:07,743] ERROR in app: Exception on / [GET]
+2026-07-24T06:47:07.7470999Z Traceback (most recent call last):
+2026-07-24T06:47:07.7471045Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:47:07.7471080Z     response = self.full_dispatch_request()
+2026-07-24T06:47:07.7471106Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:47:07.7471132Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:47:07.7471151Z     rv = self.handle_user_exception(e)
+2026-07-24T06:47:07.7471306Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:47:07.7471340Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:47:07.7471359Z     rv = self.preprocess_request()
+2026-07-24T06:47:07.7471379Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:47:07.7471401Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:47:07.7471419Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:47:07.7471446Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:47:07.7471467Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:47:07.7471488Z     ensure_bootstrap_once()
+2026-07-24T06:47:07.7471509Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:47:07.7471527Z     init_db()
+2026-07-24T06:47:07.7471547Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:47:07.7471564Z     db.execute(
+2026-07-24T06:47:07.7471622Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:50:10.9702222Z [2026-07-24 06:50:10,969] ERROR in app: Exception on / [GET]
+2026-07-24T06:50:10.9702798Z Traceback (most recent call last):
+2026-07-24T06:50:10.9702829Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:50:10.9702851Z     response = self.full_dispatch_request()
+2026-07-24T06:50:10.9702870Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:50:10.9702892Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:50:10.9702910Z     rv = self.handle_user_exception(e)
+2026-07-24T06:50:10.9702927Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:50:10.9702952Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:50:10.9702971Z     rv = self.preprocess_request()
+2026-07-24T06:50:10.9702988Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:50:10.9703010Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:50:10.9703031Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:50:10.9703088Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:50:10.9703112Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:50:10.9703131Z     ensure_bootstrap_once()
+2026-07-24T06:50:10.9703152Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:50:10.9703171Z     init_db()
+2026-07-24T06:50:10.9703190Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:50:10.9703209Z     db.execute(
+2026-07-24T06:50:10.9703232Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T06:55:11.3103216Z [2026-07-24 06:55:11,308] ERROR in app: Exception on / [GET]
+2026-07-24T06:55:11.3103821Z Traceback (most recent call last):
+2026-07-24T06:55:11.3103854Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T06:55:11.3103873Z     response = self.full_dispatch_request()
+2026-07-24T06:55:11.3103893Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:55:11.3103915Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T06:55:11.3103934Z     rv = self.handle_user_exception(e)
+2026-07-24T06:55:11.3103955Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:55:11.3103979Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T06:55:11.3103996Z     rv = self.preprocess_request()
+2026-07-24T06:55:11.3104013Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:55:11.3104033Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T06:55:11.3104051Z     rv = self.ensure_sync(before_func)()
+2026-07-24T06:55:11.3104108Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T06:55:11.3104129Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T06:55:11.3104149Z     ensure_bootstrap_once()
+2026-07-24T06:55:11.3104170Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T06:55:11.3104189Z     init_db()
+2026-07-24T06:55:11.3104208Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T06:55:11.3104225Z     db.execute(
+2026-07-24T06:55:11.3104247Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:00:11.5479202Z [2026-07-24 07:00:11,546] ERROR in app: Exception on / [GET]
+2026-07-24T07:00:11.5479809Z Traceback (most recent call last):
+2026-07-24T07:00:11.5479838Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:00:11.5479858Z     response = self.full_dispatch_request()
+2026-07-24T07:00:11.5479877Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:00:11.5479900Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:00:11.5479916Z     rv = self.handle_user_exception(e)
+2026-07-24T07:00:11.5479935Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:00:11.5479955Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T07:00:11.5479972Z     rv = self.preprocess_request()
+2026-07-24T07:00:11.5479992Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:00:11.5480015Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T07:00:11.5480035Z     rv = self.ensure_sync(before_func)()
+2026-07-24T07:00:11.5480091Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:00:11.5480110Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T07:00:11.5480127Z     ensure_bootstrap_once()
+2026-07-24T07:00:11.5480145Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T07:00:11.5480162Z     init_db()
+2026-07-24T07:00:11.5480179Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T07:00:11.5480197Z     db.execute(
+2026-07-24T07:00:11.5480215Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:05:11.7899907Z [2026-07-24 07:05:11,789] ERROR in app: Exception on / [GET]
+2026-07-24T07:05:11.7900511Z Traceback (most recent call last):
+2026-07-24T07:05:11.7900540Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:05:11.7900559Z     response = self.full_dispatch_request()
+2026-07-24T07:05:11.7900577Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:05:11.7900600Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:05:11.7900619Z     rv = self.handle_user_exception(e)
+2026-07-24T07:05:11.7900637Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:05:11.7900660Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T07:05:11.7900677Z     rv = self.preprocess_request()
+2026-07-24T07:05:11.7900694Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:05:11.7900717Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T07:05:11.7900737Z     rv = self.ensure_sync(before_func)()
+2026-07-24T07:05:11.7900800Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:05:11.7900824Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T07:05:11.7900845Z     ensure_bootstrap_once()
+2026-07-24T07:05:11.7900868Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T07:05:11.7900886Z     init_db()
+2026-07-24T07:05:11.7900906Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T07:05:11.7900922Z     db.execute(
+2026-07-24T07:05:11.7900944Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:10:12.0713510Z [2026-07-24 07:10:12,070] ERROR in app: Exception on / [GET]
+2026-07-24T07:10:12.0714141Z Traceback (most recent call last):
+2026-07-24T07:10:12.0714173Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:10:12.0714191Z     response = self.full_dispatch_request()
+2026-07-24T07:10:12.0714208Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:10:12.0714234Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:10:12.0714253Z     rv = self.handle_user_exception(e)
+2026-07-24T07:10:12.0714271Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:10:12.0714293Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T07:10:12.0714311Z     rv = self.preprocess_request()
+2026-07-24T07:10:12.0714329Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:10:12.0714352Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T07:10:12.0714370Z     rv = self.ensure_sync(before_func)()
+2026-07-24T07:10:12.0714431Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:10:12.0714455Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T07:10:12.0714477Z     ensure_bootstrap_once()
+2026-07-24T07:10:12.0714502Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T07:10:12.0714520Z     init_db()
+2026-07-24T07:10:12.0714540Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T07:10:12.0714560Z     db.execute(
+2026-07-24T07:10:12.0714584Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:15:12.4109548Z [2026-07-24 07:15:12,410] ERROR in app: Exception on / [GET]
+2026-07-24T07:15:12.4110125Z Traceback (most recent call last):
+2026-07-24T07:15:12.4110155Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:15:12.4110175Z     response = self.full_dispatch_request()
+2026-07-24T07:15:12.4110193Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:15:12.4110217Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:15:12.4110235Z     rv = self.handle_user_exception(e)
+2026-07-24T07:15:12.4110252Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:15:12.4110276Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T07:15:12.4110294Z     rv = self.preprocess_request()
+2026-07-24T07:15:12.4110459Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:15:12.4110489Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T07:15:12.4110509Z     rv = self.ensure_sync(before_func)()
+2026-07-24T07:15:12.4110577Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:15:12.4110599Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T07:15:12.4110617Z     ensure_bootstrap_once()
+2026-07-24T07:15:12.4110642Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T07:15:12.4110661Z     init_db()
+2026-07-24T07:15:12.4110681Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T07:15:12.4110699Z     db.execute(
+2026-07-24T07:15:12.4110720Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:20:06.7259982Z    _____                               
+2026-07-24T07:20:06.7261598Z   /  _  \ __________ _________   ____  
+2026-07-24T07:20:06.7261686Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-24T07:20:06.7261711Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-24T07:20:06.7261733Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-24T07:20:06.7261760Z         \/      \/                  \/ 
+2026-07-24T07:20:06.7261783Z A P P   S E R V I C E   O N   L I N U X
+2026-07-24T07:20:06.7261804Z 
+2026-07-24T07:20:06.7261835Z Documentation     : https://aka.ms/webapp-linux
+2026-07-24T07:20:06.7261894Z Python quickstart : https://aka.ms/python-qs
+2026-07-24T07:20:06.7261918Z Python version    : 3.11.15
+2026-07-24T07:20:06.7261941Z Instance name     : ln1sdlwk000O9N
+2026-07-24T07:20:06.7261967Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-07-24T07:20:06.7261989Z 
+2026-07-24T07:20:06.7262011Z App port          : 8000
+2026-07-24T07:20:06.7262034Z Port selected by  : Default for this image
+2026-07-24T07:20:06.7262092Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-24T07:20:06.7262117Z 
+2026-07-24T07:20:06.7262140Z Note: Any data outside '/home' is not persisted
+2026-07-24T07:20:06.7262162Z 
+2026-07-24T07:20:06.7262209Z ────────────────────────────────────────────────────────────────
+2026-07-24T07:20:06.7262238Z  Run 'apphelp' for available commands and aliases.
+2026-07-24T07:20:06.7262261Z  Run 'install-nettools' to install networking utilities.
+2026-07-24T07:20:06.7262331Z ────────────────────────────────────────────────────────────────
+2026-07-24T07:20:07.0937353Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-24T07:20:07.1061240Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-24T07:20:07.1291215Z Updating certificates in /etc/ssl/certs...
+2026-07-24T07:20:10.7184099Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-24T07:20:10.7385312Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-24T07:20:10.7445705Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-24T07:20:10.7602163Z 4 added, 0 removed; done.
+2026-07-24T07:20:10.7618202Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-24T07:20:10.7684245Z done.
+2026-07-24T07:20:10.7792884Z CA certificates copied and updated successfully.
+2026-07-24T07:20:10.8396832Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-24T07:20:10.9806741Z Starting periodic command scheduler: cron.
+2026-07-24T07:20:10.9876279Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-24T07:20:11.0727514Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-24T07:20:11.0754745Z Build Operation ID: a9d4f40116591d9b
+2026-07-24T07:20:11.0788782Z Output is compressed. Extracting it...
+2026-07-24T07:20:11.0796064Z Found zstd-compressed tarball.
+2026-07-24T07:20:11.0801024Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dee953efa7bc3b'...
+2026-07-24T07:20:11.0802449Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-24T07:20:11.0806523Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-24T07:20:11.7875021Z [2026-07-24 07:20:11,785] ERROR in app: Exception on / [GET]
+2026-07-24T07:20:11.7875614Z Traceback (most recent call last):
+2026-07-24T07:20:11.7875644Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:20:11.7875664Z     response = self.full_dispatch_request()
+2026-07-24T07:20:11.7875685Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:11.7875711Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:20:11.7875732Z     rv = self.handle_user_exception(e)
+2026-07-24T07:20:11.7875750Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:11.7875774Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T07:20:11.7875795Z     rv = self.preprocess_request()
+2026-07-24T07:20:11.7875812Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:11.7875837Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T07:20:11.7875858Z     rv = self.ensure_sync(before_func)()
+2026-07-24T07:20:11.7875921Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:11.7875945Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T07:20:11.7875964Z     ensure_bootstrap_once()
+2026-07-24T07:20:11.7875987Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T07:20:11.7876006Z     init_db()
+2026-07-24T07:20:11.7876029Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T07:20:11.7876049Z     db.execute(
+2026-07-24T07:20:11.7876072Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:20:12.7859869Z [2026-07-24 07:20:12,663] ERROR in app: Exception on / [GET]
+2026-07-24T07:20:12.7860655Z Traceback (most recent call last):
+2026-07-24T07:20:12.7860691Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+7:20:12.2491278Z Using packages from virtual environment antenv located at /tmp/8dee953efa7bc3b/antenv.
+2026-07-24T07:20:12.2492154Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages'
+2026-07-24T07:20:12.5959935Z [2026-07-24 07:20:12 +0000] [1882] [INFO] Starting gunicorn 22.0.0
+2026-07-24T07:20:12.5974541Z [2026-07-24 07:20:12 +0000] [1882] [INFO] Listening at: http://0.0.0.0:8000 (1882)
+2026-07-24T07:20:12.5974876Z [2026-07-24 07:20:12 +0000] [1882] [INFO] Using worker: sync
+2026-07-24T07:20:12.6018956Z [2026-07-24 07:20:12 +0000] [1883] [INFO] Booting worker with pid: 1883
+2026-07-24T07:20:12.6073091Z [2026-07-24 07:20:12 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-24T07:20:12.6853254Z [2026-07-24 07:20:12 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-24T07:20:12.7860722Z     response = self.full_dispatch_request()
+2026-07-24T07:20:12.7860872Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:12.7860900Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:20:12.7860920Z     rv = self.handle_user_exception(e)
+2026-07-24T07:20:12.7860936Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:12.7860959Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-24T07:20:12.7860975Z     rv = self.preprocess_request()
+2026-07-24T07:20:12.7860991Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:12.7861013Z   File "/tmp/8dee94e44581f7a/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-24T07:20:12.7861030Z     rv = self.ensure_sync(before_func)()
+2026-07-24T07:20:12.7861050Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:20:12.7861070Z   File "/tmp/8dee94e44581f7a/app.py", line 2479, in bootstrap
+2026-07-24T07:20:12.7861090Z     ensure_bootstrap_once()
+2026-07-24T07:20:12.7861109Z   File "/tmp/8dee94e44581f7a/app.py", line 1291, in ensure_bootstrap_once
+2026-07-24T07:20:12.7861160Z     init_db()
+2026-07-24T07:20:12.7861180Z   File "/tmp/8dee94e44581f7a/app.py", line 689, in init_db
+2026-07-24T07:20:12.7861197Z     db.execute(
+2026-07-24T07:20:12.7861218Z sqlite3.IntegrityError: NOT NULL constraint failed: user_memberships.category
+2026-07-24T07:22:28.2861224Z [2026-07-24 07:22:28,282] ERROR in app: Exception on /admin/users [GET]
+2026-07-24T07:22:28.2861867Z Traceback (most recent call last):
+2026-07-24T07:22:28.2861902Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T07:22:28.2861922Z     response = self.full_dispatch_request()
+2026-07-24T07:22:28.2861940Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2861962Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T07:22:28.2861979Z     rv = self.handle_user_exception(e)
+2026-07-24T07:22:28.2861996Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862020Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-24T07:22:28.2862036Z     rv = self.dispatch_request()
+2026-07-24T07:22:28.2862053Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862074Z   File "/tmp/8dee953efa7bc3b/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-24T07:22:28.2862140Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-24T07:22:28.2862162Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862182Z   File "/tmp/8dee953efa7bc3b/app.py", line 1221, in wrapper
+2026-07-24T07:22:28.2862201Z     return view_func(*args, **kwargs)
+2026-07-24T07:22:28.2862221Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862242Z   File "/tmp/8dee953efa7bc3b/app.py", line 6576, in admin_users
+2026-07-24T07:22:28.2862264Z     cat_prefix = "PS" if (membership.get("category") or "pole_sport") == "pole_sport" else "OT"
+2026-07-24T07:22:28.2862290Z                           ^^^^^^^^^^^^^^
+2026-07-24T07:22:28.2862310Z AttributeError: 'sqlite3.Row' object has no attribute 'get'
+2026-07-24T07:25:37.0816301Z    _____                               
+2026-07-24T07:25:37.0818010Z   /  _  \ __________ _________   ____  
+2026-07-24T07:25:37.0818057Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-24T07:25:37.0818134Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-24T07:25:37.0818163Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-24T07:25:37.0818196Z         \/      \/                  \/ 
+2026-07-24T07:25:37.0818223Z A P P   S E R V I C E   O N   L I N U X
+2026-07-24T07:25:37.0818249Z 
+2026-07-24T07:25:37.0818289Z Documentation     : https://aka.ms/webapp-linux
+2026-07-24T07:25:37.0818321Z Python quickstart : https://aka.ms/python-qs
+2026-07-24T07:25:37.0818378Z Python version    : 3.11.15
+2026-07-24T07:25:37.0818406Z Instance name     : ln1sdlwk000O9N
+2026-07-24T07:25:37.0818440Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-07-24T07:25:37.0818466Z 
+2026-07-24T07:25:37.0818492Z App port          : 8000
+2026-07-24T07:25:37.0818521Z Port selected by  : Default for this image
+2026-07-24T07:25:37.0818551Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-24T07:25:37.0818607Z 
+2026-07-24T07:25:37.0818636Z Note: Any data outside '/home' is not persisted
+2026-07-24T07:25:37.0818661Z 
+2026-07-24T07:25:37.0818716Z ────────────────────────────────────────────────────────────────
+2026-07-24T07:25:37.0818753Z  Run 'apphelp' for available commands and aliases.
+2026-07-24T07:25:37.0818782Z  Run 'install-nettools' to install networking utilities.
+2026-07-24T07:25:37.0818823Z ────────────────────────────────────────────────────────────────
+2026-07-24T07:25:37.5629861Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-24T07:25:37.5672331Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-24T07:25:37.5798294Z Updating certificates in /etc/ssl/certs...
+2026-07-24T07:25:40.8694894Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-24T07:25:40.9008069Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-24T07:25:40.9125262Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-24T07:25:40.9407362Z 4 added, 0 removed; done.
+2026-07-24T07:25:40.9420624Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-24T07:25:40.9467050Z done.
+2026-07-24T07:25:40.9550160Z CA certificates copied and updated successfully.
+2026-07-24T07:25:40.9911574Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-24T07:25:41.1390722Z Starting periodic command scheduler: cron.
+2026-07-24T07:25:41.1513212Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-24T07:25:41.2023319Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-24T07:25:41.2023845Z Build Operation ID: 80b722f4e48d2918
+2026-07-24T07:25:41.2100587Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-24T07:25:41.2101551Z Output is compressed. Extracting it...
+2026-07-24T07:25:41.2101703Z Found zstd-compressed tarball.
+2026-07-24T07:25:41.2101755Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dee954b74c2f61'...
+2026-07-24T07:25:41.2101787Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-24T07:25:42.4010518Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8dee954b74c2f61'
+2026-07-24T07:25:42.4011418Z App path is set to '/tmp/8dee954b74c2f61'
+2026-07-24T07:25:42.4590912Z Writing output script to '/opt/startup/startup.sh'
+2026-07-24T07:25:42.4948827Z Using packages from virtual environment antenv located at /tmp/8dee954b74c2f61/antenv.
+2026-07-24T07:25:42.4949816Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dee954b74c2f61/antenv/lib/python3.11/site-packages'
+2026-07-24T07:25:42.7890271Z [2026-07-24 07:25:42 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-07-24T07:25:42.7890982Z [2026-07-24 07:25:42 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-07-24T07:25:42.7891025Z [2026-07-24 07:25:42 +0000] [1883] [INFO] Using worker: sync
+2026-07-24T07:25:42.7891344Z [2026-07-24 07:25:42 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-24T07:25:42.7891379Z [2026-07-24 07:25:42 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-24T07:25:42.7891533Z [2026-07-24 07:25:42 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-07-24T07:33:07.5060768Z    _____                               
+2026-07-24T07:33:07.5062463Z   /  _  \ __________ _________   ____  
+2026-07-24T07:33:07.5062529Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-24T07:33:07.5062620Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-24T07:33:07.5062646Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-24T07:33:07.5062674Z         \/      \/                  \/ 
+2026-07-24T07:33:07.5062700Z A P P   S E R V I C E   O N   L I N U X
+2026-07-24T07:33:07.5062720Z 
+2026-07-24T07:33:07.5062761Z Documentation     : https://aka.ms/webapp-linux
+2026-07-24T07:33:07.5062791Z Python quickstart : https://aka.ms/python-qs
+2026-07-24T07:33:07.5062844Z Python version    : 3.11.15
+2026-07-24T07:33:07.5062871Z Instance name     : ln1sdlwk000O9N
+2026-07-24T07:33:07.5062903Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-07-24T07:33:07.5062925Z 
+2026-07-24T07:33:07.5062948Z App port          : 8000
+2026-07-24T07:33:07.5062972Z Port selected by  : Default for this image
+2026-07-24T07:33:07.5063003Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-24T07:33:07.5063062Z 
+2026-07-24T07:33:07.5063087Z Note: Any data outside '/home' is not persisted
+2026-07-24T07:33:07.5063108Z 
+2026-07-24T07:33:07.5063156Z ────────────────────────────────────────────────────────────────
+2026-07-24T07:33:07.5063189Z  Run 'apphelp' for available commands and aliases.
+2026-07-24T07:33:07.5063216Z  Run 'install-nettools' to install networking utilities.
+2026-07-24T07:33:07.5063285Z ────────────────────────────────────────────────────────────────
+2026-07-24T07:33:07.7448712Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-24T07:33:07.7496620Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-24T07:33:07.7615070Z Updating certificates in /etc/ssl/certs...
+2026-07-24T07:33:11.4406529Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-24T07:33:11.4611965Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-24T07:33:11.4636899Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-24T07:33:11.4792058Z 4 added, 0 removed; done.
+2026-07-24T07:33:11.4793194Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-24T07:33:11.4851219Z done.
+2026-07-24T07:33:11.4931706Z CA certificates copied and updated successfully.
+2026-07-24T07:33:11.5209115Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-24T07:33:11.6156352Z Starting periodic command scheduler: cron.
+2026-07-24T07:33:11.6165500Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-24T07:33:11.6352311Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-24T07:33:11.6375431Z Build Operation ID: 1c41727ce2926edb
+2026-07-24T07:33:11.6389193Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-24T07:33:11.6391641Z Output is compressed. Extracting it...
+2026-07-24T07:33:11.6404253Z Found zstd-compressed tarball.
+2026-07-24T07:33:11.6404414Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dee955c37d6255'...
+2026-07-24T07:33:11.6404455Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-24T07:33:12.5825386Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8dee955c37d6255'
+2026-07-24T07:33:12.5826188Z App path is set to '/tmp/8dee955c37d6255'
+2026-07-24T07:33:12.6380565Z Writing output script to '/opt/startup/startup.sh'
+2026-07-24T07:33:12.6827882Z Using packages from virtual environment antenv located at /tmp/8dee955c37d6255/antenv.
+2026-07-24T07:33:12.6828822Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dee955c37d6255/antenv/lib/python3.11/site-packages'
+2026-07-24T07:33:12.7908476Z [2026-07-24 07:33:12 +0000] [1882] [INFO] Starting gunicorn 22.0.0
+2026-07-24T07:33:12.7912748Z [2026-07-24 07:33:12 +0000] [1882] [INFO] Listening at: http://0.0.0.0:8000 (1882)
+2026-07-24T07:33:12.7913621Z [2026-07-24 07:33:12 +0000] [1882] [INFO] Using worker: sync
+2026-07-24T07:33:12.7954133Z [2026-07-24 07:33:12 +0000] [1883] [INFO] Booting worker with pid: 1883
+2026-07-24T07:33:12.8343556Z [2026-07-24 07:33:12 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-24T07:33:12.8514898Z [2026-07-24 07:33:12 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-24T12:38:27.9790140Z    _____                               
+2026-07-24T12:38:27.9791837Z   /  _  \ __________ _________   ____  
+2026-07-24T12:38:27.9791905Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-24T12:38:27.9791927Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-24T12:38:27.9791997Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-24T12:38:27.9792027Z         \/      \/                  \/ 
+2026-07-24T12:38:27.9792050Z A P P   S E R V I C E   O N   L I N U X
+2026-07-24T12:38:27.9792069Z 
+2026-07-24T12:38:27.9792104Z Documentation     : https://aka.ms/webapp-linux
+2026-07-24T12:38:27.9792129Z Python quickstart : https://aka.ms/python-qs
+2026-07-24T12:38:27.9792186Z Python version    : 3.11.15
+2026-07-24T12:38:27.9792210Z Instance name     : ln1sdlwk000O9N
+2026-07-24T12:38:27.9792245Z Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-07-24T12:38:27.9792268Z 
+2026-07-24T12:38:27.9792293Z App port          : 8000
+2026-07-24T12:38:27.9792316Z Port selected by  : Default for this image
+2026-07-24T12:38:27.9792345Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-24T12:38:27.9792398Z 
+2026-07-24T12:38:27.9792427Z Note: Any data outside '/home' is not persisted
+2026-07-24T12:38:27.9792450Z 
+2026-07-24T12:38:27.9792495Z ────────────────────────────────────────────────────────────────
+2026-07-24T12:38:27.9792528Z  Run 'apphelp' for available commands and aliases.
+2026-07-24T12:38:27.9792555Z  Run 'install-nettools' to install networking utilities.
+2026-07-24T12:38:27.9792589Z ────────────────────────────────────────────────────────────────
+2026-07-24T12:38:28.3971493Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-24T12:38:28.4029464Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-24T12:38:28.4163819Z Updating certificates in /etc/ssl/certs...
+2026-07-24T12:38:32.2715018Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-24T12:38:32.2933326Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-24T12:38:32.2939207Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-24T12:38:32.3134094Z 4 added, 0 removed; done.
+2026-07-24T12:38:32.3134637Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-24T12:38:32.3250054Z done.
+2026-07-24T12:38:32.3356198Z CA certificates copied and updated successfully.
+2026-07-24T12:38:32.4189893Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-24T12:38:32.5243816Z Starting periodic command scheduler: cron.
+2026-07-24T12:38:32.5259694Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-24T12:38:32.5413131Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-24T12:38:32.5439871Z Build Operation ID: 91eab7baa7f6ea1d
+2026-07-24T12:38:32.5453923Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-24T12:38:32.5463897Z Output is compressed. Extracting it...
+2026-07-24T12:38:32.5482998Z Found zstd-compressed tarball.
+2026-07-24T12:38:32.5506584Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dee9806988cf3f'...
+2026-07-24T12:38:32.5518760Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-24T12:38:33.6296013Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8dee9806988cf3f'
+2026-07-24T12:38:33.6296705Z App path is set to '/tmp/8dee9806988cf3f'
+2026-07-24T12:38:33.8986788Z Writing output script to '/opt/startup/startup.sh'
+2026-07-24T12:38:34.0045854Z Using packages from virtual environment antenv located at /tmp/8dee9806988cf3f/antenv.
+2026-07-24T12:38:34.0046769Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages'
+2026-07-24T12:38:34.1253993Z [2026-07-24 12:38:34 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-07-24T12:38:34.1258147Z [2026-07-24 12:38:34 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-07-24T12:38:34.1258809Z [2026-07-24 12:38:34 +0000] [1883] [INFO] Using worker: sync
+2026-07-24T12:38:34.1302228Z [2026-07-24 12:38:34 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-24T12:38:34.2010825Z [2026-07-24 12:38:34 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-24T12:38:34.2202995Z [2026-07-24 12:38:34 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-07-24T12:39:19.6235466Z [2026-07-24 12:39:19,619] ERROR in app: Exception on /classes/77/join [POST]
+2026-07-24T12:39:19.6235995Z Traceback (most recent call last):
+2026-07-24T12:39:19.6236024Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T12:39:19.6236044Z     response = self.full_dispatch_request()
+2026-07-24T12:39:19.6236063Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236086Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T12:39:19.6236103Z     rv = self.handle_user_exception(e)
+2026-07-24T12:39:19.6236126Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236148Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-24T12:39:19.6236167Z     rv = self.dispatch_request()
+2026-07-24T12:39:19.6236187Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236212Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-24T12:39:19.6236275Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-24T12:39:19.6236300Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236322Z   File "/tmp/8dee9806988cf3f/app.py", line 2998, in join_class
+2026-07-24T12:39:19.6236342Z     class_category = _class_type_to_category(selected_class.get("class_type", ""))
+2026-07-24T12:39:19.6236363Z                                              ^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:19.6236380Z AttributeError: 'sqlite3.Row' object has no attribute 'get'
+2026-07-24T12:39:27.2526632Z [2026-07-24 12:39:27,250] ERROR in app: Exception on /classes/77/join [POST]
+2026-07-24T12:39:27.2527265Z Traceback (most recent call last):
+2026-07-24T12:39:27.2527298Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-24T12:39:27.2527327Z     response = self.full_dispatch_request()
+2026-07-24T12:39:27.2527350Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527373Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-24T12:39:27.2527540Z     rv = self.handle_user_exception(e)
+2026-07-24T12:39:27.2527563Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527584Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-24T12:39:27.2527601Z     rv = self.dispatch_request()
+2026-07-24T12:39:27.2527617Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527638Z   File "/tmp/8dee9806988cf3f/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-24T12:39:27.2527658Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-24T12:39:27.2527676Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527696Z   File "/tmp/8dee9806988cf3f/app.py", line 2998, in join_class
+2026-07-24T12:39:27.2527714Z     class_category = _class_type_to_category(selected_class.get("class_type", ""))
+2026-07-24T12:39:27.2527732Z                                              ^^^^^^^^^^^^^^^^^^
+2026-07-24T12:39:27.2527751Z AttributeError: 'sqlite3.Row' object has no attribute 'get'

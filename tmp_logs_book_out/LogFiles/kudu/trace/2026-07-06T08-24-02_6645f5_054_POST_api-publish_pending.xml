@@ -1,0 +1,49 @@
+<step title="Incoming Request" date="2026-07-06T08:24:02.512" instance="6645f5" url="/api/publish?type=zip&amp;async=False" method="POST" type="request" pid="831,1,37" Accept="*/*" Host="pdschedule.scm.azurewebsites.net" User-Agent="AZURECLI/2.77.0 (MSI)" Accept-Encoding="gzip, deflate" Authorization="Bea..." Cache-Control="no-cache" Content-Type="application/octet-stream" Cookie="ARRAffinity=6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d; ARRAffinitySameSite=6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d" Content-Length="2557999" x-ms-client-request-id="0018e9d7-7914-11f1-a71e-88d82ec1a28b" x-ms-artifact-checksum="e9bdb9801563b842f07679196ee124ab02e6aab7b51649d7b2bf635cbdf37b4b" X-ARR-LOG-ID="0018e9d7-7914-11f1-a71e-88d82ec1a28b" CLIENT-IP="92.180.9.233:41143" X-SITE-DEPLOYMENT-ID="pdschedule" WAS-DEFAULT-HOSTNAME="pdschedule.scm.azurewebsites.net" X-Forwarded-Proto="https" X-AppService-Proto="https" X-Forwarded-TlsVersion="1.3" X-WAWS-Unencoded-URL="/api/publish?type=zip&amp;async=False" X-Client-IP="92.180.9.233" X-Client-Port="41143" >
+  <step title="OneDeploy" date="2026-07-06T08:24:02.517" >
+    <step title="Starting PushDeployAsync" date="2026-07-06T08:24:02.521" /><!-- duration: 4ms -->
+    <step title="Writing artifact to /tmp/zipdeploy/857740ff-30d5-470d-864a-702384f51ee7.zip" date="2026-07-06T08:24:02.530" >
+      <step title="Writing multipart request body to /tmp/zipdeploy/857740ff-30d5-470d-864a-702384f51ee7.zip" date="2026-07-06T08:24:02.533" /><!-- duration: 4ms -->
+      <step title="Writing zip file to /tmp/zipdeploy/857740ff-30d5-470d-864a-702384f51ee7.zip" date="2026-07-06T08:24:02.539" /><!-- duration: 422ms -->
+    </step><!-- duration: 441ms -->
+    <step title="Removing previous build artifact&apos;s manifest file" date="2026-07-06T08:24:02.983" >
+      <step title="Attempting to fetch target branch HEAD" date="2026-07-06T08:24:02.990" /><!-- duration: 2ms -->
+      <step title="Acquiring Deployment Lock" date="2026-07-06T08:24:02.994" /><!-- duration: 2ms -->
+      <step title="Acquired Deployment Lock" date="2026-07-06T08:24:03.115" /><!-- duration: 2ms -->
+      <step title="Performing fetch based deployment" date="2026-07-06T08:24:03.121" >
+        <step title="Creating temporary deployment" date="2026-07-06T08:24:03.125" /><!-- duration: 73ms -->
+        <step title="Releasing Deployment Lock" date="2026-07-06T08:24:04.389" /><!-- duration: 3ms -->
+        <step title="Cleaning up temp folders from previous zip deployments and extracting pushed zip file /tmp/zipdeploy/857740ff-30d5-470d-864a-702384f51ee7.zip (2.44 MB) to /tmp/zipdeploy/extracted" date="2026-07-06T08:24:04.411" >
+          <step title="ChmodRecursive Process exited with total time taken in ms: 13" date="2026-07-06T08:24:04.454" /><!-- duration: 2ms -->
+        </step><!-- duration: 47ms -->
+        <step title="None repository commit" date="2026-07-06T08:24:04.460" >
+          <step title="Commit id: e29028f3-fbbf-46e1-95c7-be9e563501ba" date="2026-07-06T08:24:04.462" Message="OneDeploy" AuthorName="N/A" AuthorEmail="N/A" /><!-- duration: 2ms -->
+        </step><!-- duration: 5ms -->
+        <step title="Deployment timer started" date="2026-07-06T08:24:06.468" >
+          <step title="DeploymentManager.Deploy(id:e29028f3-fbbf-46e1-95c7-be9e563501ba)" date="2026-07-06T08:24:06.472" >
+            <step title="Collecting changeset information" date="2026-07-06T08:24:06.480" /><!-- duration: 132ms -->
+            <step title="Updating submodules" date="2026-07-06T08:24:06.616" /><!-- duration: 1182ms -->
+            <step title="Determining deployment builder" date="2026-07-06T08:24:08.233" >
+              <step title="Builder is OryxBuilder" date="2026-07-06T08:24:08.238" /><!-- duration: 2ms -->
+            </step><!-- duration: 8ms -->
+            <step title="PreDeployment: context.CleanOutputPath False" date="2026-07-06T08:24:08.319" >
+              <step title="PreDeployment: context.OutputPath /home/site/wwwroot" date="2026-07-06T08:24:08.554" >
+                <step title="Building" date="2026-07-06T08:24:08.806" >
+                  <step title="Executing external process" date="2026-07-06T08:24:09.546" type="process" path="bash" arguments="-c &quot;oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform python --platform-version 3.11 -p virtualenv_name=antenv --log-file /tmp/build-debug.log  -i /tmp/8dedb37f32a65f4 --compress-destination-dir | tee /tmp/oryx-build.log ; exit $PIPESTATUS &quot;" /><!-- duration: 8628ms -->
+                  <step title="Using PythonDeploymentLogParser" date="2026-07-06T08:24:18.726" /><!-- duration: 4ms -->
+                  <step title="Modified file to trigger a restart of the app container." date="2026-07-06T08:24:20.827" /><!-- duration: 2ms -->
+                  <step title="Skip function trigger and logicapp sync because function is not enabled." date="2026-07-06T08:24:20.831" /><!-- duration: 2ms -->
+                  <step title="Purge deployment items" date="2026-07-06T08:24:22.928" >
+                    <step title="Remove 5b62a1e6-, Success, received at 07/03/2026 11:49:03" date="2026-07-06T08:24:23.063" /><!-- duration: 2ms -->
+                  </step><!-- duration: 140ms -->
+                </step><!-- duration: 14436ms -->
+              </step><!-- duration: 14692ms -->
+              <step title="Cleaning up temp files" date="2026-07-06T08:24:23.247" /><!-- duration: 1615ms -->
+              <step title="Cleaning up temp files" date="2026-07-06T08:24:24.865" /><!-- duration: 503ms -->
+              <step title="Reloading status file with latest updates" date="2026-07-06T08:24:25.428" >
+                <step title="WebHooksManager.PublishEventAsync: PostDeployment" date="2026-07-06T08:24:25.430" /><!-- duration: 58ms -->
+              </step><!-- duration: 62ms -->
+              <step title="Cleaning up temporary deployment - fetch deployment was successful" date="2026-07-06T08:24:25.494" /><!-- duration: 2ms -->
+            </step><!-- duration: 17236ms -->
+          </step><!-- duration: 19085ms -->
+          <step title="Outgoing response" date="2026-07-06T08:24:25.559" type="response" statusCode="200" statusText="OK" /><!-- duration: 5ms -->
+        </step><!-- duration: 19099ms -->

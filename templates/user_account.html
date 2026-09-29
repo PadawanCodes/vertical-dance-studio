@@ -3,6 +3,7 @@
 <div class="account-main">
 
 {% if active_user_tab in ('classes', 'membership', 'dictionary', 'myinfo', 'bingo', 'info') %}
+{% include '_user_tabs.html' %}
 {# === Title === #}
 <header class="vp-header page">
   <div class="vp-header__copy">
@@ -14,7 +15,6 @@
     </p>
   </div>
 </header>
-{% include '_user_tabs.html' %}
 {% else %}
 <h1 class="vp-header__title" style="margin-bottom:var(--s2)">My Account</h1>
 {% endif %}
@@ -659,28 +659,19 @@
   </header>
   <p class="va-admin-card__empty" style="margin-bottom:12px;">Filter by difficulty and update move status for that category.</p>
 
-  <div class="moves-toolbar">
-    <input id="move_search_input" type="search" placeholder="Search move..." aria-label="Search move by name">
-    <label class="moves-sort-control">
-      <span>Sort</span>
-      <select id="move_sort_select" aria-label="Sort moves">
-        <option value="name_asc">Name A-Z</option>
-        <option value="name_desc">Name Z-A</option>
-        <option value="status">Status</option>
-      </select>
-    </label>
+  <div class="plib-filter">
+    {% for category in pole_categories %}
+    <button type="button" class="plib-filter__btn difficulty-filter{% if loop.first %} active{% endif %}" data-category="{{ category['key'] }}">{{ category['label'] }}</button>
+    {% endfor %}
   </div>
 
-  <div class="difficulty-tabs">
-    {% for category in pole_categories %}
-      <button
-        type="button"
-        class="difficulty-filter{% if loop.first %} active{% endif %}"
-        data-category="{{ category['key'] }}"
-      >
-        {{ category['label'] }}
-      </button>
-    {% endfor %}
+  <div class="plib-search-row">
+    <input id="move_search_input" type="search" placeholder="Search move…" class="plib-search" aria-label="Search move by name">
+    <select id="move_sort_select" class="plib-sort" aria-label="Sort moves">
+      <option value="name_asc">Name A–Z</option>
+      <option value="name_desc">Name Z–A</option>
+      <option value="status">Status</option>
+    </select>
   </div>
 
   {% for category in pole_categories %}
@@ -691,8 +682,12 @@
           {% set current_status = move_status_map.get(move['id']) %}
           <article class="va-user-move-card" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}">
             <div class="va-user-move-card__media">
-              {% if move['official_image_url'] %}
-                <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-user-move-thumb">
+              {% set _own = move['user_own_photos'][0] if move['user_own_photos'] else none %}
+              {% if _own %}
+                <img src="{{ _own['url'] }}" alt="{{ move['name'] }}" class="va-user-move-thumb">
+                {% if move['user_own_photos']|length > 1 %}<span class="va-user-photo-count">{{ move['user_own_photos']|length }} 📷</span>{% endif %}
+              {% elif move['official_image_url'] %}
+                <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-user-move-thumb" style="object-position: {{ move['image_position'] or 'center' }};">
               {% else %}
                 <div class="va-user-move-placeholder">No photo yet</div>
               {% endif %}
@@ -706,26 +701,26 @@
                     <p class="va-user-move-card__meta">{{ move['combo_details'] }}</p>
                   {% endif %}
                 </div>
-                <span class="move-status-chip {{ current_status or 'none' }}">{{ (current_status or 'none')|replace('_', ' ')|title }}</span>
               </div>
 
-              <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-user-move-status-form">
-                <button type="submit" name="status" value="wishlist" class="status-pill wishlist {% if current_status == 'wishlist' %}is-active{% endif %}">Wishlist</button>
-                <button type="submit" name="status" value="in_progress" class="status-pill in_progress {% if current_status == 'in_progress' %}is-active{% endif %}">In Progress</button>
-                <button type="submit" name="status" value="achieved" class="status-pill achieved {% if current_status == 'achieved' %}is-active{% endif %}">Achieved</button>
-                <button type="submit" name="status" value="none" class="status-pill none {% if not current_status %}is-active{% endif %}">Clear</button>
-              </form>
-
-              <div class="va-user-move-actions">
-                <button type="button" class="va-user-like-button {% if move['viewer_has_liked'] %}is-liked{% endif %}" data-move-like="{{ move['id'] }}" aria-pressed="{{ 'true' if move['viewer_has_liked'] else 'false' }}">
-                  <span>Like</span>
-                  <span class="va-user-like-count">{{ move['like_count'] }}</span>
-                </button>
-                <button type="button" class="button-secondary va-proposal-open-button" data-proposal-move-id="{{ move['id'] }}" data-proposal-move-name="{{ move['name']|e }}">Propose a photo</button>
-                {% if move['proposal_counts']['pending'] %}
-                  <small class="muted">{{ move['proposal_counts']['pending'] }} pending</small>
-                {% endif %}
+              <div class="va-user-move-pills">
+                <div class="plib-btn-row">
+                  <button type="button" class="status-pill va-like-pill {% if move['viewer_has_liked'] %}is-liked{% endif %}" data-move-like="{{ move['id'] }}" aria-pressed="{{ 'true' if move['viewer_has_liked'] else 'false' }}" title="Like">&#128077; like <span class="va-user-like-count">{{ move['like_count'] }}</span></button>
+                  <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-inline-form">
+                    <button type="submit" name="status" value="in_progress" class="status-pill in_progress {% if current_status == 'in_progress' %}is-active{% endif %}">in progress</button>
+                  </form>
+                  <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-inline-form">
+                    <button type="submit" name="status" value="achieved" class="status-pill achieved {% if current_status == 'achieved' %}is-active{% endif %}">achieved</button>
+                  </form>
+                </div>
+                <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-row-form">
+                  <button type="submit" name="status" value="both_sides" class="status-pill both_sides {% if current_status == 'both_sides' %}is-active{% endif %}">both sides</button>
+                  <button type="submit" name="status" value="wishlist" class="status-pill wishlist {% if current_status == 'wishlist' %}is-active{% endif %}">wishlist</button>
+                  <button type="submit" name="status" value="none" class="status-pill none {% if not current_status %}is-active{% endif %}">clear</button>
+                </form>
               </div>
+
+              <button type="button" class="va-card-photo-btn va-proposal-open-button" data-proposal-move-id="{{ move['id'] }}" data-proposal-move-name="{{ move['name']|e }}">&#128247; propose a photo</button>
             </div>
           </article>
         {% else %}
@@ -751,6 +746,10 @@
       <label>
         Note for instructors
         <textarea name="note" rows="3" maxlength="500" placeholder="Optional context about the photo."></textarea>
+      </label>
+      <label class="va-share-check">
+        <input type="checkbox" name="share_with_others" value="1">
+        <span>Share with others <em>(your photo will appear in the public polibrary for everyone. If unchecked, only you can see it.)</em></span>
       </label>
       <button type="submit">Send proposal</button>
     </form>
@@ -978,6 +977,13 @@
               button.classList.toggle('is-active', isActive);
             });
 
+            // Sync active state across all status pills in this card (they live in separate forms)
+            if (row) {
+              row.querySelectorAll('button.status-pill[name="status"]').forEach(function (button) {
+                button.classList.toggle('is-active', button.value === selectedStatus);
+              });
+            }
+
             syncDiaryLists(moveId, moveName, selectedStatus);
 
             applyFiltersAndSort();
@@ -1146,6 +1152,68 @@
   </div>
   {% else %}
     <p class="va-admin-card__empty">No upcoming classes.</p>
+  {% endif %}
+</section>
+
+<section class="va-admin-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">My Events</h2>
+    <a class="va-admin-card__link" href="{{ url_for('classes_events') }}">
+      Browse events
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </header>
+  {% if upcoming_events %}
+  <div class="va-admin-table-wrap">
+    <table class="va-admin-table">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>When</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in upcoming_events %}
+          <tr>
+            <td data-label="Event">
+              <span class="va-admin-dot va-admin-dot--plum" aria-hidden="true"></span>
+              {{ item['title'] }}
+            </td>
+            <td data-label="When">{{ item['formatted_time'] }}</td>
+            <td data-label="Status">
+              {% if item['status'] == 'enrolled' %}
+                <span class="va-admin-pill va-admin-pill--ok">Booked</span>
+              {% else %}
+                <span class="va-admin-pill va-admin-pill--warn">{{ item['status']|capitalize }}</span>
+              {% endif %}
+            </td>
+            <td data-label="Action">
+              <div class="va-admin-row-actions">
+                <button
+                  type="button"
+                  class="va-admin-action attendance-open-button"
+                  data-enrollment-id="{{ item['id'] }}"
+                  data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'
+                >
+                  Attendance
+                </button>
+                <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('Cancel your spot for this event?');" class="va-admin-action-form">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Cancel</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="va-admin-card__empty">No upcoming events. <a href="{{ url_for('classes_events') }}">Browse events →</a></p>
   {% endif %}
 </section>
 
@@ -1448,7 +1516,10 @@
           <td data-label="Name">
             <span class="va-admin-dot va-admin-dot--open" aria-hidden="true"></span>
             {{ mem['membership_name'] }}
-            <span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;">{{ 'PS' if mem['category'] == 'pole_sport' else 'OT' }}</span>
+            {% set mem_abbrev = ''|category_abbrev(mem['category'] if mem['category'] else '') %}
+            {% if mem_abbrev %}
+            <span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;">{{ mem_abbrev }}</span>
+            {% endif %}
           </td>
           <td data-label="Availability">{{ mem['availability_window'] }}</td>
           <td data-label="Classes left">
@@ -1566,7 +1637,8 @@ p, li, span, small, .muted, label, td, th, a, button, input, select, textarea, d
 .va-admin-card__icon--plum { background: #6b1f4a !important; }
 
 /* Inputs */
-input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], input[type=search], select, textarea { font-family: "IBM Plex Mono",monospace !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; background: var(--paper-light) !important; color: var(--ink) !important; padding: 8px 10px !important; }
+input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], textarea { font-family: "IBM Plex Mono",monospace !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; background: var(--paper-light) !important; color: var(--ink) !important; padding: 7px 10px !important; }
+select { font-family: "IBM Plex Mono",monospace !important; background: var(--paper-light) !important; color: var(--ink) !important; }
 label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
 
 /* Buttons */
@@ -1614,24 +1686,27 @@ label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !i
 .va-member-metric-list__fill { background: var(--olive) !important; height: 100% !important; border-radius: 10px !important; display: block !important; }
 .va-member-metric-list li strong { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; color: var(--muted-ink) !important; white-space: nowrap !important; }
 
-/* Dictionary toolbar */
-.moves-toolbar { display: flex !important; gap: 8px !important; margin-bottom: 10px !important; align-items: center !important; }
-.moves-toolbar input[type=search] { flex: 1 !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 7px 10px !important; background: var(--paper-light) !important; color: var(--ink) !important; }
-.moves-toolbar select { font-family: "IBM Plex Mono",monospace !important; font-size: 0.75rem !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 7px 10px !important; background: var(--paper-light) !important; color: var(--ink) !important; }
-.moves-toolbar .moves-sort-control { display: flex !important; align-items: center !important; gap: 6px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
-.difficulty-tabs { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; margin-bottom: 10px !important; }
-.difficulty-filter { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; background: none !important; border: 1px solid rgba(24,24,22,0.18) !important; border-radius: 20px !important; padding: 5px 12px !important; cursor: pointer !important; color: var(--muted-ink) !important; }
-.difficulty-filter.active { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
+/* Dictionary toolbar — matches polibrary */
+.plib-filter { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; margin-bottom: 12px !important; }
+@media (min-width: 480px) { .plib-filter { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; justify-content: flex-start !important; } }
+.plib-filter__btn { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; background: none !important; border: 1px solid rgba(24,24,22,0.18) !important; border-radius: 20px !important; padding: 5px 12px !important; cursor: pointer !important; color: var(--muted-ink) !important; transition: all 0.12s !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; width: 100% !important; }
+@media (min-width: 480px) { .plib-filter__btn { width: auto !important; flex: 1 1 auto !important; } }
+.plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
+.plib-search-row { display: flex !important; gap: 8px !important; margin-bottom: 10px !important; flex-wrap: wrap !important; }
+.plib-search { flex: 1 !important; min-width: 0 !important; }
+.plib-sort { font-family: "IBM Plex Mono",monospace !important; font-size: 0.75rem !important; padding: 7px 10px !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; background: var(--paper-light) !important; color: var(--ink) !important; width: 100% !important; }
 
 /* Move cards grid — polibrary style */
-.va-user-move-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important; gap: 10px !important; }
-.va-user-move-card { display: flex !important; flex-direction: column !important; padding: 0 !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; background: var(--paper-light) !important; overflow: hidden !important; box-shadow: none !important; }
-.va-user-move-card__media { width: 100% !important; height: 120px !important; overflow: hidden !important; }
+.va-user-move-grid { display: grid !important; grid-template-columns: 1fr !important; gap: 10px !important; }
+@media (min-width: 400px) { .va-user-move-grid { grid-template-columns: repeat(2, 1fr) !important; } }
+@media (min-width: 540px) { .va-user-move-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important; } }
+.va-user-move-card { display: flex !important; flex-direction: column !important; padding: 0 !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 16px !important; background: var(--paper-light) !important; overflow: hidden !important; box-shadow: none !important; }
+.va-user-move-card__media { width: 100% !important; aspect-ratio: 4/3 !important; height: auto !important; overflow: hidden !important; position: relative !important; }
 .va-user-move-thumb { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; border-radius: 0 !important; }
-.va-user-move-placeholder { width: 100% !important; height: 100% !important; background: var(--paper-dark) !important; }
-.va-user-move-card__body { padding: 8px !important; display: flex !important; flex-direction: column !important; gap: 6px !important; }
+.va-user-move-placeholder { width: 100% !important; height: 100% !important; background: var(--paper-dark) !important; display: flex !important; align-items: center !important; justify-content: center !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; color: var(--muted-ink) !important; }
+.va-user-move-card__body { padding: 8px !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
 .va-user-move-card__top { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 4px !important; }
-.va-user-move-card__title { font-family: "IBM Plex Mono",monospace !important; font-size: 0.83rem !important; font-weight: 700 !important; color: var(--ink) !important; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+.va-user-move-card__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; font-weight: 400 !important; color: var(--ink) !important; margin: 0 !important; text-transform: uppercase !important; letter-spacing: -0.01em !important; line-height: 1.15 !important; }
 .va-user-move-card__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; color: var(--muted-ink) !important; }
 .move-status-chip { display: inline-block !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.58rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
 .move-status-chip.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
@@ -1639,26 +1714,30 @@ label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !i
 .move-status-chip.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
 .move-status-chip.none { display: none !important; }
 
-/* Status form — compact circular buttons like polibrary ♥ ✏ ✓ ✕ */
-.va-user-move-status-form { display: flex !important; gap: 3px !important; flex-wrap: nowrap !important; }
-.va-user-move-status-form .status-pill { width: 28px !important; height: 28px !important; border-radius: 50% !important; border: 1px solid rgba(24,24,22,0.15) !important; background: none !important; cursor: pointer !important; font-size: 0 !important; color: transparent !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; padding: 0 !important; position: relative !important; }
-.va-user-move-status-form .status-pill::before { font-size: 0.72rem !important; color: var(--muted-ink) !important; }
-.va-user-move-status-form .status-pill.wishlist::before { content: "♥" !important; }
-.va-user-move-status-form .status-pill.in_progress::before { content: "✏" !important; }
-.va-user-move-status-form .status-pill.achieved::before { content: "✓" !important; }
-.va-user-move-status-form .status-pill.none::before { content: "✕" !important; }
-.va-user-move-status-form .status-pill.wishlist.is-active { background: #fde8f0 !important; border-color: #f0bbd4 !important; }
-.va-user-move-status-form .status-pill.wishlist.is-active::before { color: #9c2858 !important; }
-.va-user-move-status-form .status-pill.in_progress.is-active { background: #fff8e1 !important; border-color: #f5d87a !important; }
-.va-user-move-status-form .status-pill.in_progress.is-active::before { color: #7a5800 !important; }
-.va-user-move-status-form .status-pill.achieved.is-active { background: rgba(77,95,47,0.12) !important; border-color: var(--olive) !important; }
-.va-user-move-status-form .status-pill.achieved.is-active::before { color: var(--olive) !important; }
+/* Status form — two rows of pills + like + propose photo */
+.va-user-move-pills { display: flex !important; flex-direction: column !important; gap: 3px !important; }
+.va-user-move-pills .plib-btn-row { display: flex !important; gap: 3px !important; width: 100% !important; }
+.va-inline-form { display: contents !important; }
+.va-row-form { display: flex !important; gap: 3px !important; width: 100% !important; }
+.va-user-move-pills .status-pill { flex: 1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important; width: auto !important; height: auto !important; border-radius: 10px !important; padding: 2px 5px !important; font-size: 0.52rem !important; font-weight: 700 !important; font-family: "IBM Plex Mono",monospace !important; border: none !important; cursor: pointer !important; text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap !important; }
+.va-user-move-pills .status-pill.va-like-pill { background: #fff8e1 !important; color: #7a5800 !important; }
+.va-user-move-pills .status-pill.va-like-pill.is-liked { outline: 1.5px solid #c8960c !important; outline-offset: 1px !important; }
+.va-user-move-pills .status-pill.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
+.va-user-move-pills .status-pill.in_progress { background: #fff8e1 !important; color: #7a5800 !important; }
+.va-user-move-pills .status-pill.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
+.va-user-move-pills .status-pill.both_sides { background: rgba(24,24,22,0.08) !important; color: var(--muted-ink) !important; }
+.va-user-move-pills .status-pill.none { background: var(--paper-dark) !important; color: var(--muted-ink) !important; }
+.va-user-move-pills .status-pill.is-active { outline: 1.5px solid currentColor !important; outline-offset: 1px !important; }
+.va-user-like-count { display: inline-block !important; background: rgba(24,24,22,0.18) !important; color: var(--ink) !important; border-radius: 6px !important; padding: 0 3px !important; font-size: 0.5rem !important; font-weight: 700 !important; line-height: 1.6 !important; }
 
-/* Move actions */
-.va-user-move-actions { display: flex !important; gap: 4px !important; flex-wrap: wrap !important; align-items: center !important; }
-.va-user-like-button { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; background: none !important; border: 1px solid rgba(24,24,22,0.15) !important; border-radius: 10px !important; padding: 3px 8px !important; cursor: pointer !important; color: var(--muted-ink) !important; display: flex !important; align-items: center !important; gap: 4px !important; }
-.va-user-like-button.is-liked { background: #fde8f0 !important; border-color: #f0bbd4 !important; color: #9c2858 !important; }
-.button-secondary.va-proposal-open-button { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; background: none !important; border: 1px solid rgba(24,24,22,0.18) !important; border-radius: 10px !important; padding: 3px 8px !important; color: var(--muted-ink) !important; }
+/* Propose photo button on card */
+.va-card-photo-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.52rem !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important; padding: 3px 10px !important; border-radius: 10px !important; border: 1px solid rgba(24,24,22,0.18) !important; background: none !important; color: var(--muted-ink) !important; cursor: pointer !important; white-space: nowrap !important; width: 100% !important; margin-top: 5px !important; }
+.va-card-photo-btn:hover { background: var(--paper-dark) !important; }
+.va-user-photo-count { position: absolute !important; bottom: 4px !important; right: 4px !important; background: rgba(24,24,22,0.72) !important; color: #fff !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.52rem !important; padding: 1px 5px !important; border-radius: 8px !important; pointer-events: none !important; }
+.va-share-check { display: flex !important; flex-direction: row !important; align-items: flex-start !important; gap: 8px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--ink) !important; }
+.va-share-check input[type=checkbox] { width: auto !important; margin-top: 2px !important; flex: 0 0 auto !important; }
+.va-share-check span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--ink) !important; }
+.va-share-check em { font-weight: 400 !important; font-style: italic !important; color: var(--muted-ink) !important; font-size: 0.66rem !important; }
 
 /* Oracol share toggle */
 .oracol-share-toggle { display: flex !important; align-items: center !important; gap: 6px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--muted-ink) !important; cursor: pointer !important; margin-left: auto !important; text-transform: none !important; letter-spacing: 0 !important; }

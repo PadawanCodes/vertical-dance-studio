@@ -30,10 +30,6 @@
         <option value="name_desc">Name Z–A</option>
         <option value="status">Status</option>
       </select>
-      <div class="plib-view-toggle">
-        <button type="button" class="plib-view-btn" id="view-list" title="List view" style="font-size:1rem">☰</button>
-        <button type="button" class="plib-view-btn active" id="view-grid" title="Grid view" style="font-size:1rem">⊞</button>
-      </div>
     </div>
 
     {% for category in pole_categories %}
@@ -41,16 +37,17 @@
     <div class="difficulty-panel plib-move-list is-grid" data-category="{{ category['key'] }}" {% if not loop.first %}hidden{% endif %}>
       {% for move in moves %}
       {% set current_status = move_status_map.get(move['id']) %}
-      <div class="plib-move-row" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details','') }}" data-move-desc="{{ (move.get('description') or '')|e }}">
+      <div class="plib-move-row" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details','') }}" data-move-desc="{{ (move.get('description') or '')|e }}" data-move-official="{{ move['official_image_url'] or '' }}">
         <div class="plib-move-row__img">
           {% set _fp = move['shared_photos'][0] if move['shared_photos'] else none %}
+          {% set _pos = move['image_position'] or 'center' %}
           {% if _fp %}
-            <img src="{{ _fp['url'] }}" alt="{{ move['name'] }}" loading="lazy">
+            <img src="{{ _fp['url'] }}" alt="{{ move['name'] }}" loading="lazy" style="object-position: {{ _pos }};">
             {% if move['shared_photos']|length > 1 %}<span class="plib-photo-count">{{ move['shared_photos']|length }} 📷</span>{% endif %}
           {% elif move['official_image_url'] %}
-            <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" loading="lazy">
+            <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" loading="lazy" style="object-position: {{ _pos }};">
           {% else %}
-            <div class="plib-move-row__no-img" aria-hidden="true"></div>
+            <div class="plib-move-row__no-img">no photo yet</div>
           {% endif %}
         </div>
         <div class="plib-move-row__body">
@@ -58,22 +55,18 @@
           {% if category['key'] == 'combos' and move.get('combo_details') %}
           <div class="plib-move-row__meta">{{ move['combo_details'] }}</div>
           {% endif %}
-          {% if current_status %}
-          <span class="plib-status-chip plib-status-chip--{{ current_status }}">{{ current_status|replace('_',' ')|title }}</span>
-          {% endif %}
         </div>
         <div class="plib-move-row__actions">
           {% if session.get('user_id') %}
-          <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form plib-status-form">
-            <button type="submit" name="status" value="wishlist" class="plib-btn plib-btn--wish{% if current_status == 'wishlist' %} active{% endif %}" title="Wishlist">♥</button>
-            <button type="submit" name="status" value="in_progress" class="plib-btn plib-btn--prog{% if current_status == 'in_progress' %} active{% endif %}" title="In Progress">✏</button>
-            <button type="submit" name="status" value="achieved" class="plib-btn plib-btn--done{% if current_status == 'achieved' %} active{% endif %}" title="Achieved">✓</button>
-            <button type="submit" name="status" value="none" class="plib-btn plib-btn--clear{% if not current_status %} active{% endif %}" title="Clear">✕</button>
+          {% set _vr = viewer_reaction_map.get(move['id']) %}
+          {% set _rc = reaction_count_map.get(move['id'], {}) %}
+          <form method="post" action="/polibrary/moves/{{ move['id'] }}/react" class="plib-react-form">
+            <button type="submit" name="reaction" value="like" class="plib-react-btn plib-react-btn--like{% if _vr == 'like' %} active{% endif %}" title="Like">&#128077; like{% if _rc.get('like') %}<span class="plib-react-count">{{ _rc['like'] }}</span>{% endif %}</button>
+            <button type="submit" name="reaction" value="love" class="plib-react-btn plib-react-btn--love{% if _vr == 'love' %} active{% endif %}" title="Love">&#9829; love{% if _rc.get('love') %}<span class="plib-react-count">{{ _rc['love'] }}</span>{% endif %}</button>
+            <button type="submit" name="reaction" value="nope" class="plib-react-btn plib-react-btn--nope{% if _vr == 'nope' %} active{% endif %}" title="Nope">&times; nope{% if _rc.get('nope') %}<span class="plib-react-count">{{ _rc['nope'] }}</span>{% endif %}</button>
           </form>
-          <button type="button" class="plib-btn plib-btn--photo va-proposal-open-button" data-proposal-move-id="{{ move['id'] }}" data-proposal-move-name="{{ move['name']|e }}" title="Propose photo">
-            📷
-          </button>
           {% endif %}
+          <button type="button" class="plib-open-move-btn" data-open-move="1">Open move</button>
         </div>
       </div>
       {% else %}
@@ -100,21 +93,53 @@
       <div class="plib-slide-author" id="plib-slide-author" style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted-ink);text-align:center;padding:4px 0 2px;min-height:1.2em"></div>
     </div>
     <div class="plib-move-modal__info">
-      <div class="plib-move-modal__cat" id="plib-modal-cat"></div>
+      <div class="plib-move-modal__badges">
+        <span class="plib-badge plib-badge--cat" id="plib-modal-cat"></span>
+      </div>
       <h3 class="plib-move-modal__name" id="plib-modal-name"></h3>
       <div class="plib-move-modal__combo" id="plib-modal-combo"></div>
       <div class="plib-move-modal__desc" id="plib-modal-desc" style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--muted-ink);line-height:1.5;margin-top:4px"></div>
-      <div class="plib-move-modal__status" id="plib-modal-status"></div>
-    </div>
-    {% if session.get('user_id') %}
-    <div class="plib-my-photos" id="plib-my-photos">
-      <div class="plib-my-photos__bar">
-        <span class="plib-my-photos__title">My Photos</span>
-        <button type="button" class="plib-btn plib-btn--photo va-proposal-open-button" id="plib-modal-add-btn" data-proposal-move-id="" data-proposal-move-name="" title="Add photo">📷 Add</button>
+
+      {% if session.get('user_id') %}
+      <div class="plib-modal-section">
+        <div class="plib-modal-section__title">Add to my diary</div>
+        <p class="plib-modal-section__sub">Choose a status to save this move.</p>
+        <div class="plib-diary-pills" id="plib-modal-status">
+          <button type="button" class="plib-diary-pill plib-diary-pill--wishlist" data-status="wishlist"><span>&#9829;</span> Wishlist</button>
+          <button type="button" class="plib-diary-pill plib-diary-pill--in_progress" data-status="in_progress"><span>&#9203;</span> In progress</button>
+          <button type="button" class="plib-diary-pill plib-diary-pill--achieved" data-status="achieved"><span>&#10003;</span> Achieved</button>
+          <button type="button" class="plib-diary-pill plib-diary-pill--both_sides" data-status="both_sides"><span>&#8644;</span> Both sides</button>
+          <button type="button" class="plib-diary-pill plib-diary-pill--clear" data-status="none"><span>&times;</span> Clear</button>
+        </div>
       </div>
-      <div class="plib-my-photos__grid" id="plib-my-photos-grid"></div>
+
+      <div class="plib-modal-section">
+        <div class="plib-modal-section__title">Photos</div>
+        <div class="plib-photos-duo">
+          <div class="plib-photo-card plib-photo-card--private">
+            <div class="plib-photo-card__head">
+              <span class="plib-photo-card__name">My photo <em>(private)</em></span>
+              <span class="plib-photo-card__ic">&#128274;</span>
+            </div>
+            <div class="plib-photo-card__body" id="plib-modal-private-body">
+              <p class="plib-photo-card__hint">Only you can see this photo.</p>
+            </div>
+            <button type="button" class="plib-photo-card__btn va-proposal-open-button" id="plib-modal-add-btn" data-proposal-move-id="" data-proposal-move-name="">&#43; Add private photo</button>
+          </div>
+          <div class="plib-photo-card plib-photo-card--community">
+            <div class="plib-photo-card__head">
+              <span class="plib-photo-card__name">Community photo <em>(shared in polibrary)</em></span>
+              <span class="plib-photo-card__ic">&#127760;</span>
+            </div>
+            <div class="plib-photo-card__body" id="plib-modal-community-body">
+              <p class="plib-photo-card__hint">Share to inspire others!</p>
+            </div>
+            <button type="button" class="plib-photo-card__btn plib-photo-card__btn--share" id="plib-modal-share-btn">&#8593; Share publicly</button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
     </div>
-    {% endif %}
   </div>
 </div>
 
@@ -184,19 +209,81 @@
   .plib-summary__val { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.1rem; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
   .plib-summary__lab { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
 
-  /* ── VIEW TOGGLE ── */
-  .plib-view-toggle { display: flex; gap: 2px; border: 1px solid rgba(24,24,22,0.18); border-radius: 6px; overflow: hidden; flex: 0 0 auto; }
-  .plib-view-btn { width: 32px; height: 32px; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted-ink); }
-  .plib-view-btn.active { background: var(--olive); color: var(--paper-light); }
-
   /* ── GRID VIEW ── */
-  .plib-move-list.is-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-  .plib-move-list.is-grid .plib-move-row { display: flex; flex-direction: column; gap: 0; padding: 0; border-bottom: none; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; overflow: hidden; cursor: pointer; }
-  .plib-move-list.is-grid .plib-move-row__img { width: 100%; height: 120px; border-radius: 0; flex: none; }
-  .plib-move-list.is-grid .plib-move-row__no-img { height: 120px; }
-  .plib-move-list.is-grid .plib-move-row__body { padding: 8px; }
-  .plib-move-list.is-grid .plib-move-row__actions { padding: 0 8px 8px; justify-content: flex-start; gap: 3px; width: 100%; flex-wrap: nowrap; }
-  .plib-move-list.is-grid .plib-status-form { display: flex; gap: 3px; flex-wrap: nowrap; flex: 0 0 auto; }
+  .plib-move-list.is-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 400px) { .plib-move-list.is-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 540px) { .plib-move-list.is-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+  .plib-move-list.is-grid .plib-move-row { display: flex; flex-direction: column; gap: 0; padding: 0; border-bottom: none; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 16px; overflow: hidden; cursor: pointer; }
+  .plib-move-list.is-grid .plib-move-row__img { width: 100%; aspect-ratio: 4/3; height: auto; border-radius: 0; flex: none; }
+  .plib-move-list.is-grid .plib-move-row__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plib-move-list.is-grid .plib-move-row__no-img { aspect-ratio: 4/3; height: auto; display: flex; align-items: center; justify-content: center; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); background: var(--paper-dark); }
+  .plib-move-list.is-grid .plib-move-row__body { padding: 8px 8px 2px; }
+  .plib-move-list.is-grid .plib-move-row__name { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: -0.01em; color: var(--ink); line-height: 1.15; }
+  .plib-status-chip--both_sides { background: rgba(24,24,22,0.08); color: var(--muted-ink); }
+
+  /* In list view: show icons only */
+  .plib-btn-icon { display: none; }
+  .plib-btn-label { display: none; }
+  .plib-move-list.is-grid .plib-move-row__actions { padding: 5px 8px 9px; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 5px; width: 100%; box-sizing: border-box; }
+  /* Reaction buttons */
+  .plib-react-form { display: flex; gap: 3px; align-items: center; justify-content: center; }
+  .plib-react-btn { display: inline-flex; align-items: center; gap: 2px; font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; text-transform: none !important; letter-spacing: 0; padding: 2px 7px; border-radius: 10px; border: none; cursor: pointer; white-space: nowrap; }
+  .plib-react-btn--like { background: #fff8e1; color: #7a5800; }
+  .plib-react-btn--like.active { outline: 1.5px solid #c8960c; outline-offset: 1px; }
+  .plib-react-btn--love { background: #fce4ec; color: #b5003a; }
+  .plib-react-btn--love.active { outline: 1.5px solid #b5003a; outline-offset: 1px; }
+  .plib-react-btn--nope { background: var(--paper-dark); color: var(--muted-ink); }
+  .plib-react-btn--nope.active { outline: 1.5px solid var(--muted-ink); outline-offset: 1px; }
+  .plib-react-count { display: inline-block; background: rgba(24,24,22,0.18); color: var(--ink); border-radius: 6px; padding: 0 3px; font-size: 0.5rem; font-weight: 700; margin-left: 2px; line-height: 1.6; vertical-align: middle; }
+  .plib-move-list.is-grid .plib-btn--photo { display: none; }
+  /* Open move button on card */
+  .plib-open-move-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: var(--olive); color: var(--paper-light); border: none; border-radius: 10px; padding: 5px 10px; cursor: pointer; width: 100%; }
+  .plib-open-move-btn:hover { opacity: 0.88; }
+  /* Add photo button in modal */
+  .plib-add-photo-btn { display: inline-flex; align-items: center; gap: 5px; font-family: "IBM Plex Mono",monospace; font-size: 0.63rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; background: var(--olive); color: var(--paper-light); border: none; border-radius: 10px; padding: 5px 12px; cursor: pointer; }
+  .plib-add-photo-btn:hover { opacity: 0.85; }
+
+  /* ── MODAL: BADGES ── */
+  .plib-move-modal__badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .plib-badge { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; border-radius: 10px; padding: 3px 9px; }
+  .plib-badge--cat { background: #fde8f0; color: #9c2858; }
+  .plib-badge:empty { display: none; }
+
+  /* ── MODAL: SECTIONS ── */
+  .plib-modal-section { margin-top: 16px; }
+  .plib-modal-section__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); margin: 0 0 2px; }
+  .plib-modal-section__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; color: var(--muted-ink); margin: 0 0 8px; }
+
+  /* Diary pills */
+  .plib-diary-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plib-diary-pill { display: inline-flex; align-items: center; gap: 4px; font-family: "IBM Plex Mono",monospace; font-size: 0.66rem; font-weight: 700; text-transform: none; letter-spacing: 0; border: 1px solid rgba(24,24,22,0.15); background: var(--paper-light); color: var(--muted-ink); border-radius: 20px; padding: 5px 12px; cursor: pointer; transition: all 0.12s; }
+  .plib-diary-pill span { font-size: 0.7rem; }
+  .plib-diary-pill:hover { border-color: rgba(24,24,22,0.3); }
+  .plib-diary-pill--wishlist.active { background: #fde8f0; border-color: #f0bbd4; color: #9c2858; }
+  .plib-diary-pill--in_progress.active { background: #fff8e1; border-color: #f5d87a; color: #7a5800; }
+  .plib-diary-pill--achieved.active { background: rgba(77,95,47,0.12); border-color: var(--olive); color: var(--olive); }
+  .plib-diary-pill--both_sides.active { background: rgba(24,24,22,0.08); border-color: rgba(24,24,22,0.3); color: var(--ink); }
+  .plib-diary-pill--clear.active { background: var(--paper-dark); border-color: rgba(24,24,22,0.3); color: var(--ink); }
+
+  /* Photos duo */
+  .plib-photos-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 380px) { .plib-photos-duo { grid-template-columns: 1fr; } }
+  .plib-photo-card { border: 1px solid rgba(24,24,22,0.12); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: var(--paper-light); }
+  .plib-photo-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+  .plib-photo-card__name { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink); line-height: 1.3; }
+  .plib-photo-card__name em { font-style: normal; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted-ink); display: block; font-size: 0.56rem; }
+  .plib-photo-card__ic { font-size: 0.9rem; flex: 0 0 auto; }
+  .plib-photo-card__body { min-height: 34px; }
+  .plib-photo-card__hint { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); margin: 0; line-height: 1.4; }
+  .plib-photo-card__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; text-transform: none; letter-spacing: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; border: 1px dashed rgba(24,24,22,0.28); background: none; color: var(--ink); margin-top: auto; }
+  .plib-photo-card__btn:hover { background: var(--paper-dark); }
+  .plib-photo-card__btn--share { border: none; background: var(--mustard,#e2ae24); color: var(--ink); border-radius: 8px; }
+  .plib-photo-card__btn--share:disabled { background: var(--paper-dark); color: var(--muted-ink); cursor: default; }
+  .plib-modal-thumbs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .plib-modal-thumb { position: relative; width: 46px; height: 46px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(24,24,22,0.12); }
+  .plib-modal-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plib-modal-thumb__badge { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(77,95,47,0.85); color: #fff; font-family: "IBM Plex Mono",monospace; font-size: 0.42rem; text-align: center; padding: 1px 0; }
+  .plib-modal-thumb__del { position: absolute; top: 1px; right: 1px; width: 15px; height: 15px; border-radius: 50%; border: none; background: rgba(24,24,22,0.65); color: #fff; font-size: 0.6rem; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 
   /* ── MOVE DETAIL MODAL ── */
   .plib-move-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.65); z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -226,8 +313,13 @@
   .plib-photo-field input, .plib-photo-field textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; }
   .plib-photo-modal__actions { display: flex; gap: 10px; justify-content: flex-end; }
 
-  .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); transition: all 0.12s; }
+  .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); transition: all 0.12s; text-align: center; display: flex; align-items: center; justify-content: center; }
   .plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
+  /* Filter pills: 3-per-row grid on mobile, equal-width flex on wider screens */
+  .plib-filter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  @media (min-width: 480px) { .plib-filter { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; } }
+  .plib-filter .plib-filter__btn { width: 100%; text-align: center; }
+  @media (min-width: 480px) { .plib-filter .plib-filter__btn { width: auto; flex: 1 1 auto; } }
   .plib-search-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
   .plib-search { flex: 1; font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 7px 10px; background: var(--paper-light); color: var(--ink); min-width: 0; }
   @media (max-width: 500px) {
@@ -250,9 +342,10 @@
   .plib-status-chip--wishlist { background: #fde8f0; color: #9c2858; }
   .plib-status-chip--in_progress { background: #fff8e1; color: #7a5800; }
   .plib-status-chip--achieved { background: rgba(77,95,47,0.12); color: var(--olive); }
+  .plib-status-chip--both_sides { background: rgba(24,24,22,0.08); color: var(--muted-ink); }
   .plib-move-row__actions { display: flex; gap: 3px; align-items: center; }
   .plib-status-form { display: flex; gap: 3px; align-items: center; }
-  .plib-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(24,24,22,0.15); background: none; cursor: pointer; font-size: 0.72rem; color: var(--muted-ink); display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; }
+  .plib-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(24,24,22,0.15); background: var(--paper-dark); cursor: pointer; font-size: 0.78rem; color: var(--muted-ink); display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; flex-shrink: 0; }
   .plib-btn:hover { background: var(--paper-dark); color: var(--ink); }
   .plib-btn--wish.active { background: #fde8f0; border-color: #f0bbd4; color: #9c2858; }
   .plib-btn--prog.active { background: #fff8e1; border-color: #f5d87a; color: #7a5800; }
@@ -308,21 +401,6 @@ var PLIB_USER_PHOTOS = {};
   var SHARED = PLIB_SHARED_PHOTOS;
   var USER = PLIB_USER_PHOTOS;
 
-  // View toggle (list/grid)
-  var viewList = document.getElementById('view-list');
-  var viewGrid = document.getElementById('view-grid');
-  function setView(mode) {
-    var allPanels = document.querySelectorAll('.plib-move-list');
-    allPanels.forEach(function (p) {
-      p.classList.toggle('is-grid', mode === 'grid');
-    });
-    if (viewList) viewList.classList.toggle('active', mode === 'list');
-    if (viewGrid) viewGrid.classList.toggle('active', mode === 'grid');
-  }
-  if (viewList) viewList.addEventListener('click', function () { setView('list'); });
-  if (viewGrid) viewGrid.addEventListener('click', function () { setView('grid'); });
-  // default grid already set via class in HTML
-
   // Move detail popup
   var moveModal = document.getElementById('plib-move-modal');
   var modalClose = document.getElementById('plib-modal-close');
@@ -331,11 +409,15 @@ var PLIB_USER_PHOTOS = {};
   var modalName = document.getElementById('plib-modal-name');
   var modalCombo = document.getElementById('plib-modal-combo');
   var modalDesc = document.getElementById('plib-modal-desc');
-  var modalStatus = document.getElementById('plib-modal-status');
   var modalNav = document.getElementById('plib-modal-nav');
   var modalDots = document.getElementById('plib-gallery-dots');
-  var myPhotosGrid = document.getElementById('plib-my-photos-grid');
   var modalAddBtn = document.getElementById('plib-modal-add-btn');
+  var modalStatusEl = document.getElementById('plib-modal-status');
+  var privateBody = document.getElementById('plib-modal-private-body');
+  var communityBody = document.getElementById('plib-modal-community-body');
+  var shareBtn = document.getElementById('plib-modal-share-btn');
+  var currentModalMoveId = null;
+  var currentModalMoveName = '';
   var currentSlides = [];
   var currentSlideIdx = 0;
 
@@ -344,7 +426,7 @@ var PLIB_USER_PHOTOS = {};
     var authorEl = document.getElementById('plib-slide-author');
     if (!modalImg) return;
     if (!currentSlides.length) {
-      modalImg.innerHTML = '<div class="plib-modal-no-img">No community photos yet</div>';
+      modalImg.innerHTML = '<div class="plib-modal-no-img">No photo yet</div>';
       if (authorEl) authorEl.textContent = '';
     } else {
       var p = currentSlides[idx];
@@ -358,47 +440,111 @@ var PLIB_USER_PHOTOS = {};
     }
   }
 
-  function buildMyPhotos(moveId, moveName, userPhotos) {
-    if (!myPhotosGrid) return;
+  function renderModalPhotos(moveId, moveName) {
     if (modalAddBtn) { modalAddBtn.setAttribute('data-proposal-move-id', moveId); modalAddBtn.setAttribute('data-proposal-move-name', moveName); }
-    myPhotosGrid.innerHTML = '';
-    if (!userPhotos || !userPhotos.length) {
-      myPhotosGrid.innerHTML = '<p class="plib-my-photos__empty">No photos yet.</p>';
-      return;
+    var own = (USER && USER[moveId]) ? USER[moveId] : [];
+    var shared = (SHARED && SHARED[moveId]) ? SHARED[moveId] : [];
+
+    // Private (my) photos
+    if (privateBody) {
+      if (own.length) {
+        privateBody.innerHTML = '';
+        var grid = document.createElement('div');
+        grid.className = 'plib-modal-thumbs';
+        own.forEach(function (p) {
+          var wrap = document.createElement('div');
+          wrap.className = 'plib-modal-thumb';
+          wrap.innerHTML = '<img src="' + p.url + '" alt="">' + (p.shared ? '<span class="plib-modal-thumb__badge">shared</span>' : '');
+          var del = document.createElement('button');
+          del.type = 'button'; del.className = 'plib-modal-thumb__del'; del.textContent = '×';
+          del.addEventListener('click', function () {
+            if (!confirm('Delete this photo?')) return;
+            fetch('/user/moves/photos/' + p.id + '/delete', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+              .then(function (r) { return r.json(); }).then(function (d) {
+                if (!d.ok) return;
+                if (USER[moveId]) USER[moveId] = USER[moveId].filter(function (x) { return x.id !== p.id; });
+                if (SHARED[moveId]) SHARED[moveId] = SHARED[moveId].filter(function (x) { return x.id !== p.id; });
+                renderModalPhotos(moveId, moveName);
+              });
+          });
+          wrap.appendChild(del);
+          grid.appendChild(wrap);
+        });
+        privateBody.appendChild(grid);
+      } else {
+        privateBody.innerHTML = '<p class="plib-photo-card__hint">Only you can see this photo.</p>';
+      }
     }
-    userPhotos.forEach(function(p) {
-      var item = document.createElement('div');
-      item.className = 'plib-my-photo-item';
-      var sc = p.shared ? ' is-shared' : '';
-      item.innerHTML = '<img src="' + p.url + '" class="plib-my-photo-thumb" alt="">' +
-        (p.note ? '<p style="font-family:\"IBM Plex Mono\",monospace;font-size:0.65rem;color:var(--muted-ink);margin:3px 4px 0;line-height:1.4">' + p.note + '</p>' : '') +
-        '<div class="plib-my-photo-actions">' +
-        '<button type="button" class="plib-my-photo-share' + sc + '" data-pid="' + p.id + '">' + (p.shared ? '👁 Shared' : 'Share') + '</button>' +
-        '<button type="button" class="plib-my-photo-del" data-pid="' + p.id + '">×</button>' +
-        '</div>';
-      myPhotosGrid.appendChild(item);
-      item.querySelector('.plib-my-photo-share').addEventListener('click', function() {
-        var btn = this; var pid = btn.getAttribute('data-pid');
-        fetch('/user/moves/photos/' + pid + '/share-toggle', {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}})
-          .then(function(r){return r.json();}).then(function(d){
-            if (!d.ok) return;
-            p.shared = d.shared;
-            btn.textContent = d.shared ? '👁 Shared' : 'Share';
-            btn.classList.toggle('is-shared', d.shared);
-          });
-      });
-      item.querySelector('.plib-my-photo-del').addEventListener('click', function() {
-        if (!confirm('Delete this photo?')) return;
-        var pid = this.getAttribute('data-pid');
-        fetch('/user/moves/photos/' + pid + '/delete', {method:'POST', headers:{'X-Requested-With':'XMLHttpRequest'}})
-          .then(function(r){return r.json();}).then(function(d){
-            if (!d.ok) return;
-            item.remove();
-            if (USER[moveId]) USER[moveId] = USER[moveId].filter(function(x){return x.id !== parseInt(pid,10);});
-            if (!myPhotosGrid.querySelector('.plib-my-photo-item'))
-              myPhotosGrid.innerHTML = '<p class="plib-my-photos__empty">No photos yet.</p>';
-          });
-      });
+
+    // Community (shared) photos
+    if (communityBody) {
+      if (shared.length) {
+        communityBody.innerHTML = '';
+        var grid2 = document.createElement('div');
+        grid2.className = 'plib-modal-thumbs';
+        shared.forEach(function (p) {
+          var wrap2 = document.createElement('div');
+          wrap2.className = 'plib-modal-thumb';
+          wrap2.innerHTML = '<img src="' + p.url + '" alt="">';
+          grid2.appendChild(wrap2);
+        });
+        communityBody.appendChild(grid2);
+      } else {
+        communityBody.innerHTML = '<p class="plib-photo-card__hint">Share to inspire others!</p>';
+      }
+    }
+
+    // Share button state
+    if (shareBtn) {
+      var unshared = own.filter(function (p) { return !p.shared; });
+      if (!own.length) {
+        shareBtn.innerHTML = 'Add a photo first';
+        shareBtn.disabled = true;
+      } else if (!unshared.length) {
+        shareBtn.innerHTML = '✓ Shared';
+        shareBtn.disabled = true;
+      } else {
+        shareBtn.innerHTML = '&#8593; Share publicly';
+        shareBtn.disabled = false;
+        shareBtn.onclick = function () {
+          var p = unshared[0];
+          shareBtn.disabled = true;
+          fetch('/user/moves/photos/' + p.id + '/share-toggle', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.json(); }).then(function (d) {
+              if (!d.ok) { shareBtn.disabled = false; return; }
+              p.shared = d.shared;
+              if (d.shared) {
+                SHARED[moveId] = SHARED[moveId] || [];
+                SHARED[moveId].push({ id: p.id, url: p.url, author: '' });
+              }
+              renderModalPhotos(moveId, moveName);
+            });
+        };
+      }
+    }
+  }
+
+  function setModalStatus(status) {
+    if (!modalStatusEl) return;
+    modalStatusEl.querySelectorAll('.plib-diary-pill').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-status') === status);
+    });
+  }
+
+  if (modalStatusEl) {
+    modalStatusEl.addEventListener('click', function (e) {
+      var btn = e.target.closest('.plib-diary-pill');
+      if (!btn || currentModalMoveId === null) return;
+      var status = btn.getAttribute('data-status');
+      var fd = new FormData();
+      fd.append('status', status);
+      fetch('/user/moves/' + currentModalMoveId + '/status', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: fd })
+        .then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok) return;
+          setModalStatus(status);
+          var row = document.querySelector('.plib-move-row[data-move-id="' + currentModalMoveId + '"]');
+          if (row) row.setAttribute('data-current-status', status);
+        });
     });
   }
 
@@ -409,8 +555,13 @@ var PLIB_USER_PHOTOS = {};
     var combo = row.getAttribute('data-move-combo') || '';
     var desc = row.getAttribute('data-move-desc') || '';
     var status = row.getAttribute('data-current-status') || 'none';
+    var official = row.getAttribute('data-move-official') || '';
 
-    currentSlides = (SHARED && SHARED[moveId]) || [];
+    currentSlides = (SHARED && SHARED[moveId]) ? SHARED[moveId].slice() : [];
+    // Fall back to the official reference image if there are no community photos
+    if (!currentSlides.length && official) {
+      currentSlides = [{ url: official, author: '' }];
+    }
     currentSlideIdx = 0;
     if (modalDots) {
       modalDots.innerHTML = '';
@@ -428,12 +579,10 @@ var PLIB_USER_PHOTOS = {};
     if (modalName) modalName.textContent = name;
     if (modalCombo) { modalCombo.textContent = combo; modalCombo.hidden = !combo; }
     if (modalDesc) { modalDesc.textContent = desc; modalDesc.hidden = !desc; }
-    if (modalStatus) {
-      if (status && status !== 'none') {
-        modalStatus.innerHTML = '<span class="plib-status-chip plib-status-chip--' + status + '">' + status.replace('_',' ').replace(/\b\w/g,function(c){return c.toUpperCase();}) + '</span>';
-      } else { modalStatus.innerHTML = ''; }
-    }
-    buildMyPhotos(moveId, name, (USER && USER[moveId]) ? USER[moveId] : []);
+    currentModalMoveId = moveId;
+    currentModalMoveName = name;
+    setModalStatus(status);
+    renderModalPhotos(moveId, name);
     if (moveModal) { moveModal.hidden = false; document.body.style.overflow = 'hidden'; }
   }
 
@@ -446,6 +595,14 @@ var PLIB_USER_PHOTOS = {};
     el.style.cursor = 'pointer';
     el.addEventListener('click', function () {
       var row = el.closest('.plib-move-row');
+      if (row) openMoveModal(row);
+    });
+  });
+
+  document.querySelectorAll('.plib-open-move-btn').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var row = btn.closest('.plib-move-row');
       if (row) openMoveModal(row);
     });
   });
@@ -508,32 +665,13 @@ var PLIB_USER_PHOTOS = {};
       var moveId = row ? row.getAttribute('data-move-id') : null;
       var moveName = row ? row.querySelector('.plib-move-row__name') : null;
       moveName = moveName ? moveName.textContent.trim() : '';
-
       var fd = new FormData();
       fd.append('status', newStatus);
       fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: fd })
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (!data.ok) return;
-          // update row chip
-          if (row) {
-            row.setAttribute('data-current-status', newStatus);
-            var chip = row.querySelector('.plib-status-chip');
-            if (chip) chip.remove();
-            if (newStatus !== 'none') {
-              var newChip = document.createElement('span');
-              newChip.className = 'plib-status-chip plib-status-chip--' + newStatus;
-              newChip.textContent = newStatus.replace('_',' ').replace(/\b\w/g, function(c){return c.toUpperCase();});
-              row.querySelector('.plib-move-row__body').appendChild(newChip);
-            }
-            // update buttons active state
-            form.querySelectorAll('.plib-btn').forEach(function (b) { b.classList.remove('active'); });
-            if (newStatus !== 'none') {
-              var activeBtn = form.querySelector('[value="' + newStatus + '"]');
-              if (activeBtn) activeBtn.classList.add('active');
-            }
-          }
-          // update diary lists
+          if (row) row.setAttribute('data-current-status', newStatus);
           Object.keys(diaryLists).forEach(function (sk) {
             var list = diaryLists[sk];
             if (!list) return;
@@ -546,6 +684,45 @@ var PLIB_USER_PHOTOS = {};
             li.textContent = moveName;
             diaryLists[newStatus].appendChild(li);
           }
+        });
+    });
+  });
+
+  // Reaction forms (like / love / nope)
+  document.querySelectorAll('.plib-react-form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = e.submitter;
+      if (!btn) return;
+      var reaction = btn.value;
+      var fd = new FormData();
+      fd.append('reaction', reaction);
+      fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' }, body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data.ok) return;
+          // Update active state
+          form.querySelectorAll('.plib-react-btn').forEach(function (b) { b.classList.remove('active'); });
+          if (data.active_reaction) {
+            var activeBtn = form.querySelector('[value="' + data.active_reaction + '"]');
+            if (activeBtn) activeBtn.classList.add('active');
+          }
+          // Update counts on each button
+          form.querySelectorAll('.plib-react-btn').forEach(function (b) {
+            var r = b.value;
+            var cnt = (data.counts && data.counts[r]) ? data.counts[r] : 0;
+            var countEl = b.querySelector('.plib-react-count');
+            if (cnt > 0) {
+              if (!countEl) {
+                countEl = document.createElement('span');
+                countEl.className = 'plib-react-count';
+                b.appendChild(countEl);
+              }
+              countEl.textContent = cnt;
+            } else if (countEl) {
+              countEl.remove();
+            }
+          });
         });
     });
   });

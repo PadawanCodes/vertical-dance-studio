@@ -1,0 +1,165 @@
+2026-06-15T05:55:05.3286989Z    _____                               
+2026-06-15T05:55:05.3288333Z   /  _  \ __________ _________   ____  
+2026-06-15T05:55:05.3288440Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-06-15T05:55:05.3288474Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-06-15T05:55:05.3288507Z \____|__  /_____ \____/ |__|    \___  >
+2026-06-15T05:55:05.3288544Z         \/      \/                  \/ 
+2026-06-15T05:55:05.3288576Z A P P   S E R V I C E   O N   L I N U X
+2026-06-15T05:55:05.3288607Z 
+2026-06-15T05:55:05.3288665Z Documentation     : https://aka.ms/webapp-linux
+2026-06-15T05:55:05.3288701Z Python quickstart : https://aka.ms/python-qs
+2026-06-15T05:55:05.3288729Z Python version    : 3.11.15
+2026-06-15T05:55:05.3288759Z Instance name     : ln1sdlwk000LZO
+2026-06-15T05:55:05.3288797Z Instance id       : 6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d
+2026-06-15T05:55:05.3288829Z 
+2026-06-15T05:55:05.3288880Z App port          : 8000
+2026-06-15T05:55:05.3288916Z Port selected by  : Default for this image
+2026-06-15T05:55:05.3288947Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-06-15T05:55:05.3288980Z 
+2026-06-15T05:55:05.3289001Z Note: Any data outside '/home' is not persisted
+2026-06-15T05:55:05.3289020Z 
+2026-06-15T05:55:05.3289071Z ────────────────────────────────────────────────────────────────
+2026-06-15T05:55:05.3289097Z  Run 'apphelp' for available commands and aliases.
+2026-06-15T05:55:05.3289118Z  Run 'install-nettools' to install networking utilities.
+2026-06-15T05:55:05.3289149Z ────────────────────────────────────────────────────────────────
+2026-06-15T05:55:05.7183736Z Starting OpenBSD Secure Shell server: sshd.
+2026-06-15T05:55:05.7282868Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-06-15T05:55:05.7384329Z Updating certificates in /etc/ssl/certs...
+2026-06-15T05:55:08.6884434Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-06-15T05:55:08.7195479Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-06-15T05:55:08.7277229Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-06-15T05:55:08.7344871Z 4 added, 0 removed; done.
+2026-06-15T05:55:08.7350336Z Running hooks in /etc/ca-certificates/update.d...
+2026-06-15T05:55:08.7384231Z done.
+2026-06-15T05:55:08.7442522Z CA certificates copied and updated successfully.
+2026-06-15T05:55:08.7816288Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-06-15T05:55:08.8605654Z Starting periodic command scheduler: cron.
+2026-06-15T05:55:08.8613238Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-06-15T05:55:08.8862415Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-06-15T05:55:08.8887913Z Build Operation ID: 54e3b52c3ec68cf8
+2026-06-15T05:55:08.8889677Z Output is compressed. Extracting it...
+2026-06-15T05:55:08.8889908Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-06-15T05:55:08.8909290Z Found zstd-compressed tarball.
+2026-06-15T05:55:08.8923783Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8decaa29d13c163'...
+2026-06-15T05:55:08.8924776Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-06-15T05:55:09.6060435Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8decaa29d13c163'
+2026-06-15T05:55:09.6061214Z App path is set to '/tmp/8decaa29d13c163'
+2026-06-15T05:55:09.7782792Z Writing output script to '/opt/startup/startup.sh'
+2026-06-15T05:55:10.3532867Z Using packages from virtual environment antenv located at /tmp/8decaa29d13c163/antenv.
+2026-06-15T05:55:10.3533313Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8decaa29d13c163/antenv/lib/python3.11/site-packages'
+2026-06-15T05:55:10.5048818Z [2026-06-15 05:55:10 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-06-15T05:55:10.5053319Z [2026-06-15 05:55:10 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-06-15T05:55:10.5061027Z [2026-06-15 05:55:10 +0000] [1883] [INFO] Using worker: sync
+2026-06-15T05:55:10.5090008Z [2026-06-15 05:55:10 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-06-15T05:55:10.5606059Z [2026-06-15 05:55:10 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-06-15T05:55:10.6475869Z [2026-06-15 05:55:10 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-06-15T13:41:05.7830177Z    _____                               
+2026-06-15T13:41:05.7832038Z   /  _  \ __________ _________   ____  
+2026-06-15T13:41:05.7832137Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-06-15T13:41:05.7832173Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-06-15T13:41:05.7832207Z \____|__  /_____ \____/ |__|    \___  >
+2026-06-15T13:41:05.7832303Z         \/      \/                  \/ 
+2026-06-15T13:41:05.7832338Z A P P   S E R V I C E   O N   L I N U X
+2026-06-15T13:41:05.7832368Z 
+2026-06-15T13:41:05.7832407Z Documentation     : https://aka.ms/webapp-linux
+2026-06-15T13:41:05.7832443Z Python quickstart : https://aka.ms/python-qs
+2026-06-15T13:41:05.7832476Z Python version    : 3.11.15
+2026-06-15T13:41:05.7832509Z Instance name     : ln1sdlwk000LZO
+2026-06-15T13:41:05.7832568Z Instance id       : 6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d
+2026-06-15T13:41:05.7832600Z 
+2026-06-15T13:41:05.7832629Z App port          : 8000
+2026-06-15T13:41:05.7832664Z Port selected by  : Default for this image
+2026-06-15T13:41:05.7832704Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-06-15T13:41:05.7832757Z 
+2026-06-15T13:41:05.7832785Z Note: Any data outside '/home' is not persisted
+2026-06-15T13:41:05.7832812Z 
+2026-06-15T13:41:05.7832866Z ────────────────────────────────────────────────────────────────
+2026-06-15T13:41:05.7832903Z  Run 'apphelp' for available commands and aliases.
+2026-06-15T13:41:05.7832933Z  Run 'install-nettools' to install networking utilities.
+2026-06-15T13:41:05.7832974Z ────────────────────────────────────────────────────────────────
+2026-06-15T13:41:06.8074771Z Starting OpenBSD Secure Shell server: sshd.
+2026-06-15T13:41:06.8116172Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-06-15T13:41:06.8235386Z Updating certificates in /etc/ssl/certs...
+2026-06-15T13:41:09.8811732Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-06-15T13:41:09.9103867Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-06-15T13:41:09.9160657Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-06-15T13:41:09.9231642Z 4 added, 0 removed; done.
+2026-06-15T13:41:09.9238459Z Running hooks in /etc/ca-certificates/update.d...
+2026-06-15T13:41:09.9295748Z done.
+2026-06-15T13:41:09.9371358Z CA certificates copied and updated successfully.
+2026-06-15T13:41:09.9679773Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-06-15T13:41:10.0523400Z Starting periodic command scheduler: cron.
+2026-06-15T13:41:10.0527431Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-06-15T13:41:10.0715282Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-06-15T13:41:10.0733076Z Build Operation ID: c9f89815988a938f
+2026-06-15T13:41:10.0738466Z Output is compressed. Extracting it...
+2026-06-15T13:41:10.0740547Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-06-15T13:41:10.0750898Z Found zstd-compressed tarball.
+2026-06-15T13:41:10.0758690Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8decae3b359b850'...
+2026-06-15T13:41:10.0758832Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-06-15T13:41:10.8841620Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8decae3b359b850'
+2026-06-15T13:41:10.8842401Z App path is set to '/tmp/8decae3b359b850'
+2026-06-15T13:41:10.9353399Z Writing output script to '/opt/startup/startup.sh'
+2026-06-15T13:41:10.9709005Z Using packages from virtual environment antenv located at /tmp/8decae3b359b850/antenv.
+2026-06-15T13:41:10.9709823Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8decae3b359b850/antenv/lib/python3.11/site-packages'
+2026-06-15T13:41:11.0828466Z [2026-06-15 13:41:11 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-06-15T13:41:11.0832605Z [2026-06-15 13:41:11 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-06-15T13:41:11.0832851Z [2026-06-15 13:41:11 +0000] [1883] [INFO] Using worker: sync
+2026-06-15T13:41:11.0870318Z [2026-06-15 13:41:11 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-06-15T13:41:11.0948081Z [2026-06-15 13:41:11 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-06-15T13:41:11.1688503Z [2026-06-15 13:41:11 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-06-15T14:11:56.1064703Z    _____                               
+2026-06-15T14:11:56.1066012Z   /  _  \ __________ _________   ____  
+2026-06-15T14:11:56.1066129Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-06-15T14:11:56.1066167Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-06-15T14:11:56.1066204Z \____|__  /_____ \____/ |__|    \___  >
+2026-06-15T14:11:56.1066278Z         \/      \/                  \/ 
+2026-06-15T14:11:56.1066314Z A P P   S E R V I C E   O N   L I N U X
+2026-06-15T14:11:56.1066341Z 
+2026-06-15T14:11:56.1066378Z Documentation     : https://aka.ms/webapp-linux
+2026-06-15T14:11:56.1066409Z Python quickstart : https://aka.ms/python-qs
+2026-06-15T14:11:56.1066438Z Python version    : 3.11.15
+2026-06-15T14:11:56.1066466Z Instance name     : ln1sdlwk000LZO
+2026-06-15T14:11:56.1066526Z Instance id       : 6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d
+2026-06-15T14:11:56.1066556Z 
+2026-06-15T14:11:56.1066587Z App port          : 8000
+2026-06-15T14:11:56.1066619Z Port selected by  : Default for this image
+2026-06-15T14:11:56.1066652Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-06-15T14:11:56.1066703Z 
+2026-06-15T14:11:56.1066756Z Note: Any data outside '/home' is not persisted
+2026-06-15T14:11:56.1066787Z 
+2026-06-15T14:11:56.1066838Z ────────────────────────────────────────────────────────────────
+2026-06-15T14:11:56.1066880Z  Run 'apphelp' for available commands and aliases.
+2026-06-15T14:11:56.1066913Z  Run 'install-nettools' to install networking utilities.
+2026-06-15T14:11:56.1066959Z ────────────────────────────────────────────────────────────────
+2026-06-15T14:11:56.3511660Z Starting OpenBSD Secure Shell server: sshd.
+2026-06-15T14:11:56.3560480Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-06-15T14:11:56.3685175Z Updating certificates in /etc/ssl/certs...
+2026-06-15T14:11:59.5510690Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-06-15T14:11:59.5666286Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-06-15T14:11:59.5722354Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-06-15T14:11:59.5787513Z 4 added, 0 removed; done.
+2026-06-15T14:11:59.5788016Z Running hooks in /etc/ca-certificates/update.d...
+2026-06-15T14:11:59.5822168Z done.
+2026-06-15T14:11:59.5898760Z CA certificates copied and updated successfully.
+2026-06-15T14:11:59.6191816Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-06-15T14:11:59.7104338Z Starting periodic command scheduler: cron.
+2026-06-15T14:11:59.7117470Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-06-15T14:11:59.7293599Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-06-15T14:11:59.7310901Z Build Operation ID: 99f1d5d853f3f617
+2026-06-15T14:11:59.7325789Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-06-15T14:11:59.7329860Z Output is compressed. Extracting it...
+2026-06-15T14:11:59.7346379Z Found zstd-compressed tarball.
+2026-06-15T14:11:59.7351695Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8decae803db5e41'...
+2026-06-15T14:11:59.7353237Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-06-15T14:12:00.5017393Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8decae803db5e41'
+2026-06-15T14:12:00.5020503Z App path is set to '/tmp/8decae803db5e41'
+2026-06-15T14:12:00.5468811Z Writing output script to '/opt/startup/startup.sh'
+2026-06-15T14:12:00.5817828Z Using packages from virtual environment antenv located at /tmp/8decae803db5e41/antenv.
+2026-06-15T14:12:00.5818653Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8decae803db5e41/antenv/lib/python3.11/site-packages'
+2026-06-15T14:12:00.6844123Z [2026-06-15 14:12:00 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-06-15T14:12:00.6848136Z [2026-06-15 14:12:00 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-06-15T14:12:00.6848829Z [2026-06-15 14:12:00 +0000] [1883] [INFO] Using worker: sync
+2026-06-15T14:12:00.6886025Z [2026-06-15 14:12:00 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-06-15T14:12:00.7248154Z [2026-06-15 14:12:00 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-06-15T14:12:00.8102106Z [2026-06-15 14:12:00 +0000] [1886] [INFO] Booting worker with pid: 1886

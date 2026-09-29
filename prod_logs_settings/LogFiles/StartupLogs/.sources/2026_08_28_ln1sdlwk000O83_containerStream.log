@@ -1,0 +1,41 @@
+2026-08-28T18:00:43.8998805Z [2026-08-28 18:00:43,895] ERROR in app: Exception on /admin/settings [GET]
+2026-08-28T18:00:43.8999110Z Traceback (most recent call last):
+2026-08-28T18:00:43.8999140Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-28T18:00:43.8999159Z     response = self.full_dispatch_request()
+2026-08-28T18:00:43.8999179Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999202Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-28T18:00:43.8999218Z     rv = self.handle_user_exception(e)
+2026-08-28T18:00:43.8999234Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999256Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-28T18:00:43.8999272Z     rv = self.dispatch_request()
+2026-08-28T18:00:43.8999287Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999308Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-28T18:00:43.8999409Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-28T18:00:43.8999436Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999454Z   File "/tmp/8df0520372a98da/app.py", line 1320, in wrapper
+2026-08-28T18:00:43.8999470Z     return view_func(*args, **kwargs)
+2026-08-28T18:00:43.8999487Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999506Z   File "/tmp/8df0520372a98da/app.py", line 5938, in admin_settings
+2026-08-28T18:00:43.8999525Z     return render_template(
+2026-08-28T18:00:43.8999543Z            ^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999566Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-08-28T18:00:43.8999586Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-08-28T18:00:43.8999606Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999630Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-08-28T18:00:43.8999649Z     return self.get_template(template_name_or_list, parent, globals)
+2026-08-28T18:00:43.8999730Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999757Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-08-28T18:00:43.8999777Z     return self._load_template(name, globals)
+2026-08-28T18:00:43.8999795Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999818Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-08-28T18:00:43.8999837Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-08-28T18:00:43.8999855Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999877Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-08-28T18:00:43.8999893Z     source, filename, uptodate = self.get_source(environment, name)
+2026-08-28T18:00:43.8999912Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999933Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-08-28T18:00:43.8999952Z     return self._get_source_fast(environment, template)
+2026-08-28T18:00:43.9000008Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.9000032Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-08-28T18:00:43.9000051Z     raise TemplateNotFound(template)
+2026-08-28T18:00:43.9000070Z jinja2.exceptions.TemplateNotFound: admin_settings.html

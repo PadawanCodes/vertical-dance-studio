@@ -2065,6 +2065,12 @@ body.va-public main.container {
   margin: 16px auto;
   max-width: 1024px;
 }
+/* When only the card is present (no art column), centre it */
+.va-auth:has(> .va-auth__card:only-child),
+.va-auth--card-only {
+  grid-template-columns: minmax(280px, 480px);
+  justify-content: center;
+}
 
 .va-auth__art {
   position: relative;
@@ -4767,6 +4773,7 @@ body.oracol-page > .va-mobile-drawer {
 }
 .va-admin-dot--pole { background: #8a9a5b; }
 .va-admin-dot--open { background: var(--mustard-500); }
+.va-admin-dot--plum { background: #6b1f4a; }
 
 /* Pills */
 .va-admin-pill {
@@ -4873,10 +4880,18 @@ body.oracol-page > .va-mobile-drawer {
 /* Past Classes month filter */
 .va-admin-month-filter {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(78, 93, 48, 0.4) transparent;
+  -webkit-overflow-scrolling: touch;
 }
+.va-admin-month-filter::-webkit-scrollbar { height: 6px; }
+.va-admin-month-filter::-webkit-scrollbar-track { background: rgba(78, 93, 48, 0.08); border-radius: 999px; }
+.va-admin-month-filter::-webkit-scrollbar-thumb { background: rgba(78, 93, 48, 0.4); border-radius: 999px; }
 .va-admin-pill-link {
   padding: 6px 12px;
   border-radius: 8px;
@@ -4886,6 +4901,8 @@ body.oracol-page > .va-mobile-drawer {
   font-size: 0.8rem;
   font-weight: 600;
   border: 1px solid rgba(78, 93, 48, 0.18);
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .va-admin-pill-link:hover { background: var(--cream-50); }
 .va-admin-pill-link.is-active {
@@ -5048,10 +5065,20 @@ body.oracol-page > .va-mobile-drawer {
   background: var(--olive-900);
   color: var(--cream-50);
   border-radius: 14px;
+  font-family: "IBM Plex Mono", monospace;
   font-weight: 700;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   text-decoration: none;
-  font-size: 1.02rem;
+  cursor: pointer;
+  border: none;
+  width: 100%;
+  box-sizing: border-box;
   transition: transform .12s ease, background .15s ease;
+}
+@media (min-width: 600px) {
+  .va-add-class-bar { width: auto; }
 }
 .va-add-class-bar:hover { background: var(--olive-700); transform: translateY(-1px); }
 
@@ -5111,11 +5138,18 @@ body.oracol-page > .va-mobile-drawer {
 
 /* Class cards list */
 .va-class-cards {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 12px;
 }
+@media (min-width: 760px) {
+  .va-class-cards { grid-template-columns: 1fr 1fr; gap: 14px; }
+}
+@media (min-width: 1200px) {
+  .va-class-cards { grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+}
 .va-class-cards--past { gap: 8px; }
+@media (min-width: 760px) { .va-class-cards--past { gap: 12px; } }
 .va-class-empty { margin: 0; }
 
 .va-class-card {
@@ -5140,12 +5174,12 @@ body.oracol-page > .va-mobile-drawer {
 .va-class-card__title-block { min-width: 0; }
 .va-class-card__title {
   margin: 0;
-  font-family: "Anton", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Archivo Black", "Anton", Arial, sans-serif;
   font-weight: 400;
-  font-size: 1.15rem;
-  letter-spacing: 0.02em;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
   color: var(--olive-900);
-  text-transform: none;
+  text-transform: uppercase;
 }
 .va-class-card__meta {
   margin: 2px 0 0;
@@ -5244,8 +5278,17 @@ body.oracol-page > .va-mobile-drawer {
 }
 .va-class-action--danger:hover { background: var(--plum-700); color: #fff; border-color: var(--plum-700); }
 
-/* Past classes are simpler */
-.va-class-card--past .va-class-card__actions { grid-template-columns: 1fr; }
+/* Past classes actions: 4 equal columns */
+.va-class-card--past .va-class-card__actions { grid-template-columns: 1fr 1fr 1fr 1fr; }
+/* Smaller text + padding on 4-button grids for mobile */
+@media (max-width: 540px) {
+  .va-class-card__actions[style*="1fr 1fr 1fr 1fr"],
+  .va-class-card--past .va-class-card__actions { gap: 5px; }
+  .va-class-card__actions[style*="1fr 1fr 1fr 1fr"] .va-class-action,
+  .va-class-card--past .va-class-card__actions .va-class-action { font-size: 0.68rem; padding: 8px 4px; gap: 3px; border-radius: 8px; }
+  .va-class-card__actions[style*="1fr 1fr 1fr 1fr"] .va-class-action svg,
+  .va-class-card--past .va-class-card__actions .va-class-action svg { display: none; }
+}
 
 @media (max-width: 540px) {
   .va-class-filters { grid-template-columns: 1fr 1fr 1fr; }
@@ -5261,6 +5304,25 @@ body.oracol-page > .va-mobile-drawer {
 @media (min-width: 760px) {
   /* On wider screens, lay the cards in 2 columns to use space */
   .va-class-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
+@media (min-width: 1100px) {
+  .va-class-cards { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1400px) {
+  .va-class-cards { grid-template-columns: repeat(4, 1fr); }
+}
+/* Cap card content width so it doesn't stretch awkwardly on ultra-wide */
+.va-class-card__stats { max-width: 420px; }
+.va-class-card__actions { max-width: 560px; }
+/* On wider screens the head can be a single row without wrapping */
+@media (min-width: 760px) {
+  .va-class-card__head {
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-rows: auto;
+  }
+  .va-class-card__title-block { grid-column: unset; grid-row: unset; }
+  .va-class-card__head > .va-admin-pill { grid-column: unset; grid-row: unset; }
+  .va-class-card__toggle { grid-column: unset; grid-row: unset; }
 }
 
 /* Member card stat-value override: role / plan are text not numerals */

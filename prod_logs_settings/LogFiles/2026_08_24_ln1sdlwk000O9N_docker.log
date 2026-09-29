@@ -1,0 +1,59 @@
+2026-08-24T21:05:45.8162685Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-24T21:05:45.9287543Z State: Stopping, Action: CancellingStartup, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site stopped manually or container terminated, DetailsLevel: WARN
+2026-08-24T21:05:45.9319524Z State: Stopping, Action: StoppingSite, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site stopped manually or container terminated, DetailsLevel: WARN
+2026-08-24T21:05:45.9324090Z State: Stopping, Action: StoppingSiteContainers, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site stopped manually or container terminated, DetailsLevel: WARN
+2026-08-24T21:05:45.9324421Z Site: pdschedule stopped.
+2026-08-24T21:06:06.4161879Z State: Stopping, Action: StoppingSite, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/20/2026 12:59:10 (UTC), DetailsLevel: INFO
+2026-08-24T21:06:06.4165547Z State: Stopping, Action: StoppingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/20/2026 12:59:10 (UTC), DetailsLevel: INFO
+2026-08-24T21:06:06.4166670Z Container is terminating. Grace period: 5 seconds.
+2026-08-24T21:06:06.4234238Z Stop and delete container. Retry count = 0
+2026-08-24T21:06:06.4235145Z Stopping container: 7051965d159f_pdschedule.
+2026-08-24T21:06:11.4786714Z Deleting container: 7051965d159f_pdschedule. Retry count = 0
+2026-08-24T21:06:11.6222603Z Container spec TerminationMessagePolicy  path 
+2026-08-24T21:06:11.6228910Z Container is terminated. Total time elapsed: 5206 ms.
+2026-08-24T21:06:11.6230880Z Site: pdschedule stopped.
+2026-08-24T21:09:37.5030608Z State: Starting, Action: EstablishingSiteNetworks, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site stopped at 08/24/2026 21:05:45 (UTC), DetailsLevel: WARN
+2026-08-24T21:09:37.7748315Z State: Starting, Action: StartingSiteContainers, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site stopped at 08/24/2026 21:05:45 (UTC), DetailsLevel: WARN
+2026-08-24T21:09:37.7749491Z Container start method called.
+2026-08-24T21:09:37.7750230Z State: Starting, Action: PullingImage, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-24T21:09:37.7750906Z Establishing network.
+2026-08-24T21:09:37.7751865Z Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-24T21:09:56.0710770Z Container is starting.
+2026-08-24T21:09:56.0712360Z State: Starting, Action: MountingVolumes, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-24T21:09:56.0717055Z Establishing user namespace if not established already.
+2026-08-24T21:09:56.0717837Z Establishing network if not established already.
+2026-08-24T21:09:56.0718723Z Mounting volumes.
+2026-08-24T21:09:56.0720058Z Nested mountpoint 
+2026-08-24T21:09:56.0776883Z Nested mountpoint volatile/logs
+2026-08-24T21:09:56.0850208Z Nested mountpoint 
+2026-08-24T21:09:56.0939306Z Nested mountpoint 
+2026-08-24T21:09:56.1020100Z Nested mountpoint 
+2026-08-24T21:09:56.1061115Z Nested mountpoint 
+2026-08-24T21:09:56.2453112Z State: Starting, Action: CreatingContainer, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-24T21:09:56.2454078Z Creating container.
+2026-08-24T21:09:56.2454771Z Creating pipes for streaming container io.
+2026-08-24T21:09:56.2455359Z Creating stdout named pipe at /podr/container/pipe/b4b279940524_pdschedule/stdout_8bf1d5d779904fe7b211e0d6e49022eb.
+2026-08-24T21:09:56.2457067Z Successfully created stdout named pipe at: /podr/container/pipe/b4b279940524_pdschedule/stdout_8bf1d5d779904fe7b211e0d6e49022eb.
+2026-08-24T21:09:56.2458082Z Opening named pipe /podr/container/pipe/b4b279940524_pdschedule/stdout_8bf1d5d779904fe7b211e0d6e49022eb for reading in non-blocking mode.
+2026-08-24T21:09:56.2569032Z Successfully opened named pipe: /podr/container/pipe/b4b279940524_pdschedule/stdout_8bf1d5d779904fe7b211e0d6e49022eb.
+2026-08-24T21:09:56.2570509Z Successfully removed non-blocking flag from /podr/container/pipe/b4b279940524_pdschedule/stdout_8bf1d5d779904fe7b211e0d6e49022eb.
+2026-08-24T21:09:56.2571940Z Creating stderr named pipe at /podr/container/pipe/b4b279940524_pdschedule/stderr_3f91113161b44ad18b0743b2a7b0f3fc.
+2026-08-24T21:09:56.2573173Z Successfully created stderr named pipe at: /podr/container/pipe/b4b279940524_pdschedule/stderr_3f91113161b44ad18b0743b2a7b0f3fc.
+2026-08-24T21:09:56.2573790Z Opening named pipe /podr/container/pipe/b4b279940524_pdschedule/stderr_3f91113161b44ad18b0743b2a7b0f3fc for reading in non-blocking mode.
+2026-08-24T21:09:56.2574539Z Successfully opened named pipe: /podr/container/pipe/b4b279940524_pdschedule/stderr_3f91113161b44ad18b0743b2a7b0f3fc.
+2026-08-24T21:09:56.2575071Z Successfully removed non-blocking flag from /podr/container/pipe/b4b279940524_pdschedule/stderr_3f91113161b44ad18b0743b2a7b0f3fc.
+2026-08-24T21:09:56.2576002Z Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.6:13209 and fully qualified image name: 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-24T21:09:56.4459218Z Starting container: b4b279940524_pdschedule.
+2026-08-24T21:09:56.4629502Z Starting watchers and probes.
+2026-08-24T21:09:56.4633868Z Starting metrics collection.
+2026-08-24T21:09:56.4640690Z Container is running.
+2026-08-24T21:09:56.4641716Z State: Starting, Action: CreatingContainer, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-24T21:09:56.4780751Z Container start method finished after 18703 ms.
+2026-08-24T21:09:56.4782097Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-24T21:09:56.4782407Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-24T21:10:04.1074748Z Site startup probe succeeded after 7.6286735 seconds.
+2026-08-24T21:10:04.1664981Z State: Starting, Action: WarmUpProbeSucceeded, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site startup probe succeeded after 7.6286735 seconds., DetailsLevel: INFO
+2026-08-24T21:10:04.2338454Z Site is running with deployment version: f77bed1e-aa80-4698-b542-c3dda1d58a3f
+2026-08-24T21:10:04.2343640Z Site started.
+2026-08-24T21:10:04.2344894Z State: Started, Action: None, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site started at 08/24/2026 21:10:04 (UTC), DetailsLevel: INFO
+2026-08-24T21:10:04.2376666Z Site is running with patch version PYTHON-3.11.15

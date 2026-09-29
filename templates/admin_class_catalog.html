@@ -2,15 +2,14 @@
 {% block content %}
 
 {# === Title === #}
+{% include '_admin_tabs.html' %}
+
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Class Catalog
   </h1>
   <p class="va-admin-header__subtitle">The class types your studio offers. Use these as templates when scheduling classes.</p>
 </header>
-
-{# === Tab strip === #}
-{% include '_admin_tabs.html' %}
 
 {# === ADD NEW CLASS TYPE === #}
 <section class="va-admin-card">
@@ -64,7 +63,7 @@
       <textarea name="description" rows="3" maxlength="500" placeholder="What is this class about? Who is it for?"></textarea>
     </label>
     <div class="va-user-form__actions">
-      <button type="submit" class="va-btn va-btn--olive">Add to catalog</button>
+      <button type="submit" class="va-admin-add-btn">+ Add to catalog</button>
     </div>
   </form>
 </section>

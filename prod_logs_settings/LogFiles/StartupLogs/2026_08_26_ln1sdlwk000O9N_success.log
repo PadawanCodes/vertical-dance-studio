@@ -1,0 +1,1084 @@
+========== New Cold Start Attempt (2026-08-26T06:20:39.7327028+00:00) ==========
+2026-08-26T06:20:39.7327028+00:00 ContainerStream: [2026-08-26 06:20:39,731] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:20:39.7327616+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:20:39.7327644+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:20:39.7327664+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:20:39.7327684+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7327706+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:20:39.7327725+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:20:39.7327744+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7327768+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:20:39.7327789+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:20:39.7327808+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7327835+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:20:39.7327901+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:20:39.7327925+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7327948+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:20:39.7327966+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:20:39.7327984+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7328007+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:20:39.7328024+00:00 ContainerStream:     return render_template(
+2026-08-26T06:20:39.7328044+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7328067+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:20:39.7336030+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:20:39.7336106+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7336129+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:20:39.7336150+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:20:39.7336222+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7336247+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:20:39.7336267+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:20:39.7336290+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:20:39.7336309+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:20:39.7336333+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:20:39.7336351+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:20:39.7336375+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:20:39.7336395+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:20:39.7336415+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7336436+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:20:39.7336465+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:20:39.7336508+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7336533+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:20:39.7336553+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:20:39.7336574+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:39.7336597+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:20:41.8345572+00:00 ContainerStream: [2026-08-26 06:20:41,833] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:20:41.8346121+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:20:41.8346158+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:20:41.8346186+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:20:41.8346206+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346233+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:20:41.8346255+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:20:41.8346393+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346421+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:20:41.8346442+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:20:41.8346461+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346487+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:20:41.8346513+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:20:41.8346534+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346558+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:20:41.8346578+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:20:41.8346596+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346618+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:20:41.8346635+00:00 ContainerStream:     return render_template(
+2026-08-26T06:20:41.8346654+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346706+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:20:41.8346727+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:20:41.8346748+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346770+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:20:41.8346789+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:20:41.8346807+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8346830+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:20:41.8346847+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:20:41.8346874+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:20:41.8346893+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:20:41.8346916+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:20:41.8346935+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:20:41.8346989+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:20:41.8347009+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:20:41.8347026+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8347046+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:20:41.8347075+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:20:41.8347092+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8347115+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:20:41.8347135+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:20:41.8347154+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:20:41.8347176+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:29:17.6386567+00:00 ContainerStream: [2026-08-26 06:29:17,633] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:29:17.6387161+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:29:17.6387190+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:29:17.6387212+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:29:17.6387232+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387258+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:29:17.6387276+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:29:17.6387294+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387315+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:29:17.6387332+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:29:17.6387350+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387373+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:29:17.6387447+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:29:17.6387472+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387492+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:29:17.6387510+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:29:17.6387529+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387550+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:29:17.6387571+00:00 ContainerStream:     return render_template(
+2026-08-26T06:29:17.6387590+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387618+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:29:17.6387638+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:29:17.6387657+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387682+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:29:17.6387703+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:29:17.6387753+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387778+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:29:17.6387796+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:29:17.6387818+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:29:17.6387839+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:29:17.6387863+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:29:17.6387882+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:29:17.6387904+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:29:17.6387923+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:29:17.6387941+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6387961+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:29:17.6387990+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:29:17.6388035+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6388060+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:29:17.6388081+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:29:17.6388098+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:17.6388118+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:29:22.7935817+00:00 ContainerStream: [2026-08-26 06:29:22,792] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:29:22.7936449+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:29:22.7936491+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:29:22.7936523+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:29:22.7936541+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7936567+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:29:22.7936593+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:29:22.7936613+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7936780+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:29:22.7936800+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:29:22.7936818+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7936843+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:29:22.7936865+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:29:22.7936889+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7936910+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:29:22.7936928+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:29:22.7936951+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7936970+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:29:22.7936988+00:00 ContainerStream:     return render_template(
+2026-08-26T06:29:22.7937008+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7937065+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:29:22.7937087+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:29:22.7937107+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7937129+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:29:22.7937147+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:29:22.7937165+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7937187+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:29:22.7937205+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:29:22.7937228+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:29:22.7937248+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:29:22.7937269+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:29:22.7937287+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:29:22.7937342+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:29:22.7937361+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:29:22.7937378+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7937400+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:29:22.7937427+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:29:22.7937446+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7937468+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:29:22.7937486+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:29:22.7937505+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:29:22.7937524+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:37:55.0408859+00:00 ContainerStream: [2026-08-26 06:37:55,039] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:37:55.0409406+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:37:55.0409435+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:37:55.0409459+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:37:55.0409478+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409505+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:37:55.0409527+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:37:55.0409544+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409565+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:37:55.0409583+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:37:55.0409600+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409627+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:37:55.0409696+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:37:55.0409718+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409737+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:37:55.0409757+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:37:55.0409777+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409795+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:37:55.0409812+00:00 ContainerStream:     return render_template(
+2026-08-26T06:37:55.0409833+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409853+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:37:55.0409870+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:37:55.0409885+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409905+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:37:55.0409923+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:37:55.0409972+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0409993+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:37:55.0410012+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:37:55.0410033+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:37:55.0410050+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:37:55.0410069+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:37:55.0410085+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:37:55.0410105+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:37:55.0410124+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:37:55.0410141+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0410167+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:37:55.0410197+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:37:55.0410245+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0410267+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:37:55.0410283+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:37:55.0410301+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:37:55.0410321+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:49:27.6559113+00:00 ContainerStream: [2026-08-26 06:49:27,654] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:49:27.6559803+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:49:27.6559832+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:49:27.6559853+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:49:27.6559872+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6559894+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:49:27.6559913+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:49:27.6559930+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6559953+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:49:27.6559973+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:49:27.6559991+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560013+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:49:27.6560083+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:49:27.6560106+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560129+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:49:27.6560150+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:49:27.6560168+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560193+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:49:27.6560217+00:00 ContainerStream:     return render_template(
+2026-08-26T06:49:27.6560240+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560268+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:49:27.6560284+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:49:27.6560302+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560322+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:49:27.6560342+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:49:27.6560387+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560410+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:49:27.6560429+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:49:27.6560452+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:49:27.6560469+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:49:27.6560491+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:49:27.6560512+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:49:27.6560532+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:49:27.6560549+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:49:27.6560568+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560588+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:49:27.6560617+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:49:27.6560663+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560689+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:49:27.6560709+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:49:27.6560728+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:27.6560750+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:49:34.3652818+00:00 ContainerStream: [2026-08-26 06:49:34,364] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:49:34.3653291+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:49:34.3653330+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:49:34.3653356+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:49:34.3653376+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653400+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:49:34.3653424+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:49:34.3653444+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653568+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:49:34.3653586+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:49:34.3653605+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653628+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:49:34.3653652+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:49:34.3653673+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653695+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:49:34.3653716+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:49:34.3653736+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653757+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:49:34.3653776+00:00 ContainerStream:     return render_template(
+2026-08-26T06:49:34.3653793+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653843+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:49:34.3653862+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:49:34.3653879+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653900+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:49:34.3653919+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:49:34.3653936+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3653957+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:49:34.3653974+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:49:34.3653999+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:49:34.3654019+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:49:34.3654040+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:49:34.3654057+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:49:34.3654107+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:49:34.3654127+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:49:34.3654146+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3654168+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:49:34.3654201+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:49:34.3654223+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3654249+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:49:34.3654270+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:49:34.3654290+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:49:34.3654310+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:53:25.0253134+00:00 ContainerStream: [2026-08-26 06:53:25,024] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:53:25.0253807+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:53:25.0253839+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:53:25.0253860+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:53:25.0253879+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0253901+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:53:25.0253919+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:53:25.0253937+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0253961+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:53:25.0253979+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:53:25.0253998+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254024+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:53:25.0254098+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:53:25.0254123+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254145+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:53:25.0254162+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:53:25.0254181+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254203+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:53:25.0254221+00:00 ContainerStream:     return render_template(
+2026-08-26T06:53:25.0254240+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254262+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:53:25.0254283+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:53:25.0254304+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254328+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:53:25.0254347+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:53:25.0254396+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254422+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:53:25.0254440+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:53:25.0254466+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:53:25.0254488+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:53:25.0254508+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:53:25.0254526+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:53:25.0254548+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:53:25.0254565+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:53:25.0254585+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254606+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:53:25.0254633+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:53:25.0254679+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254702+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:53:25.0254720+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:53:25.0254740+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:25.0254762+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:53:33.0534946+00:00 ContainerStream: [2026-08-26 06:53:33,052] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:53:33.0535589+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:53:33.0535636+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:53:33.0535664+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:53:33.0535686+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0535721+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:53:33.0535748+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:53:33.0535770+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0535937+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:53:33.0535956+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:53:33.0535974+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0535997+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:53:33.0536018+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:53:33.0536041+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536061+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:53:33.0536079+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:53:33.0536101+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536121+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:53:33.0536139+00:00 ContainerStream:     return render_template(
+2026-08-26T06:53:33.0536156+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536211+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:53:33.0536231+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:53:33.0536250+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536271+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:53:33.0536290+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:53:33.0536306+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536328+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:53:33.0536346+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:53:33.0536369+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:53:33.0536389+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:53:33.0536410+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:53:33.0536427+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:53:33.0536478+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:53:33.0536498+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:53:33.0536515+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536536+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:53:33.0536563+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:53:33.0536581+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536604+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:53:33.0536625+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:53:33.0536647+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:53:33.0536668+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T06:56:44.4735342+00:00 ContainerStream: [2026-08-26 06:56:44,472] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T06:56:44.4735953+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T06:56:44.4735986+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T06:56:44.4736005+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T06:56:44.4736026+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736052+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T06:56:44.4736072+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T06:56:44.4736091+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736112+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T06:56:44.4736131+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T06:56:44.4736148+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736172+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T06:56:44.4736246+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T06:56:44.4736269+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736289+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T06:56:44.4736308+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T06:56:44.4736325+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736346+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T06:56:44.4736365+00:00 ContainerStream:     return render_template(
+2026-08-26T06:56:44.4736383+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736407+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T06:56:44.4736426+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T06:56:44.4736447+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736470+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T06:56:44.4736487+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T06:56:44.4736540+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736562+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T06:56:44.4736581+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T06:56:44.4736604+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T06:56:44.4736623+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T06:56:44.4736647+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T06:56:44.4736669+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T06:56:44.4736691+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T06:56:44.4736710+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T06:56:44.4736727+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736749+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T06:56:44.4736780+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T06:56:44.4736826+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736853+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T06:56:44.4736875+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T06:56:44.4736896+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T06:56:44.4736919+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T07:00:31.1771893+00:00 ContainerStream: [2026-08-26 07:00:31,175] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T07:00:31.1772479+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T07:00:31.1772509+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T07:00:31.1772530+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T07:00:31.1772549+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772576+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T07:00:31.1772597+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T07:00:31.1772620+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772645+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T07:00:31.1772665+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T07:00:31.1772686+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772709+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T07:00:31.1772776+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T07:00:31.1772800+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772820+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T07:00:31.1772839+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T07:00:31.1772858+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772879+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T07:00:31.1772898+00:00 ContainerStream:     return render_template(
+2026-08-26T07:00:31.1772916+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772938+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T07:00:31.1772956+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T07:00:31.1772974+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1772997+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T07:00:31.1773015+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T07:00:31.1773066+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1773092+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T07:00:31.1773111+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T07:00:31.1773133+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T07:00:31.1773153+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T07:00:31.1773173+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T07:00:31.1773191+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T07:00:31.1773210+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T07:00:31.1773228+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T07:00:31.1773248+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1773268+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T07:00:31.1773296+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T07:00:31.1773343+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1773366+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T07:00:31.1773385+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T07:00:31.1773402+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:00:31.1773422+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T07:01:18.5645842+00:00 ContainerStream: [2026-08-26 07:01:18,563] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T07:01:18.5646376+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T07:01:18.5646408+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T07:01:18.5646434+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T07:01:18.5646453+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646478+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T07:01:18.5646497+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T07:01:18.5646515+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646542+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T07:01:18.5646562+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T07:01:18.5646584+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646608+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T07:01:18.5646678+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T07:01:18.5646700+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646722+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T07:01:18.5646739+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T07:01:18.5646758+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646779+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T07:01:18.5646798+00:00 ContainerStream:     return render_template(
+2026-08-26T07:01:18.5646817+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646841+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T07:01:18.5646859+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T07:01:18.5646877+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646897+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T07:01:18.5646914+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T07:01:18.5646958+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5646981+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T07:01:18.5647001+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T07:01:18.5647027+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T07:01:18.5647046+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T07:01:18.5647068+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T07:01:18.5647086+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T07:01:18.5647107+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T07:01:18.5647124+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T07:01:18.5647140+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5647159+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T07:01:18.5647187+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T07:01:18.5647232+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5647255+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T07:01:18.5647273+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T07:01:18.5647292+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:18.5647313+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T07:01:53.9793475+00:00 ContainerStream: [2026-08-26 07:01:53,978] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T07:01:53.9793994+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T07:01:53.9794030+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T07:01:53.9794062+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T07:01:53.9794086+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794109+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T07:01:53.9794127+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T07:01:53.9794145+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794297+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T07:01:53.9794319+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T07:01:53.9794340+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794367+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T07:01:53.9794390+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T07:01:53.9794416+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794436+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T07:01:53.9794454+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T07:01:53.9794475+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794494+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T07:01:53.9794512+00:00 ContainerStream:     return render_template(
+2026-08-26T07:01:53.9794529+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794596+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T07:01:53.9794617+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T07:01:53.9794637+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794658+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T07:01:53.9794678+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T07:01:53.9794695+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794716+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T07:01:53.9794735+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T07:01:53.9794760+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T07:01:53.9794779+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T07:01:53.9794801+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T07:01:53.9794818+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T07:01:53.9794870+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T07:01:53.9794889+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T07:01:53.9794906+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794928+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T07:01:53.9794955+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T07:01:53.9794974+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9794998+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T07:01:53.9795015+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T07:01:53.9795033+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:53.9795055+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T07:01:56.5934196+00:00 ContainerStream: [2026-08-26 07:01:56,592] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T07:01:56.5934813+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T07:01:56.5934980+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T07:01:56.5935007+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T07:01:56.5935029+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935051+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T07:01:56.5935072+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T07:01:56.5935088+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935111+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T07:01:56.5935129+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T07:01:56.5935147+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935172+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T07:01:56.5935197+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T07:01:56.5935218+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935272+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T07:01:56.5935290+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T07:01:56.5935309+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935328+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T07:01:56.5935348+00:00 ContainerStream:     return render_template(
+2026-08-26T07:01:56.5935367+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935392+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T07:01:56.5935409+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T07:01:56.5935429+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935452+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T07:01:56.5935469+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T07:01:56.5935487+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935511+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T07:01:56.5935555+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T07:01:56.5935580+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T07:01:56.5935598+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T07:01:56.5935619+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T07:01:56.5935639+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T07:01:56.5935659+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T07:01:56.5935679+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T07:01:56.5935696+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935718+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T07:01:56.5935748+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T07:01:56.5935765+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935788+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T07:01:56.5935837+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T07:01:56.5935857+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:01:56.5935880+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T07:23:23.5078110+00:00 ContainerStream: [2026-08-26 07:23:23,506] ERROR in app: Exception on /admin/users [GET]
+2026-08-26T07:23:23.5078593+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T07:23:23.5078625+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T07:23:23.5078644+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T07:23:23.5078666+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5078693+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T07:23:23.5078714+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T07:23:23.5078737+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5078762+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-26T07:23:23.5078785+00:00 ContainerStream:     rv = self.dispatch_request()
+2026-08-26T07:23:23.5078804+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5078825+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-26T07:23:23.5078894+00:00 ContainerStream:     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-26T07:23:23.5078918+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5078939+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-26T07:23:23.5078959+00:00 ContainerStream:     return view_func(*args, **kwargs)
+2026-08-26T07:23:23.5078977+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5078997+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-26T07:23:23.5079016+00:00 ContainerStream:     return render_template(
+2026-08-26T07:23:23.5079033+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5079056+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-26T07:23:23.5079075+00:00 ContainerStream:     return _render(app, template, context)
+2026-08-26T07:23:23.5079092+00:00 ContainerStream:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5079117+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-26T07:23:23.5079136+00:00 ContainerStream:     rv = template.render(context)
+2026-08-26T07:23:23.5079184+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5079208+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-26T07:23:23.5079227+00:00 ContainerStream:     self.environment.handle_exception()
+2026-08-26T07:23:23.5079248+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-26T07:23:23.5079267+00:00 ContainerStream:     raise rewrite_traceback_stack(source=source)
+2026-08-26T07:23:23.5079287+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-26T07:23:23.5079306+00:00 ContainerStream:     {% extends 'base.html' %}
+2026-08-26T07:23:23.5079327+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-26T07:23:23.5079346+00:00 ContainerStream:     {% block content %}{% endblock %}
+2026-08-26T07:23:23.5079364+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5079385+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-26T07:23:23.5079415+00:00 ContainerStream:     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-26T07:23:23.5079464+00:00 ContainerStream:     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5079487+00:00 ContainerStream:   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-26T07:23:23.5079504+00:00 ContainerStream:     if hasattr(obj, "jinja_pass_arg"):
+2026-08-26T07:23:23.5079522+00:00 ContainerStream:        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T07:23:23.5079543+00:00 ContainerStream: jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-26T07:26:49.1697919+00:00 ContainerStatus: State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T07:26:49.4781778+00:00 ContainerStatus: State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T07:26:49.4782691+00:00 ContainerStatus: Container start method called.
+2026-08-26T07:26:49.4783063+00:00 ContainerStatus: State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-26T07:26:49.4783718+00:00 ContainerStatus: Establishing network.
+2026-08-26T07:26:49.4784384+00:00 ContainerStatus: Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-26T07:26:49.5721069+00:00 ContainerStatus: Container is starting.
+2026-08-26T07:26:49.5722015+00:00 ContainerStatus: State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-26T07:26:49.5722818+00:00 ContainerStatus: Establishing user namespace if not established already.
+2026-08-26T07:26:49.5723499+00:00 ContainerStatus: Establishing network if not established already.
+2026-08-26T07:26:49.5724544+00:00 ContainerStatus: Mounting volumes.
+2026-08-26T07:26:49.5725932+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:26:49.5754242+00:00 ContainerStatus: Nested mountpoint volatile/logs
+2026-08-26T07:26:49.6109228+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:26:49.6148730+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:26:49.6173235+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:26:49.6196488+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:26:49.7038742+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-26T07:26:49.7040104+00:00 ContainerStatus: Creating container.
+2026-08-26T07:26:49.7041176+00:00 ContainerStatus: Creating pipes for streaming container io.
+2026-08-26T07:26:49.7042113+00:00 ContainerStatus: Creating stdout named pipe at /podr/container/pipe/978ed4f12bf4_pdschedule/stdout_c61847ec236748b2946fc3c0292d13dd.
+2026-08-26T07:26:49.7044265+00:00 ContainerStatus: Successfully created stdout named pipe at: /podr/container/pipe/978ed4f12bf4_pdschedule/stdout_c61847ec236748b2946fc3c0292d13dd.
+2026-08-26T07:26:49.7045174+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/978ed4f12bf4_pdschedule/stdout_c61847ec236748b2946fc3c0292d13dd for reading in non-blocking mode.
+2026-08-26T07:26:49.7046273+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/978ed4f12bf4_pdschedule/stdout_c61847ec236748b2946fc3c0292d13dd.
+2026-08-26T07:26:49.7047167+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/978ed4f12bf4_pdschedule/stdout_c61847ec236748b2946fc3c0292d13dd.
+2026-08-26T07:26:49.7049596+00:00 ContainerStatus: Creating stderr named pipe at /podr/container/pipe/978ed4f12bf4_pdschedule/stderr_899e1a750b804bb2837a34b6db99ec23.
+2026-08-26T07:26:49.7054184+00:00 ContainerStatus: Successfully created stderr named pipe at: /podr/container/pipe/978ed4f12bf4_pdschedule/stderr_899e1a750b804bb2837a34b6db99ec23.
+2026-08-26T07:26:49.7057691+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/978ed4f12bf4_pdschedule/stderr_899e1a750b804bb2837a34b6db99ec23 for reading in non-blocking mode.
+2026-08-26T07:26:49.7065968+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/978ed4f12bf4_pdschedule/stderr_899e1a750b804bb2837a34b6db99ec23.
+2026-08-26T07:26:49.7067055+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/978ed4f12bf4_pdschedule/stderr_899e1a750b804bb2837a34b6db99ec23.
+2026-08-26T07:26:49.7076288+00:00 ContainerStatus: Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.6:13209 and fully qualified image name: 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-26T07:26:50.1506501+00:00 ContainerStatus: Starting container: 978ed4f12bf4_pdschedule.
+2026-08-26T07:26:50.1854942+00:00 ContainerStatus: Starting watchers and probes.
+2026-08-26T07:26:50.1857655+00:00 ContainerStatus: Starting metrics collection.
+2026-08-26T07:26:50.1909694+00:00 ContainerStatus: Container is running.
+2026-08-26T07:26:50.1911462+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T07:26:50.2461797+00:00 ContainerStream:    _____                               
+2026-08-26T07:26:50.2463420+00:00 ContainerStream:   /  _  \ __________ _________   ____  
+2026-08-26T07:26:50.2463501+00:00 ContainerStream:  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-26T07:26:50.2463530+00:00 ContainerStream: /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-26T07:26:50.2463558+00:00 ContainerStream: \____|__  /_____ \____/ |__|    \___  >
+2026-08-26T07:26:50.2463592+00:00 ContainerStream:         \/      \/                  \/ 
+2026-08-26T07:26:50.2463627+00:00 ContainerStream: A P P   S E R V I C E   O N   L I N U X
+2026-08-26T07:26:50.2463683+00:00 ContainerStream: 
+2026-08-26T07:26:50.2463720+00:00 ContainerStream: Documentation     : https://aka.ms/webapp-linux
+2026-08-26T07:26:50.2463754+00:00 ContainerStream: Python quickstart : https://aka.ms/python-qs
+2026-08-26T07:26:50.2463783+00:00 ContainerStream: Python version    : 3.11.15
+2026-08-26T07:26:50.2463811+00:00 ContainerStream: Instance name     : ln1sdlwk000O9N
+2026-08-26T07:26:50.2463845+00:00 ContainerStream: Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-08-26T07:26:50.2463871+00:00 ContainerStream: 
+2026-08-26T07:26:50.2463924+00:00 ContainerStream: App port          : 8000
+2026-08-26T07:26:50.2463950+00:00 ContainerStream: Port selected by  : Default for this image
+2026-08-26T07:26:50.2463982+00:00 ContainerStream: (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-26T07:26:50.2464011+00:00 ContainerStream: 
+2026-08-26T07:26:50.2464042+00:00 ContainerStream: Note: Any data outside '/home' is not persisted
+2026-08-26T07:26:50.2464071+00:00 ContainerStream: 
+2026-08-26T07:26:50.2464125+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T07:26:50.2464191+00:00 ContainerStream:  Run 'apphelp' for available commands and aliases.
+2026-08-26T07:26:50.2464221+00:00 ContainerStream:  Run 'install-nettools' to install networking utilities.
+2026-08-26T07:26:50.2464263+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T07:26:50.2591345+00:00 ContainerStatus: Container start method finished after 780 ms.
+2026-08-26T07:26:50.2592974+00:00 ContainerStatus: State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T07:26:50.2593268+00:00 ContainerStatus: State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-26T07:26:50.8991297+00:00 ContainerStream: Starting OpenBSD Secure Shell server: sshd.
+2026-08-26T07:26:50.9031557+00:00 ContainerStream: WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-26T07:26:50.9140643+00:00 ContainerStream: Updating certificates in /etc/ssl/certs...
+2026-08-26T07:26:54.5106626+00:00 ContainerStream: rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-26T07:26:54.5276831+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-26T07:26:54.5326174+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-26T07:26:54.5506800+00:00 ContainerStream: 4 added, 0 removed; done.
+2026-08-26T07:26:54.5520019+00:00 ContainerStream: Running hooks in /etc/ca-certificates/update.d...
+2026-08-26T07:26:54.5554315+00:00 ContainerStream: done.
+2026-08-26T07:26:54.5624921+00:00 ContainerStream: CA certificates copied and updated successfully.
+2026-08-26T07:26:54.5950081+00:00 ContainerStream: Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-26T07:26:54.6676285+00:00 ContainerStream: Starting periodic command scheduler: cron.
+2026-08-26T07:26:54.6693716+00:00 ContainerStream: Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-26T07:26:54.6860325+00:00 ContainerStream: Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-26T07:26:54.6881718+00:00 ContainerStream: Build Operation ID: 3054aa92d8ca7257
+2026-08-26T07:26:54.6890391+00:00 ContainerStream: Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-26T07:26:54.6892036+00:00 ContainerStream: Output is compressed. Extracting it...
+2026-08-26T07:26:54.6902145+00:00 ContainerStream: Found zstd-compressed tarball.
+2026-08-26T07:26:54.6902305+00:00 ContainerStream: Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df034357ab3333'...
+2026-08-26T07:26:54.6902358+00:00 ContainerStream: Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-26T07:26:55.4109255+00:00 ContainerStream: zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df034357ab3333'
+2026-08-26T07:26:55.4109752+00:00 ContainerStream: App path is set to '/tmp/8df034357ab3333'
+2026-08-26T07:26:55.4768250+00:00 ContainerStream: Writing output script to '/opt/startup/startup.sh'
+2026-08-26T07:26:55.5133354+00:00 ContainerStream: Using packages from virtual environment antenv located at /tmp/8df034357ab3333/antenv.
+2026-08-26T07:26:55.5134104+00:00 ContainerStream: Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df034357ab3333/antenv/lib/python3.11/site-packages'
+2026-08-26T07:26:55.6205024+00:00 ContainerStream: [2026-08-26 07:26:55 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-26T07:26:55.6209305+00:00 ContainerStream: [2026-08-26 07:26:55 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-26T07:26:55.6209994+00:00 ContainerStream: [2026-08-26 07:26:55 +0000] [1883] [INFO] Using worker: sync
+2026-08-26T07:26:55.6253572+00:00 ContainerStream: [2026-08-26 07:26:55 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-26T07:26:55.7226213+00:00 ContainerStream: [2026-08-26 07:26:55 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-26T07:26:55.8001281+00:00 ContainerStream: [2026-08-26 07:26:55 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-26T07:26:56.8319381+00:00 ContainerStatus: Site startup probe succeeded after 6.5646988 seconds.
+2026-08-26T07:26:56.8733986+00:00 ContainerStatus: State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 6.5646988 seconds., DetailsLevel: INFO
+2026-08-26T07:26:56.9339282+00:00 ContainerStatus: Site is running with deployment version: ea6cba7a-717e-4eb7-a9c3-d662c1f0823f
+2026-08-26T07:26:56.9343475+00:00 ContainerStatus: Site started.
+2026-08-26T07:26:56.9344574+00:00 ContainerStatus: State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/26/2026 07:26:56 (UTC), DetailsLevel: INFO
+2026-08-26T07:26:56.9347795+00:00 ContainerStatus: Site is running with patch version PYTHON-3.11.15
+========== New Cold Start Attempt (2026-08-26T07:27:17.0078284+00:00) ==========
+2026-08-26T07:27:17.0078284+00:00 ContainerStatus: State: Stopping, Action: StoppingSite, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site started at 08/25/2026 15:53:03 (UTC), DetailsLevel: INFO
+2026-08-26T07:27:17.0081356+00:00 ContainerStatus: State: Stopping, Action: StoppingSiteContainers, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site started at 08/25/2026 15:53:03 (UTC), DetailsLevel: INFO
+2026-08-26T07:27:17.0082355+00:00 ContainerStatus: Container is terminating. Grace period: 5 seconds.
+2026-08-26T07:27:17.0138842+00:00 ContainerStatus: Stop and delete container. Retry count = 0
+2026-08-26T07:27:17.0139709+00:00 ContainerStatus: Stopping container: 1cf79e54575c_pdschedule.
+2026-08-26T07:27:22.0661275+00:00 ContainerStatus: Deleting container: 1cf79e54575c_pdschedule. Retry count = 0
+2026-08-26T07:27:22.2265524+00:00 ContainerStatus: Container spec TerminationMessagePolicy  path 
+2026-08-26T07:27:22.2267300+00:00 ContainerStatus: Container is terminated. Total time elapsed: 5218 ms.
+2026-08-26T07:27:22.2269397+00:00 ContainerStatus: Site: pdschedule stopped.
+2026-08-26T07:42:19.5025317+00:00 ContainerStatus: State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T07:42:19.7922855+00:00 ContainerStatus: State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T07:42:19.7924305+00:00 ContainerStatus: Container start method called.
+2026-08-26T07:42:19.7925159+00:00 ContainerStatus: State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-26T07:42:19.7926217+00:00 ContainerStatus: Establishing network.
+2026-08-26T07:42:19.7927447+00:00 ContainerStatus: Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-26T07:42:37.6326724+00:00 ContainerStatus: Container is starting.
+2026-08-26T07:42:37.6328628+00:00 ContainerStatus: State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-26T07:42:37.6329495+00:00 ContainerStatus: Establishing user namespace if not established already.
+2026-08-26T07:42:37.6330124+00:00 ContainerStatus: Establishing network if not established already.
+2026-08-26T07:42:37.6330988+00:00 ContainerStatus: Mounting volumes.
+2026-08-26T07:42:37.6331954+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:42:37.6352194+00:00 ContainerStatus: Nested mountpoint volatile/logs
+2026-08-26T07:42:37.6420186+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:42:37.6499658+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:42:37.6560085+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:42:37.6638858+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T07:42:37.8147983+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-26T07:42:37.8149080+00:00 ContainerStatus: Creating container.
+2026-08-26T07:42:37.8149741+00:00 ContainerStatus: Creating pipes for streaming container io.
+2026-08-26T07:42:37.8150391+00:00 ContainerStatus: Creating stdout named pipe at /podr/container/pipe/5c332b584b71_pdschedule/stdout_2b9c2065813941db836d8000ba3c8ed4.
+2026-08-26T07:42:37.8152068+00:00 ContainerStatus: Successfully created stdout named pipe at: /podr/container/pipe/5c332b584b71_pdschedule/stdout_2b9c2065813941db836d8000ba3c8ed4.
+2026-08-26T07:42:37.8152697+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/5c332b584b71_pdschedule/stdout_2b9c2065813941db836d8000ba3c8ed4 for reading in non-blocking mode.
+2026-08-26T07:42:37.8153501+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/5c332b584b71_pdschedule/stdout_2b9c2065813941db836d8000ba3c8ed4.
+2026-08-26T07:42:37.8154018+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/5c332b584b71_pdschedule/stdout_2b9c2065813941db836d8000ba3c8ed4.
+2026-08-26T07:42:37.8154963+00:00 ContainerStatus: Creating stderr named pipe at /podr/container/pipe/5c332b584b71_pdschedule/stderr_89c13f5b581b42cdb816f4eeb7a43b0c.
+2026-08-26T07:42:37.8156110+00:00 ContainerStatus: Successfully created stderr named pipe at: /podr/container/pipe/5c332b584b71_pdschedule/stderr_89c13f5b581b42cdb816f4eeb7a43b0c.
+2026-08-26T07:42:37.8156725+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/5c332b584b71_pdschedule/stderr_89c13f5b581b42cdb816f4eeb7a43b0c for reading in non-blocking mode.
+2026-08-26T07:42:37.8157482+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/5c332b584b71_pdschedule/stderr_89c13f5b581b42cdb816f4eeb7a43b0c.
+2026-08-26T07:42:37.8158026+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/5c332b584b71_pdschedule/stderr_89c13f5b581b42cdb816f4eeb7a43b0c.
+2026-08-26T07:42:37.8222053+00:00 ContainerStatus: Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.6:13209 and fully qualified image name: 10.1.0.6:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-26T07:42:37.9952634+00:00 ContainerStatus: Starting container: 5c332b584b71_pdschedule.
+2026-08-26T07:42:38.0149064+00:00 ContainerStatus: Starting watchers and probes.
+2026-08-26T07:42:38.0151676+00:00 ContainerStatus: Starting metrics collection.
+2026-08-26T07:42:38.0152797+00:00 ContainerStatus: Container is running.
+2026-08-26T07:42:38.0153565+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T07:42:38.0334316+00:00 ContainerStatus: Container start method finished after 18240 ms.
+2026-08-26T07:42:38.0338907+00:00 ContainerStatus: State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T07:42:38.0340401+00:00 ContainerStatus: State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-26T07:42:38.0503886+00:00 ContainerStream:    _____                               
+2026-08-26T07:42:38.0505590+00:00 ContainerStream:   /  _  \ __________ _________   ____  
+2026-08-26T07:42:38.0505680+00:00 ContainerStream:  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-26T07:42:38.0505704+00:00 ContainerStream: /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-26T07:42:38.0505727+00:00 ContainerStream: \____|__  /_____ \____/ |__|    \___  >
+2026-08-26T07:42:38.0505754+00:00 ContainerStream:         \/      \/                  \/ 
+2026-08-26T07:42:38.0505780+00:00 ContainerStream: A P P   S E R V I C E   O N   L I N U X
+2026-08-26T07:42:38.0505844+00:00 ContainerStream: 
+2026-08-26T07:42:38.0505877+00:00 ContainerStream: Documentation     : https://aka.ms/webapp-linux
+2026-08-26T07:42:38.0505906+00:00 ContainerStream: Python quickstart : https://aka.ms/python-qs
+2026-08-26T07:42:38.0505932+00:00 ContainerStream: Python version    : 3.11.15
+2026-08-26T07:42:38.0505957+00:00 ContainerStream: Instance name     : ln1sdlwk000O9N
+2026-08-26T07:42:38.0505989+00:00 ContainerStream: Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-08-26T07:42:38.0506010+00:00 ContainerStream: 
+2026-08-26T07:42:38.0506059+00:00 ContainerStream: App port          : 8000
+2026-08-26T07:42:38.0506084+00:00 ContainerStream: Port selected by  : Default for this image
+2026-08-26T07:42:38.0506109+00:00 ContainerStream: (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-26T07:42:38.0506132+00:00 ContainerStream: 
+2026-08-26T07:42:38.0506154+00:00 ContainerStream: Note: Any data outside '/home' is not persisted
+2026-08-26T07:42:38.0506174+00:00 ContainerStream: 
+2026-08-26T07:42:38.0506221+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T07:42:38.0506282+00:00 ContainerStream:  Run 'apphelp' for available commands and aliases.
+2026-08-26T07:42:38.0506306+00:00 ContainerStream:  Run 'install-nettools' to install networking utilities.
+2026-08-26T07:42:38.0506340+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T07:42:38.6777974+00:00 ContainerStream: Starting OpenBSD Secure Shell server: sshd.
+2026-08-26T07:42:38.6814844+00:00 ContainerStream: WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-26T07:42:38.6922143+00:00 ContainerStream: Updating certificates in /etc/ssl/certs...
+2026-08-26T07:42:41.8691369+00:00 ContainerStream: rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-26T07:42:41.8881855+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-26T07:42:41.8937711+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-26T07:42:41.9060444+00:00 ContainerStream: 4 added, 0 removed; done.
+2026-08-26T07:42:41.9061002+00:00 ContainerStream: Running hooks in /etc/ca-certificates/update.d...
+2026-08-26T07:42:41.9091921+00:00 ContainerStream: done.
+2026-08-26T07:42:41.9137876+00:00 ContainerStream: CA certificates copied and updated successfully.
+2026-08-26T07:42:41.9429555+00:00 ContainerStream: Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-26T07:42:42.0231626+00:00 ContainerStream: Starting periodic command scheduler: cron.
+2026-08-26T07:42:42.0250695+00:00 ContainerStream: Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-26T07:42:42.0453911+00:00 ContainerStream: Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-26T07:42:42.0529104+00:00 ContainerStream: Output is compressed. Extracting it...
+2026-08-26T07:42:42.0529374+00:00 ContainerStream: Found zstd-compressed tarball.
+2026-08-26T07:42:42.0529433+00:00 ContainerStream: Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df034581eccad0'...
+2026-08-26T07:42:42.0529474+00:00 ContainerStream: Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-26T07:42:42.0533317+00:00 ContainerStream: Build Operation ID: 750cd316cc70c09d
+2026-08-26T07:42:42.0533486+00:00 ContainerStream: Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-26T07:42:42.8927389+00:00 ContainerStream: zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df034581eccad0'
+2026-08-26T07:42:42.8936126+00:00 ContainerStream: App path is set to '/tmp/8df034581eccad0'
+2026-08-26T07:42:42.9507691+00:00 ContainerStream: Writing output script to '/opt/startup/startup.sh'
+2026-08-26T07:42:42.9910003+00:00 ContainerStream: Using packages from virtual environment antenv located at /tmp/8df034581eccad0/antenv.
+2026-08-26T07:42:42.9910769+00:00 ContainerStream: Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df034581eccad0/antenv/lib/python3.11/site-packages'
+2026-08-26T07:42:43.1233184+00:00 ContainerStream: [2026-08-26 07:42:43 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-26T07:42:43.1237322+00:00 ContainerStream: [2026-08-26 07:42:43 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-26T07:42:43.1238027+00:00 ContainerStream: [2026-08-26 07:42:43 +0000] [1883] [INFO] Using worker: sync
+2026-08-26T07:42:43.1278397+00:00 ContainerStream: [2026-08-26 07:42:43 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-26T07:42:43.1384080+00:00 ContainerStream: [2026-08-26 07:42:43 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-26T07:42:43.2320040+00:00 ContainerStream: [2026-08-26 07:42:43 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-26T07:42:44.5077920+00:00 ContainerStatus: Site startup probe succeeded after 6.4732608 seconds.
+2026-08-26T07:42:44.5558046+00:00 ContainerStatus: State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 6.4732608 seconds., DetailsLevel: INFO
+2026-08-26T07:42:44.6113939+00:00 ContainerStatus: Site is running with deployment version: cc3f82b6-cc31-4b4a-81a3-780b21fdeeb8
+2026-08-26T07:42:44.6116073+00:00 ContainerStatus: Site started.
+2026-08-26T07:42:44.6117178+00:00 ContainerStatus: State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/26/2026 07:42:44 (UTC), DetailsLevel: INFO
+2026-08-26T07:42:44.6119035+00:00 ContainerStatus: Site is running with patch version PYTHON-3.11.15
+========== New Cold Start Attempt (2026-08-26T07:43:04.7526990+00:00) ==========
+2026-08-26T07:43:04.7526990+00:00 ContainerStatus: State: Stopping, Action: StoppingSiteContainers, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site started at 08/26/2026 07:26:56 (UTC), DetailsLevel: INFO
+2026-08-26T07:43:04.7529522+00:00 ContainerStatus: Container is terminating. Grace period: 5 seconds.
+2026-08-26T07:43:04.7574556+00:00 ContainerStatus: Stop and delete container. Retry count = 0
+2026-08-26T07:43:04.7575512+00:00 ContainerStatus: Stopping container: 978ed4f12bf4_pdschedule.
+2026-08-26T07:43:10.0427230+00:00 ContainerStatus: Deleting container: 978ed4f12bf4_pdschedule. Retry count = 0
+2026-08-26T07:43:10.1839511+00:00 ContainerStatus: Container spec TerminationMessagePolicy  path 
+2026-08-26T07:43:10.1848624+00:00 ContainerStatus: Container is terminated. Total time elapsed: 5431 ms.
+2026-08-26T07:43:10.1850154+00:00 ContainerStatus: Site: pdschedule stopped.
+2026-08-26T15:23:59.8199729+00:00 ContainerStatus: State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T15:24:00.4938773+00:00 ContainerStatus: State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T15:24:00.4939855+00:00 ContainerStatus: Container start method called.
+2026-08-26T15:24:00.4940320+00:00 ContainerStatus: State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-26T15:24:00.4941002+00:00 ContainerStatus: Establishing network.
+2026-08-26T15:24:00.4941735+00:00 ContainerStatus: Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-26T15:24:00.5939271+00:00 ContainerStatus: Image appsvc/python:3.11_20260710.8.tuxprod is pulled from registry 10.1.0.5:13209
+2026-08-26T15:24:00.5939850+00:00 ContainerStatus: Container is starting.
+2026-08-26T15:24:00.5940693+00:00 ContainerStatus: State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-26T15:24:00.5941017+00:00 ContainerStatus: Establishing user namespace if not established already.
+2026-08-26T15:24:00.5941387+00:00 ContainerStatus: Establishing network if not established already.
+2026-08-26T15:24:00.5941844+00:00 ContainerStatus: Mounting volumes.
+2026-08-26T15:24:00.5942522+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:24:00.5948030+00:00 ContainerStatus: Nested mountpoint volatile/logs
+2026-08-26T15:24:00.5977795+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:24:00.5982896+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:24:00.5989086+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:24:00.6060456+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:24:00.7128964+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-26T15:24:00.7130027+00:00 ContainerStatus: Creating container.
+2026-08-26T15:24:00.7130764+00:00 ContainerStatus: Creating pipes for streaming container io.
+2026-08-26T15:24:00.7131324+00:00 ContainerStatus: Creating stdout named pipe at /podr/container/pipe/02ed944a600d_pdschedule/stdout_bf2ebf1e312c4a55a7e20bc54b94324d.
+2026-08-26T15:24:00.7135004+00:00 ContainerStatus: Successfully created stdout named pipe at: /podr/container/pipe/02ed944a600d_pdschedule/stdout_bf2ebf1e312c4a55a7e20bc54b94324d.
+2026-08-26T15:24:00.7135797+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/02ed944a600d_pdschedule/stdout_bf2ebf1e312c4a55a7e20bc54b94324d for reading in non-blocking mode.
+2026-08-26T15:24:00.7136533+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/02ed944a600d_pdschedule/stdout_bf2ebf1e312c4a55a7e20bc54b94324d.
+2026-08-26T15:24:00.7137043+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/02ed944a600d_pdschedule/stdout_bf2ebf1e312c4a55a7e20bc54b94324d.
+2026-08-26T15:24:00.7138418+00:00 ContainerStatus: Creating stderr named pipe at /podr/container/pipe/02ed944a600d_pdschedule/stderr_061f848db2bd465aa6d98b1f895b8ac0.
+2026-08-26T15:24:00.7139553+00:00 ContainerStatus: Successfully created stderr named pipe at: /podr/container/pipe/02ed944a600d_pdschedule/stderr_061f848db2bd465aa6d98b1f895b8ac0.
+2026-08-26T15:24:00.7140165+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/02ed944a600d_pdschedule/stderr_061f848db2bd465aa6d98b1f895b8ac0 for reading in non-blocking mode.
+2026-08-26T15:24:00.7140849+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/02ed944a600d_pdschedule/stderr_061f848db2bd465aa6d98b1f895b8ac0.
+2026-08-26T15:24:00.7141378+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/02ed944a600d_pdschedule/stderr_061f848db2bd465aa6d98b1f895b8ac0.
+2026-08-26T15:24:00.7144393+00:00 ContainerStatus: Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-26T15:24:00.8758459+00:00 ContainerStatus: Starting container: 02ed944a600d_pdschedule.
+2026-08-26T15:24:00.9011220+00:00 ContainerStatus: Starting watchers and probes.
+2026-08-26T15:24:00.9014338+00:00 ContainerStatus: Starting metrics collection.
+2026-08-26T15:24:00.9015884+00:00 ContainerStatus: Container is running.
+2026-08-26T15:24:00.9016933+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T15:24:00.9340706+00:00 ContainerStream:    _____                               
+2026-08-26T15:24:00.9342476+00:00 ContainerStream:   /  _  \ __________ _________   ____  
+2026-08-26T15:24:00.9342548+00:00 ContainerStream:  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-26T15:24:00.9342629+00:00 ContainerStream: /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-26T15:24:00.9342655+00:00 ContainerStream: \____|__  /_____ \____/ |__|    \___  >
+2026-08-26T15:24:00.9342684+00:00 ContainerStream:         \/      \/                  \/ 
+2026-08-26T15:24:00.9342712+00:00 ContainerStream: A P P   S E R V I C E   O N   L I N U X
+2026-08-26T15:24:00.9342735+00:00 ContainerStream: 
+2026-08-26T15:24:00.9342771+00:00 ContainerStream: Documentation     : https://aka.ms/webapp-linux
+2026-08-26T15:24:00.9342803+00:00 ContainerStream: Python quickstart : https://aka.ms/python-qs
+2026-08-26T15:24:00.9342859+00:00 ContainerStream: Python version    : 3.11.15
+2026-08-26T15:24:00.9342889+00:00 ContainerStream: Instance name     : ln1sdlwk000O9N
+2026-08-26T15:24:00.9342924+00:00 ContainerStream: Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-08-26T15:24:00.9342952+00:00 ContainerStream: 
+2026-08-26T15:24:00.9342978+00:00 ContainerStream: App port          : 8000
+2026-08-26T15:24:00.9343007+00:00 ContainerStream: Port selected by  : Default for this image
+2026-08-26T15:24:00.9343037+00:00 ContainerStream: (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-26T15:24:00.9343102+00:00 ContainerStream: 
+2026-08-26T15:24:00.9343131+00:00 ContainerStream: Note: Any data outside '/home' is not persisted
+2026-08-26T15:24:00.9343155+00:00 ContainerStream: 
+2026-08-26T15:24:00.9343206+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T15:24:00.9343246+00:00 ContainerStream:  Run 'apphelp' for available commands and aliases.
+2026-08-26T15:24:00.9343277+00:00 ContainerStream:  Run 'install-nettools' to install networking utilities.
+2026-08-26T15:24:00.9343320+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T15:24:00.9773618+00:00 ContainerStatus: Container start method finished after 477 ms.
+2026-08-26T15:24:00.9851444+00:00 ContainerStatus: State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T15:24:00.9851855+00:00 ContainerStatus: State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-26T15:24:01.3033821+00:00 ContainerStream: Starting OpenBSD Secure Shell server: sshd.
+2026-08-26T15:24:01.3072169+00:00 ContainerStream: WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-26T15:24:01.3174258+00:00 ContainerStream: Updating certificates in /etc/ssl/certs...
+2026-08-26T15:24:05.3152950+00:00 ContainerStream: rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-26T15:24:05.3383386+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-26T15:24:05.3443996+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-26T15:24:05.3621637+00:00 ContainerStream: 4 added, 0 removed; done.
+2026-08-26T15:24:05.3622408+00:00 ContainerStream: Running hooks in /etc/ca-certificates/update.d...
+2026-08-26T15:24:05.3643359+00:00 ContainerStream: done.
+2026-08-26T15:24:05.3685077+00:00 ContainerStream: CA certificates copied and updated successfully.
+2026-08-26T15:24:05.3992152+00:00 ContainerStream: Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-26T15:24:05.5047517+00:00 ContainerStream: Starting periodic command scheduler: cron.
+2026-08-26T15:24:05.5055482+00:00 ContainerStream: Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-26T15:24:05.5226908+00:00 ContainerStream: Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-26T15:24:05.5259093+00:00 ContainerStream: Build Operation ID: 0eb129f4b70a2131
+2026-08-26T15:24:05.5276780+00:00 ContainerStream: Output is compressed. Extracting it...
+2026-08-26T15:24:05.5279846+00:00 ContainerStream: Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-26T15:24:05.5296831+00:00 ContainerStream: Found zstd-compressed tarball.
+2026-08-26T15:24:05.5298722+00:00 ContainerStream: Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df038601ced3f6'...
+2026-08-26T15:24:05.5298886+00:00 ContainerStream: Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-26T15:24:06.4147189+00:00 ContainerStream: zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df038601ced3f6'
+2026-08-26T15:24:06.4150433+00:00 ContainerStream: App path is set to '/tmp/8df038601ced3f6'
+2026-08-26T15:24:06.4694533+00:00 ContainerStream: Writing output script to '/opt/startup/startup.sh'
+2026-08-26T15:24:06.5050627+00:00 ContainerStream: Using packages from virtual environment antenv located at /tmp/8df038601ced3f6/antenv.
+2026-08-26T15:24:06.5051454+00:00 ContainerStream: Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df038601ced3f6/antenv/lib/python3.11/site-packages'
+2026-08-26T15:24:06.6605316+00:00 ContainerStream: [2026-08-26 15:24:06 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-26T15:24:06.6606150+00:00 ContainerStream: [2026-08-26 15:24:06 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-26T15:24:06.6606188+00:00 ContainerStream: [2026-08-26 15:24:06 +0000] [1883] [INFO] Using worker: sync
+2026-08-26T15:24:06.6670309+00:00 ContainerStream: [2026-08-26 15:24:06 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-26T15:24:06.7523764+00:00 ContainerStream: [2026-08-26 15:24:06 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-26T15:24:06.7673575+00:00 ContainerStream: [2026-08-26 15:24:06 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-26T15:24:07.2516672+00:00 ContainerStream: [2026-08-26 15:24:07,239] ERROR in app: Exception on /robots933456.txt [GET]
+2026-08-26T15:24:07.2517456+00:00 ContainerStream: Traceback (most recent call last):
+2026-08-26T15:24:07.2517506+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-26T15:24:07.2517655+00:00 ContainerStream:     response = self.full_dispatch_request()
+2026-08-26T15:24:07.2517680+00:00 ContainerStream:                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T15:24:07.2517707+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-26T15:24:07.2517730+00:00 ContainerStream:     rv = self.handle_user_exception(e)
+2026-08-26T15:24:07.2517752+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T15:24:07.2517779+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-08-26T15:24:07.2517831+00:00 ContainerStream:     rv = self.preprocess_request()
+2026-08-26T15:24:07.2517856+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T15:24:07.2517883+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-08-26T15:24:07.2517907+00:00 ContainerStream:     rv = self.ensure_sync(before_func)()
+2026-08-26T15:24:07.2517929+00:00 ContainerStream:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-26T15:24:07.2517953+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/app.py", line 2680, in bootstrap
+2026-08-26T15:24:07.2517976+00:00 ContainerStream:     ensure_bootstrap_once()
+2026-08-26T15:24:07.2518045+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/app.py", line 1372, in ensure_bootstrap_once
+2026-08-26T15:24:07.2518071+00:00 ContainerStream:     init_db()
+2026-08-26T15:24:07.2518097+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/app.py", line 367, in init_db
+2026-08-26T15:24:07.2518121+00:00 ContainerStream:     db = get_db()
+2026-08-26T15:24:07.2518143+00:00 ContainerStream:          ^^^^^^^^
+2026-08-26T15:24:07.2518166+00:00 ContainerStream:   File "/tmp/8df038601ced3f6/app.py", line 354, in get_db
+2026-08-26T15:24:07.2518190+00:00 ContainerStream:     g.db.execute("PRAGMA journal_mode = WAL")
+2026-08-26T15:24:07.2518213+00:00 ContainerStream: sqlite3.OperationalError: unable to open database file
+2026-08-26T15:24:07.3333411+00:00 ContainerStatus: Site startup probe succeeded after 6.3476424 seconds.
+2026-08-26T15:24:07.3753661+00:00 ContainerStatus: State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 6.3476424 seconds., DetailsLevel: INFO
+2026-08-26T15:24:07.4433688+00:00 ContainerStatus: Site is running with deployment version: 9f74c521-38fe-4417-aaef-92a671abf18d
+2026-08-26T15:24:07.4436141+00:00 ContainerStatus: Site started.
+2026-08-26T15:24:07.4437151+00:00 ContainerStatus: State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/26/2026 15:24:07 (UTC), DetailsLevel: INFO
+2026-08-26T15:24:07.4445672+00:00 ContainerStatus: Site is running with patch version PYTHON-3.11.15
+========== New Cold Start Attempt (2026-08-26T15:24:27.5740903+00:00) ==========
+2026-08-26T15:24:27.5740903+00:00 ContainerStatus: State: Stopping, Action: StoppingSiteContainers, LastError: SiteStartupCancelled, LastErrorTimestamp: 08/24/2026 21:05:45, LastErrorDetails: Site stopped manually or container terminated, Details: Site started at 08/26/2026 07:42:44 (UTC), DetailsLevel: INFO
+2026-08-26T15:24:27.5742053+00:00 ContainerStatus: Container is terminating. Grace period: 5 seconds.
+2026-08-26T15:24:27.5760790+00:00 ContainerStatus: Stop and delete container. Retry count = 0
+2026-08-26T15:24:27.5761402+00:00 ContainerStatus: Stopping container: 5c332b584b71_pdschedule.
+2026-08-26T15:24:32.6424746+00:00 ContainerStatus: Deleting container: 5c332b584b71_pdschedule. Retry count = 0
+2026-08-26T15:24:32.7779691+00:00 ContainerStatus: Container spec TerminationMessagePolicy  path 
+2026-08-26T15:24:32.7785593+00:00 ContainerStatus: Container is terminated. Total time elapsed: 5203 ms.
+2026-08-26T15:24:32.7787543+00:00 ContainerStatus: Site: pdschedule stopped.
+2026-08-26T15:56:30.5217258+00:00 ContainerStatus: State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T15:56:30.9954406+00:00 ContainerStatus: State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-08-26T15:56:30.9955595+00:00 ContainerStatus: Container start method called.
+2026-08-26T15:56:30.9956124+00:00 ContainerStatus: State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod for pdschedule., DetailsLevel: INFO
+2026-08-26T15:56:30.9956710+00:00 ContainerStatus: Establishing network.
+2026-08-26T15:56:30.9957405+00:00 ContainerStatus: Pulling image: appsvc/python:3.11_20260710.8.tuxprod.
+2026-08-26T15:56:31.1279843+00:00 ContainerStatus: Container is starting.
+2026-08-26T15:56:31.1280870+00:00 ContainerStatus: State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for pdschedule., DetailsLevel: INFO
+2026-08-26T15:56:31.1281496+00:00 ContainerStatus: Establishing user namespace if not established already.
+2026-08-26T15:56:31.1282199+00:00 ContainerStatus: Establishing network if not established already.
+2026-08-26T15:56:31.1283144+00:00 ContainerStatus: Mounting volumes.
+2026-08-26T15:56:31.1284236+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:56:31.1354034+00:00 ContainerStatus: Nested mountpoint volatile/logs
+2026-08-26T15:56:31.1409349+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:56:31.1448517+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:56:31.1474177+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:56:31.1499135+00:00 ContainerStatus: Nested mountpoint 
+2026-08-26T15:56:31.2990759+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for pdschedule. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-08-26T15:56:31.2991869+00:00 ContainerStatus: Creating container.
+2026-08-26T15:56:31.2992537+00:00 ContainerStatus: Creating pipes for streaming container io.
+2026-08-26T15:56:31.2993321+00:00 ContainerStatus: Creating stdout named pipe at /podr/container/pipe/a67a4ab9b11d_pdschedule/stdout_541bc023e2f6400abd76cb6d1dde99a2.
+2026-08-26T15:56:31.2995167+00:00 ContainerStatus: Successfully created stdout named pipe at: /podr/container/pipe/a67a4ab9b11d_pdschedule/stdout_541bc023e2f6400abd76cb6d1dde99a2.
+2026-08-26T15:56:31.2996126+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/a67a4ab9b11d_pdschedule/stdout_541bc023e2f6400abd76cb6d1dde99a2 for reading in non-blocking mode.
+2026-08-26T15:56:31.2996952+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/a67a4ab9b11d_pdschedule/stdout_541bc023e2f6400abd76cb6d1dde99a2.
+2026-08-26T15:56:31.2997633+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/a67a4ab9b11d_pdschedule/stdout_541bc023e2f6400abd76cb6d1dde99a2.
+2026-08-26T15:56:31.2998926+00:00 ContainerStatus: Creating stderr named pipe at /podr/container/pipe/a67a4ab9b11d_pdschedule/stderr_df37418fee19445aabe1c7426bc0903f.
+2026-08-26T15:56:31.3000286+00:00 ContainerStatus: Successfully created stderr named pipe at: /podr/container/pipe/a67a4ab9b11d_pdschedule/stderr_df37418fee19445aabe1c7426bc0903f.
+2026-08-26T15:56:31.3000797+00:00 ContainerStatus: Opening named pipe /podr/container/pipe/a67a4ab9b11d_pdschedule/stderr_df37418fee19445aabe1c7426bc0903f for reading in non-blocking mode.
+2026-08-26T15:56:31.3001545+00:00 ContainerStatus: Successfully opened named pipe: /podr/container/pipe/a67a4ab9b11d_pdschedule/stderr_df37418fee19445aabe1c7426bc0903f.
+2026-08-26T15:56:31.3002079+00:00 ContainerStatus: Successfully removed non-blocking flag from /podr/container/pipe/a67a4ab9b11d_pdschedule/stderr_df37418fee19445aabe1c7426bc0903f.
+2026-08-26T15:56:31.3002959+00:00 ContainerStatus: Creating container with image: appsvc/python:3.11_20260710.8.tuxprod from registry: 10.1.0.5:13209 and fully qualified image name: 10.1.0.5:13209/appsvc/python:3.11_20260710.8.tuxprod
+2026-08-26T15:56:31.6697315+00:00 ContainerStatus: Starting container: a67a4ab9b11d_pdschedule.
+2026-08-26T15:56:31.6906331+00:00 ContainerStatus: Starting watchers and probes.
+2026-08-26T15:56:31.6908996+00:00 ContainerStatus: Starting metrics collection.
+2026-08-26T15:56:31.6910161+00:00 ContainerStatus: Container is running.
+2026-08-26T15:56:31.6911003+00:00 ContainerStatus: State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T15:56:31.7360485+00:00 ContainerStatus: Container start method finished after 740 ms.
+2026-08-26T15:56:31.7361979+00:00 ContainerStatus: State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container pdschedule successfully created and is running., DetailsLevel: INFO
+2026-08-26T15:56:31.7362230+00:00 ContainerStatus: State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-08-26T15:56:31.7730302+00:00 ContainerStream:    _____                               
+2026-08-26T15:56:31.7731831+00:00 ContainerStream:   /  _  \ __________ _________   ____  
+2026-08-26T15:56:31.7731901+00:00 ContainerStream:  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-26T15:56:31.7731935+00:00 ContainerStream: /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-26T15:56:31.7731961+00:00 ContainerStream: \____|__  /_____ \____/ |__|    \___  >
+2026-08-26T15:56:31.7732043+00:00 ContainerStream:         \/      \/                  \/ 
+2026-08-26T15:56:31.7732073+00:00 ContainerStream: A P P   S E R V I C E   O N   L I N U X
+2026-08-26T15:56:31.7732097+00:00 ContainerStream: 
+2026-08-26T15:56:31.7732130+00:00 ContainerStream: Documentation     : https://aka.ms/webapp-linux
+2026-08-26T15:56:31.7732158+00:00 ContainerStream: Python quickstart : https://aka.ms/python-qs
+2026-08-26T15:56:31.7732186+00:00 ContainerStream: Python version    : 3.11.15
+2026-08-26T15:56:31.7732209+00:00 ContainerStream: Instance name     : ln1sdlwk000O9N
+2026-08-26T15:56:31.7732266+00:00 ContainerStream: Instance id       : c86b5dcf3553fe7d44c823285b3583df9ef421c56ef277dc9f5e7f178c2f729a
+2026-08-26T15:56:31.7732291+00:00 ContainerStream: 
+2026-08-26T15:56:31.7732313+00:00 ContainerStream: App port          : 8000
+2026-08-26T15:56:31.7732337+00:00 ContainerStream: Port selected by  : Default for this image
+2026-08-26T15:56:31.7732366+00:00 ContainerStream: (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-26T15:56:31.7732394+00:00 ContainerStream: 
+2026-08-26T15:56:31.7732422+00:00 ContainerStream: Note: Any data outside '/home' is not persisted
+2026-08-26T15:56:31.7732473+00:00 ContainerStream: 
+2026-08-26T15:56:31.7732519+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T15:56:31.7732551+00:00 ContainerStream:  Run 'apphelp' for available commands and aliases.
+2026-08-26T15:56:31.7732577+00:00 ContainerStream:  Run 'install-nettools' to install networking utilities.
+2026-08-26T15:56:31.7732613+00:00 ContainerStream: ────────────────────────────────────────────────────────────────
+2026-08-26T15:56:31.9513825+00:00 ContainerStream: Starting OpenBSD Secure Shell server: sshd.
+2026-08-26T15:56:31.9557507+00:00 ContainerStream: WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-26T15:56:31.9663718+00:00 ContainerStream: Updating certificates in /etc/ssl/certs...
+2026-08-26T15:56:35.2312185+00:00 ContainerStream: rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-26T15:56:35.2483655+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-26T15:56:35.2541024+00:00 ContainerStream: rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-26T15:56:35.2688913+00:00 ContainerStream: 4 added, 0 removed; done.
+2026-08-26T15:56:35.2701270+00:00 ContainerStream: Running hooks in /etc/ca-certificates/update.d...
+2026-08-26T15:56:35.2743144+00:00 ContainerStream: done.
+2026-08-26T15:56:35.2822362+00:00 ContainerStream: CA certificates copied and updated successfully.
+2026-08-26T15:56:35.3130547+00:00 ContainerStream: Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-26T15:56:35.4038102+00:00 ContainerStream: Starting periodic command scheduler: cron.
+2026-08-26T15:56:35.4063297+00:00 ContainerStream: Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-26T15:56:35.4207866+00:00 ContainerStream: Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-26T15:56:35.4232298+00:00 ContainerStream: Build Operation ID: 37235005d2970455
+2026-08-26T15:56:35.4247341+00:00 ContainerStream: Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-26T15:56:35.4255784+00:00 ContainerStream: Output is compressed. Extracting it...
+2026-08-26T15:56:35.4261443+00:00 ContainerStream: Found zstd-compressed tarball.
+2026-08-26T15:56:35.4267174+00:00 ContainerStream: Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df038a8c4242cb'...
+2026-08-26T15:56:35.4267368+00:00 ContainerStream: Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-26T15:56:36.2383852+00:00 ContainerStream: zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df038a8c4242cb'
+2026-08-26T15:56:36.2385158+00:00 ContainerStream: App path is set to '/tmp/8df038a8c4242cb'
+2026-08-26T15:56:36.3052992+00:00 ContainerStream: Writing output script to '/opt/startup/startup.sh'
+2026-08-26T15:56:36.3422851+00:00 ContainerStream: Using packages from virtual environment antenv located at /tmp/8df038a8c4242cb/antenv.
+2026-08-26T15:56:36.3423765+00:00 ContainerStream: Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df038a8c4242cb/antenv/lib/python3.11/site-packages'
+2026-08-26T15:56:36.4531388+00:00 ContainerStream: [2026-08-26 15:56:36 +0000] [1882] [INFO] Starting gunicorn 22.0.0
+2026-08-26T15:56:36.4534673+00:00 ContainerStream: [2026-08-26 15:56:36 +0000] [1882] [INFO] Listening at: http://0.0.0.0:8000 (1882)
+2026-08-26T15:56:36.4538489+00:00 ContainerStream: [2026-08-26 15:56:36 +0000] [1882] [INFO] Using worker: sync
+2026-08-26T15:56:36.4583505+00:00 ContainerStream: [2026-08-26 15:56:36 +0000] [1883] [INFO] Booting worker with pid: 1883
+2026-08-26T15:56:36.4929430+00:00 ContainerStream: [2026-08-26 15:56:36 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-26T15:56:36.6457559+00:00 ContainerStream: [2026-08-26 15:56:36 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-26T15:56:37.4536441+00:00 ContainerStatus: Site startup probe succeeded after 5.7164446 seconds.
+2026-08-26T15:56:37.5147362+00:00 ContainerStatus: State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 5.7164446 seconds., DetailsLevel: INFO
+2026-08-26T15:56:37.5793161+00:00 ContainerStatus: Site is running with deployment version: 00139513-c328-457c-8351-deb287357ece
+2026-08-26T15:56:37.5796536+00:00 ContainerStatus: Site started.
+2026-08-26T15:56:37.5797616+00:00 ContainerStatus: State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 08/26/2026 15:56:37 (UTC), DetailsLevel: INFO
+2026-08-26T15:56:37.5799295+00:00 ContainerStatus: Site is running with patch version PYTHON-3.11.15

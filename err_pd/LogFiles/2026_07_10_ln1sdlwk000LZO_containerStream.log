@@ -1,0 +1,47 @@
+2026-07-10T10:42:08.7514311Z [2026-07-10 10:42:08,737] ERROR in app: Exception on /admin/pole-dictionary [GET]
+2026-07-10T10:42:08.7515166Z Traceback (most recent call last):
+2026-07-10T10:42:08.7515211Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-10T10:42:08.7515234Z     response = self.full_dispatch_request()
+2026-07-10T10:42:08.7515258Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515283Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-10T10:42:08.7515305Z     rv = self.handle_user_exception(e)
+2026-07-10T10:42:08.7515330Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515358Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-10T10:42:08.7515379Z     rv = self.dispatch_request()
+2026-07-10T10:42:08.7515402Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515466Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-10T10:42:08.7515494Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-10T10:42:08.7515515Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515536Z   File "/tmp/8dede6fb4bb40b8/app.py", line 1160, in wrapper
+2026-07-10T10:42:08.7515555Z     return view_func(*args, **kwargs)
+2026-07-10T10:42:08.7515575Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515600Z   File "/tmp/8dede6fb4bb40b8/app.py", line 5744, in admin_pole_dictionary
+2026-07-10T10:42:08.7515619Z     return render_template(
+2026-07-10T10:42:08.7515638Z            ^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515661Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-07-10T10:42:08.7515702Z     return _render(app, template, context)
+2026-07-10T10:42:08.7515723Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515747Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-07-10T10:42:08.7515765Z     rv = template.render(context)
+2026-07-10T10:42:08.7515785Z          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7515808Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-07-10T10:42:08.7515827Z     self.environment.handle_exception()
+2026-07-10T10:42:08.7515851Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-07-10T10:42:08.7515871Z     raise rewrite_traceback_stack(source=source)
+2026-07-10T10:42:08.7515893Z   File "/tmp/8dede6fb4bb40b8/templates/admin_pole_dictionary.html", line 1, in top-level template code
+2026-07-10T10:42:08.7515913Z     {% extends 'base.html' %}
+2026-07-10T10:42:08.7515956Z   File "/tmp/8dede6fb4bb40b8/templates/base.html", line 226, in top-level template code
+2026-07-10T10:42:08.7516011Z     {% block content %}{% endblock %}
+2026-07-10T10:42:08.7516032Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7516057Z   File "/tmp/8dede6fb4bb40b8/templates/admin_pole_dictionary.html", line 29, in block 'content'
+2026-07-10T10:42:08.7516092Z     <img src="{{ url_for('uploaded_file', filename=p['image_path']) }}" alt="Proposal for {{ p['move_name'] }}" class="proposal-card__img">
+2026-07-10T10:42:08.7516112Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7516137Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/app.py", line 1084, in url_for
+2026-07-10T10:42:08.7516182Z     return self.handle_url_build_error(error, endpoint, values)
+2026-07-10T10:42:08.7516212Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7516244Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/flask/app.py", line 1073, in url_for
+2026-07-10T10:42:08.7516265Z     rv = url_adapter.build(  # type: ignore[union-attr]
+2026-07-10T10:42:08.7516286Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-10T10:42:08.7516309Z   File "/tmp/8dede6fb4bb40b8/antenv/lib/python3.11/site-packages/werkzeug/routing/map.py", line 901, in build
+2026-07-10T10:42:08.7516330Z     raise BuildError(endpoint, values, method, self)
+2026-07-10T10:42:08.7516356Z werkzeug.routing.exceptions.BuildError: Could not build url for endpoint 'uploaded_file' with values ['filename']. Did you mean 'update_pole_move' instead?

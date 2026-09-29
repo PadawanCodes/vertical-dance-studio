@@ -1,0 +1,1741 @@
+2026-08-28T02:16:38.9278093Z    _____                               
+2026-08-28T02:16:38.9370005Z   /  _  \ __________ _________   ____  
+2026-08-28T02:16:38.9370339Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T02:16:38.9370402Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T02:16:38.9370469Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T02:16:38.9370560Z         \/      \/                  \/ 
+2026-08-28T02:16:38.9370617Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T02:16:38.9370661Z 
+2026-08-28T02:16:38.9370765Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T02:16:38.9370824Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T02:16:38.9370875Z Python version    : 3.11.15
+2026-08-28T02:16:38.9370919Z Instance name     : ln1sdlwk000O83
+2026-08-28T02:16:38.9370982Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T02:16:38.9371019Z 
+2026-08-28T02:16:38.9371254Z App port          : 8000
+2026-08-28T02:16:38.9371333Z Port selected by  : Default for this image
+2026-08-28T02:16:38.9371404Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T02:16:38.9371452Z 
+2026-08-28T02:16:38.9371505Z Note: Any data outside '/home' is not persisted
+2026-08-28T02:16:38.9371549Z 
+2026-08-28T02:16:38.9371647Z ────────────────────────────────────────────────────────────────
+2026-08-28T02:16:38.9371729Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T02:16:38.9371782Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T02:16:38.9371874Z ────────────────────────────────────────────────────────────────
+2026-08-28T02:16:39.7935979Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T02:16:39.8250721Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T02:16:39.8607996Z Updating certificates in /etc/ssl/certs...
+2026-08-28T02:16:48.3108674Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T02:16:48.3305748Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T02:16:48.3320267Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T02:16:48.3457253Z 4 added, 0 removed; done.
+2026-08-28T02:16:48.3457587Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T02:16:48.3529440Z done.
+2026-08-28T02:16:48.3560606Z CA certificates copied and updated successfully.
+2026-08-28T02:16:48.5086106Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T02:16:48.9519368Z Starting periodic command scheduler: cron.
+2026-08-28T02:16:48.9521216Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T02:16:49.0276012Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T02:16:49.0903078Z Build Operation ID: 04f7a925f413f320
+2026-08-28T02:16:49.1004309Z Output is compressed. Extracting it...
+2026-08-28T02:16:49.1004971Z Found zstd-compressed tarball.
+2026-08-28T02:16:49.1005094Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df0445897534a3'...
+2026-08-28T02:16:49.1005330Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T02:16:49.1028289Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T02:16:51.0737512Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df0445897534a3'
+2026-08-28T02:16:51.0748971Z App path is set to '/tmp/8df0445897534a3'
+2026-08-28T02:16:51.1657935Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T02:16:51.2244681Z Using packages from virtual environment antenv located at /tmp/8df0445897534a3/antenv.
+2026-08-28T02:16:51.2248888Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df0445897534a3/antenv/lib/python3.11/site-packages'
+2026-08-28T02:16:51.4576240Z [2026-08-28 02:16:51 +0000] [1882] [INFO] Starting gunicorn 22.0.0
+2026-08-28T02:16:51.4584310Z [2026-08-28 02:16:51 +0000] [1882] [INFO] Listening at: http://0.0.0.0:8000 (1882)
+2026-08-28T02:16:51.4586071Z [2026-08-28 02:16:51 +0000] [1882] [INFO] Using worker: sync
+2026-08-28T02:16:51.4856862Z [2026-08-28 02:16:51 +0000] [1883] [INFO] Booting worker with pid: 1883
+2026-08-28T02:16:51.5700128Z [2026-08-28 02:16:51 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T02:16:51.5805325Z [2026-08-28 02:16:51 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T15:34:28.5639432Z    _____                               
+2026-08-28T15:34:28.5640834Z   /  _  \ __________ _________   ____  
+2026-08-28T15:34:28.5640871Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T15:34:28.5640886Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T15:34:28.5640933Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T15:34:28.5640955Z         \/      \/                  \/ 
+2026-08-28T15:34:28.5640971Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T15:34:28.5640984Z 
+2026-08-28T15:34:28.5641008Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T15:34:28.5641026Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T15:34:28.5641041Z Python version    : 3.11.15
+2026-08-28T15:34:28.5641076Z Instance name     : ln1sdlwk000O83
+2026-08-28T15:34:28.5641110Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T15:34:28.5641124Z 
+2026-08-28T15:34:28.5641139Z App port          : 8000
+2026-08-28T15:34:28.5641154Z Port selected by  : Default for this image
+2026-08-28T15:34:28.5641172Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T15:34:28.5641188Z 
+2026-08-28T15:34:28.5641220Z Note: Any data outside '/home' is not persisted
+2026-08-28T15:34:28.5641234Z 
+2026-08-28T15:34:28.5641269Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:34:28.5641288Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T15:34:28.5641305Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T15:34:28.5641330Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:34:28.8857372Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T15:34:28.8897917Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T15:34:28.9010216Z Updating certificates in /etc/ssl/certs...
+2026-08-28T15:34:32.2289976Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T15:34:32.2488025Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T15:34:32.2488370Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T15:34:32.2613547Z 4 added, 0 removed; done.
+2026-08-28T15:34:32.2618513Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T15:34:32.2650291Z done.
+2026-08-28T15:34:32.2716701Z CA certificates copied and updated successfully.
+2026-08-28T15:34:32.3053551Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T15:34:32.3913592Z Starting periodic command scheduler: cron.
+2026-08-28T15:34:32.3924912Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T15:34:32.4092678Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T15:34:32.4116621Z Build Operation ID: 4028d58d41e68a0e
+2026-08-28T15:34:32.4133241Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T15:34:32.4143881Z Output is compressed. Extracting it...
+2026-08-28T15:34:32.4157671Z Found zstd-compressed tarball.
+2026-08-28T15:34:32.4167088Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df0519c5b9b4c9'...
+2026-08-28T15:34:32.4168057Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T15:34:33.0422075Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df0519c5b9b4c9'
+2026-08-28T15:34:33.0422404Z App path is set to '/tmp/8df0519c5b9b4c9'
+2026-08-28T15:34:33.1181686Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T15:34:33.1536077Z Using packages from virtual environment antenv located at /tmp/8df0519c5b9b4c9/antenv.
+2026-08-28T15:34:33.1536622Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df0519c5b9b4c9/antenv/lib/python3.11/site-packages'
+2026-08-28T15:34:33.2714456Z [2026-08-28 15:34:33 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T15:34:33.2723571Z [2026-08-28 15:34:33 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T15:34:33.2723833Z [2026-08-28 15:34:33 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T15:34:33.2757277Z [2026-08-28 15:34:33 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T15:34:33.3155880Z [2026-08-28 15:34:33 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T15:34:33.3261957Z [2026-08-28 15:34:33 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T15:51:08.7897936Z    _____                               
+2026-08-28T15:51:08.7901801Z   /  _  \ __________ _________   ____  
+2026-08-28T15:51:08.7901900Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T15:51:08.7901925Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T15:51:08.7901985Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T15:51:08.7902016Z         \/      \/                  \/ 
+2026-08-28T15:51:08.7902042Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T15:51:08.7902065Z 
+2026-08-28T15:51:08.7902097Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T15:51:08.7902123Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T15:51:08.7902146Z Python version    : 3.11.15
+2026-08-28T15:51:08.7902188Z Instance name     : ln1sdlwk000O83
+2026-08-28T15:51:08.7902219Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T15:51:08.7902241Z 
+2026-08-28T15:51:08.7902262Z App port          : 8000
+2026-08-28T15:51:08.7902287Z Port selected by  : Default for this image
+2026-08-28T15:51:08.7902314Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T15:51:08.7902352Z 
+2026-08-28T15:51:08.7902375Z Note: Any data outside '/home' is not persisted
+2026-08-28T15:51:08.7902395Z 
+2026-08-28T15:51:08.7902507Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:51:08.7902541Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T15:51:08.7902570Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T15:51:08.7902608Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:51:09.2314520Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T15:51:09.2352022Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T15:51:09.2453392Z Updating certificates in /etc/ssl/certs...
+2026-08-28T15:51:12.3561186Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T15:51:12.3683528Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T15:51:12.3722283Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T15:51:12.3910736Z 4 added, 0 removed; done.
+2026-08-28T15:51:12.3917305Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T15:51:12.3947873Z done.
+2026-08-28T15:51:12.4005214Z CA certificates copied and updated successfully.
+2026-08-28T15:51:12.4302540Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T15:51:12.4944380Z Starting periodic command scheduler: cron.
+2026-08-28T15:51:12.4975604Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T15:51:12.5122685Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T15:51:12.5143399Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T15:51:12.5156356Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T15:51:12.5158943Z Output is compressed. Extracting it...
+2026-08-28T15:51:12.5169703Z Found zstd-compressed tarball.
+2026-08-28T15:51:12.5179174Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T15:51:12.5181248Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T15:51:13.2625717Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T15:51:13.2626271Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T15:51:13.3253801Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T15:51:14.0568048Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T15:51:14.0568760Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T15:51:14.1557206Z [2026-08-28 15:51:14 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T15:51:14.1562014Z [2026-08-28 15:51:14 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T15:51:14.1562630Z [2026-08-28 15:51:14 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T15:51:14.1599974Z [2026-08-28 15:51:14 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T15:51:14.2542522Z [2026-08-28 15:51:14 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T15:51:14.3322379Z [2026-08-28 15:51:14 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T15:51:14.5405765Z [2026-08-28 15:51:14 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T15:51:14.5406342Z Traceback (most recent call last):
+2026-08-28T15:51:14.5406391Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:51:14.5406418Z     worker.init_process()
+2026-08-28T15:51:14.5406554Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:51:14.5406577Z     self.load_wsgi()
+2026-08-28T15:51:14.5406604Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:51:14.5406625Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:51:14.5406645Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5406670Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:51:14.5406714Z     self.callable = self.load()
+2026-08-28T15:51:14.5406734Z                     ^^^^^^^^^^^
+2026-08-28T15:51:14.5406760Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:51:14.5406786Z     return self.load_wsgiapp()
+2026-08-28T15:51:14.5406810Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5406836Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:51:14.5406858Z     return util.import_app(self.app_uri)
+2026-08-28T15:51:14.5406902Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5406930Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:51:14.5406951Z     mod = importlib.import_module(module)
+2026-08-28T15:51:14.5406974Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5406999Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:51:14.5407030Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:51:14.5407057Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5407098Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:51:14.5407123Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:51:14.5407147Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:51:14.5407169Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:51:14.5407193Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:51:14.5407216Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:51:14.5407240Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:51:14.5407279Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:51:14.5407308Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5407343Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:51:14.5407366Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:51:14.5407409Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:51:14.5407431Z     return f(self, *args, **kwargs)
+2026-08-28T15:51:14.5407453Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5407479Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:51:14.5407499Z     raise AssertionError(
+2026-08-28T15:51:14.5407524Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:51:14.5429601Z [2026-08-28 15:51:14 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T15:51:14.5476610Z [2026-08-28 15:51:14 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T15:51:14.5476752Z Traceback (most recent call last):
+2026-08-28T15:51:14.5476791Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:51:14.5476819Z     worker.init_process()
+2026-08-28T15:51:14.5476861Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:51:14.5476885Z     self.load_wsgi()
+2026-08-28T15:51:14.5476957Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:51:14.5476983Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:51:14.5477007Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477038Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:51:14.5477059Z     self.callable = self.load()
+2026-08-28T15:51:14.5477079Z                     ^^^^^^^^^^^
+2026-08-28T15:51:14.5477105Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:51:14.5477144Z     return self.load_wsgiapp()
+2026-08-28T15:51:14.5477166Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477194Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:51:14.5477219Z     return util.import_app(self.app_uri)
+2026-08-28T15:51:14.5477245Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477276Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:51:14.5477303Z     mod = importlib.import_module(module)
+2026-08-28T15:51:14.5477348Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477379Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:51:14.5477408Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:51:14.5477436Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477463Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:51:14.5477492Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:51:14.5477549Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:51:14.5477582Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:51:14.5477611Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:51:14.5477641Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:51:14.5477669Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:51:14.5477718Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:51:14.5477747Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477779Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:51:14.5477807Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:51:14.5477838Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:51:14.5477863Z     return f(self, *args, **kwargs)
+2026-08-28T15:51:14.5477887Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.5477934Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:51:14.5477960Z     raise AssertionError(
+2026-08-28T15:51:14.5477991Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:51:14.5499362Z [2026-08-28 15:51:14 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T15:51:14.6422018Z [2026-08-28 15:51:14 +0000] [1883] [ERROR] Worker (pid:1885) exited with code 3
+2026-08-28T15:51:14.6478759Z [2026-08-28 15:51:14 +0000] [1883] [ERROR] Worker (pid:1884) was sent SIGTERM!
+2026-08-28T15:51:14.6510380Z [2026-08-28 15:51:14 +0000] [1886] [ERROR] Exception in worker process
+2026-08-28T15:51:14.6510630Z Traceback (most recent call last):
+2026-08-28T15:51:14.6510666Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:51:14.6510694Z     worker.init_process()
+2026-08-28T15:51:14.6510728Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:51:14.6510751Z     self.load_wsgi()
+2026-08-28T15:51:14.6510817Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:51:14.6510841Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:51:14.6510865Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6510892Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:51:14.6510913Z     self.callable = self.load()
+2026-08-28T15:51:14.6510936Z                     ^^^^^^^^^^^
+2026-08-28T15:51:14.6510963Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:51:14.6511012Z     return self.load_wsgiapp()
+2026-08-28T15:51:14.6511034Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6511062Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:51:14.6511086Z     return util.import_app(self.app_uri)
+2026-08-28T15:51:14.6511109Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6511136Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:51:14.6511159Z     mod = importlib.import_module(module)
+2026-08-28T15:51:14.6511200Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6511227Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:51:14.6511252Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:51:14.6511276Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6511299Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:51:14.6511323Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:51:14.6511347Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:51:14.6511390Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:51:14.6511417Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:51:14.6511441Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:51:14.6511465Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:51:14.6511489Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:51:14.6511514Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6511561Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:51:14.6511587Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:51:14.6511613Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:51:14.6511639Z     return f(self, *args, **kwargs)
+2026-08-28T15:51:14.6511659Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.6511687Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:51:14.6511708Z     raise AssertionError(
+2026-08-28T15:51:14.6511753Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:51:14.6522870Z [2026-08-28 15:51:14 +0000] [1886] [INFO] Worker exiting (pid: 1886)
+2026-08-28T15:51:14.7085421Z [2026-08-28 15:51:14 +0000] [1883] [ERROR] Worker (pid:1886) exited with code 3
+2026-08-28T15:51:14.7085830Z Traceback (most recent call last):
+2026-08-28T15:51:14.7089723Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 209, in run
+2026-08-28T15:51:14.7092973Z     self.sleep()
+2026-08-28T15:51:14.7093947Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 360, in sleep
+2026-08-28T15:51:14.7101210Z     ready = select.select([self.PIPE[0]], [], [], 1.0)
+2026-08-28T15:51:14.7101338Z             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:14.7101372Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:51:14.7101397Z     self.reap_workers()
+2026-08-28T15:51:14.7101508Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T15:51:14.7103677Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T15:51:14.7104447Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T15:51:14.7104830Z 
+2026-08-28T15:51:14.7105141Z During handling of the above exception, another exception occurred:
+2026-08-28T15:51:14.7105506Z 
+2026-08-28T15:51:14.7106080Z Traceback (most recent call last):
+2026-08-28T15:51:14.7106425Z   File "/tmp/8df051c238ae2dc/antenv/bin/gunicorn", line 10, in <module>
+2026-08-28T15:51:14.7110626Z     sys.exit(run())
+2026-08-28T15:51:14.7112269Z              ^^^^^
+2026-08-28T15:51:14.7113949Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 67, in run
+2026-08-28T15:51:14.7116716Z     WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]", prog=prog).run()
+2026-08-28T15:51:14.7122043Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 236, in run
+2026-08-28T15:51:14.7122190Z     super().run()
+2026-08-28T15:51:14.7122226Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 72, in run
+2026-08-28T15:51:14.7124388Z     Arbiter(self).run()
+2026-08-28T15:51:14.7125484Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 229, in run
+2026-08-28T15:51:14.7127384Z     self.halt(reason=inst.reason, exit_status=inst.exit_status)
+2026-08-28T15:51:14.7128623Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 342, in halt
+2026-08-28T15:51:14.7131073Z     self.stop()
+2026-08-28T15:51:14.7132342Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 396, in stop
+2026-08-28T15:51:14.7134612Z     time.sleep(0.1)
+2026-08-28T15:51:14.7138119Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:51:14.7138215Z     self.reap_workers()
+2026-08-28T15:51:14.7138923Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T15:51:14.7141665Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T15:51:14.7143446Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T15:51:41.2510843Z    _____                               
+2026-08-28T15:51:41.2511019Z   /  _  \ __________ _________   ____  
+2026-08-28T15:51:41.2511044Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T15:51:41.2511060Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T15:51:41.2511079Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T15:51:41.2511096Z         \/      \/                  \/ 
+2026-08-28T15:51:41.2511112Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T15:51:41.2511127Z 
+2026-08-28T15:51:41.2511145Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T15:51:41.2511164Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T15:51:41.2511183Z Python version    : 3.11.15
+2026-08-28T15:51:41.2511201Z Instance name     : ln1sdlwk000O83
+2026-08-28T15:51:41.2511226Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T15:51:41.2511265Z 
+2026-08-28T15:51:41.2511282Z App port          : 8000
+2026-08-28T15:51:41.2511300Z Port selected by  : Default for this image
+2026-08-28T15:51:41.2511320Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T15:51:41.2511335Z 
+2026-08-28T15:51:41.2511354Z Note: Any data outside '/home' is not persisted
+2026-08-28T15:51:41.2511368Z 
+2026-08-28T15:51:41.2511408Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:51:41.2511428Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T15:51:41.2511447Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T15:51:41.2511485Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:51:41.6708372Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T15:51:41.6739067Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T15:51:41.6841666Z Updating certificates in /etc/ssl/certs...
+2026-08-28T15:51:45.0987961Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T15:51:45.1198111Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T15:51:45.1285486Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T15:51:45.1524278Z 4 added, 0 removed; done.
+2026-08-28T15:51:45.1536015Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T15:51:45.1565077Z done.
+2026-08-28T15:51:45.1613793Z CA certificates copied and updated successfully.
+2026-08-28T15:51:45.2094307Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T15:51:45.3619376Z Starting periodic command scheduler: cron.
+2026-08-28T15:51:45.3635480Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T15:51:45.3799413Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T15:51:45.3824857Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T15:51:45.3852980Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T15:51:45.3859727Z Output is compressed. Extracting it...
+2026-08-28T15:51:45.3869642Z Found zstd-compressed tarball.
+2026-08-28T15:51:45.3882003Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T15:51:45.3882194Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T15:51:46.1487191Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T15:51:46.1499554Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T15:51:46.2016138Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T15:51:46.2369175Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T15:51:46.2369655Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T15:51:46.3519375Z [2026-08-28 15:51:46 +0000] [1882] [INFO] Starting gunicorn 22.0.0
+2026-08-28T15:51:46.3523337Z [2026-08-28 15:51:46 +0000] [1882] [INFO] Listening at: http://0.0.0.0:8000 (1882)
+2026-08-28T15:51:46.3523793Z [2026-08-28 15:51:46 +0000] [1882] [INFO] Using worker: sync
+2026-08-28T15:51:46.3563063Z [2026-08-28 15:51:46 +0000] [1883] [INFO] Booting worker with pid: 1883
+2026-08-28T15:51:46.4376491Z [2026-08-28 15:51:46 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T15:51:46.4667800Z [2026-08-28 15:51:46 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T15:51:46.7041060Z [2026-08-28 15:51:46 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T15:51:46.7041488Z Traceback (most recent call last):
+2026-08-28T15:51:46.7041630Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:51:46.7041656Z     worker.init_process()
+2026-08-28T15:51:46.7041681Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:51:46.7041700Z     self.load_wsgi()
+2026-08-28T15:51:46.7041724Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:51:46.7041744Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:51:46.7041762Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7041786Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:51:46.7041806Z     self.callable = self.load()
+2026-08-28T15:51:46.7041823Z                     ^^^^^^^^^^^
+2026-08-28T15:51:46.7041849Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:51:46.7041868Z     return self.load_wsgiapp()
+2026-08-28T15:51:46.7041906Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7041931Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:51:46.7041951Z     return util.import_app(self.app_uri)
+2026-08-28T15:51:46.7041972Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7041998Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:51:46.7042018Z     mod = importlib.import_module(module)
+2026-08-28T15:51:46.7042037Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7042063Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:51:46.7042085Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:51:46.7042106Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7042127Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:51:46.7042149Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:51:46.7042172Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:51:46.7042214Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:51:46.7042237Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:51:46.7042260Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:51:46.7042283Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:51:46.7042305Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:51:46.7042327Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7042352Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:51:46.7042374Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:51:46.7042400Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:51:46.7042420Z     return f(self, *args, **kwargs)
+2026-08-28T15:51:46.7042440Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7042467Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:51:46.7042503Z     raise AssertionError(
+2026-08-28T15:51:46.7042528Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:51:46.7098630Z [2026-08-28 15:51:46 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T15:51:46.7332549Z [2026-08-28 15:51:46 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T15:51:46.7333034Z Traceback (most recent call last):
+2026-08-28T15:51:46.7333069Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:51:46.7333091Z     worker.init_process()
+2026-08-28T15:51:46.7333122Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:51:46.7333141Z     self.load_wsgi()
+2026-08-28T15:51:46.7333165Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:51:46.7333181Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:51:46.7333284Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7333311Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:51:46.7333331Z     self.callable = self.load()
+2026-08-28T15:51:46.7333346Z                     ^^^^^^^^^^^
+2026-08-28T15:51:46.7333364Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:51:46.7333379Z     return self.load_wsgiapp()
+2026-08-28T15:51:46.7333393Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7333412Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:51:46.7333438Z     return util.import_app(self.app_uri)
+2026-08-28T15:51:46.7333454Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7333471Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:51:46.7333487Z     mod = importlib.import_module(module)
+2026-08-28T15:51:46.7333637Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7333681Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:51:46.7333699Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:51:46.7333718Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7333736Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:51:46.7333754Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:51:46.7333772Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:51:46.7333790Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:51:46.7333807Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:51:46.7333824Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:51:46.7333847Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:51:46.7333870Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:51:46.7333890Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7333932Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:51:46.7333951Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:51:46.7333973Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:51:46.7333987Z     return f(self, *args, **kwargs)
+2026-08-28T15:51:46.7334002Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7334027Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:51:46.7334042Z     raise AssertionError(
+2026-08-28T15:51:46.7334062Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:51:46.7338293Z [2026-08-28 15:51:46 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T15:51:46.7947630Z [2026-08-28 15:51:46 +0000] [1883] [ERROR] Exception in worker process
+2026-08-28T15:51:46.7948143Z Traceback (most recent call last):
+2026-08-28T15:51:46.7948174Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:51:46.7948314Z     worker.init_process()
+2026-08-28T15:51:46.7948342Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:51:46.7948358Z     self.load_wsgi()
+2026-08-28T15:51:46.7948379Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:51:46.7948396Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:51:46.7948412Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7948438Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:51:46.7948456Z     self.callable = self.load()
+2026-08-28T15:51:46.7948474Z                     ^^^^^^^^^^^
+2026-08-28T15:51:46.7948495Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:51:46.7948517Z     return self.load_wsgiapp()
+2026-08-28T15:51:46.7948538Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7948583Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:51:46.7948603Z     return util.import_app(self.app_uri)
+2026-08-28T15:51:46.7948623Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7948646Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:51:46.7948664Z     mod = importlib.import_module(module)
+2026-08-28T15:51:46.7948680Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7948705Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:51:46.7948727Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:51:46.7948748Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7948770Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:51:46.7948792Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:51:46.7948810Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:51:46.7948829Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:51:46.7948875Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:51:46.7948895Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:51:46.7948913Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:51:46.7948928Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:51:46.7948944Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7948963Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:51:46.7948978Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:51:46.7948996Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:51:46.7949011Z     return f(self, *args, **kwargs)
+2026-08-28T15:51:46.7949027Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.7949046Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:51:46.7949060Z     raise AssertionError(
+2026-08-28T15:51:46.7949099Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:51:46.7952580Z [2026-08-28 15:51:46 +0000] [1883] [INFO] Worker exiting (pid: 1883)
+2026-08-28T15:51:46.8221254Z [2026-08-28 15:51:46 +0000] [1882] [ERROR] Worker (pid:1884) exited with code 3
+2026-08-28T15:51:46.8270796Z [2026-08-28 15:51:46 +0000] [1882] [ERROR] Worker (pid:1885) was sent SIGTERM!
+2026-08-28T15:51:46.8279316Z --- Logging error ---
+2026-08-28T15:51:46.8317628Z Traceback (most recent call last):
+2026-08-28T15:51:46.8323190Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 209, in run
+2026-08-28T15:51:46.8323339Z     self.sleep()
+2026-08-28T15:51:46.8323374Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 360, in sleep
+2026-08-28T15:51:46.8323397Z     ready = select.select([self.PIPE[0]], [], [], 1.0)
+2026-08-28T15:51:46.8323473Z             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:51:46.8323501Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:51:46.8323519Z     self.reap_workers()
+2026-08-28T15:51:46.8323545Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T15:51:46.8323673Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T15:51:46.8323697Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T15:51:46.8323714Z 
+2026-08-28T15:51:46.8323737Z During handling of the above exception, another exception occurred:
+2026-08-28T15:51:46.8323752Z 
+2026-08-28T15:51:46.8323771Z Traceback (most recent call last):
+2026-08-28T15:51:46.8323794Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1113, in emit
+2026-08-28T15:51:46.8323812Z     stream.write(msg + self.terminator)
+2026-08-28T15:51:46.8323859Z RuntimeError: reentrant call inside <_io.BufferedWriter name='<stderr>'>
+2026-08-28T15:51:46.8323877Z 
+2026-08-28T15:51:46.8323899Z During handling of the above exception, another exception occurred:
+2026-08-28T15:51:46.8323915Z 
+2026-08-28T15:51:46.8323934Z Traceback (most recent call last):
+2026-08-28T15:51:46.8331297Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1113, in emit
+2026-08-28T15:51:46.8331383Z     stream.write(msg + self.terminator)
+2026-08-28T15:51:46.8331409Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:51:46.8331427Z     self.reap_workers()
+2026-08-28T15:51:46.8331449Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 554, in reap_workers
+2026-08-28T15:51:46.8331464Z     self.log.error(msg)
+2026-08-28T15:51:46.8331487Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/glogging.py", line 272, in error
+2026-08-28T15:51:46.8331502Z     self.error_log.error(msg, *args, **kwargs)
+2026-08-28T15:51:46.8331548Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1518, in error
+2026-08-28T15:51:46.8331566Z     self._log(ERROR, msg, args, **kwargs)
+2026-08-28T15:51:46.8331588Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1634, in _log
+2026-08-28T15:51:46.8331606Z     self.handle(record)
+2026-08-28T15:51:46.8331627Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1644, in handle
+2026-08-28T15:51:46.8331646Z     self.callHandlers(record)
+2026-08-28T15:51:46.8331670Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1706, in callHandlers
+2026-08-28T15:51:46.8331688Z     hdlr.handle(record)
+2026-08-28T15:51:46.8331710Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 978, in handle
+2026-08-28T15:51:46.8331726Z     self.emit(record)
+2026-08-28T15:51:46.8331747Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1118, in emit
+2026-08-28T15:51:46.8331769Z     self.handleError(record)
+2026-08-28T15:51:46.8331810Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1031, in handleError
+2026-08-28T15:51:46.8331830Z     sys.stderr.write('--- Logging error ---\n')
+2026-08-28T15:51:46.8331852Z RuntimeError: reentrant call inside <_io.BufferedWriter name='<stderr>'>
+2026-08-28T15:51:46.8331866Z Call stack:
+2026-08-28T15:51:46.8336328Z   File "/tmp/8df051c238ae2dc/antenv/bin/gunicorn", line 10, in <module>
+2026-08-28T15:51:46.8336415Z     sys.exit(run())
+2026-08-28T15:51:46.8336856Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 67, in run
+2026-08-28T15:51:46.8336890Z     WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]", prog=prog).run()
+2026-08-28T15:51:46.8337271Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 236, in run
+2026-08-28T15:51:46.8337299Z     super().run()
+2026-08-28T15:51:46.8337636Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 72, in run
+2026-08-28T15:51:46.8337693Z     Arbiter(self).run()
+2026-08-28T15:51:46.8338043Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 229, in run
+2026-08-28T15:51:46.8338078Z     self.halt(reason=inst.reason, exit_status=inst.exit_status)
+2026-08-28T15:51:46.8338408Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 342, in halt
+2026-08-28T15:51:46.8338434Z     self.stop()
+2026-08-28T15:51:46.8338772Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 396, in stop
+2026-08-28T15:51:46.8338798Z     time.sleep(0.1)
+2026-08-28T15:51:46.8339162Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:51:46.8339189Z     self.reap_workers()
+2026-08-28T15:51:46.8339657Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 554, in reap_workers
+2026-08-28T15:51:46.8339712Z     self.log.error(msg)
+2026-08-28T15:51:46.8340075Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/glogging.py", line 272, in error
+2026-08-28T15:51:46.8340103Z     self.error_log.error(msg, *args, **kwargs)
+2026-08-28T15:51:46.8340619Z Message: 'Worker (pid:1885) was sent SIGTERM!'
+2026-08-28T15:51:46.8340651Z Arguments: ()
+2026-08-28T15:52:16.8730726Z [2026-08-28 15:52:16 +0000] [1882] [ERROR] Shutting down: Master
+2026-08-28T15:52:16.8731770Z [2026-08-28 15:52:16 +0000] [1882] [ERROR] Reason: Worker failed to boot.
+2026-08-28T15:58:00.3381772Z    _____                               
+2026-08-28T15:58:00.3381971Z   /  _  \ __________ _________   ____  
+2026-08-28T15:58:00.3382041Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T15:58:00.3382062Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T15:58:00.3382083Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T15:58:00.3382104Z         \/      \/                  \/ 
+2026-08-28T15:58:00.3382124Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T15:58:00.3382142Z 
+2026-08-28T15:58:00.3382161Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T15:58:00.3382180Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T15:58:00.3382201Z Python version    : 3.11.15
+2026-08-28T15:58:00.3382219Z Instance name     : ln1sdlwk000O83
+2026-08-28T15:58:00.3382245Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T15:58:00.3382260Z 
+2026-08-28T15:58:00.3382280Z App port          : 8000
+2026-08-28T15:58:00.3382303Z Port selected by  : Default for this image
+2026-08-28T15:58:00.3382349Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T15:58:00.3382367Z 
+2026-08-28T15:58:00.3382384Z Note: Any data outside '/home' is not persisted
+2026-08-28T15:58:00.3382400Z 
+2026-08-28T15:58:00.3382444Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:58:00.3382462Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T15:58:00.3382481Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T15:58:00.3382512Z ────────────────────────────────────────────────────────────────
+2026-08-28T15:58:00.5767366Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T15:58:00.5800416Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T15:58:00.5908728Z Updating certificates in /etc/ssl/certs...
+2026-08-28T15:58:03.9226820Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T15:58:03.9692478Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T15:58:03.9804643Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T15:58:04.0184362Z 4 added, 0 removed; done.
+2026-08-28T15:58:04.0191414Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T15:58:04.0269884Z done.
+2026-08-28T15:58:04.0377474Z CA certificates copied and updated successfully.
+2026-08-28T15:58:04.0834017Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T15:58:04.1665728Z Starting periodic command scheduler: cron.
+2026-08-28T15:58:04.1677794Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T15:58:04.1832059Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T15:58:04.1858866Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T15:58:04.1896911Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T15:58:04.1900341Z Output is compressed. Extracting it...
+2026-08-28T15:58:04.1912889Z Found zstd-compressed tarball.
+2026-08-28T15:58:04.1923423Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T15:58:04.1923589Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T15:58:05.0010121Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T15:58:05.0010566Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T15:58:05.0488163Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T15:58:05.0857891Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T15:58:05.0858371Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T15:58:05.1789417Z [2026-08-28 15:58:05 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T15:58:05.1799397Z [2026-08-28 15:58:05 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T15:58:05.1805090Z [2026-08-28 15:58:05 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T15:58:05.1853506Z [2026-08-28 15:58:05 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T15:58:05.2811247Z [2026-08-28 15:58:05 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T15:58:05.3603343Z [2026-08-28 15:58:05 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T15:58:05.4578278Z [2026-08-28 15:58:05 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T15:58:05.4578821Z Traceback (most recent call last):
+2026-08-28T15:58:05.4578851Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:58:05.4578882Z     worker.init_process()
+2026-08-28T15:58:05.4578907Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:58:05.4578925Z     self.load_wsgi()
+2026-08-28T15:58:05.4578959Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:58:05.4578976Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:58:05.4578992Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579118Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:58:05.4579138Z     self.callable = self.load()
+2026-08-28T15:58:05.4579154Z                     ^^^^^^^^^^^
+2026-08-28T15:58:05.4579173Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:58:05.4579189Z     return self.load_wsgiapp()
+2026-08-28T15:58:05.4579202Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579221Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:58:05.4579236Z     return util.import_app(self.app_uri)
+2026-08-28T15:58:05.4579250Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579269Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:58:05.4579284Z     mod = importlib.import_module(module)
+2026-08-28T15:58:05.4579301Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579352Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:58:05.4579369Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:58:05.4579386Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579403Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:58:05.4579420Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:58:05.4579437Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:58:05.4579454Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:58:05.4579471Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:58:05.4579491Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:58:05.4579506Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:58:05.4579521Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:58:05.4579538Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579579Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:58:05.4579598Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:58:05.4579618Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:58:05.4579633Z     return f(self, *args, **kwargs)
+2026-08-28T15:58:05.4579648Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.4579676Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:58:05.4579694Z     raise AssertionError(
+2026-08-28T15:58:05.4579712Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:58:05.4598454Z [2026-08-28 15:58:05 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T15:58:05.5417137Z [2026-08-28 15:58:05 +0000] [1883] [ERROR] Worker (pid:1884) exited with code 3
+2026-08-28T15:58:05.5693230Z [2026-08-28 15:58:05 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T15:58:05.5693791Z Traceback (most recent call last):
+2026-08-28T15:58:05.5693826Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:58:05.5693845Z     worker.init_process()
+2026-08-28T15:58:05.5693868Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:58:05.5693886Z     self.load_wsgi()
+2026-08-28T15:58:05.5693910Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:58:05.5693928Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:58:05.5693945Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5693966Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:58:05.5693985Z     self.callable = self.load()
+2026-08-28T15:58:05.5694003Z                     ^^^^^^^^^^^
+2026-08-28T15:58:05.5694023Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:58:05.5694038Z     return self.load_wsgiapp()
+2026-08-28T15:58:05.5694075Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5694103Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:58:05.5694124Z     return util.import_app(self.app_uri)
+2026-08-28T15:58:05.5694141Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5694167Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:58:05.5694188Z     mod = importlib.import_module(module)
+2026-08-28T15:58:05.5694208Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5694227Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:58:05.5694244Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:58:05.5694260Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5694276Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:58:05.5694293Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:58:05.5694338Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:58:05.5694357Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:58:05.5694375Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:58:05.5694398Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:58:05.5694414Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:58:05.5694431Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:58:05.5694447Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5694466Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:58:05.5694482Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:58:05.5694500Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:58:05.5694515Z     return f(self, *args, **kwargs)
+2026-08-28T15:58:05.5694530Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.5694549Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:58:05.5694581Z     raise AssertionError(
+2026-08-28T15:58:05.5694602Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:58:05.5714794Z [2026-08-28 15:58:05 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T15:58:05.6397408Z [2026-08-28 15:58:05 +0000] [1883] [ERROR] Worker (pid:1885) exited with code 3
+2026-08-28T15:58:05.6404591Z Traceback (most recent call last):
+2026-08-28T15:58:05.6404975Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 209, in run
+2026-08-28T15:58:05.6412389Z     self.sleep()
+2026-08-28T15:58:05.6417101Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 360, in sleep
+2026-08-28T15:58:05.6422812Z     ready = select.select([self.PIPE[0]], [], [], 1.0)
+2026-08-28T15:58:05.6427674Z             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6427987Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:58:05.6434006Z     self.reap_workers()
+2026-08-28T15:58:05.6438530Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T15:58:05.6444247Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T15:58:05.6448872Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T15:58:05.6449105Z 
+2026-08-28T15:58:05.6453308Z During handling of the above exception, another exception occurred:
+2026-08-28T15:58:05.6453592Z 
+2026-08-28T15:58:05.6458024Z Traceback (most recent call last):
+2026-08-28T15:58:05.6462149Z   File "/tmp/8df051c238ae2dc/antenv/bin/gunicorn", line 10, in <module>
+2026-08-28T15:58:05.6467102Z     sys.exit(run())
+2026-08-28T15:58:05.6471362Z              ^^^^^
+2026-08-28T15:58:05.6475364Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 67, in run
+2026-08-28T15:58:05.6480898Z     WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]", prog=prog).run()
+2026-08-28T15:58:05.6485294Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 236, in run
+2026-08-28T15:58:05.6490695Z     super().run()
+2026-08-28T15:58:05.6490939Z [2026-08-28 15:58:05 +0000] [1886] [ERROR] Exception in worker process
+2026-08-28T15:58:05.6490966Z Traceback (most recent call last):
+2026-08-28T15:58:05.6490990Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T15:58:05.6491010Z     worker.init_process()
+2026-08-28T15:58:05.6491037Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T15:58:05.6491057Z     self.load_wsgi()
+2026-08-28T15:58:05.6491078Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T15:58:05.6491094Z     self.wsgi = self.app.wsgi()
+2026-08-28T15:58:05.6491109Z                 ^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491131Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T15:58:05.6491147Z     self.callable = self.load()
+2026-08-28T15:58:05.6491162Z                     ^^^^^^^^^^^
+2026-08-28T15:58:05.6491184Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T15:58:05.6491224Z     return self.load_wsgiapp()
+2026-08-28T15:58:05.6491241Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491263Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T15:58:05.6491280Z     return util.import_app(self.app_uri)
+2026-08-28T15:58:05.6491298Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491322Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T15:58:05.6491342Z     mod = importlib.import_module(module)
+2026-08-28T15:58:05.6491361Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491383Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T15:58:05.6491402Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T15:58:05.6491422Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491442Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T15:58:05.6491483Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T15:58:05.6491504Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T15:58:05.6491527Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T15:58:05.6491547Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T15:58:05.6491569Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T15:58:05.6491588Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T15:58:05.6491608Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T15:58:05.6491628Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491653Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T15:58:05.6491674Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T15:58:05.6491700Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T15:58:05.6491719Z     return f(self, *args, **kwargs)
+2026-08-28T15:58:05.6491763Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T15:58:05.6491789Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T15:58:05.6491808Z     raise AssertionError(
+2026-08-28T15:58:05.6491833Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T15:58:05.6494479Z [2026-08-28 15:58:05 +0000] [1886] [INFO] Worker exiting (pid: 1886)
+2026-08-28T15:58:05.6507752Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 72, in run
+2026-08-28T15:58:05.6512500Z     Arbiter(self).run()
+2026-08-28T15:58:05.6512872Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 229, in run
+2026-08-28T15:58:05.6518135Z     self.halt(reason=inst.reason, exit_status=inst.exit_status)
+2026-08-28T15:58:05.6522322Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 342, in halt
+2026-08-28T15:58:05.6527670Z     self.stop()
+2026-08-28T15:58:05.6528046Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 396, in stop
+2026-08-28T15:58:05.6533494Z     time.sleep(0.1)
+2026-08-28T15:58:05.6533868Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T15:58:05.6537820Z     self.reap_workers()
+2026-08-28T15:58:05.6541655Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T15:58:05.6545334Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T15:58:05.6549830Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T16:03:00.6751739Z    _____                               
+2026-08-28T16:03:00.6751974Z   /  _  \ __________ _________   ____  
+2026-08-28T16:03:00.6752001Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T16:03:00.6752022Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T16:03:00.6752040Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T16:03:00.6752060Z         \/      \/                  \/ 
+2026-08-28T16:03:00.6752077Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T16:03:00.6752098Z 
+2026-08-28T16:03:00.6752120Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T16:03:00.6752140Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T16:03:00.6752204Z Python version    : 3.11.15
+2026-08-28T16:03:00.6752225Z Instance name     : ln1sdlwk000O83
+2026-08-28T16:03:00.6752251Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T16:03:00.6752268Z 
+2026-08-28T16:03:00.6752287Z App port          : 8000
+2026-08-28T16:03:00.6752309Z Port selected by  : Default for this image
+2026-08-28T16:03:00.6752331Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T16:03:00.6752346Z 
+2026-08-28T16:03:00.6752366Z Note: Any data outside '/home' is not persisted
+2026-08-28T16:03:00.6752383Z 
+2026-08-28T16:03:00.6752433Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:03:00.6752454Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T16:03:00.6752475Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T16:03:00.6752532Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:03:01.1567513Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T16:03:01.1602800Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T16:03:01.1714622Z Updating certificates in /etc/ssl/certs...
+2026-08-28T16:03:04.3660476Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T16:03:04.3733414Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T16:03:04.3761719Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T16:03:04.3887614Z 4 added, 0 removed; done.
+2026-08-28T16:03:04.3892652Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T16:03:04.3937845Z done.
+2026-08-28T16:03:04.3987609Z CA certificates copied and updated successfully.
+2026-08-28T16:03:04.4327289Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T16:03:04.5220574Z Starting periodic command scheduler: cron.
+2026-08-28T16:03:04.5233475Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T16:03:04.5377192Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T16:03:04.5405087Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T16:03:04.5448990Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T16:03:04.5452551Z Output is compressed. Extracting it...
+2026-08-28T16:03:04.5470689Z Found zstd-compressed tarball.
+2026-08-28T16:03:04.5470881Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T16:03:04.5470908Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T16:03:05.3083467Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T16:03:05.3083960Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T16:03:05.3576152Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T16:03:05.3865154Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T16:03:05.3865706Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T16:03:05.4901326Z [2026-08-28 16:03:05 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T16:03:05.4905517Z [2026-08-28 16:03:05 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T16:03:05.4906984Z [2026-08-28 16:03:05 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T16:03:05.4942957Z [2026-08-28 16:03:05 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T16:03:05.5893817Z [2026-08-28 16:03:05 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T16:03:05.6019070Z [2026-08-28 16:03:05 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T16:03:05.8456592Z [2026-08-28 16:03:05 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T16:03:05.8457218Z Traceback (most recent call last):
+2026-08-28T16:03:05.8457254Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:03:05.8457397Z     worker.init_process()
+2026-08-28T16:03:05.8457428Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:03:05.8457446Z     self.load_wsgi()
+2026-08-28T16:03:05.8457470Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:03:05.8457490Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:03:05.8457507Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8457529Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:03:05.8457547Z     self.callable = self.load()
+2026-08-28T16:03:05.8457564Z                     ^^^^^^^^^^^
+2026-08-28T16:03:05.8457588Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:03:05.8457608Z     return self.load_wsgiapp()
+2026-08-28T16:03:05.8457625Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8457649Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:03:05.8457691Z     return util.import_app(self.app_uri)
+2026-08-28T16:03:05.8457710Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8457733Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:03:05.8457752Z     mod = importlib.import_module(module)
+2026-08-28T16:03:05.8457773Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8457796Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:03:05.8457818Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:03:05.8457838Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8457861Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:03:05.8457884Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:03:05.8457908Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:03:05.8457931Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:03:05.8457980Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:03:05.8458002Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:03:05.8458022Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:03:05.8458043Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:03:05.8458066Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8458092Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:03:05.8458111Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:03:05.8458138Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:03:05.8458157Z     return f(self, *args, **kwargs)
+2026-08-28T16:03:05.8458175Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8458202Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:03:05.8458221Z     raise AssertionError(
+2026-08-28T16:03:05.8458261Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:03:05.8480938Z [2026-08-28 16:03:05 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T16:03:05.8676898Z [2026-08-28 16:03:05 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T16:03:05.8677455Z Traceback (most recent call last):
+2026-08-28T16:03:05.8677495Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:03:05.8677514Z     worker.init_process()
+2026-08-28T16:03:05.8677547Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:03:05.8677574Z     self.load_wsgi()
+2026-08-28T16:03:05.8677600Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:03:05.8677619Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:03:05.8677636Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8677674Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:03:05.8677805Z     self.callable = self.load()
+2026-08-28T16:03:05.8677822Z                     ^^^^^^^^^^^
+2026-08-28T16:03:05.8677844Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:03:05.8677862Z     return self.load_wsgiapp()
+2026-08-28T16:03:05.8677884Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8677906Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:03:05.8677925Z     return util.import_app(self.app_uri)
+2026-08-28T16:03:05.8677941Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8677963Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:03:05.8677982Z     mod = importlib.import_module(module)
+2026-08-28T16:03:05.8677999Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8678018Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:03:05.8678055Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:03:05.8678076Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8678097Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:03:05.8678117Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:03:05.8678136Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:03:05.8678153Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:03:05.8678172Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:03:05.8678189Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:03:05.8678205Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:03:05.8678222Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:03:05.8678243Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8678262Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:03:05.8678278Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:03:05.8678314Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:03:05.8678331Z     return f(self, *args, **kwargs)
+2026-08-28T16:03:05.8678345Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.8678364Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:03:05.8678380Z     raise AssertionError(
+2026-08-28T16:03:05.8678403Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:03:05.8695600Z [2026-08-28 16:03:05 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T16:03:05.9641391Z [2026-08-28 16:03:05 +0000] [1886] [ERROR] Exception in worker process
+2026-08-28T16:03:05.9641951Z Traceback (most recent call last):
+2026-08-28T16:03:05.9641986Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:03:05.9642012Z     worker.init_process()
+2026-08-28T16:03:05.9642151Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:03:05.9642170Z     self.load_wsgi()
+2026-08-28T16:03:05.9642191Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:03:05.9642209Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:03:05.9642226Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642247Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:03:05.9642265Z     self.callable = self.load()
+2026-08-28T16:03:05.9642281Z                     ^^^^^^^^^^^
+2026-08-28T16:03:05.9642308Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:03:05.9642325Z     return self.load_wsgiapp()
+2026-08-28T16:03:05.9642341Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642364Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:03:05.9642382Z     return util.import_app(self.app_uri)
+2026-08-28T16:03:05.9642418Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642442Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:03:05.9642458Z     mod = importlib.import_module(module)
+2026-08-28T16:03:05.9642477Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642497Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:03:05.9642516Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:03:05.9642533Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642552Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:03:05.9642570Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:03:05.9642591Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:03:05.9642610Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:03:05.9642633Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:03:05.9642679Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:03:05.9642699Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:03:05.9642719Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:03:05.9642737Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642757Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:03:05.9642776Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:03:05.9642797Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:03:05.9642819Z     return f(self, *args, **kwargs)
+2026-08-28T16:03:05.9642836Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:03:05.9642859Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:03:05.9642878Z     raise AssertionError(
+2026-08-28T16:03:05.9642896Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:03:05.9654422Z [2026-08-28 16:03:05 +0000] [1886] [INFO] Worker exiting (pid: 1886)
+2026-08-28T16:03:05.9955181Z [2026-08-28 16:03:05 +0000] [1883] [ERROR] Worker (pid:1885) exited with code 3
+2026-08-28T16:03:06.0026027Z [2026-08-28 16:03:06 +0000] [1883] [ERROR] Worker (pid:1886) was sent SIGTERM!
+2026-08-28T16:03:06.0081072Z [2026-08-28 16:03:06 +0000] [1883] [ERROR] Worker (pid:1884) was sent SIGTERM!
+2026-08-28T16:03:06.0975563Z [2026-08-28 16:03:06 +0000] [1883] [ERROR] Shutting down: Master
+2026-08-28T16:03:06.0982207Z [2026-08-28 16:03:06 +0000] [1883] [ERROR] Reason: Worker failed to boot.
+2026-08-28T16:08:01.1336924Z    _____                               
+2026-08-28T16:08:01.1337593Z   /  _  \ __________ _________   ____  
+2026-08-28T16:08:01.1337623Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T16:08:01.1337645Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T16:08:01.1337666Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T16:08:01.1337695Z         \/      \/                  \/ 
+2026-08-28T16:08:01.1337712Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T16:08:01.1337729Z 
+2026-08-28T16:08:01.1337747Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T16:08:01.1337767Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T16:08:01.1337792Z Python version    : 3.11.15
+2026-08-28T16:08:01.1337811Z Instance name     : ln1sdlwk000O83
+2026-08-28T16:08:01.1337832Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T16:08:01.1337926Z 
+2026-08-28T16:08:01.1337946Z App port          : 8000
+2026-08-28T16:08:01.1337965Z Port selected by  : Default for this image
+2026-08-28T16:08:01.1337986Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T16:08:01.1338001Z 
+2026-08-28T16:08:01.1338020Z Note: Any data outside '/home' is not persisted
+2026-08-28T16:08:01.1338036Z 
+2026-08-28T16:08:01.1338086Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:08:01.1338107Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T16:08:01.1338129Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T16:08:01.1338162Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:08:01.4405066Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T16:08:01.4480047Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T16:08:01.4676160Z Updating certificates in /etc/ssl/certs...
+2026-08-28T16:08:05.0713234Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T16:08:05.0846070Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T16:08:05.0890313Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T16:08:05.1048286Z 4 added, 0 removed; done.
+2026-08-28T16:08:05.1048566Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T16:08:05.1066650Z done.
+2026-08-28T16:08:05.1114308Z CA certificates copied and updated successfully.
+2026-08-28T16:08:05.1453042Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T16:08:05.2188111Z Starting periodic command scheduler: cron.
+2026-08-28T16:08:05.2210714Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T16:08:05.2400761Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T16:08:05.2437910Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T16:08:05.2452234Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T16:08:05.2457705Z Output is compressed. Extracting it...
+2026-08-28T16:08:05.2470201Z Found zstd-compressed tarball.
+2026-08-28T16:08:05.2478146Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T16:08:05.2481500Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T16:08:05.9610236Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T16:08:05.9610728Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T16:08:06.0138010Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T16:08:06.0501818Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T16:08:06.0502261Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T16:08:06.1579601Z [2026-08-28 16:08:06 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T16:08:06.1583613Z [2026-08-28 16:08:06 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T16:08:06.1583971Z [2026-08-28 16:08:06 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T16:08:06.1619414Z [2026-08-28 16:08:06 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T16:08:06.2359616Z [2026-08-28 16:08:06 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T16:08:06.2975638Z [2026-08-28 16:08:06 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T16:08:06.5500270Z [2026-08-28 16:08:06 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T16:08:06.5500751Z Traceback (most recent call last):
+2026-08-28T16:08:06.5500785Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:08:06.5500814Z     worker.init_process()
+2026-08-28T16:08:06.5500841Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:08:06.5500864Z     self.load_wsgi()
+2026-08-28T16:08:06.5500891Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:08:06.5500909Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:08:06.5500926Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5500950Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:08:06.5500972Z     self.callable = self.load()
+2026-08-28T16:08:06.5501103Z                     ^^^^^^^^^^^
+2026-08-28T16:08:06.5501124Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:08:06.5501141Z     return self.load_wsgiapp()
+2026-08-28T16:08:06.5501158Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5501178Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:08:06.5501195Z     return util.import_app(self.app_uri)
+2026-08-28T16:08:06.5501213Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5501237Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:08:06.5501254Z     mod = importlib.import_module(module)
+2026-08-28T16:08:06.5501270Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5501290Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:08:06.5501312Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:08:06.5501360Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5501383Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:08:06.5501403Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:08:06.5501425Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:08:06.5501442Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:08:06.5501459Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:08:06.5501477Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:08:06.5501494Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:08:06.5501510Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:08:06.5501536Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5501558Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:08:06.5501574Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:08:06.5501593Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:08:06.5501627Z     return f(self, *args, **kwargs)
+2026-08-28T16:08:06.5501643Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.5501664Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:08:06.5501678Z     raise AssertionError(
+2026-08-28T16:08:06.5501697Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:08:06.5517230Z [2026-08-28 16:08:06 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T16:08:06.6157903Z [2026-08-28 16:08:06 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T16:08:06.6158415Z Traceback (most recent call last):
+2026-08-28T16:08:06.6158553Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:08:06.6158576Z     worker.init_process()
+2026-08-28T16:08:06.6158600Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:08:06.6158617Z     self.load_wsgi()
+2026-08-28T16:08:06.6158640Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:08:06.6158659Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:08:06.6158675Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6158697Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:08:06.6158716Z     self.callable = self.load()
+2026-08-28T16:08:06.6158730Z                     ^^^^^^^^^^^
+2026-08-28T16:08:06.6158752Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:08:06.6158768Z     return self.load_wsgiapp()
+2026-08-28T16:08:06.6158785Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6158830Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:08:06.6158852Z     return util.import_app(self.app_uri)
+2026-08-28T16:08:06.6158873Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6158895Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:08:06.6158911Z     mod = importlib.import_module(module)
+2026-08-28T16:08:06.6158931Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6158952Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:08:06.6158970Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:08:06.6158988Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6159010Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:08:06.6159033Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:08:06.6159054Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:08:06.6159086Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:08:06.6159106Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:08:06.6159127Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:08:06.6159147Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:08:06.6159164Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:08:06.6159183Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6159204Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:08:06.6159220Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:08:06.6159238Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:08:06.6159273Z     return f(self, *args, **kwargs)
+2026-08-28T16:08:06.6159288Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6159307Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:08:06.6159337Z     raise AssertionError(
+2026-08-28T16:08:06.6159357Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:08:06.6218578Z [2026-08-28 16:08:06 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T16:08:06.6391181Z [2026-08-28 16:08:06 +0000] [1886] [ERROR] Exception in worker process
+2026-08-28T16:08:06.6391600Z Traceback (most recent call last):
+2026-08-28T16:08:06.6391636Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:08:06.6391662Z     worker.init_process()
+2026-08-28T16:08:06.6391689Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:08:06.6391708Z     self.load_wsgi()
+2026-08-28T16:08:06.6391731Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:08:06.6391750Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:08:06.6391769Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6391873Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:08:06.6391896Z     self.callable = self.load()
+2026-08-28T16:08:06.6391912Z                     ^^^^^^^^^^^
+2026-08-28T16:08:06.6391939Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:08:06.6391955Z     return self.load_wsgiapp()
+2026-08-28T16:08:06.6391971Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6391994Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:08:06.6392010Z     return util.import_app(self.app_uri)
+2026-08-28T16:08:06.6392028Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6392054Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:08:06.6392070Z     mod = importlib.import_module(module)
+2026-08-28T16:08:06.6392085Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6392122Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:08:06.6392140Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:08:06.6392156Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6392174Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:08:06.6392192Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:08:06.6392212Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:08:06.6392230Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:08:06.6392248Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:08:06.6392265Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:08:06.6392281Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:08:06.6392299Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:08:06.6392319Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6392339Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:08:06.6392374Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:08:06.6392395Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:08:06.6392412Z     return f(self, *args, **kwargs)
+2026-08-28T16:08:06.6392427Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:08:06.6392448Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:08:06.6392463Z     raise AssertionError(
+2026-08-28T16:08:06.6392482Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:08:06.6411186Z [2026-08-28 16:08:06 +0000] [1886] [INFO] Worker exiting (pid: 1886)
+2026-08-28T16:08:06.7383979Z [2026-08-28 16:08:06 +0000] [1883] [ERROR] Worker (pid:1886) exited with code 3
+2026-08-28T16:08:06.7421100Z [2026-08-28 16:08:06 +0000] [1883] [ERROR] Worker (pid:1885) was sent SIGTERM!
+2026-08-28T16:08:06.7452410Z [2026-08-28 16:08:06 +0000] [1883] [ERROR] Worker (pid:1884) was sent SIGTERM!
+2026-08-28T16:08:06.8399734Z [2026-08-28 16:08:06 +0000] [1883] [ERROR] Shutting down: Master
+2026-08-28T16:08:06.8400497Z [2026-08-28 16:08:06 +0000] [1883] [ERROR] Reason: Worker failed to boot.
+2026-08-28T16:12:57.4346865Z    _____                               
+2026-08-28T16:12:57.4347130Z   /  _  \ __________ _________   ____  
+2026-08-28T16:12:57.4347155Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T16:12:57.4347218Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T16:12:57.4347241Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T16:12:57.4347258Z         \/      \/                  \/ 
+2026-08-28T16:12:57.4347276Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T16:12:57.4347291Z 
+2026-08-28T16:12:57.4347310Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T16:12:57.4347328Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T16:12:57.4347346Z Python version    : 3.11.15
+2026-08-28T16:12:57.4347365Z Instance name     : ln1sdlwk000O83
+2026-08-28T16:12:57.4347387Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T16:12:57.4347402Z 
+2026-08-28T16:12:57.4347419Z App port          : 8000
+2026-08-28T16:12:57.4347439Z Port selected by  : Default for this image
+2026-08-28T16:12:57.4347462Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T16:12:57.4347504Z 
+2026-08-28T16:12:57.4347523Z Note: Any data outside '/home' is not persisted
+2026-08-28T16:12:57.4347538Z 
+2026-08-28T16:12:57.4347580Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:12:57.4347601Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T16:12:57.4347619Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T16:12:57.4347653Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:12:57.9677841Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T16:12:57.9716413Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T16:12:57.9811834Z Updating certificates in /etc/ssl/certs...
+2026-08-28T16:13:01.0422502Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T16:13:01.0762324Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T16:13:01.0804154Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T16:13:01.1057586Z 4 added, 0 removed; done.
+2026-08-28T16:13:01.1061938Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T16:13:01.1125730Z done.
+2026-08-28T16:13:01.1202639Z CA certificates copied and updated successfully.
+2026-08-28T16:13:01.1487679Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T16:13:01.2309043Z Starting periodic command scheduler: cron.
+2026-08-28T16:13:01.2319725Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T16:13:01.2453798Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T16:13:01.2475845Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T16:13:01.2555357Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T16:13:01.2557506Z Output is compressed. Extracting it...
+2026-08-28T16:13:01.2580413Z Found zstd-compressed tarball.
+2026-08-28T16:13:01.2580646Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T16:13:01.2580672Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T16:13:02.0403446Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T16:13:02.0408986Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T16:13:02.1011672Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T16:13:02.1403554Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T16:13:02.1404032Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T16:13:02.2376061Z [2026-08-28 16:13:02 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T16:13:02.2383190Z [2026-08-28 16:13:02 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T16:13:02.2383417Z [2026-08-28 16:13:02 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T16:13:02.2415597Z [2026-08-28 16:13:02 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T16:13:02.2777205Z [2026-08-28 16:13:02 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T16:13:02.3719081Z [2026-08-28 16:13:02 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T16:13:02.6729155Z [2026-08-28 16:13:02 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T16:13:02.6729730Z Traceback (most recent call last):
+2026-08-28T16:13:02.6729771Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:13:02.6729792Z     worker.init_process()
+2026-08-28T16:13:02.6729930Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:13:02.6729951Z     self.load_wsgi()
+2026-08-28T16:13:02.6729979Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:13:02.6730000Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:13:02.6730019Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730046Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:13:02.6730067Z     self.callable = self.load()
+2026-08-28T16:13:02.6730087Z                     ^^^^^^^^^^^
+2026-08-28T16:13:02.6730114Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:13:02.6730131Z     return self.load_wsgiapp()
+2026-08-28T16:13:02.6730146Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730171Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:13:02.6730208Z     return util.import_app(self.app_uri)
+2026-08-28T16:13:02.6730228Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730253Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:13:02.6730272Z     mod = importlib.import_module(module)
+2026-08-28T16:13:02.6730291Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730313Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:13:02.6730334Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:13:02.6730355Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730376Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:13:02.6730396Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:13:02.6730420Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:13:02.6730442Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:13:02.6730462Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:13:02.6730509Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:13:02.6730533Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:13:02.6730554Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:13:02.6730573Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730597Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:13:02.6730617Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:13:02.6730644Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:13:02.6730665Z     return f(self, *args, **kwargs)
+2026-08-28T16:13:02.6730685Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6730710Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:13:02.6730729Z     raise AssertionError(
+2026-08-28T16:13:02.6730751Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:13:02.6809332Z [2026-08-28 16:13:02 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T16:13:02.6857816Z [2026-08-28 16:13:02 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T16:13:02.6858080Z Traceback (most recent call last):
+2026-08-28T16:13:02.6858116Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:13:02.6858140Z     worker.init_process()
+2026-08-28T16:13:02.6861226Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:13:02.6861329Z     self.load_wsgi()
+2026-08-28T16:13:02.6861362Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:13:02.6861382Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:13:02.6861399Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6861419Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:13:02.6861438Z     self.callable = self.load()
+2026-08-28T16:13:02.6861483Z                     ^^^^^^^^^^^
+2026-08-28T16:13:02.6861507Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:13:02.6861523Z     return self.load_wsgiapp()
+2026-08-28T16:13:02.6861541Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6861562Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:13:02.6861583Z     return util.import_app(self.app_uri)
+2026-08-28T16:13:02.6861599Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6861623Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:13:02.6861644Z     mod = importlib.import_module(module)
+2026-08-28T16:13:02.6861662Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6861682Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:13:02.6861700Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:13:02.6861742Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6861762Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:13:02.6861781Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:13:02.6861802Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:13:02.6861823Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:13:02.6861843Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:13:02.6861864Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:13:02.6861884Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:13:02.6861903Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:13:02.6861921Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6861942Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:13:02.6861962Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:13:02.6862002Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:13:02.6862019Z     return f(self, *args, **kwargs)
+2026-08-28T16:13:02.6862037Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6862057Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:13:02.6862073Z     raise AssertionError(
+2026-08-28T16:13:02.6862094Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:13:02.6862294Z [2026-08-28 16:13:02 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T16:13:02.6939616Z [2026-08-28 16:13:02 +0000] [1886] [ERROR] Exception in worker process
+2026-08-28T16:13:02.6939873Z Traceback (most recent call last):
+2026-08-28T16:13:02.6939909Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:13:02.6939927Z     worker.init_process()
+2026-08-28T16:13:02.6939947Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:13:02.6942153Z     self.load_wsgi()
+2026-08-28T16:13:02.6942191Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:13:02.6942213Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:13:02.6942228Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942247Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:13:02.6942262Z     self.callable = self.load()
+2026-08-28T16:13:02.6942277Z                     ^^^^^^^^^^^
+2026-08-28T16:13:02.6942298Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:13:02.6942313Z     return self.load_wsgiapp()
+2026-08-28T16:13:02.6942327Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942347Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:13:02.6942364Z     return util.import_app(self.app_uri)
+2026-08-28T16:13:02.6942379Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942430Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:13:02.6942446Z     mod = importlib.import_module(module)
+2026-08-28T16:13:02.6942464Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942489Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:13:02.6942507Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:13:02.6942526Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942544Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:13:02.6942566Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:13:02.6942584Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:13:02.6942603Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:13:02.6942620Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:13:02.6942640Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:13:02.6942678Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:13:02.6942698Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:13:02.6942720Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942741Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:13:02.6942759Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:13:02.6942782Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:13:02.6942801Z     return f(self, *args, **kwargs)
+2026-08-28T16:13:02.6942817Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.6942838Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:13:02.6942853Z     raise AssertionError(
+2026-08-28T16:13:02.6942873Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:13:02.6958918Z [2026-08-28 16:13:02 +0000] [1886] [INFO] Worker exiting (pid: 1886)
+2026-08-28T16:13:02.7700892Z [2026-08-28 16:13:02 +0000] [1883] [ERROR] Worker (pid:1884) exited with code 3
+2026-08-28T16:13:02.7747319Z [2026-08-28 16:13:02 +0000] [1883] [ERROR] Worker (pid:1886) was sent SIGTERM!
+2026-08-28T16:13:02.7809937Z --- Logging error ---
+2026-08-28T16:13:02.7814639Z Traceback (most recent call last):
+2026-08-28T16:13:02.7821512Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 209, in run
+2026-08-28T16:13:02.7821721Z     self.sleep()
+2026-08-28T16:13:02.7821755Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 360, in sleep
+2026-08-28T16:13:02.7821779Z     ready = select.select([self.PIPE[0]], [], [], 1.0)
+2026-08-28T16:13:02.7821807Z             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:13:02.7821836Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T16:13:02.7821899Z     self.reap_workers()
+2026-08-28T16:13:02.7821923Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T16:13:02.7822028Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T16:13:02.7822049Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T16:13:02.7829992Z 
+2026-08-28T16:13:02.7830163Z During handling of the above exception, another exception occurred:
+2026-08-28T16:13:02.7830183Z 
+2026-08-28T16:13:02.7830204Z Traceback (most recent call last):
+2026-08-28T16:13:02.7830226Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1113, in emit
+2026-08-28T16:13:02.7830245Z     stream.write(msg + self.terminator)
+2026-08-28T16:13:02.7830268Z RuntimeError: reentrant call inside <_io.BufferedWriter name='<stderr>'>
+2026-08-28T16:13:02.7830283Z 
+2026-08-28T16:13:02.7830345Z During handling of the above exception, another exception occurred:
+2026-08-28T16:13:02.7830362Z 
+2026-08-28T16:13:02.7830379Z Traceback (most recent call last):
+2026-08-28T16:13:02.7830403Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1113, in emit
+2026-08-28T16:13:02.7830423Z     stream.write(msg + self.terminator)
+2026-08-28T16:13:02.7830447Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T16:13:02.7830465Z     self.reap_workers()
+2026-08-28T16:13:02.7830488Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 554, in reap_workers
+2026-08-28T16:13:02.7830675Z     self.log.error(msg)
+2026-08-28T16:13:02.7830699Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/glogging.py", line 272, in error
+2026-08-28T16:13:02.7830717Z     self.error_log.error(msg, *args, **kwargs)
+2026-08-28T16:13:02.7830738Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1518, in error
+2026-08-28T16:13:02.7830757Z     self._log(ERROR, msg, args, **kwargs)
+2026-08-28T16:13:02.7830803Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1634, in _log
+2026-08-28T16:13:02.7830826Z     self.handle(record)
+2026-08-28T16:13:02.7830848Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1644, in handle
+2026-08-28T16:13:02.7830867Z     self.callHandlers(record)
+2026-08-28T16:13:02.7830892Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1706, in callHandlers
+2026-08-28T16:13:02.7830911Z     hdlr.handle(record)
+2026-08-28T16:13:02.7830932Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 978, in handle
+2026-08-28T16:13:02.7830950Z     self.emit(record)
+2026-08-28T16:13:02.7830972Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1118, in emit
+2026-08-28T16:13:02.7830990Z     self.handleError(record)
+2026-08-28T16:13:02.7831013Z   File "/opt/python/3.11.15/lib/python3.11/logging/__init__.py", line 1031, in handleError
+2026-08-28T16:13:02.7831036Z     sys.stderr.write('--- Logging error ---\n')
+2026-08-28T16:13:02.7831055Z RuntimeError: reentrant call inside <_io.BufferedWriter name='<stderr>'>
+2026-08-28T16:13:02.7831093Z Call stack:
+2026-08-28T16:13:02.7834144Z   File "/tmp/8df051c238ae2dc/antenv/bin/gunicorn", line 10, in <module>
+2026-08-28T16:13:02.7834208Z     sys.exit(run())
+2026-08-28T16:13:02.7834230Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 67, in run
+2026-08-28T16:13:02.7834253Z     WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]", prog=prog).run()
+2026-08-28T16:13:02.7834274Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 236, in run
+2026-08-28T16:13:02.7834292Z     super().run()
+2026-08-28T16:13:02.7834313Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 72, in run
+2026-08-28T16:13:02.7834329Z     Arbiter(self).run()
+2026-08-28T16:13:02.7834350Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 229, in run
+2026-08-28T16:13:02.7834368Z     self.halt(reason=inst.reason, exit_status=inst.exit_status)
+2026-08-28T16:13:02.7834430Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 342, in halt
+2026-08-28T16:13:02.7834449Z     self.stop()
+2026-08-28T16:13:02.7834470Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 396, in stop
+2026-08-28T16:13:02.7834486Z     time.sleep(0.1)
+2026-08-28T16:13:02.7834506Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T16:13:02.7834522Z     self.reap_workers()
+2026-08-28T16:13:02.7834542Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 554, in reap_workers
+2026-08-28T16:13:02.7834557Z     self.log.error(msg)
+2026-08-28T16:13:02.7834578Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/glogging.py", line 272, in error
+2026-08-28T16:13:02.7834599Z     self.error_log.error(msg, *args, **kwargs)
+2026-08-28T16:13:02.7834616Z Message: 'Worker (pid:1886) was sent SIGTERM!'
+2026-08-28T16:13:02.7834632Z Arguments: ()
+2026-08-28T16:13:32.8148591Z [2026-08-28 16:13:32 +0000] [1883] [ERROR] Shutting down: Master
+2026-08-28T16:13:32.8152952Z [2026-08-28 16:13:32 +0000] [1883] [ERROR] Reason: Worker failed to boot.
+2026-08-28T16:15:59.7207873Z    _____                               
+2026-08-28T16:15:59.7208520Z   /  _  \ __________ _________   ____  
+2026-08-28T16:15:59.7208552Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T16:15:59.7208580Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T16:15:59.7208598Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T16:15:59.7208619Z         \/      \/                  \/ 
+2026-08-28T16:15:59.7208643Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T16:15:59.7208707Z 
+2026-08-28T16:15:59.7208727Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T16:15:59.7208745Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T16:15:59.7208763Z Python version    : 3.11.15
+2026-08-28T16:15:59.7208782Z Instance name     : ln1sdlwk000O83
+2026-08-28T16:15:59.7208804Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T16:15:59.7208823Z 
+2026-08-28T16:15:59.7208840Z App port          : 8000
+2026-08-28T16:15:59.7208858Z Port selected by  : Default for this image
+2026-08-28T16:15:59.7208877Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T16:15:59.7208892Z 
+2026-08-28T16:15:59.7208911Z Note: Any data outside '/home' is not persisted
+2026-08-28T16:15:59.7208927Z 
+2026-08-28T16:15:59.7208992Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:15:59.7209015Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T16:15:59.7209034Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T16:15:59.7209068Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:15:59.8956643Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T16:15:59.8992635Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T16:15:59.9096720Z Updating certificates in /etc/ssl/certs...
+2026-08-28T16:16:03.5381767Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T16:16:03.5508284Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T16:16:03.5553278Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T16:16:03.5701221Z 4 added, 0 removed; done.
+2026-08-28T16:16:03.5701583Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T16:16:03.5728811Z done.
+2026-08-28T16:16:03.5783060Z CA certificates copied and updated successfully.
+2026-08-28T16:16:03.6107182Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T16:16:03.6756613Z Starting periodic command scheduler: cron.
+2026-08-28T16:16:03.6769160Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T16:16:03.6899623Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T16:16:03.6921753Z Build Operation ID: 834bea4a94e0cc78
+2026-08-28T16:16:03.6940702Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T16:16:03.6944495Z Output is compressed. Extracting it...
+2026-08-28T16:16:03.6955946Z Found zstd-compressed tarball.
+2026-08-28T16:16:03.6963074Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df051c238ae2dc'...
+2026-08-28T16:16:03.6963164Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T16:16:04.3636213Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df051c238ae2dc'
+2026-08-28T16:16:04.3636512Z App path is set to '/tmp/8df051c238ae2dc'
+2026-08-28T16:16:04.4137237Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T16:16:04.4420333Z Using packages from virtual environment antenv located at /tmp/8df051c238ae2dc/antenv.
+2026-08-28T16:16:04.4420835Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages'
+2026-08-28T16:16:04.5434910Z [2026-08-28 16:16:04 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T16:16:04.5439606Z [2026-08-28 16:16:04 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T16:16:04.5439725Z [2026-08-28 16:16:04 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T16:16:04.5470799Z [2026-08-28 16:16:04 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T16:16:04.6370732Z [2026-08-28 16:16:04 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T16:16:04.6578155Z [2026-08-28 16:16:04 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T16:16:04.8696160Z [2026-08-28 16:16:04 +0000] [1885] [ERROR] Exception in worker process
+2026-08-28T16:16:04.8696785Z Traceback (most recent call last):
+2026-08-28T16:16:04.8696815Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:16:04.8696835Z     worker.init_process()
+2026-08-28T16:16:04.8696867Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:16:04.8696884Z     self.load_wsgi()
+2026-08-28T16:16:04.8696907Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:16:04.8696922Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:16:04.8696939Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8696960Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:16:04.8696979Z     self.callable = self.load()
+2026-08-28T16:16:04.8696995Z                     ^^^^^^^^^^^
+2026-08-28T16:16:04.8697019Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:16:04.8697038Z     return self.load_wsgiapp()
+2026-08-28T16:16:04.8697091Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8697111Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:16:04.8697126Z     return util.import_app(self.app_uri)
+2026-08-28T16:16:04.8697156Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8697179Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:16:04.8697199Z     mod = importlib.import_module(module)
+2026-08-28T16:16:04.8697217Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8697240Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:16:04.8697262Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:16:04.8697283Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8697306Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:16:04.8697327Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:16:04.8697365Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:16:04.8697384Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:16:04.8697411Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:16:04.8697432Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:16:04.8701766Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:16:04.8701799Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:16:04.8701822Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8701848Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:16:04.8701870Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:16:04.8701896Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:16:04.8701917Z     return f(self, *args, **kwargs)
+2026-08-28T16:16:04.8701937Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.8701985Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:16:04.8702012Z     raise AssertionError(
+2026-08-28T16:16:04.8702036Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:16:04.8702059Z [2026-08-28 16:16:04 +0000] [1885] [INFO] Worker exiting (pid: 1885)
+2026-08-28T16:16:04.9299116Z [2026-08-28 16:16:04 +0000] [1883] [ERROR] Worker (pid:1885) exited with code 3
+2026-08-28T16:16:04.9322353Z [2026-08-28 16:16:04 +0000] [1884] [ERROR] Exception in worker process
+2026-08-28T16:16:04.9322609Z Traceback (most recent call last):
+2026-08-28T16:16:04.9322649Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:16:04.9322672Z     worker.init_process()
+2026-08-28T16:16:04.9322696Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:16:04.9322719Z     self.load_wsgi()
+2026-08-28T16:16:04.9322798Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:16:04.9322821Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:16:04.9322838Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9322859Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:16:04.9322873Z     self.callable = self.load()
+2026-08-28T16:16:04.9322891Z                     ^^^^^^^^^^^
+2026-08-28T16:16:04.9322911Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:16:04.9322927Z     return self.load_wsgiapp()
+2026-08-28T16:16:04.9322943Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9322964Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:16:04.9322981Z     return util.import_app(self.app_uri)
+2026-08-28T16:16:04.9322999Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9323020Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:16:04.9323063Z     mod = importlib.import_module(module)
+2026-08-28T16:16:04.9323079Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9323098Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:16:04.9323116Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:16:04.9323136Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9323154Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:16:04.9323174Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:16:04.9323198Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:16:04.9323219Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:16:04.9323239Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:16:04.9323259Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:16:04.9323281Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:16:04.9323320Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:16:04.9323338Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9323361Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:16:04.9323381Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:16:04.9323402Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:16:04.9323420Z     return f(self, *args, **kwargs)
+2026-08-28T16:16:04.9323437Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9323461Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:16:04.9323479Z     raise AssertionError(
+2026-08-28T16:16:04.9323498Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:16:04.9331203Z [2026-08-28 16:16:04 +0000] [1884] [INFO] Worker exiting (pid: 1884)
+2026-08-28T16:16:04.9992614Z [2026-08-28 16:16:04 +0000] [1886] [ERROR] Exception in worker process
+2026-08-28T16:16:04.9993099Z Traceback (most recent call last):
+2026-08-28T16:16:04.9993131Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 609, in spawn_worker
+2026-08-28T16:16:04.9993152Z     worker.init_process()
+2026-08-28T16:16:04.9993179Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 134, in init_process
+2026-08-28T16:16:04.9993199Z     self.load_wsgi()
+2026-08-28T16:16:04.9993229Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/workers/base.py", line 146, in load_wsgi
+2026-08-28T16:16:04.9993250Z     self.wsgi = self.app.wsgi()
+2026-08-28T16:16:04.9993269Z                 ^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9993296Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 67, in wsgi
+2026-08-28T16:16:04.9993315Z     self.callable = self.load()
+2026-08-28T16:16:04.9993335Z                     ^^^^^^^^^^^
+2026-08-28T16:16:04.9993362Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 58, in load
+2026-08-28T16:16:04.9993399Z     return self.load_wsgiapp()
+2026-08-28T16:16:04.9993416Z            ^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9993437Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 48, in load_wsgiapp
+2026-08-28T16:16:04.9993454Z     return util.import_app(self.app_uri)
+2026-08-28T16:16:04.9993476Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9993504Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/util.py", line 371, in import_app
+2026-08-28T16:16:04.9993525Z     mod = importlib.import_module(module)
+2026-08-28T16:16:04.9993546Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9993573Z   File "/opt/python/3.11.15/lib/python3.11/importlib/__init__.py", line 126, in import_module
+2026-08-28T16:16:04.9993596Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-08-28T16:16:04.9993619Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9993643Z   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+2026-08-28T16:16:04.9993667Z   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+2026-08-28T16:16:04.9993712Z   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+2026-08-28T16:16:04.9993735Z   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+2026-08-28T16:16:04.9993760Z   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+2026-08-28T16:16:04.9993785Z   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+2026-08-28T16:16:04.9993808Z   File "/tmp/8df051c238ae2dc/app.py", line 8459, in <module>
+2026-08-28T16:16:04.9993830Z     @app.get("/classes-events", endpoint="classes_events")
+2026-08-28T16:16:04.9993852Z      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9993880Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 362, in decorator
+2026-08-28T16:16:04.9993902Z     self.add_url_rule(rule, endpoint, f, **options)
+2026-08-28T16:16:04.9993929Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/scaffold.py", line 47, in wrapper_func
+2026-08-28T16:16:04.9993947Z     return f(self, *args, **kwargs)
+2026-08-28T16:16:04.9993967Z            ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:04.9994010Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/flask/sansio/app.py", line 657, in add_url_rule
+2026-08-28T16:16:04.9994030Z     raise AssertionError(
+2026-08-28T16:16:04.9994056Z AssertionError: View function mapping is overwriting an existing endpoint function: classes_events
+2026-08-28T16:16:05.0015184Z [2026-08-28 16:16:05 +0000] [1886] [INFO] Worker exiting (pid: 1886)
+2026-08-28T16:16:05.0015471Z [2026-08-28 16:16:05 +0000] [1883] [ERROR] Worker (pid:1884) exited with code 3
+2026-08-28T16:16:05.0023091Z Traceback (most recent call last):
+2026-08-28T16:16:05.0023241Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 209, in run
+2026-08-28T16:16:05.0023263Z     self.sleep()
+2026-08-28T16:16:05.0023287Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 360, in sleep
+2026-08-28T16:16:05.0023307Z     ready = select.select([self.PIPE[0]], [], [], 1.0)
+2026-08-28T16:16:05.0023326Z             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T16:16:05.0023506Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T16:16:05.0023527Z     self.reap_workers()
+2026-08-28T16:16:05.0023548Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T16:16:05.0032620Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T16:16:05.0032759Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T16:16:05.0032776Z 
+2026-08-28T16:16:05.0032796Z During handling of the above exception, another exception occurred:
+2026-08-28T16:16:05.0032810Z 
+2026-08-28T16:16:05.0032829Z Traceback (most recent call last):
+2026-08-28T16:16:05.0032847Z   File "/tmp/8df051c238ae2dc/antenv/bin/gunicorn", line 10, in <module>
+2026-08-28T16:16:05.0032861Z     sys.exit(run())
+2026-08-28T16:16:05.0032876Z              ^^^^^
+2026-08-28T16:16:05.0032899Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/wsgiapp.py", line 67, in run
+2026-08-28T16:16:05.0032957Z     WSGIApplication("%(prog)s [OPTIONS] [APP_MODULE]", prog=prog).run()
+2026-08-28T16:16:05.0032979Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 236, in run
+2026-08-28T16:16:05.0032995Z     super().run()
+2026-08-28T16:16:05.0033020Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/app/base.py", line 72, in run
+2026-08-28T16:16:05.0033037Z     Arbiter(self).run()
+2026-08-28T16:16:05.0033057Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 229, in run
+2026-08-28T16:16:05.0033075Z     self.halt(reason=inst.reason, exit_status=inst.exit_status)
+2026-08-28T16:16:05.0033097Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 342, in halt
+2026-08-28T16:16:05.0033114Z     self.stop()
+2026-08-28T16:16:05.0033139Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 396, in stop
+2026-08-28T16:16:05.0033158Z     time.sleep(0.1)
+2026-08-28T16:16:05.0033308Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 242, in handle_chld
+2026-08-28T16:16:05.0037917Z     self.reap_workers()
+2026-08-28T16:16:05.0037991Z   File "/tmp/8df051c238ae2dc/antenv/lib/python3.11/site-packages/gunicorn/arbiter.py", line 530, in reap_workers
+2026-08-28T16:16:05.0038013Z     raise HaltServer(reason, self.WORKER_BOOT_ERROR)
+2026-08-28T16:16:05.0038033Z gunicorn.errors.HaltServer: <HaltServer 'Worker failed to boot.' 3>
+2026-08-28T16:20:28.0677732Z    _____                               
+2026-08-28T16:20:28.0678104Z   /  _  \ __________ _________   ____  
+2026-08-28T16:20:28.0678130Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-08-28T16:20:28.0678150Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-08-28T16:20:28.0678168Z \____|__  /_____ \____/ |__|    \___  >
+2026-08-28T16:20:28.0678184Z         \/      \/                  \/ 
+2026-08-28T16:20:28.0678201Z A P P   S E R V I C E   O N   L I N U X
+2026-08-28T16:20:28.0678216Z 
+2026-08-28T16:20:28.0678238Z Documentation     : https://aka.ms/webapp-linux
+2026-08-28T16:20:28.0678257Z Python quickstart : https://aka.ms/python-qs
+2026-08-28T16:20:28.0678276Z Python version    : 3.11.15
+2026-08-28T16:20:28.0678297Z Instance name     : ln1sdlwk000O83
+2026-08-28T16:20:28.0678319Z Instance id       : f9d74c2614f92a3b0592f4275ee43d1bc20555587a5b6a8dd3f6e51db4fcdb47
+2026-08-28T16:20:28.0678369Z 
+2026-08-28T16:20:28.0678386Z App port          : 8000
+2026-08-28T16:20:28.0678402Z Port selected by  : Default for this image
+2026-08-28T16:20:28.0678421Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-08-28T16:20:28.0678435Z 
+2026-08-28T16:20:28.0678451Z Note: Any data outside '/home' is not persisted
+2026-08-28T16:20:28.0678465Z 
+2026-08-28T16:20:28.0678502Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:20:28.0678518Z  Run 'apphelp' for available commands and aliases.
+2026-08-28T16:20:28.0678535Z  Run 'install-nettools' to install networking utilities.
+2026-08-28T16:20:28.0678564Z ────────────────────────────────────────────────────────────────
+2026-08-28T16:20:28.4148979Z Starting OpenBSD Secure Shell server: sshd.
+2026-08-28T16:20:28.4182744Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-08-28T16:20:28.4286693Z Updating certificates in /etc/ssl/certs...
+2026-08-28T16:20:31.6156644Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-08-28T16:20:31.6336512Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-08-28T16:20:31.6348631Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-08-28T16:20:31.6502286Z 4 added, 0 removed; done.
+2026-08-28T16:20:31.6505631Z Running hooks in /etc/ca-certificates/update.d...
+2026-08-28T16:20:31.6537116Z done.
+2026-08-28T16:20:31.6578767Z CA certificates copied and updated successfully.
+2026-08-28T16:20:31.6801808Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-08-28T16:20:31.7482275Z Starting periodic command scheduler: cron.
+2026-08-28T16:20:31.7489518Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-08-28T16:20:31.7615055Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-08-28T16:20:31.7631746Z Build Operation ID: 052635b744b40aa8
+2026-08-28T16:20:31.7647967Z Output is compressed. Extracting it...
+2026-08-28T16:20:31.7648307Z Oryx Version: 0.2.20260710.1, Commit: 079b5b6294eb97d462d8f96bfa3243e9b85251da, ReleaseTagName: 20260710.1
+2026-08-28T16:20:31.7651995Z Found zstd-compressed tarball.
+2026-08-28T16:20:31.7662664Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8df0520372a98da'...
+2026-08-28T16:20:31.7672740Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-08-28T16:20:32.4057217Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8df0520372a98da'
+2026-08-28T16:20:32.4058598Z App path is set to '/tmp/8df0520372a98da'
+2026-08-28T16:20:32.4643280Z Writing output script to '/opt/startup/startup.sh'
+2026-08-28T16:20:32.5042408Z Using packages from virtual environment antenv located at /tmp/8df0520372a98da/antenv.
+2026-08-28T16:20:32.5050330Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages'
+2026-08-28T16:20:32.6075990Z [2026-08-28 16:20:32 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-08-28T16:20:32.6085773Z [2026-08-28 16:20:32 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-08-28T16:20:32.6087371Z [2026-08-28 16:20:32 +0000] [1883] [INFO] Using worker: sync
+2026-08-28T16:20:32.6136232Z [2026-08-28 16:20:32 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-08-28T16:20:32.6854025Z [2026-08-28 16:20:32 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-08-28T16:20:32.7801509Z [2026-08-28 16:20:32 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-08-28T18:00:43.8998805Z [2026-08-28 18:00:43,895] ERROR in app: Exception on /admin/settings [GET]
+2026-08-28T18:00:43.8999110Z Traceback (most recent call last):
+2026-08-28T18:00:43.8999140Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-28T18:00:43.8999159Z     response = self.full_dispatch_request()
+2026-08-28T18:00:43.8999179Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999202Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-28T18:00:43.8999218Z     rv = self.handle_user_exception(e)
+2026-08-28T18:00:43.8999234Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999256Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-28T18:00:43.8999272Z     rv = self.dispatch_request()
+2026-08-28T18:00:43.8999287Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999308Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-28T18:00:43.8999409Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-28T18:00:43.8999436Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999454Z   File "/tmp/8df0520372a98da/app.py", line 1320, in wrapper
+2026-08-28T18:00:43.8999470Z     return view_func(*args, **kwargs)
+2026-08-28T18:00:43.8999487Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999506Z   File "/tmp/8df0520372a98da/app.py", line 5938, in admin_settings
+2026-08-28T18:00:43.8999525Z     return render_template(
+2026-08-28T18:00:43.8999543Z            ^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999566Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-08-28T18:00:43.8999586Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-08-28T18:00:43.8999606Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999630Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-08-28T18:00:43.8999649Z     return self.get_template(template_name_or_list, parent, globals)
+2026-08-28T18:00:43.8999730Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999757Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-08-28T18:00:43.8999777Z     return self._load_template(name, globals)
+2026-08-28T18:00:43.8999795Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999818Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-08-28T18:00:43.8999837Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-08-28T18:00:43.8999855Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999877Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-08-28T18:00:43.8999893Z     source, filename, uptodate = self.get_source(environment, name)
+2026-08-28T18:00:43.8999912Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.8999933Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-08-28T18:00:43.8999952Z     return self._get_source_fast(environment, template)
+2026-08-28T18:00:43.9000008Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-28T18:00:43.9000032Z   File "/tmp/8df0520372a98da/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-08-28T18:00:43.9000051Z     raise TemplateNotFound(template)
+2026-08-28T18:00:43.9000070Z jinja2.exceptions.TemplateNotFound: admin_settings.html

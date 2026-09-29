@@ -23,6 +23,10 @@
   {% endif %}
 {%- endmacro %}
 
+{# === Tab strip === #}
+{% set active_user_tab = 'dashboard' %}
+{% include '_user_tabs.html' %}
+
 {# === Title === #}
 <header class="vp-header page">
   <div class="vp-header__copy">
@@ -30,10 +34,6 @@
     <p class="vp-header__sub">You've got this. Let's flow!</p>
   </div>
 </header>
-
-{# === Tab strip === #}
-{% set active_user_tab = 'dashboard' %}
-{% include '_user_tabs.html' %}
 
 {# === STAT CARDS === #}
 <section class="va-stat-grid">
@@ -55,8 +55,8 @@
     </span>
     <div class="va-stat-card__body">
       <div class="va-stat-card__label">Classes remaining</div>
-      <div class="va-stat-card__value">{% if dashboard_membership %}{{ dashboard_membership['classes_remaining'] }}{% else %}&mdash;{% endif %}</div>
-      <div class="va-stat-card__delta">{% if dashboard_membership %}{{ dashboard_membership['name'] }}{% else %}No active membership{% endif %}</div>
+      <div class="va-stat-card__value">{% if dashboard_memberships %}{{ dashboard_membership_total_remaining }}{% else %}&mdash;{% endif %}</div>
+      <div class="va-stat-card__delta">{% if dashboard_memberships %}{% if dashboard_membership_count == 1 %}{{ dashboard_memberships[0]['name'] }}{% else %}{{ dashboard_membership_count }} active memberships{% endif %}{% else %}No active membership{% endif %}</div>
     </div>
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="va-stat-card__arrow"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
   </a>
@@ -149,28 +149,34 @@
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
     </a>
   </header>
-  {% if dashboard_membership %}
-    <div class="va-member-membership-row">
-      <div>
-        <div class="va-member-membership-row__name">{{ dashboard_membership['name'] }}</div>
-        <div class="va-member-membership-row__meta">
-          {{ dashboard_membership['classes_total'] }} classes total
-          {% if dashboard_membership['expiry_label'] %} · Expires on {{ dashboard_membership['expiry_label'] }}{% endif %}
+  {% if dashboard_memberships %}
+    <div class="va-member-membership-stack">
+    {% for membership in dashboard_memberships %}
+      <div class="va-member-membership-item">
+        <div class="va-member-membership-row">
+          <div>
+            <div class="va-member-membership-row__name">{{ membership['name'] }} <span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;vertical-align:middle;">{{ membership['category_abbrev'] }}</span></div>
+            <div class="va-member-membership-row__meta">
+              {{ membership['classes_total'] }} classes total
+              {% if membership['expiry_label'] %} · Expires on {{ membership['expiry_label'] }}{% endif %}
+            </div>
+          </div>
+          <div class="va-member-membership-row__stats">
+            <div>
+              <strong>{{ membership['classes_used'] }}</strong>
+              <span>Used</span>
+            </div>
+            <div>
+              <strong>{{ membership['classes_remaining'] }}</strong>
+              <span>Remaining</span>
+            </div>
+          </div>
+        </div>
+        <div class="va-member-progressbar" aria-hidden="true">
+          <span class="va-member-progressbar__fill" data-inline-width="{{ membership['usage_percent'] }}"></span>
         </div>
       </div>
-      <div class="va-member-membership-row__stats">
-        <div>
-          <strong>{{ dashboard_membership['classes_used'] }}</strong>
-          <span>Used</span>
-        </div>
-        <div>
-          <strong>{{ dashboard_membership['classes_remaining'] }}</strong>
-          <span>Remaining</span>
-        </div>
-      </div>
-    </div>
-    <div class="va-member-progressbar" aria-hidden="true">
-      <span class="va-member-progressbar__fill" data-inline-width="{{ dashboard_membership['usage_percent'] }}"></span>
+    {% endfor %}
     </div>
   {% else %}
     <p class="va-admin-card__empty">No active membership yet. <a href="{{ url_for('memberships_page') }}">Explore memberships →</a></p>
@@ -332,6 +338,8 @@ body, p, li, span, small, td, th, a, button, input, select, textarea, div, label
 .va-member-membership-row__stats strong { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1.2rem !important; color: var(--olive) !important; }
 .va-member-membership-row__stats span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; text-transform: uppercase !important; color: var(--muted-ink) !important; }
 .va-member-progressbar__fill { background: var(--olive) !important; }
+.va-member-membership-stack { display: flex; flex-direction: column; gap: 12px; }
+.va-member-membership-item { display: flex; flex-direction: column; gap: 6px; }
 
 /* Quick action cards */
 .va-member-action-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; }

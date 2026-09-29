@@ -60,7 +60,7 @@
       <div class="co-list">
         {% for option in all_plans %}
           {% set active_count = active_by_plan.get(option['id'], 0) %}
-          {% set is_popular = loop.index == 1 and all_plans|length > 1 and option['is_membership'] %}
+          {% set is_popular = option['is_popular'] %}
           <div class="co-row" id="plan-{{ option['id'] }}">
             <div class="co-row__main" onclick="togglePlan({{ option['id'] }})">
               <span class="co-row__dot co-row__dot--{{ 'popular' if is_popular else 'olive' }}" aria-hidden="true"></span>
@@ -78,6 +78,7 @@
                   data-plan-category="{{ option['plan_category'] }}"
                   data-plan-categories="{{ option['plan_categories'] or '' }}"
                   data-plan-membership="{{ '1' if option['is_membership'] else '0' }}"
+                  data-plan-popular="{{ '1' if option['is_popular'] else '0' }}"
                   title="Edit">✎</button>
                 <form method="post" action="{{ url_for('delete_price_option', option_id=option['id']) }}" onsubmit="return confirm('Delete this plan?')" style="display:inline" onclick="event.stopPropagation()">
                   <button type="submit" class="vp-row-btn vp-row-btn--del" title="Delete">✕</button>
@@ -86,7 +87,7 @@
               {% endif %}
               <svg class="co-row__chev" id="planchev-{{ option['id'] }}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </div>
-            <div class="co-row__detail" id="plandetail-{{ option['id'] }}" hidden>
+            <div class="co-row__detail" id="plandetail-{{ option['id'] }}">
               {% if option['label'] and option['label'] != option['name'] %}
                 <p class="co-detail__desc">{{ option['label'] }}</p>
               {% endif %}
@@ -127,7 +128,16 @@
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                 <div style="display:flex;flex-wrap:wrap;gap:4px">
                   {% for cat in option['plan_categories'].split(',') %}
-                    {% if cat.strip() %}<span class="vp-cat-tag" style="font-size:0.68rem;padding:3px 10px">{{ cat.strip() }}</span>{% endif %}
+                    {% if cat.strip() %}
+                    {% set c = cat.strip()|lower %}
+                    {% if 'open training' in c %}
+                      <span class="vp-cat-tag vp-cat-tag--open">{{ cat.strip() }}</span>
+                    {% elif 'spinning' in c %}
+                      <span class="vp-cat-tag vp-cat-tag--spin">{{ cat.strip() }}</span>
+                    {% else %}
+                      <span class="vp-cat-tag vp-cat-tag--pole">{{ cat.strip() }}</span>
+                    {% endif %}
+                    {% endif %}
                   {% endfor %}
                 </div>
               </div>
@@ -282,6 +292,10 @@
         <input type="checkbox" name="is_membership" id="ep-membership">
         <span>This is a membership (multi-class pass)</span>
       </label>
+      <label class="vp-field vp-field--check">
+        <input type="checkbox" name="is_popular" id="ep-popular">
+        <span>Mark as popular (highlighted)</span>
+      </label>
       <div class="vp-modal__actions">
         <button type="button" class="btn btn--secondary" data-close-modal="modal-edit-plan">Cancel</button>
         <button type="submit" class="btn btn--primary">Save changes</button>
@@ -377,7 +391,7 @@
   .co-row__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
   .co-row__dot--olive { background: var(--olive); }
   .co-row__dot--popular { background: var(--mustard, #e2ae24); }
-  .co-row__name { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+  .co-row__name { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.92rem; font-weight: 400; text-transform: uppercase; letter-spacing: -0.01em; color: var(--ink); }
   .co-row__badge { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
   .co-row__badge--popular    { background: #fff8e1; color: #8a6200; border-color: #f5d87a; }
   .co-row__badge--membership { background: var(--paper-dark); color: var(--ink); border-color: rgba(24,24,22,0.15); }
@@ -394,7 +408,10 @@
   .co-detail__note { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; background: var(--paper-dark); border-radius: 4px; padding: 8px 10px; }
   .co-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); }
 
-  .vp-cat-tag { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: rgba(77,95,47,0.1); color: var(--olive); border: 1px solid var(--olive); white-space: nowrap; }
+  .vp-cat-tag { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+  .vp-cat-tag--pole { background: rgba(107,31,74,0.12); color: #6b1f4a; border: 1px solid rgba(107,31,74,0.25); }
+  .vp-cat-tag--open { background: rgba(77,95,47,0.12); color: var(--olive); border: 1px solid var(--olive); }
+  .vp-cat-tag--spin { background: #fff8e1; color: #7a5800; border: 1px solid #f5d87a; }
   .vp-check-group { display: flex; flex-wrap: nowrap; gap: 6px 12px; padding: 10px 12px; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.15); border-radius: 4px; margin-top: 4px; align-items: center; overflow-x: auto; }
   .vp-check-group .vp-field--check { flex: 0 0 auto; margin: 0; }
   .vp-check-group .vp-field--check span { white-space: nowrap; }
@@ -497,15 +514,13 @@
     if (chev) chev.classList.toggle('open', !detail.hidden);
   };
 
-  // On mobile, expand all plan and deal rows by default
-  if (window.innerWidth <= 500) {
-    document.querySelectorAll('[id^="plandetail-"], [id^="dealdetail-"]').forEach(function (el) {
-      el.hidden = false;
-    });
-    document.querySelectorAll('[id^="planchev-"], [id^="dealchev-"]').forEach(function (el) {
-      el.classList.add('open');
-    });
-  }
+  // On mobile, expand all plan and deal rows by default — now always expanded
+  document.querySelectorAll('[id^="plandetail-"], [id^="dealdetail-"]').forEach(function (el) {
+    el.hidden = false;
+  });
+  document.querySelectorAll('[id^="planchev-"], [id^="dealchev-"]').forEach(function (el) {
+    el.classList.add('open');
+  });
 
   // Edit plan buttons
   document.querySelectorAll('[data-edit-plan]').forEach(function (btn) {
@@ -524,6 +539,8 @@
         cb.checked = saved.indexOf(cb.value) !== -1;
       });
       document.getElementById('ep-membership').checked = btn.getAttribute('data-plan-membership') === '1';
+      var epPopular = document.getElementById('ep-popular');
+      if (epPopular) epPopular.checked = btn.getAttribute('data-plan-popular') === '1';
       openModal('modal-edit-plan');
     });
   });

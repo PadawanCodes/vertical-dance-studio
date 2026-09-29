@@ -1,0 +1,548 @@
+2026-07-06T06:30:56.5360211Z    _____                               
+2026-07-06T06:30:56.5362546Z   /  _  \ __________ _________   ____  
+2026-07-06T06:30:56.5362726Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-06T06:30:56.5362764Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-06T06:30:56.5362862Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-06T06:30:56.5362905Z         \/      \/                  \/ 
+2026-07-06T06:30:56.5362937Z A P P   S E R V I C E   O N   L I N U X
+2026-07-06T06:30:56.5362964Z 
+2026-07-06T06:30:56.5363003Z Documentation     : https://aka.ms/webapp-linux
+2026-07-06T06:30:56.5363037Z Python quickstart : https://aka.ms/python-qs
+2026-07-06T06:30:56.5363090Z Python version    : 3.11.15
+2026-07-06T06:30:56.5363120Z Instance name     : ln1sdlwk000LZO
+2026-07-06T06:30:56.5363154Z Instance id       : 6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d
+2026-07-06T06:30:56.5363183Z 
+2026-07-06T06:30:56.5363208Z App port          : 8000
+2026-07-06T06:30:56.5363235Z Port selected by  : Default for this image
+2026-07-06T06:30:56.5363265Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-06T06:30:56.5363319Z 
+2026-07-06T06:30:56.5363348Z Note: Any data outside '/home' is not persisted
+2026-07-06T06:30:56.5363372Z 
+2026-07-06T06:30:56.5363415Z ────────────────────────────────────────────────────────────────
+2026-07-06T06:30:56.5363448Z  Run 'apphelp' for available commands and aliases.
+2026-07-06T06:30:56.5363484Z  Run 'install-nettools' to install networking utilities.
+2026-07-06T06:30:56.5363540Z ────────────────────────────────────────────────────────────────
+2026-07-06T06:30:56.9102729Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-06T06:30:56.9226076Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-06T06:30:56.9425717Z Updating certificates in /etc/ssl/certs...
+2026-07-06T06:31:00.0220327Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-06T06:31:00.1381659Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-06T06:31:00.1532232Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-06T06:31:00.1606669Z 4 added, 0 removed; done.
+2026-07-06T06:31:00.1613573Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-06T06:31:00.1662627Z done.
+2026-07-06T06:31:00.1753419Z CA certificates copied and updated successfully.
+2026-07-06T06:31:00.2130827Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-06T06:31:00.2862415Z Starting periodic command scheduler: cron.
+2026-07-06T06:31:00.2866751Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-06T06:31:00.3158618Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-06T06:31:00.3179168Z Output is compressed. Extracting it...
+2026-07-06T06:31:00.3179262Z Build Operation ID: d3fc5ebc5caa0ed9
+2026-07-06T06:31:00.3179486Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-06T06:31:00.3197282Z Found zstd-compressed tarball.
+2026-07-06T06:31:00.3198886Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dedb28146655a5'...
+2026-07-06T06:31:00.3199027Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-06T06:31:01.2641373Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8dedb28146655a5'
+2026-07-06T06:31:01.2642114Z App path is set to '/tmp/8dedb28146655a5'
+2026-07-06T06:31:01.3362660Z Writing output script to '/opt/startup/startup.sh'
+2026-07-06T06:31:01.3674755Z Using packages from virtual environment antenv located at /tmp/8dedb28146655a5/antenv.
+2026-07-06T06:31:01.3675965Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages'
+2026-07-06T06:31:01.5283981Z [2026-07-06 06:31:01 +0000] [1883] [INFO] Starting gunicorn 22.0.0
+2026-07-06T06:31:01.5290966Z [2026-07-06 06:31:01 +0000] [1883] [INFO] Listening at: http://0.0.0.0:8000 (1883)
+2026-07-06T06:31:01.5291358Z [2026-07-06 06:31:01 +0000] [1883] [INFO] Using worker: sync
+2026-07-06T06:31:01.5327285Z [2026-07-06 06:31:01 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-06T06:31:01.6289308Z [2026-07-06 06:31:01 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-06T06:31:01.7241946Z [2026-07-06 06:31:01 +0000] [1886] [INFO] Booting worker with pid: 1886
+2026-07-06T06:31:02.2408295Z [2026-07-06 06:31:02,237] ERROR in app: Exception on /robots933456.txt [GET]
+2026-07-06T06:31:02.2409029Z Traceback (most recent call last):
+2026-07-06T06:31:02.2409164Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:31:02.2409198Z     response = self.full_dispatch_request()
+2026-07-06T06:31:02.2409230Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:31:02.2409266Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:31:02.2409298Z     rv = self.handle_user_exception(e)
+2026-07-06T06:31:02.2409329Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:31:02.2409384Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:31:02.2409417Z     rv = self.preprocess_request()
+2026-07-06T06:31:02.2409446Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:31:02.2409480Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:31:02.2409512Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:31:02.2409542Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:31:02.2409588Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:31:02.2409626Z     ensure_bootstrap_once()
+2026-07-06T06:31:02.2409661Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:31:02.2409696Z     init_db()
+2026-07-06T06:31:02.2409727Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:31:02.2409761Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:31:02.2409809Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:33:49.8299285Z [2026-07-06 06:33:49,826] ERROR in app: Exception on /admin/classes/50/attendance [GET]
+2026-07-06T06:33:49.8300859Z Traceback (most recent call last):
+2026-07-06T06:33:49.8300911Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:33:49.8300937Z     response = self.full_dispatch_request()
+2026-07-06T06:33:49.8300959Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:49.8300984Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:33:49.8301004Z     rv = self.handle_user_exception(e)
+2026-07-06T06:33:49.8301025Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:49.8301052Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:33:49.8301073Z     rv = self.preprocess_request()
+2026-07-06T06:33:49.8301094Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:49.8301175Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:33:49.8301199Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:33:49.8301222Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:49.8301245Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:33:49.8301269Z     ensure_bootstrap_once()
+2026-07-06T06:33:49.8301294Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:33:49.8301317Z     init_db()
+2026-07-06T06:33:49.8301340Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:33:49.8301383Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:33:49.8301407Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:33:51.6544369Z [2026-07-06 06:33:51,653] ERROR in app: Exception on /admin/classes/50/attendance [GET]
+2026-07-06T06:33:51.6544979Z Traceback (most recent call last):
+2026-07-06T06:33:51.6545026Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:33:51.6545054Z     response = self.full_dispatch_request()
+2026-07-06T06:33:51.6545079Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:51.6545108Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:33:51.6545133Z     rv = self.handle_user_exception(e)
+2026-07-06T06:33:51.6545157Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:51.6545185Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:33:51.6545206Z     rv = self.preprocess_request()
+2026-07-06T06:33:51.6545225Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:51.6545838Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:33:51.6545865Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:33:51.6545886Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:33:51.6545910Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:33:51.6545930Z     ensure_bootstrap_once()
+2026-07-06T06:33:51.6545955Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:33:51.6545976Z     init_db()
+2026-07-06T06:33:51.6546000Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:33:51.6546025Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:33:51.6546049Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:04.1285779Z [2026-07-06 06:35:04,127] ERROR in app: Exception on / [GET]
+2026-07-06T06:35:04.1286358Z Traceback (most recent call last):
+2026-07-06T06:35:04.1286395Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:04.1286421Z     response = self.full_dispatch_request()
+2026-07-06T06:35:04.1286451Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:04.1286476Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:04.1286500Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:04.1286523Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:04.1286549Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:04.1286573Z     rv = self.preprocess_request()
+2026-07-06T06:35:04.1286597Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:04.1286652Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:04.1286678Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:04.1286701Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:04.1286726Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:04.1286749Z     ensure_bootstrap_once()
+2026-07-06T06:35:04.1286772Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:04.1286794Z     init_db()
+2026-07-06T06:35:04.1286816Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:04.1286839Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:04.1286862Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:24.4616918Z [2026-07-06 06:35:24,458] ERROR in app: Exception on / [GET]
+2026-07-06T06:35:24.4617779Z Traceback (most recent call last):
+2026-07-06T06:35:24.4617833Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:24.4617856Z     response = self.full_dispatch_request()
+2026-07-06T06:35:24.4617878Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:24.4617903Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:24.4617925Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:24.4617946Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:24.4617972Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:24.4617995Z     rv = self.preprocess_request()
+2026-07-06T06:35:24.4618017Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:24.4618083Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:24.4618106Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:24.4618127Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:24.4618151Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:24.4618173Z     ensure_bootstrap_once()
+2026-07-06T06:35:24.4618197Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:24.4618218Z     init_db()
+2026-07-06T06:35:24.4618243Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:24.4618266Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:24.4618289Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:52.4261449Z [2026-07-06 06:35:52,425] ERROR in app: Exception on / [GET]
+2026-07-06T06:35:52.4261998Z Traceback (most recent call last):
+2026-07-06T06:35:52.4262043Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:52.4262066Z     response = self.full_dispatch_request()
+2026-07-06T06:35:52.4262091Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:52.4262116Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:52.4262141Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:52.4262164Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:52.4262192Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:52.4262216Z     rv = self.preprocess_request()
+2026-07-06T06:35:52.4262238Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:52.4262295Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:52.4262319Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:52.4262340Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:52.4262366Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:52.4262388Z     ensure_bootstrap_once()
+2026-07-06T06:35:52.4262412Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:52.4262433Z     init_db()
+2026-07-06T06:35:52.4262456Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:52.4262481Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:52.4262511Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:53.2391755Z [2026-07-06 06:35:53,238] ERROR in app: Exception on / [GET]
+2026-07-06T06:35:53.2392356Z Traceback (most recent call last):
+2026-07-06T06:35:53.2392398Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:53.2392422Z     response = self.full_dispatch_request()
+2026-07-06T06:35:53.2392448Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.2392475Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:53.2392498Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:53.2392523Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.2392548Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:53.2392573Z     rv = self.preprocess_request()
+2026-07-06T06:35:53.2392596Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.2392647Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:53.2392670Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:53.2392691Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.2392714Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:53.2392736Z     ensure_bootstrap_once()
+2026-07-06T06:35:53.2392760Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:53.2392780Z     init_db()
+2026-07-06T06:35:53.2392805Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:53.2392831Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:53.2392855Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:53.5210301Z [2026-07-06 06:35:53,520] ERROR in app: Exception on /favicon.ico [GET]
+2026-07-06T06:35:53.5210850Z Traceback (most recent call last):
+2026-07-06T06:35:53.5210897Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:53.5210922Z     response = self.full_dispatch_request()
+2026-07-06T06:35:53.5210946Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.5210972Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:53.5210993Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:53.5211015Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.5211041Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:53.5211064Z     rv = self.preprocess_request()
+2026-07-06T06:35:53.5211089Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.5211142Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:53.5211165Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:53.5211191Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:53.5211215Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:53.5211239Z     ensure_bootstrap_once()
+2026-07-06T06:35:53.5211263Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:53.5211286Z     init_db()
+2026-07-06T06:35:53.5211311Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:53.5211335Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:53.5211361Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:55.4697264Z [2026-07-06 06:35:55,468] ERROR in app: Exception on / [GET]
+2026-07-06T06:35:55.4698040Z Traceback (most recent call last):
+2026-07-06T06:35:55.4698086Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:55.4698107Z     response = self.full_dispatch_request()
+2026-07-06T06:35:55.4698125Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.4698149Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:55.4698181Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:55.4698201Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.4698227Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:55.4698247Z     rv = self.preprocess_request()
+2026-07-06T06:35:55.4698268Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.4698385Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:55.4698405Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:55.4698431Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.4698452Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:55.4698473Z     ensure_bootstrap_once()
+2026-07-06T06:35:55.4698499Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:55.4698518Z     init_db()
+2026-07-06T06:35:55.4698540Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:55.4698567Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:55.4698591Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:35:55.6840895Z [2026-07-06 06:35:55,683] ERROR in app: Exception on /favicon.ico [GET]
+2026-07-06T06:35:55.6841459Z Traceback (most recent call last):
+2026-07-06T06:35:55.6841498Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:35:55.6841521Z     response = self.full_dispatch_request()
+2026-07-06T06:35:55.6841545Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.6841573Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:35:55.6841609Z     rv = self.handle_user_exception(e)
+2026-07-06T06:35:55.6841633Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.6841658Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 878, in full_dispatch_request
+2026-07-06T06:35:55.6841677Z     rv = self.preprocess_request()
+2026-07-06T06:35:55.6841701Z          ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.6841825Z   File "/tmp/8dedb28146655a5/antenv/lib/python3.11/site-packages/flask/app.py", line 1253, in preprocess_request
+2026-07-06T06:35:55.6841846Z     rv = self.ensure_sync(before_func)()
+2026-07-06T06:35:55.6841865Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:35:55.6841887Z   File "/tmp/8dedb28146655a5/app.py", line 2338, in bootstrap
+2026-07-06T06:35:55.6841907Z     ensure_bootstrap_once()
+2026-07-06T06:35:55.6841931Z   File "/tmp/8dedb28146655a5/app.py", line 1194, in ensure_bootstrap_once
+2026-07-06T06:35:55.6841950Z     init_db()
+2026-07-06T06:35:55.6841971Z   File "/tmp/8dedb28146655a5/app.py", line 785, in init_db
+2026-07-06T06:35:55.6841994Z     db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+2026-07-06T06:35:55.6842014Z sqlite3.OperationalError: no such table: open_training_requests
+2026-07-06T06:38:36.8170873Z    _____                               
+2026-07-06T06:38:36.8174353Z   /  _  \ __________ _________   ____  
+2026-07-06T06:38:36.8174548Z  /  /_\  \\___   /  |  \_  __ \_/ __ \ 
+2026-07-06T06:38:36.8174618Z /    |    \/    /|  |  /|  | \/\  ___/ 
+2026-07-06T06:38:36.8174653Z \____|__  /_____ \____/ |__|    \___  >
+2026-07-06T06:38:36.8174699Z         \/      \/                  \/ 
+2026-07-06T06:38:36.8174732Z A P P   S E R V I C E   O N   L I N U X
+2026-07-06T06:38:36.8174759Z 
+2026-07-06T06:38:36.8174794Z Documentation     : https://aka.ms/webapp-linux
+2026-07-06T06:38:36.8174847Z Python quickstart : https://aka.ms/python-qs
+2026-07-06T06:38:36.8174878Z Python version    : 3.11.15
+2026-07-06T06:38:36.8174909Z Instance name     : ln1sdlwk000LZO
+2026-07-06T06:38:36.8174950Z Instance id       : 6645f5231a0c7d02b2123a64d4938116e75489df7df76020ebca451c9cc6940d
+2026-07-06T06:38:36.8174980Z 
+2026-07-06T06:38:36.8175007Z App port          : 8000
+2026-07-06T06:38:36.8175038Z Port selected by  : Default for this image
+2026-07-06T06:38:36.8175094Z (Learn more about the PORT appsetting https://aka.ms/webapp-python-settings)
+2026-07-06T06:38:36.8175127Z 
+2026-07-06T06:38:36.8175160Z Note: Any data outside '/home' is not persisted
+2026-07-06T06:38:36.8175188Z 
+2026-07-06T06:38:36.8175233Z ────────────────────────────────────────────────────────────────
+2026-07-06T06:38:36.8175287Z  Run 'apphelp' for available commands and aliases.
+2026-07-06T06:38:36.8175319Z  Run 'install-nettools' to install networking utilities.
+2026-07-06T06:38:36.8175360Z ────────────────────────────────────────────────────────────────
+2026-07-06T06:38:37.2035007Z Starting OpenBSD Secure Shell server: sshd.
+2026-07-06T06:38:37.2148203Z WEBSITES_INCLUDE_CLOUD_CERTS is not set to true.
+2026-07-06T06:38:37.2333653Z Updating certificates in /etc/ssl/certs...
+2026-07-06T06:38:40.2486775Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-07-06T06:38:40.2757456Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_ECC_Root_CA_2022.pem
+2026-07-06T06:38:40.2810317Z rehash: warning: skipping duplicate certificate in azl_SSL.com_TLS_RSA_Root_CA_2022.pem
+2026-07-06T06:38:40.2875915Z 4 added, 0 removed; done.
+2026-07-06T06:38:40.2879494Z Running hooks in /etc/ca-certificates/update.d...
+2026-07-06T06:38:40.2901958Z done.
+2026-07-06T06:38:40.2958834Z CA certificates copied and updated successfully.
+2026-07-06T06:38:40.3232223Z Site's appCommandLine: gunicorn --bind=0.0.0.0 --timeout 600 app:app
+2026-07-06T06:38:40.4055255Z Starting periodic command scheduler: cron.
+2026-07-06T06:38:40.4069705Z Launching oryx with: create-script -appPath /home/site/wwwroot -output /opt/startup/startup.sh -virtualEnvName antenv -defaultApp /opt/defaultsite -userStartupCommand 'gunicorn --bind=0.0.0.0 --timeout 600 app:app'
+2026-07-06T06:38:40.4371702Z Found build manifest file at '/home/site/wwwroot/oryx-manifest.toml'. Deserializing it...
+2026-07-06T06:38:40.4460652Z Build Operation ID: 292a36106c18e6da
+2026-07-06T06:38:40.4482724Z Oryx Version: 0.2.20260504.2, Commit: a776ec9f2fd225b305599e35443ecb3533bcdb26, ReleaseTagName: 20260504.2
+2026-07-06T06:38:40.4487999Z Output is compressed. Extracting it...
+2026-07-06T06:38:40.4507253Z Found zstd-compressed tarball.
+2026-07-06T06:38:40.4507553Z Extracting '/home/site/wwwroot/output.tar.zst' to directory '/tmp/8dedb2929d33eaa'...
+2026-07-06T06:38:40.4507609Z Using zstd for decompression of file: /home/site/wwwroot/output.tar.zst
+2026-07-06T06:38:41.2779066Z zstd tar Successfully extracted '/home/site/wwwroot/output.tar.zst' to '/tmp/8dedb2929d33eaa'
+2026-07-06T06:38:41.2779866Z App path is set to '/tmp/8dedb2929d33eaa'
+2026-07-06T06:38:41.3278693Z Writing output script to '/opt/startup/startup.sh'
+2026-07-06T06:38:41.3661720Z Using packages from virtual environment antenv located at /tmp/8dedb2929d33eaa/antenv.
+2026-07-06T06:38:41.3662530Z Updated PYTHONPATH to '/opt/startup/app_logs:/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages'
+2026-07-06T06:38:41.5229953Z [2026-07-06 06:38:41 +0000] [1882] [INFO] Starting gunicorn 22.0.0
+2026-07-06T06:38:41.5234721Z [2026-07-06 06:38:41 +0000] [1882] [INFO] Listening at: http://0.0.0.0:8000 (1882)
+2026-07-06T06:38:41.5234991Z [2026-07-06 06:38:41 +0000] [1882] [INFO] Using worker: sync
+2026-07-06T06:38:41.5278227Z [2026-07-06 06:38:41 +0000] [1883] [INFO] Booting worker with pid: 1883
+2026-07-06T06:38:41.5379306Z [2026-07-06 06:38:41 +0000] [1884] [INFO] Booting worker with pid: 1884
+2026-07-06T06:38:41.6460565Z [2026-07-06 06:38:41 +0000] [1885] [INFO] Booting worker with pid: 1885
+2026-07-06T06:40:30.9514330Z [2026-07-06 06:40:30,947] ERROR in app: Exception on /about [GET]
+2026-07-06T06:40:30.9514892Z Traceback (most recent call last):
+2026-07-06T06:40:30.9514927Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:30.9514951Z     response = self.full_dispatch_request()
+2026-07-06T06:40:30.9514973Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9514998Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:30.9515021Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:30.9515042Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515067Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:30.9515091Z     rv = self.dispatch_request()
+2026-07-06T06:40:30.9515112Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515168Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:30.9515194Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:30.9515219Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515245Z   File "/tmp/8dedb2929d33eaa/app.py", line 7167, in about_us
+2026-07-06T06:40:30.9515271Z     return render_template("about_us.html", studio=studio, instructors=instructors)
+2026-07-06T06:40:30.9515294Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515321Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:30.9515346Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:30.9515369Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515395Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:30.9515438Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:30.9515462Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515487Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:30.9515510Z     return self._load_template(name, globals)
+2026-07-06T06:40:30.9515533Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515560Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:30.9515584Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:30.9515607Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515633Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:30.9515657Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:30.9515698Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515728Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:30.9515785Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:30.9515808Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:30.9515833Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:30.9515857Z     raise TemplateNotFound(template)
+2026-07-06T06:40:30.9515878Z jinja2.exceptions.TemplateNotFound: about_us.html
+2026-07-06T06:40:39.5038799Z [2026-07-06 06:40:39,499] ERROR in app: Exception on /admin/class-overview [GET]
+2026-07-06T06:40:39.5039412Z Traceback (most recent call last):
+2026-07-06T06:40:39.5039449Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:39.5039472Z     response = self.full_dispatch_request()
+2026-07-06T06:40:39.5039492Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039517Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:39.5039539Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:39.5039560Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039584Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:39.5039603Z     rv = self.dispatch_request()
+2026-07-06T06:40:39.5039622Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039674Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:39.5039696Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:39.5039723Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039745Z   File "/tmp/8dedb2929d33eaa/app.py", line 7274, in admin_class_overview
+2026-07-06T06:40:39.5039766Z     return render_template(
+2026-07-06T06:40:39.5039785Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039809Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:39.5039831Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:39.5039852Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039877Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:39.5039921Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:39.5039944Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5039971Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:39.5039993Z     return self._load_template(name, globals)
+2026-07-06T06:40:39.5040016Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040044Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:39.5040068Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:39.5040091Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040119Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:39.5040143Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:39.5040205Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040231Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:39.5040253Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:39.5040277Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:39.5040303Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:39.5040326Z     raise TemplateNotFound(template)
+2026-07-06T06:40:39.5040354Z jinja2.exceptions.TemplateNotFound: admin_class_overview.html
+2026-07-06T06:40:41.7949864Z [2026-07-06 06:40:41,793] ERROR in app: Exception on /memberships [GET]
+2026-07-06T06:40:41.7950501Z Traceback (most recent call last):
+2026-07-06T06:40:41.7950542Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:41.7950665Z     response = self.full_dispatch_request()
+2026-07-06T06:40:41.7950691Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950718Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:41.7950738Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:41.7950762Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950786Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:41.7950812Z     rv = self.dispatch_request()
+2026-07-06T06:40:41.7950833Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950860Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:41.7950886Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:41.7950910Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7950956Z   File "/tmp/8dedb2929d33eaa/app.py", line 3566, in memberships_page
+2026-07-06T06:40:41.7950983Z     return render_template(
+2026-07-06T06:40:41.7951004Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951034Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:41.7951059Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:41.7951086Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951115Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:41.7951140Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:41.7951165Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951191Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:41.7951232Z     return self._load_template(name, globals)
+2026-07-06T06:40:41.7951253Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951279Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:41.7951303Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:41.7951329Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951355Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:41.7951378Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:41.7951402Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951429Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:41.7951452Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:41.7951490Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:41.7951520Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:41.7951543Z     raise TemplateNotFound(template)
+2026-07-06T06:40:41.7951564Z jinja2.exceptions.TemplateNotFound: memberships_public.html
+2026-07-06T06:40:43.9729807Z [2026-07-06 06:40:43,972] ERROR in app: Exception on /polibrary [GET]
+2026-07-06T06:40:43.9730408Z Traceback (most recent call last):
+2026-07-06T06:40:43.9730450Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:40:43.9730475Z     response = self.full_dispatch_request()
+2026-07-06T06:40:43.9730499Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730526Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:40:43.9730651Z     rv = self.handle_user_exception(e)
+2026-07-06T06:40:43.9730675Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730703Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:40:43.9730727Z     rv = self.dispatch_request()
+2026-07-06T06:40:43.9730751Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730780Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:40:43.9730808Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:40:43.9730833Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730856Z   File "/tmp/8dedb2929d33eaa/app.py", line 7217, in polibrary
+2026-07-06T06:40:43.9730877Z     return render_template(
+2026-07-06T06:40:43.9730898Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9730945Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:40:43.9730971Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:40:43.9730997Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731023Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:40:43.9731047Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:40:43.9731069Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731098Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:40:43.9731119Z     return self._load_template(name, globals)
+2026-07-06T06:40:43.9731143Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731172Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:40:43.9731219Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:40:43.9731242Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731265Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:40:43.9731288Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:40:43.9731312Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731337Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:40:43.9731360Z     return self._get_source_fast(environment, template)
+2026-07-06T06:40:43.9731383Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:40:43.9731416Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:40:43.9731438Z     raise TemplateNotFound(template)
+2026-07-06T06:40:43.9731475Z jinja2.exceptions.TemplateNotFound: polibrary_user.html
+2026-07-06T06:41:06.1702722Z [2026-07-06 06:41:06,166] ERROR in app: Exception on /polibrary [GET]
+2026-07-06T06:41:06.1703263Z Traceback (most recent call last):
+2026-07-06T06:41:06.1703309Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:41:06.1703348Z     response = self.full_dispatch_request()
+2026-07-06T06:41:06.1703376Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703407Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:41:06.1703433Z     rv = self.handle_user_exception(e)
+2026-07-06T06:41:06.1703457Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703490Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:41:06.1703610Z     rv = self.dispatch_request()
+2026-07-06T06:41:06.1703635Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703662Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:41:06.1703688Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:41:06.1703824Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703849Z   File "/tmp/8dedb2929d33eaa/app.py", line 7217, in polibrary
+2026-07-06T06:41:06.1703871Z     return render_template(
+2026-07-06T06:41:06.1703893Z            ^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1703919Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:41:06.1703944Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:41:06.1703971Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704020Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:41:06.1704045Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:41:06.1704068Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704096Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:41:06.1704121Z     return self._load_template(name, globals)
+2026-07-06T06:41:06.1704142Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704166Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:41:06.1704189Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:41:06.1704216Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704241Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:41:06.1704279Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:41:06.1704302Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704330Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:41:06.1704353Z     return self._get_source_fast(environment, template)
+2026-07-06T06:41:06.1704376Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:06.1704402Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:41:06.1704423Z     raise TemplateNotFound(template)
+2026-07-06T06:41:06.1704447Z jinja2.exceptions.TemplateNotFound: polibrary_user.html
+2026-07-06T06:41:08.6033270Z [2026-07-06 06:41:08,602] ERROR in app: Exception on /about [GET]
+2026-07-06T06:41:08.6033862Z Traceback (most recent call last):
+2026-07-06T06:41:08.6033901Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-06T06:41:08.6033924Z     response = self.full_dispatch_request()
+2026-07-06T06:41:08.6033947Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6033974Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-06T06:41:08.6033996Z     rv = self.handle_user_exception(e)
+2026-07-06T06:41:08.6034018Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034042Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-06T06:41:08.6034062Z     rv = self.dispatch_request()
+2026-07-06T06:41:08.6034083Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034140Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-06T06:41:08.6034168Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-06T06:41:08.6034195Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034222Z   File "/tmp/8dedb2929d33eaa/app.py", line 7167, in about_us
+2026-07-06T06:41:08.6034248Z     return render_template("about_us.html", studio=studio, instructors=instructors)
+2026-07-06T06:41:08.6034275Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034301Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 149, in render_template
+2026-07-06T06:41:08.6034325Z     template = app.jinja_env.get_or_select_template(template_name_or_list)
+2026-07-06T06:41:08.6034355Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034383Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1087, in get_or_select_template
+2026-07-06T06:41:08.6034431Z     return self.get_template(template_name_or_list, parent, globals)
+2026-07-06T06:41:08.6034456Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034481Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1016, in get_template
+2026-07-06T06:41:08.6034509Z     return self._load_template(name, globals)
+2026-07-06T06:41:08.6034529Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034555Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 975, in _load_template
+2026-07-06T06:41:08.6034582Z     template = self.loader.load(self, name, self.make_globals(globals))
+2026-07-06T06:41:08.6034607Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034632Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/jinja2/loaders.py", line 126, in load
+2026-07-06T06:41:08.6034655Z     source, filename, uptodate = self.get_source(environment, name)
+2026-07-06T06:41:08.6034697Z                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034723Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 65, in get_source
+2026-07-06T06:41:08.6034745Z     return self._get_source_fast(environment, template)
+2026-07-06T06:41:08.6034766Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-06T06:41:08.6034791Z   File "/tmp/8dedb2929d33eaa/antenv/lib/python3.11/site-packages/flask/templating.py", line 99, in _get_source_fast
+2026-07-06T06:41:08.6034813Z     raise TemplateNotFound(template)
+2026-07-06T06:41:08.6034835Z jinja2.exceptions.TemplateNotFound: about_us.html

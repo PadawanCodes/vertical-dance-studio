@@ -1,0 +1,103 @@
+2026-05-29T10:25:48.5056306Z,Updating submodules.,33bc34c3-cc21-4ae1-a2bc-d58dcee32f97,0
+2026-05-29T10:25:49.7591737Z,Preparing deployment for commit id '55574542-a'.,f3b8efa0-e069-4008-87f1-ce927e2dc25a,0
+2026-05-29T10:25:50.2783608Z,PreDeployment: context.CleanOutputPath False,807429c9-2ed6-4c75-9c5d-247469a0c03c,0
+2026-05-29T10:25:50.5078024Z,PreDeployment: context.OutputPath /home/site/wwwroot,d5663ca1-4236-4ee4-8158-1e0c42707550,0
+2026-05-29T10:25:50.7979516Z,Repository path is /tmp/zipdeploy/extracted,cff0dc3d-fb7c-4687-a5aa-16d0fadc33f5,0
+2026-05-29T10:25:51.2067951Z,Running oryx build...,cc49add8-7aee-4021-bcf7-5b3b54c6d2a8,0
+	2026-05-29T10:25:51.2383946Z,Command: oryx build /tmp/zipdeploy/extracted -o /home/site/wwwroot --platform python --platform-version 3.11 -p virtualenv_name=antenv --log-file /tmp/build-debug.log  -i /tmp/8debd6ca7ac8cc0 --compress-destination-dir | tee /tmp/oryx-build.log,,0
+	2026-05-29T10:25:51.6852228Z,Operation performed by Microsoft Oryx&comma; https://github.com/Microsoft/Oryx,,0
+	2026-05-29T10:25:51.6989061Z,You can report issues at https://github.com/Microsoft/Oryx/issues,,0
+	2026-05-29T10:25:51.7113503Z,,,0
+	2026-05-29T10:25:51.7236617Z,Oryx Version: 0.2.20260420.1+83c04e9ee1882dc90d279b63348824daedbd3c96&comma; Commit: 83c04e9ee1882dc90d279b63348824daedbd3c96&comma; ReleaseTagName: 20260420.1,,0
+	2026-05-29T10:25:51.7326202Z,,,0
+	2026-05-29T10:25:51.7449890Z,Build Operation ID: 7362bc099387640d,,0
+	2026-05-29T10:25:51.7540673Z,Repository Commit : 55574542-a609-4151-ab4b-da692ac62fbe,,0
+	2026-05-29T10:25:51.7636077Z,OS Type           : bullseye,,0
+	2026-05-29T10:25:51.7783973Z,Image Type        : githubactions,,0
+	2026-05-29T10:25:51.7841776Z,,,0
+	2026-05-29T10:25:51.7894343Z,Primary SDK Storage URL: https://oryx-cdn.microsoft.io,,0
+	2026-05-29T10:25:51.7950340Z,Backup SDK Storage URL: ,,0
+	2026-05-29T10:25:51.8086630Z,ACR SDK Registry URL: (not set),,0
+	2026-05-29T10:25:51.8213008Z,SDK provider status:,,0
+	2026-05-29T10:25:51.8289222Z,  External ACR SDK provider: Disabled,,0
+	2026-05-29T10:25:51.8387429Z,  External SDK provider: Enabled,,0
+	2026-05-29T10:25:51.8480103Z,  Direct ACR SDK provider: Disabled,,0
+	2026-05-29T10:25:51.8557784Z,  Blob SDK provider: Enabled,,0
+	2026-05-29T10:25:51.8643161Z,Detecting platforms...,,0
+	2026-05-29T10:25:51.8725041Z,Requesting metadata for platform python from external SDK provider,,0
+	2026-05-29T10:25:52.8612237Z,Requesting metadata for platform python from external SDK provider,,0
+	2026-05-29T10:25:53.7674568Z,Version resolved using external SDK provider.,,0
+	2026-05-29T10:25:53.7954676Z,Detected following platforms:,,0
+	2026-05-29T10:25:53.8067127Z,  python: 3.11.15,,0
+	2026-05-29T10:25:53.9088762Z,,,0
+	2026-05-29T10:25:53.9288661Z,Using intermediate directory '/tmp/8debd6ca7ac8cc0'.,,0
+	2026-05-29T10:25:53.9429938Z,,,0
+	2026-05-29T10:25:53.9498048Z,Copying files to the intermediate directory...,,0
+	2026-05-29T10:25:53.9825824Z,Copying files to intermediate directory done in 0 sec(s).,,0
+	2026-05-29T10:25:53.9949830Z,,,0
+	2026-05-29T10:25:54.0070171Z,Source directory     : /tmp/8debd6ca7ac8cc0,,0
+	2026-05-29T10:25:54.0178958Z,Destination directory: /home/site/wwwroot,,0
+	2026-05-29T10:25:54.0324968Z,,,0
+	2026-05-29T10:25:54.0773498Z,Running build script snippets...,,0
+	2026-05-29T10:25:54.0998037Z,Python Version: /tmp/oryx/platforms/python/3.11.15/bin/python3.11,,0
+	2026-05-29T10:25:54.1286013Z,Creating directory for command manifest file if it does not exist,,0
+	2026-05-29T10:25:54.1427971Z,Removing existing manifest file,,0
+	2026-05-29T10:25:54.1570814Z,Python Virtual Environment: antenv,,0
+	2026-05-29T10:25:54.1774655Z,Creating virtual environment...,,0
+	2026-05-29T10:25:54.1898813Z,Executing: /tmp/oryx/platforms/python/3.11.15/bin/python3.11 -m venv antenv --copies --system-site-packages,,0
+	2026-05-29T10:25:57.7530188Z,Activating virtual environment...,,0
+	2026-05-29T10:25:57.7736028Z,Fast build is enabled,,0
+	2026-05-29T10:25:57.7806928Z,Installing uv...,,0
+	2026-05-29T10:25:58.6774140Z,Collecting uv,,0
+	2026-05-29T10:25:58.6955543Z,  Using cached uv-0.11.17-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (11 kB),,0
+	2026-05-29T10:25:58.7236908Z,Using cached uv-0.11.17-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (24.9 MB),,0
+	2026-05-29T10:25:58.9216373Z,Installing collected packages: uv,,0
+	2026-05-29T10:25:59.3350303Z,Successfully installed uv-0.11.17,,0
+	2026-05-29T10:25:59.7394699Z,,,1
+	2026-05-29T10:25:59.7467550Z,[notice] A new release of pip is available: 24.0 -> 26.1.1,,1
+	2026-05-29T10:25:59.7572464Z,[notice] To update&comma; run: pip install --upgrade pip,,1
+	2026-05-29T10:25:59.8975531Z,Running uv pip install...,,0
+	2026-05-29T10:26:00.4948325Z,Using Python 3.11.15 environment at: antenv,,0
+	2026-05-29T10:26:00.5130485Z,Resolved 9 packages in 66ms,,0
+	2026-05-29T10:26:00.5337838Z,Installed 9 packages in 9ms,,0
+	2026-05-29T10:26:00.5404528Z,Bytecode compiled 1040 files in 429ms,,0
+	2026-05-29T10:26:00.5457103Z, + blinker==1.9.0,,0
+	2026-05-29T10:26:00.5688486Z, + click==8.4.1,,0
+	2026-05-29T10:26:00.5788235Z, + flask==3.0.3,,0
+	2026-05-29T10:26:00.5943252Z, + gunicorn==22.0.0,,0
+	2026-05-29T10:26:00.6124092Z, + itsdangerous==2.2.0,,0
+	2026-05-29T10:26:00.6186128Z, + jinja2==3.1.6,,0
+	2026-05-29T10:26:00.6260635Z, + markupsafe==3.0.3,,0
+	2026-05-29T10:26:00.6354954Z, + packaging==26.2,,0
+	2026-05-29T10:26:00.6440837Z, + werkzeug==3.1.8,,0
+	2026-05-29T10:26:00.6530981Z,uv pip install done in 3 sec(s).,,0
+	2026-05-29T10:26:00.6634386Z,Not a vso image&comma; so not writing build commands,,0
+	2026-05-29T10:26:00.6726083Z,,,0
+	2026-05-29T10:26:00.6800641Z,Copying 'requirements.txt' to destination directory...,,0
+	2026-05-29T10:26:00.6892350Z,Done copying requirements.txt to destination directory.,,0
+	2026-05-29T10:26:00.7043654Z,Build script snippets done in 6 sec(s).,,0
+	2026-05-29T10:26:00.7107332Z,Preparing output...,,0
+	2026-05-29T10:26:00.7290994Z,Compressing source directory directly to destination (optimized path)...,,0
+	2026-05-29T10:26:00.7456533Z,Using zstd for compression,,0
+	2026-05-29T10:26:01.5100606Z,Copied the compressed output to '/home/site/wwwroot',,0
+	2026-05-29T10:26:01.5442573Z,Direct compression with zstd done in 1 sec(s).,,0
+	2026-05-29T10:26:01.5507977Z,,,0
+	2026-05-29T10:26:01.5569833Z,Removing existing manifest file,,0
+	2026-05-29T10:26:01.5627597Z,Creating a manifest file...,,0
+	2026-05-29T10:26:01.5773398Z,Manifest file created.,,0
+	2026-05-29T10:26:01.5861428Z,Copying .ostype to manifest output directory.,,0
+	2026-05-29T10:26:01.5950528Z,,,0
+	2026-05-29T10:26:01.6023558Z,Total execution done in 8 sec(s).,,0
+2026-05-29T10:26:02.1169641Z,Running post deployment command(s)...,67b71499-076e-4cf4-ad46-f37ad130c8ba,0
+2026-05-29T10:26:02.3556959Z,,eb13b071-84d8-4102-9b0c-b8256a678ff0,0
+2026-05-29T10:26:02.5612415Z,Generating summary of Oryx build,c9d1b4ec-af7b-40e0-8900-9b3cd3eb5deb,0
+2026-05-29T10:26:02.8376696Z,Parsing the build logs,efb40065-7cf4-4f75-83c2-bcc65c2c3497,0
+2026-05-29T10:26:03.0811379Z,Found 0 issue(s),703a319e-7799-4f23-a22e-0d7dc36ebb31,0
+2026-05-29T10:26:03.3383865Z,,0991f613-07d5-444c-ba73-b97f6c5aecae,0
+2026-05-29T10:26:03.5317948Z,Build Summary :,38bc2ced-7ce7-464d-b566-463cbf420ac6,0
+2026-05-29T10:26:03.8655081Z,===============,e1858088-067f-448b-8578-d108261ad7fe,0
+2026-05-29T10:26:04.1158220Z,Errors (0),f4cebd1a-743d-4895-a494-f4767e9c3d8e,0
+2026-05-29T10:26:04.3393721Z,Warnings (0),0eb55c13-b896-4b89-b73b-76c91c9ad7c1,0
+2026-05-29T10:26:04.5474768Z,,c339b4f8-56dc-4d32-a044-a457e5feac79,0
+2026-05-29T10:26:04.7351674Z,Triggering container recycle for OneDeploy by adding/updating restartTrigger.txt to the site root path,acd76c65-d237-47eb-9fe2-b8ac670fe7cd,0
+2026-05-29T10:26:04.9997177Z,Deployment successful. deployer = OneDeploy deploymentPath = OneDeploy,b0ec633a-2a0c-480e-a64b-c9a6524e220c,0

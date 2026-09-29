@@ -1,0 +1,78 @@
+2026-07-09T12:38:34.6593957Z [2026-07-09 12:38:34,655] ERROR in app: Exception on /admin/class-overview [GET]
+2026-07-09T12:38:34.6594564Z Traceback (most recent call last):
+2026-07-09T12:38:34.6594605Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-09T12:38:34.6594630Z     response = self.full_dispatch_request()
+2026-07-09T12:38:34.6594654Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6594682Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-09T12:38:34.6594703Z     rv = self.handle_user_exception(e)
+2026-07-09T12:38:34.6594723Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6594750Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-09T12:38:34.6594771Z     rv = self.dispatch_request()
+2026-07-09T12:38:34.6594793Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6594853Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-09T12:38:34.6594880Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-09T12:38:34.6594906Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6594931Z   File "/tmp/8deddb60fa7defb/app.py", line 7403, in admin_class_overview
+2026-07-09T12:38:34.6594954Z     return render_template(
+2026-07-09T12:38:34.6594978Z            ^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6595007Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-07-09T12:38:34.6595033Z     return _render(app, template, context)
+2026-07-09T12:38:34.6595058Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6595085Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-07-09T12:38:34.6595128Z     rv = template.render(context)
+2026-07-09T12:38:34.6595153Z          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6595177Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-07-09T12:38:34.6595199Z     self.environment.handle_exception()
+2026-07-09T12:38:34.6595228Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-07-09T12:38:34.6595252Z     raise rewrite_traceback_stack(source=source)
+2026-07-09T12:38:34.6595278Z   File "/tmp/8deddb60fa7defb/templates/admin_class_overview.html", line 1, in top-level template code
+2026-07-09T12:38:34.6595300Z     {% extends 'base.html' %}
+2026-07-09T12:38:34.6595323Z   File "/tmp/8deddb60fa7defb/templates/base.html", line 226, in top-level template code
+2026-07-09T12:38:34.6595343Z     {% block content %}{% endblock %}
+2026-07-09T12:38:34.6595365Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6595410Z   File "/tmp/8deddb60fa7defb/templates/admin_class_overview.html", line 58, in block 'content'
+2026-07-09T12:38:34.6595456Z     data-ct-event="{{ '1' if ct.get('is_event') else '0' }}"
+2026-07-09T12:38:34.6595479Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6595502Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-07-09T12:38:34.6595525Z     if hasattr(obj, "jinja_pass_arg"):
+2026-07-09T12:38:34.6595547Z        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:34.6595571Z jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-07-09T12:38:44.4444046Z [2026-07-09 12:38:44,442] ERROR in app: Exception on /admin/class-overview [GET]
+2026-07-09T12:38:44.4444679Z Traceback (most recent call last):
+2026-07-09T12:38:44.4444715Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-07-09T12:38:44.4444736Z     response = self.full_dispatch_request()
+2026-07-09T12:38:44.4444760Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4444787Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-07-09T12:38:44.4444808Z     rv = self.handle_user_exception(e)
+2026-07-09T12:38:44.4444829Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4444852Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-07-09T12:38:44.4444871Z     rv = self.dispatch_request()
+2026-07-09T12:38:44.4444891Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4444939Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-07-09T12:38:44.4444962Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-07-09T12:38:44.4444984Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445005Z   File "/tmp/8deddb60fa7defb/app.py", line 7403, in admin_class_overview
+2026-07-09T12:38:44.4445025Z     return render_template(
+2026-07-09T12:38:44.4445045Z            ^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445067Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-07-09T12:38:44.4445088Z     return _render(app, template, context)
+2026-07-09T12:38:44.4445108Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445133Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-07-09T12:38:44.4445172Z     rv = template.render(context)
+2026-07-09T12:38:44.4445193Z          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445216Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-07-09T12:38:44.4445237Z     self.environment.handle_exception()
+2026-07-09T12:38:44.4445262Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-07-09T12:38:44.4445288Z     raise rewrite_traceback_stack(source=source)
+2026-07-09T12:38:44.4445310Z   File "/tmp/8deddb60fa7defb/templates/admin_class_overview.html", line 1, in top-level template code
+2026-07-09T12:38:44.4445331Z     {% extends 'base.html' %}
+2026-07-09T12:38:44.4445353Z   File "/tmp/8deddb60fa7defb/templates/base.html", line 226, in top-level template code
+2026-07-09T12:38:44.4445373Z     {% block content %}{% endblock %}
+2026-07-09T12:38:44.4445393Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445440Z   File "/tmp/8deddb60fa7defb/templates/admin_class_overview.html", line 58, in block 'content'
+2026-07-09T12:38:44.4445461Z     data-ct-event="{{ '1' if ct.get('is_event') else '0' }}"
+2026-07-09T12:38:44.4445481Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445505Z   File "/tmp/8deddb60fa7defb/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-07-09T12:38:44.4445524Z     if hasattr(obj, "jinja_pass_arg"):
+2026-07-09T12:38:44.4445545Z        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-07-09T12:38:44.4445568Z jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'

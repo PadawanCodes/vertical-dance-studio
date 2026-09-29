@@ -2,15 +2,14 @@
 {% block content %}
 
 {# === Title === #}
+{% include '_admin_tabs.html' %}
+
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Members
   </h1>
   <p class="va-admin-header__subtitle">{{ total_members }} member{{ '' if total_members == 1 else 's' }} · {{ total_active_memberships }} with an active membership</p>
 </header>
-
-{# === Tab strip === #}
-{% include '_admin_tabs.html' %}
 
 {# === ADD MEMBER bar === #}
 <button type="button" id="open-add-user" class="va-add-class-bar">
@@ -81,14 +80,28 @@
             {% set active_list = active_memberships_by_user.get(user['id'], []) %}
             {% if active_list %}
               {% for am in active_list %}
-                <span style="display:block;">{{ am['membership_name'] }}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;">{{ 'PS' if am['category'] == 'pole_sport' else 'OT' }}</span></span>
+                <span style="display:block;">{{ am['membership_name'] }}{% set abbrev = (am['plan_categories'] if am['plan_categories'] else '')|category_abbrev(am['category'] if am['category'] else '') %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;font-size:0.68rem;">{{ abbrev }}</span>{% endif %}</span>
               {% endfor %}
             {% else %}
               —
             {% endif %}
           </span>
         </div>
-        <div><span class="va-class-card__stat-label">Classes left</span><span class="va-class-card__stat-value">{{ classes_label if classes_label else '—' }}</span></div>
+        <div>
+          <span class="va-class-card__stat-label">Classes left</span>
+          <span class="va-class-card__stat-value va-stat-text va-classes-left-value">
+            {% if active_list %}
+              {% for am in active_list %}
+                {% set left_value = classes_left_by_membership.get(am['id']) %}
+                {% set total_value = am['classes_count'] if am['classes_count'] else 0 %}
+                {% set abbrev = (am['plan_categories'] if am['plan_categories'] else '')|category_abbrev(am['category'] if am['category'] else '') %}
+                <span class="va-classes-left-line">{{ (left_value if left_value is not none else 0) }}/{{ total_value }}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted va-plan-cat-pill">{{ abbrev }}</span>{% endif %}</span>
+              {% endfor %}
+            {% else %}
+              —
+            {% endif %}
+          </span>
+        </div>
       </div>
 
       <div class="va-class-card__details" hidden>
@@ -114,6 +127,11 @@
         <button type="button" class="va-class-action open-attendance-history-modal" data-user-id="{{ user['id'] }}" data-modal-title="{{ user['full_name'] }} · Attendance History">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           Attendance
+        </button>
+        <button type="button" class="va-class-action open-note-history-btn"
+                data-email="{{ user['email']|e }}"
+                data-name="{{ (user['full_name'] or user['email'])|e }}">
+          &#128203; Notes
         </button>
         {% if user['role'] != 'admin' %}
           <form method="post" action="{{ url_for('admin_delete_user', user_id=user['id']) }}" onsubmit="return confirm('Delete this user account?');" class="va-class-action-form">
@@ -288,8 +306,14 @@
           <select name="membership_option_id" required class="membership-option-select">
             <option value="" disabled selected>Assign membership</option>
             {% for option in membership_options %}
-              <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}">{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
+              <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}" data-categories="{{ option['plan_categories'] }}" data-legacy="{{ option['plan_category'] }}">{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
             {% endfor %}
+          </select>
+        </label>
+        <label>
+          Class type
+          <select name="membership_category" required class="membership-category-select">
+            <option value="" disabled selected>Choose membership first</option>
           </select>
         </label>
         <label>
@@ -311,7 +335,7 @@
           End date
           <input type="date" name="end_date" readonly class="membership-end-date" style="background:#f4f6fb;" placeholder="Auto">
         </label>
-        <button type="submit" class="button-secondary">Add Membership</button>
+        <button type="submit" class="va-admin-add-btn">+ Add Membership</button>
       </form>
     </div>
 
@@ -324,7 +348,7 @@
             <summary style="cursor:pointer; font-weight:700; font-size:0.82rem;">
               {{ m['membership_name'] }}
               <span class="va-admin-pill {% if m['status'] == 'active' %}va-admin-pill--ok{% elif m['status'] == 'inactive' %}va-admin-pill--warn{% else %}va-admin-pill--muted{% endif %}" style="margin-left:6px;">{{ m['status'] }}</span>
-              {% if m['category'] %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ 'PS' if m['category'] == 'pole_sport' else 'OT' }}</span>{% endif %}
+              {% set abbrev = ''|category_abbrev(m['category'] if m['category'] else '') %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
               · ends {{ m['end_date'] if m['end_date'] else '—' }}
             </summary>
             <form method="post" action="{{ url_for('admin_edit_user_membership', user_id=user['id']) }}" class="stack membership-assign-form" style="margin-top:8px;">
@@ -333,8 +357,13 @@
                 Membership plan
                 <select name="membership_option_id" required class="membership-option-select">
                   {% for option in membership_options %}
-                    <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}" {% if m['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
+                    <option value="{{ option['id'] }}" data-availability="{{ option['availability_window'] }}" data-classes-count="{{ option['classes_count'] }}" data-categories="{{ option['plan_categories'] }}" data-legacy="{{ option['plan_category'] }}" {% if m['price_option_id'] == option['id'] %}selected{% endif %}>{{ option['name'] }} · {{ option['availability_window'] }} · {{ option['classes_count'] }} classes</option>
                   {% endfor %}
+                </select>
+              </label>
+              <label>
+                Class type
+                <select name="membership_category" required class="membership-category-select" data-current="{{ m['category'] }}">
                 </select>
               </label>
               <label>
@@ -595,6 +624,34 @@
             return;
           }
 
+          // ── Lane (class type) picker ──
+          var categorySelect = form.querySelector('.membership-category-select');
+          var refreshCategories = function () {
+            if (!categorySelect) return;
+            var opt = membershipSelect.options[membershipSelect.selectedIndex];
+            var catsRaw = opt ? (opt.getAttribute('data-categories') || '') : '';
+            var legacy = opt ? (opt.getAttribute('data-legacy') || '') : '';
+            var current = categorySelect.getAttribute('data-current') || '';
+            var lanes = catsRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+            if (!lanes.length) {
+              lanes = [legacy.toLowerCase() === 'open_training' ? 'Open training' : 'Pole sport'];
+            }
+            categorySelect.innerHTML = '';
+            lanes.forEach(function (lane) {
+              var o = document.createElement('option');
+              o.value = lane; o.textContent = lane;
+              if (current && current.toLowerCase() === lane.toLowerCase()) o.selected = true;
+              categorySelect.appendChild(o);
+            });
+            // Auto-select: keep current lane if valid, otherwise default to the first lane.
+            var hasCurrent = current && lanes.some(function (l) { return l.toLowerCase() === current.toLowerCase(); });
+            if (!hasCurrent) {
+              categorySelect.value = lanes[0];
+            }
+          };
+          membershipSelect.addEventListener('change', refreshCategories);
+          refreshCategories();
+
           // Declare isEditPanel BEFORE refreshEndDate so the closure captures the correct value
           var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
 
@@ -739,6 +796,34 @@
         return;
       }
 
+      // ── Lane (class type) picker ──
+      var categorySelect = form.querySelector('.membership-category-select');
+      var refreshCategories = function () {
+        if (!categorySelect) return;
+        var opt = membershipSelect.options[membershipSelect.selectedIndex];
+        var catsRaw = opt ? (opt.getAttribute('data-categories') || '') : '';
+        var legacy = opt ? (opt.getAttribute('data-legacy') || '') : '';
+        var current = categorySelect.getAttribute('data-current') || '';
+        var lanes = catsRaw.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        if (!lanes.length) {
+          lanes = [legacy.toLowerCase() === 'open_training' ? 'Open training' : 'Pole sport'];
+        }
+        categorySelect.innerHTML = '';
+        lanes.forEach(function (lane) {
+          var o = document.createElement('option');
+          o.value = lane; o.textContent = lane;
+          if (current && current.toLowerCase() === lane.toLowerCase()) o.selected = true;
+          categorySelect.appendChild(o);
+        });
+        // Auto-select: keep current lane if valid, otherwise default to the first lane.
+        var hasCurrent = current && lanes.some(function (l) { return l.toLowerCase() === current.toLowerCase(); });
+        if (!hasCurrent) {
+          categorySelect.value = lanes[0];
+        }
+      };
+      membershipSelect.addEventListener('change', refreshCategories);
+      refreshCategories();
+
       // Declare isEditPanel BEFORE refreshEndDate so the closure captures the correct value
       var isEditPanel = !!(form.closest('[data-membership-panel="edit"]'));
 
@@ -843,6 +928,69 @@
   })();
 </script>
 
+{# ── Note History Modal ── #}
+<div id="users-history-modal" class="plan-history-backdrop" hidden aria-modal="true" role="dialog">
+  <div class="plan-history-card">
+    <div class="plan-history-card__head">
+      <span class="plan-history-card__title" id="users-history-title">Note history</span>
+      <button type="button" class="plan-history-close" id="users-history-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="plan-history-card__body" id="users-history-body">
+      <p class="plan-history-empty">Loading…</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var modal  = document.getElementById('users-history-modal');
+  var title  = document.getElementById('users-history-title');
+  var body   = document.getElementById('users-history-body');
+  var closeBtn = document.getElementById('users-history-close');
+
+  document.querySelectorAll('.open-note-history-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var email = btn.getAttribute('data-email');
+      var name  = btn.getAttribute('data-name');
+      title.textContent = name + ' — Note history';
+      body.innerHTML = '<p class="plan-history-empty">Loading…</p>';
+      modal.hidden = false;
+      fetch('/admin/api/user-note-history?email=' + encodeURIComponent(email), { credentials: 'same-origin' })
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (!res.notes || !res.notes.length) {
+            body.innerHTML = '<p class="plan-history-empty">No admin notes recorded for this user yet.</p>';
+            return;
+          }
+          body.innerHTML = res.notes.map(function(n){
+            var movesHtml = '';
+            if (n.assigned_moves) {
+              movesHtml = '<div class="plan-history-item__moves">' +
+                n.assigned_moves.split(', ').map(function(m){ return '<span class="plan-history-move-pill">' + m.replace(/</g,'&lt;') + '</span>'; }).join('') +
+                '</div>';
+            }
+            var notesHtml = n.admin_notes ? '<p class="plan-history-item__note">' + n.admin_notes.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</p>' : '';
+            return '<div class="plan-history-item">' +
+              '<div class="plan-history-item__meta">' +
+                '<span class="plan-history-item__class">' + n.class_title + '</span>' +
+                '<span>' + n.class_date + '</span>' +
+              '</div>' +
+              movesHtml + notesHtml +
+            '</div>';
+          }).join('');
+        })
+        .catch(function(){
+          body.innerHTML = '<p class="plan-history-empty">Could not load history.</p>';
+        });
+    });
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', function(){ modal.hidden = true; });
+  if (modal) modal.addEventListener('click', function(e){ if (e.target === modal) modal.hidden = true; });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && modal && !modal.hidden) modal.hidden = true; });
+})();
+</script>
+
 <style>
   body { background: var(--paper) !important; font-family: "IBM Plex Mono","Courier New",monospace !important; }
   h1, h2, h3, h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; }
@@ -855,6 +1003,9 @@
   .va-class-card__stat-label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.1em !important; color: var(--muted-ink) !important; }
   .va-class-card__stat-value { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1rem !important; letter-spacing: -0.04em !important; color: var(--ink) !important; }
   .va-stat-text { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; letter-spacing: 0 !important; }
+  .va-plan-cat-pill { margin-left: 4px; font-size: 0.68rem !important; }
+  .va-classes-left-value { display: block; }
+  .va-classes-left-line { display: block; }
   .va-class-card__note { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; color: var(--muted-ink) !important; }
   /* Action buttons */
   .va-class-action { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; }
@@ -896,5 +1047,20 @@
   .va-modal-card { background: var(--paper) !important; border-radius: 8px !important; }
   .va-modal-label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; }
   [hidden] { display: none !important; }
+  /* Note history modal (shared style) */
+  .plan-history-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .plan-history-backdrop[hidden] { display: none !important; }
+  .plan-history-card { background: var(--paper); border-radius: 10px; width: 100%; max-width: 480px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(24,24,22,0.28); }
+  .plan-history-card__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid rgba(24,24,22,0.1); }
+  .plan-history-card__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.88rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); }
+  .plan-history-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); padding: 0 4px; line-height: 1; }
+  .plan-history-card__body { overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .plan-history-item { background: var(--paper-dark); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .plan-history-item__meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem; color: var(--muted-ink); }
+  .plan-history-item__class { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem; font-weight: 700; color: var(--ink); }
+  .plan-history-item__note { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem; color: var(--ink); margin: 0; white-space: pre-wrap; }
+  .plan-history-empty { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem; color: var(--muted-ink); margin: 0; }
+  .plan-history-item__moves { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .plan-history-move-pill { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem; background: rgba(77,95,47,0.12); border-radius: 10px; padding: 2px 8px; color: #2e3a1c; }
 </style>
 {% endblock %}

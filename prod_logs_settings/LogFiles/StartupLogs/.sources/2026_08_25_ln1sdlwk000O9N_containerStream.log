@@ -1,0 +1,84 @@
+2026-08-25T15:53:56.9065471Z [2026-08-25 15:53:56,901] ERROR in app: Exception on /admin/users [GET]
+2026-08-25T15:53:56.9066016Z Traceback (most recent call last):
+2026-08-25T15:53:56.9066046Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-25T15:53:56.9066065Z     response = self.full_dispatch_request()
+2026-08-25T15:53:56.9066085Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066109Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-25T15:53:56.9066127Z     rv = self.handle_user_exception(e)
+2026-08-25T15:53:56.9066146Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066168Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-25T15:53:56.9066191Z     rv = self.dispatch_request()
+2026-08-25T15:53:56.9066213Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066235Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-25T15:53:56.9066304Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-25T15:53:56.9066327Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066346Z   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-25T15:53:56.9066365Z     return view_func(*args, **kwargs)
+2026-08-25T15:53:56.9066382Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066403Z   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-25T15:53:56.9066421Z     return render_template(
+2026-08-25T15:53:56.9066437Z            ^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066460Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-25T15:53:56.9066478Z     return _render(app, template, context)
+2026-08-25T15:53:56.9066495Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066521Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-25T15:53:56.9066537Z     rv = template.render(context)
+2026-08-25T15:53:56.9066589Z          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066612Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-25T15:53:56.9066631Z     self.environment.handle_exception()
+2026-08-25T15:53:56.9066652Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-25T15:53:56.9066672Z     raise rewrite_traceback_stack(source=source)
+2026-08-25T15:53:56.9066694Z   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-25T15:53:56.9066711Z     {% extends 'base.html' %}
+2026-08-25T15:53:56.9066732Z   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-25T15:53:56.9066792Z     {% block content %}{% endblock %}
+2026-08-25T15:53:56.9066813Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066872Z   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-25T15:53:56.9066927Z     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-25T15:53:56.9066947Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9066968Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-25T15:53:56.9066985Z     if hasattr(obj, "jinja_pass_arg"):
+2026-08-25T15:53:56.9067004Z        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T15:53:56.9067025Z jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
+2026-08-25T16:18:36.2669648Z [2026-08-25 16:18:36,261] ERROR in app: Exception on /admin/users [GET]
+2026-08-25T16:18:36.2670294Z Traceback (most recent call last):
+2026-08-25T16:18:36.2670328Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 1473, in wsgi_app
+2026-08-25T16:18:36.2670347Z     response = self.full_dispatch_request()
+2026-08-25T16:18:36.2670366Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670390Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 882, in full_dispatch_request
+2026-08-25T16:18:36.2670410Z     rv = self.handle_user_exception(e)
+2026-08-25T16:18:36.2670426Z          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670448Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 880, in full_dispatch_request
+2026-08-25T16:18:36.2670466Z     rv = self.dispatch_request()
+2026-08-25T16:18:36.2670482Z          ^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670506Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/app.py", line 865, in dispatch_request
+2026-08-25T16:18:36.2670568Z     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+2026-08-25T16:18:36.2670590Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670610Z   File "/tmp/8df02c0d9769fc6/app.py", line 1275, in wrapper
+2026-08-25T16:18:36.2670627Z     return view_func(*args, **kwargs)
+2026-08-25T16:18:36.2670646Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670667Z   File "/tmp/8df02c0d9769fc6/app.py", line 6941, in admin_users
+2026-08-25T16:18:36.2670684Z     return render_template(
+2026-08-25T16:18:36.2670700Z            ^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670724Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 150, in render_template
+2026-08-25T16:18:36.2670741Z     return _render(app, template, context)
+2026-08-25T16:18:36.2670761Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670783Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/flask/templating.py", line 131, in _render
+2026-08-25T16:18:36.2670800Z     rv = template.render(context)
+2026-08-25T16:18:36.2670850Z          ^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2670873Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+2026-08-25T16:18:36.2670892Z     self.environment.handle_exception()
+2026-08-25T16:18:36.2670913Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+2026-08-25T16:18:36.2670936Z     raise rewrite_traceback_stack(source=source)
+2026-08-25T16:18:36.2670958Z   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 1, in top-level template code
+2026-08-25T16:18:36.2670979Z     {% extends 'base.html' %}
+2026-08-25T16:18:36.2671004Z   File "/tmp/8df02c0d9769fc6/templates/base.html", line 214, in top-level template code
+2026-08-25T16:18:36.2671022Z     {% block content %}{% endblock %}
+2026-08-25T16:18:36.2671041Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2671063Z   File "/tmp/8df02c0d9769fc6/templates/admin_users.html", line 327, in block 'content'
+2026-08-25T16:18:36.2671091Z     {% set abbrev = (m.get('plan_categories') or '')|category_abbrev(m.get('category')) %}{% if abbrev %}<span class="va-admin-pill va-admin-pill--muted" style="margin-left:4px;">{{ abbrev }}</span>{% endif %}
+2026-08-25T16:18:36.2671136Z     ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2671160Z   File "/tmp/8df02c0d9769fc6/antenv/lib/python3.11/site-packages/jinja2/utils.py", line 92, in from_obj
+2026-08-25T16:18:36.2671178Z     if hasattr(obj, "jinja_pass_arg"):
+2026-08-25T16:18:36.2671198Z        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-08-25T16:18:36.2671217Z jinja2.exceptions.UndefinedError: 'sqlite3.Row object' has no attribute 'get'
