@@ -2759,6 +2759,14 @@ def get_enrollments_with_moves(class_id):
 
 @app.before_request
 def bootstrap():
+    canonical_host = os.getenv("CANONICAL_HOST", "").strip().lower()
+    request_host = request.host.split(":", 1)[0].lower()
+    if canonical_host and request_host != canonical_host:
+        if request_host == f"www.{canonical_host}":
+            path = request.full_path[:-1] if request.full_path.endswith("?") else request.full_path
+            return redirect(f"https://{canonical_host}{path}", code=308)
+        abort(404)
+
     ensure_bootstrap_once()
 
 
