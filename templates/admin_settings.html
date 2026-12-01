@@ -14,6 +14,7 @@
   <a href="{{ url_for('admin_settings', tab='promo') }}" class="settings-tab{% if active_tab == 'promo' %} is-active{% endif %}">Promo Cards</a>
   <a href="{{ url_for('admin_settings', tab='ux') }}" class="settings-tab{% if active_tab == 'ux' %} is-active{% endif %}">User Experience</a>
   <a href="{{ url_for('admin_settings', tab='bingo') }}" class="settings-tab{% if active_tab == 'bingo' %} is-active{% endif %}">Bingo</a>
+  <a href="{{ url_for('admin_settings', tab='notifications') }}" class="settings-tab{% if active_tab == 'notifications' %} is-active{% endif %}">Notifications</a>
 </div>
 
 {# ══════════════════ REPORTS ══════════════════ #}
@@ -240,6 +241,30 @@
     cancelBtn.addEventListener('click', resetForm);
   })();
 </script>
+
+{# ══════════════════ NOTIFICATIONS ══════════════════ #}
+{% elif active_tab == 'notifications' %}
+
+<section class="va-admin-card" style="margin-bottom:14px">
+  <header class="va-admin-card__header">
+    <h2 class="va-admin-card__title">Member notifications</h2>
+  </header>
+  <p style="margin:0">
+    Emails and push to members are <strong>{{ 'on' if student_notifications_on else 'off' }}</strong>.
+    Your own emails and push keep working either way.
+    {% if not student_notifications_on %}To switch member notifications on, set the app setting <code>STUDENT_NOTIFICATIONS=on</code>.{% endif %}
+  </p>
+</section>
+
+{% if push_enabled %}
+{% set push_admin = true %}
+{% include '_push_card.html' %}
+{% else %}
+<section class="va-admin-card">
+  <header class="va-admin-card__header"><h2 class="va-admin-card__title">Push on this device</h2></header>
+  <p style="margin:0">Push is not configured yet. Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code> to enable it.</p>
+</section>
+{% endif %}
 
 {# ══════════════════ USER EXPERIENCE ══════════════════ #}
 {% elif active_tab == 'ux' %}

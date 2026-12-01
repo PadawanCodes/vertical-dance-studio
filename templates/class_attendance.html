@@ -53,6 +53,15 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
     </span>
     <h2 class="va-admin-card__title">Participants</h2>
+    {% if can_notify_spots %}
+      <form method="post" action="{{ url_for('admin_notify_class_availability', class_id=class_item['id']) }}" class="va-admin-action-form"
+            onsubmit="return confirm('Notify students that {{ spots_left }} spot{{ '' if spots_left == 1 else 's' }} {{ 'is' if spots_left == 1 else 'are' }} left?');">
+        <button type="submit" class="va-btn va-btn--ghost-olive va-admin-card__action" id="notify-availability"
+                {% if notify_cooldown_minutes %}disabled title="Already sent. You can send again in {{ notify_cooldown_minutes }} min."{% endif %}>
+          Notify students ({{ spots_left }} left)
+        </button>
+      </form>
+    {% endif %}
     {% if not is_past_class %}
       <button type="button" class="va-btn va-btn--olive va-admin-card__action" id="open-add-participant">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

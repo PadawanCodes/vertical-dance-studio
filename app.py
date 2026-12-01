@@ -1,4 +1,5 @@
 import os
+import json
 import re
 import sqlite3
 import smtplib
@@ -6,6 +7,7 @@ import threading
 import time
 import uuid
 from datetime import datetime, timedelta
+from urllib.parse import urlparse
 from email.message import EmailMessage
 from functools import wraps
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
@@ -396,6 +398,25 @@ def init_db():
             notified_at TEXT,
             UNIQUE(class_id, participant_email),
             FOREIGN KEY (class_id) REFERENCES classes(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS push_subscriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            endpoint TEXT NOT NULL UNIQUE,
+            p256dh TEXT NOT NULL,
+            auth TEXT NOT NULL,
+            device TEXT NOT NULL DEFAULT 'other',
+            created_at TEXT NOT NULL,
+            last_success_at TEXT,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS push_preferences (
+            user_id INTEGER PRIMARY KEY,
+            requests INTEGER NOT NULL DEFAULT 1,
+            spots INTEGER NOT NULL DEFAULT 1,
+            FOREIGN KEY (user_id) REFERENCES users(id)
         );
 
         CREATE TABLE IF NOT EXISTS announcements (
@@ -820,6 +841,8 @@ def init_db():
         db.execute("ALTER TABLE classes ADD COLUMN is_event INTEGER NOT NULL DEFAULT 0")
     if "event_fee" not in class_columns:
         db.execute("ALTER TABLE classes ADD COLUMN event_fee REAL")
+    if "availability_notified_at" not in class_columns:
+        db.execute("ALTER TABLE classes ADD COLUMN availability_notified_at TEXT")
 
     # Add is_event column to class_types if missing
     ct_cols = {col["name"] for col in db.execute("PRAGMA table_info(class_types)").fetchall()}
@@ -942,6 +965,10 @@ def init_db():
         otr_columns = {col["name"] for col in db.execute("PRAGMA table_info(open_training_requests)").fetchall()}
         if "price_ron" not in otr_columns:
             db.execute("ALTER TABLE open_training_requests ADD COLUMN price_ron REAL")
+        if "guest_count" not in otr_columns:
+            db.execute("ALTER TABLE open_training_requests ADD COLUMN guest_count INTEGER NOT NULL DEFAULT 0")
+        if "guest_names" not in otr_columns:
+            db.execute("ALTER TABLE open_training_requests ADD COLUMN guest_names TEXT")
 
     # Migrate default class duration from 60 → 90 minutes
     classes_cols = {col["name"] for col in db.execute("PRAGMA table_info(classes)").fetchall()}
@@ -1022,6 +1049,8 @@ def init_db():
         db.execute("ALTER TABLE users ADD COLUMN class_terms_accepted_at TEXT")
     if "pt_terms_accepted_at" not in user_columns:
         db.execute("ALTER TABLE users ADD COLUMN pt_terms_accepted_at TEXT")
+    if "notifications_opt_in" not in user_columns:
+        db.execute("ALTER TABLE users ADD COLUMN notifications_opt_in INTEGER NOT NULL DEFAULT 0")
 
     db.execute("""
         CREATE TABLE IF NOT EXISTS instructor_gallery (
@@ -1061,6 +1090,9 @@ def init_db():
             start_time TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
             notes TEXT,
+            price_ron REAL,
+            guest_count INTEGER NOT NULL DEFAULT 0,
+            guest_names TEXT,
             created_at TEXT NOT NULL,
             decided_at TEXT,
             decided_by_user_id INTEGER,
@@ -1634,8 +1666,95 @@ def _smtp_send(message):
         pass
 
 
+SPOTS_NOTIFY_COOLDOWN_MINUTES = 120
+
+
+def smtp_is_configured():
+    return bool(
+        os.getenv("SMTP_HOST", "").strip()
+        and (os.getenv("SMTP_FROM") or os.getenv("SMTP_USERNAME") or "").strip()
+    )
+
+
+def class_spots_left(db, class_item):
+    enrolled = db.execute(
+        "SELECT COUNT(*) FROM enrollments WHERE class_id = ? AND status = 'enrolled'",
+        (class_item["id"],),
+    ).fetchone()[0]
+    return max(0, (class_item["capacity"] or 0) - enrolled)
+
+
+def spots_notify_cooldown_minutes_left(class_item):
+    last_raw = class_item["availability_notified_at"]
+    if not last_raw:
+        return 0
+    try:
+        last = datetime.fromisoformat(last_raw)
+    except ValueError:
+        return 0
+    elapsed = (get_current_time() - last).total_seconds() / 60
+    return max(0, int(SPOTS_NOTIFY_COOLDOWN_MINUTES - elapsed + 0.999))
+
+
+def send_spots_left_email(name, email, class_item, spots_left):
+    """Manual staff announcement that a class still has free spots (not gated by the member switch)."""
+    if not email:
+        return
+    when = parse_class_time(class_item["start_time"]).strftime("%A, %d %b at %H:%M")
+    spots_label = f"{spots_left} spot{'s' if spots_left != 1 else ''}"
+    message = EmailMessage()
+    message["Subject"] = f"Spots left: {class_item['title']}"
+    message["To"] = email
+    message.set_content(
+        f"Hi {name or 'there'},\n\n"
+        f"There are still {spots_label} left in '{class_item['title']}' ({when}).\n"
+        f"Instructor: {class_item['instructor']}\n\n"
+        "Open the schedule page to join before it fills up.\n\n"
+        "See you at the studio!"
+    )
+    _smtp_send(message)
+
+
+def student_notifications_enabled():
+    """Member-facing notifications (emails and push) are OFF unless STUDENT_NOTIFICATIONS=on.
+
+    The admin account is never affected: its own emails and push keep working.
+    """
+    return os.getenv("STUDENT_NOTIFICATIONS", "off").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def member_accepts_notifications(db, user_id=None, email=None):
+    """True when this person may be sent member emails or push.
+
+    Admins always. Members only after they tick "Turn on notifications" in their account.
+    An email with no account at all (a guest's own "tell me when it opens" sign-up) is allowed.
+    """
+    if user_id is not None:
+        row = db.execute("SELECT role, notifications_opt_in FROM users WHERE id = ?", (user_id,)).fetchone()
+    else:
+        cleaned = (email or "").strip().lower()
+        if not cleaned:
+            return False
+        row = db.execute(
+            "SELECT role, notifications_opt_in FROM users WHERE lower(email) = ? ORDER BY id LIMIT 1",
+            (cleaned,),
+        ).fetchone()
+        if not row:
+            return True
+    if not row:
+        return False
+    return row["role"] == "admin" or bool(row["notifications_opt_in"])
+
+
+def member_email_allowed(email):
+    """Gate for every email to a member: the switch must be on and the member must have opted in."""
+    return student_notifications_enabled() and member_accepts_notifications(get_db(), email=email)
+
+
 def send_last_class_used_email(user_name, user_email, membership_name):
     """Email the user when they've just used their last membership class."""
+    if not member_email_allowed(user_email):
+        return
     message = EmailMessage()
     message["Subject"] = "Oops — you just used your last class! 🙄"
     message["To"] = user_email
@@ -1652,6 +1771,8 @@ def send_last_class_used_email(user_name, user_email, membership_name):
 
 def send_expiry_reminder_email(user_name, user_email, membership_name, end_date, remaining_classes):
     """Email the user when their membership has 7 days or less left."""
+    if not member_email_allowed(user_email):
+        return
     message = EmailMessage()
     message["Subject"] = f"Your membership expires in a week ⏰"
     message["To"] = user_email
@@ -1701,6 +1822,309 @@ def send_drop_notification_email(dropper_name, dropper_email, class_item, hours_
     message["To"] = admin_email
     message.set_content(body)
     _smtp_send(message)
+
+
+# ---------------------------------------------------------------------------
+# Web push (opt-in). Disabled entirely unless VAPID keys are configured.
+# Only two categories exist, and each push concerns the recipient personally:
+#   requests -> decisions on their open training requests / being added to one
+#               (for the admin: new open training requests and drop-outs)
+#   spots    -> a class they asked to be told about has opened (members only)
+# Members only receive push while student_notifications_enabled(); admins always can.
+# ---------------------------------------------------------------------------
+PUSH_CATEGORIES = ("requests", "spots")
+PUSH_ALLOWED_HOSTS = (
+    "fcm.googleapis.com",
+    "push.services.mozilla.com",
+    "push.apple.com",
+    "notify.windows.com",
+)
+
+
+def push_vapid_public_key():
+    return os.getenv("VAPID_PUBLIC_KEY", "").strip()
+
+
+def push_is_configured():
+    return bool(push_vapid_public_key() and os.getenv("VAPID_PRIVATE_KEY", "").strip())
+
+
+def _is_allowed_push_endpoint(endpoint):
+    if not isinstance(endpoint, str) or len(endpoint) > 700:
+        return False
+    try:
+        parsed = urlparse(endpoint)
+    except ValueError:
+        return False
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or not host or parsed.username or parsed.password:
+        return False
+    if parsed.port not in (None, 443):
+        return False
+    return any(host == allowed or host.endswith("." + allowed) for allowed in PUSH_ALLOWED_HOSTS)
+
+
+def _push_device_from_user_agent(user_agent):
+    ua = (user_agent or "").lower()
+    if "iphone" in ua or "ipad" in ua:
+        return "ios"
+    if "android" in ua:
+        return "android"
+    return "other"
+
+
+def get_push_preferences(db, user_id):
+    row = db.execute("SELECT requests, spots FROM push_preferences WHERE user_id = ?", (user_id,)).fetchone()
+    if not row:
+        return {"requests": True, "spots": True}
+    return {"requests": bool(row["requests"]), "spots": bool(row["spots"])}
+
+
+def _deliver_push(subscriptions, payload):
+    """Send one payload to each subscription. Runs in a worker thread; never raises."""
+    dead_ids = []
+    ok_ids = []
+    try:
+        from pywebpush import WebPushException, webpush
+    except ImportError:
+        return
+    private_key = os.getenv("VAPID_PRIVATE_KEY", "").strip()
+    subject = os.getenv("VAPID_SUBJECT", "").strip() or "mailto:" + (os.getenv("ADMIN_EMAIL", "").strip() or "admin@example.com")
+    for sub in subscriptions:
+        try:
+            webpush(
+                subscription_info={"endpoint": sub["endpoint"], "keys": {"p256dh": sub["p256dh"], "auth": sub["auth"]}},
+                data=payload,
+                vapid_private_key=private_key,
+                vapid_claims={"sub": subject},
+                ttl=86400,
+                timeout=5,
+            )
+            ok_ids.append(sub["id"])
+        except WebPushException as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            if status in (404, 410):
+                dead_ids.append(sub["id"])
+        except Exception:
+            pass
+    if not (dead_ids or ok_ids):
+        return
+    try:
+        conn = sqlite3.connect(DB_PATH, timeout=15)
+        try:
+            for sub_id in dead_ids:
+                conn.execute("DELETE FROM push_subscriptions WHERE id = ?", (sub_id,))
+            for sub_id in ok_ids:
+                conn.execute(
+                    "UPDATE push_subscriptions SET last_success_at = ? WHERE id = ?",
+                    (datetime.utcnow().isoformat(), sub_id),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception:
+        pass
+
+
+def send_push(db, user_id, category, title, body, url="/user/account", tag=None, force=False):
+    """Push one notification to the user's opted-in devices. Returns the worker thread or None.
+
+    category=None bypasses the preference check (used for the user's own test button).
+    `tag` makes the OS replace an earlier notification for the same event.
+    force=True skips the member-notifications switch (for deliberate manual sends by staff).
+    """
+    if not push_is_configured() or not user_id:
+        return None
+    try:
+        role_row = db.execute("SELECT role, notifications_opt_in FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not role_row:
+            return None
+        if role_row["role"] != "admin":
+            if not force and not student_notifications_enabled():
+                return None
+            if not role_row["notifications_opt_in"]:
+                return None
+        if category is not None:
+            if category not in PUSH_CATEGORIES or not get_push_preferences(db, user_id)[category]:
+                return None
+        subscriptions = db.execute(
+            "SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?",
+            (user_id,),
+        ).fetchall()
+        if not subscriptions:
+            return None
+        payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag or f"{category}-{uuid.uuid4().hex[:8]}"})
+        worker = threading.Thread(target=_deliver_push, args=([dict(s) for s in subscriptions], payload), daemon=True)
+        worker.start()
+        return worker
+    except Exception:
+        return None
+
+
+def push_user_ids_for_emails(db, emails):
+    cleaned = sorted({(e or "").strip().lower() for e in emails if e})
+    if not cleaned:
+        return []
+    placeholders = ",".join("?" for _ in cleaned)
+    rows = db.execute(
+        f"SELECT id FROM users WHERE lower(email) IN ({placeholders}) AND role IN ('user', 'instructor')",
+        cleaned,
+    ).fetchall()
+    return [row["id"] for row in rows]
+
+
+def send_admin_push(db, title, body, url, tag):
+    for row in db.execute("SELECT id FROM users WHERE role = 'admin'").fetchall():
+        send_push(db, row["id"], "requests", title, body, url=url, tag=tag)
+
+
+def send_member_update_email(name, email, subject, body_text):
+    """Plain email about the member's own booking (gated by the member opt-in)."""
+    if not email or not member_email_allowed(email):
+        return False
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["To"] = email
+    message.set_content(f"Hi {name or 'there'},\n\n{body_text}\n\nSee you at the studio!")
+    _smtp_send(message)
+    return True
+
+
+def notify_member(db, user_id, category, title, body, url="/user/account", tag=None):
+    """Tell a member about something personal: push if they can get it, otherwise email. Never both.
+
+    Returns "push", "email" or None (they have not opted in, or there is nothing to send to).
+    """
+    if not user_id:
+        return None
+    if send_push(db, user_id, category, title, body, url=url, tag=tag):
+        return "push"
+    row = db.execute(
+        "SELECT full_name, email FROM users WHERE id = ? AND role IN ('user', 'instructor')",
+        (user_id,),
+    ).fetchone()
+    if row and send_member_update_email(row["full_name"], row["email"], title, body):
+        return "email"
+    return None
+
+
+def push_current_user_id():
+    """Account allowed to manage push: an admin, or an opted-in member while member notifications are on."""
+    if session.get("role") == "admin":
+        return session.get("admin_user_id")
+    if (
+        session.get("role") in {"user", "instructor"}
+        and session.get("user_id")
+        and student_notifications_enabled()
+        and member_accepts_notifications(get_db(), user_id=session.get("user_id"))
+    ):
+        return session.get("user_id")
+    return None
+
+
+def push_account_required(view_func):
+    @wraps(view_func)
+    def wrapper(*args, **kwargs):
+        if not (session.get("user_id") or session.get("admin_user_id")):
+            return redirect(url_for("login", next=request.path))
+        if push_current_user_id() is None:
+            return jsonify({"ok": False, "message": "Notifications are not available."}), 403
+        return view_func(*args, **kwargs)
+
+    return wrapper
+
+
+def _push_json_body():
+    if not request.is_json:
+        return None
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else None
+
+
+@app.post("/push/subscribe")
+@push_account_required
+def push_subscribe():
+    if not push_is_configured():
+        return jsonify({"ok": False, "message": "Notifications are not available."}), 503
+    if is_write_rate_limited("push-subscribe"):
+        return jsonify({"ok": False, "message": "Please wait a few seconds."}), 429
+    data = _push_json_body()
+    keys = (data or {}).get("keys")
+    if not data or not isinstance(keys, dict):
+        return jsonify({"ok": False, "message": "Invalid subscription."}), 400
+    endpoint = data.get("endpoint")
+    p256dh = keys.get("p256dh")
+    auth = keys.get("auth")
+    if not _is_allowed_push_endpoint(endpoint):
+        return jsonify({"ok": False, "message": "Unsupported push service."}), 400
+    if not all(isinstance(v, str) and 0 < len(v) <= 200 for v in (p256dh, auth)):
+        return jsonify({"ok": False, "message": "Invalid subscription keys."}), 400
+    db = get_db()
+    device = _push_device_from_user_agent(request.headers.get("User-Agent"))
+    # Upsert by endpoint: a shared device moves to whoever is signed in now.
+    db.execute(
+        """
+        INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, device, created_at)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(endpoint) DO UPDATE SET
+            user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, device = excluded.device
+        """,
+        (push_current_user_id(), endpoint, p256dh, auth, device, datetime.utcnow().isoformat()),
+    )
+    db.execute("INSERT OR IGNORE INTO push_preferences (user_id) VALUES (?)", (push_current_user_id(),))
+    db.commit()
+    return jsonify({"ok": True, "preferences": get_push_preferences(db, push_current_user_id())})
+
+
+@app.post("/push/unsubscribe")
+@push_account_required
+def push_unsubscribe():
+    data = _push_json_body()
+    endpoint = (data or {}).get("endpoint")
+    if not isinstance(endpoint, str) or not endpoint or len(endpoint) > 700:
+        return jsonify({"ok": False, "message": "Invalid request."}), 400
+    db = get_db()
+    db.execute(
+        "DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?",
+        (endpoint, push_current_user_id()),
+    )
+    db.commit()
+    return jsonify({"ok": True})
+
+
+@app.post("/push/preferences")
+@push_account_required
+def push_update_preferences():
+    if is_write_rate_limited("push-prefs"):
+        return jsonify({"ok": False, "message": "Please wait a few seconds."}), 429
+    data = _push_json_body()
+    if not data or not any(isinstance(data.get(c), bool) for c in PUSH_CATEGORIES):
+        return jsonify({"ok": False, "message": "Invalid request."}), 400
+    db = get_db()
+    user_id = push_current_user_id()
+    db.execute("INSERT OR IGNORE INTO push_preferences (user_id) VALUES (?)", (user_id,))
+    for category in PUSH_CATEGORIES:
+        if isinstance(data.get(category), bool):
+            # category comes from the fixed PUSH_CATEGORIES tuple, never from the request.
+            db.execute(f"UPDATE push_preferences SET {category} = ? WHERE user_id = ?", (int(data[category]), user_id))
+    db.commit()
+    return jsonify({"ok": True, "preferences": get_push_preferences(db, user_id)})
+
+
+@app.post("/push/test")
+@push_account_required
+def push_test():
+    if is_write_rate_limited("push-test"):
+        return jsonify({"ok": False, "message": "Please wait a few seconds."}), 429
+    worker = send_push(
+        get_db(), push_current_user_id(), None,
+        "Vertical Arts", "Notifications are working. You will only hear from us about your own bookings.",
+        url="/admin/settings?tab=notifications" if session.get("role") == "admin" else "/user/account?tab=myinfo",
+        tag="test",
+    )
+    if worker is None:
+        return jsonify({"ok": False, "message": "No device is subscribed yet."}), 400
+    return jsonify({"ok": True})
 
 
 def send_class_open_notification_email(recipient_name, recipient_email, class_item):
@@ -2826,6 +3250,168 @@ def home():
     return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
 
 
+@app.route("/robots.txt")
+def robots():
+    domain = os.getenv('WEBSITE_DOMAIN', 'https://your-domain.com')
+    txt = f"""User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Sitemap: {domain}/sitemap.xml
+"""
+    return txt, 200, {'Content-Type': 'text/plain'}
+
+
+@app.route("/sitemap.xml")
+def sitemap():
+    pages = [
+        {'loc': '/', 'priority': '1.0'},
+        {'loc': '/schedule', 'priority': '0.9'},
+        {'loc': '/about-us', 'priority': '0.8'},
+        {'loc': '/memberships', 'priority': '0.7'},
+    ]
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    for page in pages:
+        domain = os.getenv('WEBSITE_DOMAIN', 'https://your-domain.com')
+        xml += f'  <url><loc>{domain}{page["loc"]}</loc><priority>{page["priority"]}</priority></url>\n'
+    xml += '</urlset>'
+    return xml, 200, {'Content-Type': 'application/xml'}
+
+
+@app.route("/manifest.json")
+def pwa_manifest():
+    return send_from_directory(os.path.join(BASE_DIR, "static"), "manifest.json", mimetype="application/manifest+json")
+
+
+@app.route("/sw.js")
+def pwa_service_worker():
+    return send_from_directory(os.path.join(BASE_DIR, "static"), "sw.js", mimetype="application/javascript")
+
+
+def get_open_training_membership(db, user_id, user_email, start_dt=None, reserve_pending=True):
+    """The user's active Open training membership, or None.
+
+    With ``start_dt`` the membership must be valid on that date. ``remaining`` is
+    the number of classes left; ``available`` also subtracts the user's pending
+    requests (when ``reserve_pending``), because each one will use a class once approved.
+    """
+    if not user_id:
+        return None
+    start_iso = start_dt.isoformat(timespec="minutes") if start_dt else None
+    rows = db.execute(
+        """
+        SELECT id, price_option_id, membership_name, classes_count, classes_used_offset,
+               start_date, end_date, category
+        FROM user_memberships
+        WHERE user_id = ? AND status = 'active'
+          AND lower(replace(COALESCE(category, ''), '_', ' ')) = 'open training'
+          AND (? IS NULL OR start_date IS NULL OR date(start_date) <= date(?))
+          AND (? IS NULL OR end_date IS NULL OR date(end_date) >= date(?))
+        ORDER BY id DESC
+        """,
+        (user_id, start_iso, start_iso, start_iso, start_iso),
+    ).fetchall()
+    if not rows:
+        return None
+    best = None
+    for row in rows:
+        remaining, total = compute_membership_classes_left(db, user_email or "", row)
+        if best is None or (best["remaining"] <= 0 < remaining):
+            best = {
+                "id": row["id"],
+                "price_option_id": row["price_option_id"],
+                "name": (row["membership_name"] or "Open training").strip(),
+                "remaining": remaining,
+                "total": total,
+                "start_date": row["start_date"],
+                "end_date": row["end_date"],
+            }
+        if remaining > 0:
+            break
+    pending = 0
+    if reserve_pending:
+        # Pending requests the user made, or was invited to as a buddy, will each use a class.
+        pending = db.execute(
+            """
+            SELECT COUNT(*) FROM open_training_requests r
+            WHERE r.status = 'pending'
+              AND (r.requester_user_id = ?
+                   OR EXISTS (SELECT 1 FROM open_training_request_participants p
+                              WHERE p.request_id = r.id AND p.user_id = ?))
+            """,
+            (user_id, user_id),
+        ).fetchone()[0]
+    best["available"] = max(0, best["remaining"] - pending)
+    return best
+
+
+def send_open_training_invite_email(name, email, body_text):
+    """Email a buddy about an invitation (member notifications must be switched on)."""
+    if not email or not member_email_allowed(email):
+        return
+    message = EmailMessage()
+    message["Subject"] = "You've been invited to a training"
+    message["To"] = email
+    message.set_content(
+        f"Hi {name or 'there'},\n\n{body_text}\n\n"
+        "The studio still has to approve the request. We'll let you know once it is confirmed.\n\n"
+        "See you at the studio!"
+    )
+    _smtp_send(message)
+
+
+def notify_open_training_invitees(db, request_id, requester_name, start_dt, invitees):
+    """Tell each invited buddy what their own open training membership will cover."""
+    when_label = start_dt.strftime("%a %d %b, %H:%M")
+    for person in invitees:
+        membership = get_open_training_membership(
+            db, person["id"], person["email"], start_dt, reserve_pending=False
+        )
+        if membership and membership["remaining"] >= 1:
+            left = membership["remaining"]
+            coverage = (
+                f"You have {left} {'class' if left == 1 else 'classes'} left from your open training "
+                "membership. 1 will be used once it is approved."
+            )
+        else:
+            coverage = "You don't have an active open training membership, please pay at the studio."
+        body = f"{requester_name} invited you to open training on {when_label}. {coverage}"
+        pushed = send_push(
+            db, person["id"], "requests",
+            "You've been invited to a training", body,
+            url="/schedule", tag=f"ot-invite-{request_id}",
+        )
+        if not pushed:
+            send_open_training_invite_email(person["full_name"], person["email"], body)
+
+
+def get_open_training_plans(db, user_id):
+    """Price options that cover Open Training, flagged when the user holds one as an active plan."""
+    active_ids = set()
+    if user_id:
+        rows = db.execute(
+            """
+            SELECT price_option_id FROM user_memberships
+            WHERE user_id = ? AND status = 'active'
+              AND lower(replace(COALESCE(category, ''), '_', ' ')) = 'open training'
+            """,
+            (user_id,),
+        ).fetchall()
+        active_ids = {row["price_option_id"] for row in rows}
+    plans = []
+    for option in get_price_options():
+        plan = dict(option)
+        if (plan["name"] or "").strip().lower() == "firemsn pass":
+            continue
+        if not _price_option_matches_class_type(plan, "Open Training"):
+            continue
+        plan["display_name"] = (plan["name"] or plan["label"] or "").strip()
+        plan["is_current"] = plan["id"] in active_ids
+        plans.append(plan)
+    return plans
+
+
 @app.route("/schedule")
 def schedule():
     week_start = get_requested_week_start(request.args.get("week_start", ""))
@@ -3002,6 +3588,9 @@ def schedule():
         if len(upcoming_classes) >= 4:
             break
 
+    can_open_training = bool(session.get("user_id")) and session.get("role") in {"user", "instructor"}
+    open_training_timeline = build_open_training_timeline(db) if can_open_training else None
+
     return render_template(
         "schedule.html",
         week_days=week_days,
@@ -3015,12 +3604,16 @@ def schedule():
         previous_week=previous_week,
         next_week=next_week,
         schedule_membership_classes_left=schedule_membership_classes_left,
-        open_training_user_options=list_user_options(db, exclude_user_id=session.get("user_id")) if session.get("role") == "user" else [],
-        open_training_my_requests=get_open_training_requests(db, status="pending", requester_user_id=session.get("user_id")) if session.get("role") == "user" else [],
+        can_open_training=can_open_training,
+        open_training_user_options=list_user_options(db, exclude_user_id=session.get("user_id")) if can_open_training else [],
+        open_training_my_requests=get_open_training_requests(db, status="pending", requester_user_id=session.get("user_id")) if can_open_training else [],
         open_training_pending_requests=get_open_training_requests(db, status="pending") if session.get("role") == "admin" else [],
         open_training_duration_hours=OPEN_TRAINING_DURATION_HOURS,
         open_training_min_participants=OPEN_TRAINING_MIN_PARTICIPANTS,
         open_training_max_participants=OPEN_TRAINING_MAX_PARTICIPANTS,
+        open_training_timeline=open_training_timeline,
+        open_training_plans=get_open_training_plans(db, session.get("user_id")) if can_open_training else [],
+        open_training_membership=get_open_training_membership(db, session.get("user_id"), session.get("user_email", "")) if can_open_training else None,
     )
 
 
@@ -3036,11 +3629,19 @@ def request_open_training():
         flash("Please provide a valid date and time.", "error")
         return schedule_redirect_response()
 
-    if start_dt < datetime.now() + timedelta(hours=1):
-        flash("Please choose a start time at least 1 hour in the future.", "error")
+    if not open_training_slot_is_available(db, start_dt):
+        flash(
+            "That time is no longer free. Please move the selection to a free spot "
+            f"({OPEN_TRAINING_OPEN_HOUR:02d}:00–{OPEN_TRAINING_CLOSE_HOUR:02d}:00, at least "
+            f"{OPEN_TRAINING_MIN_LEAD_HOURS} hour from now).",
+            "error",
+        )
         return schedule_redirect_response()
 
-    raw_ids = request.form.getlist("participant_ids")
+    mode = request.form.get("ot_mode")
+    solo = mode == "solo"
+    guest_mode = mode == "guests"
+    raw_ids = [] if (solo or guest_mode) else request.form.getlist("participant_ids")
     participant_ids = []
     for raw in raw_ids:
         try:
@@ -3050,8 +3651,26 @@ def request_open_training():
         if value and value not in participant_ids and value != session.get("user_id"):
             participant_ids.append(value)
 
-    total_participants = 1 + len(participant_ids)
-    if total_participants < OPEN_TRAINING_MIN_PARTICIPANTS:
+    guest_count = 0
+    guest_names = None
+    if guest_mode:
+        guest_names = " ".join((request.form.get("ot_guest_names") or "").split())[:200] or None
+        try:
+            guest_count = int((request.form.get("ot_guest_count") or "0").strip())
+        except ValueError:
+            guest_count = 0
+        if not guest_names:
+            flash("Please enter the names of your guests.", "error")
+            return schedule_redirect_response()
+        if guest_count < 1 or guest_count > OPEN_TRAINING_MAX_PARTICIPANTS - 1:
+            flash(
+                f"Please enter how many guests are coming (1 to {OPEN_TRAINING_MAX_PARTICIPANTS - 1}).",
+                "error",
+            )
+            return schedule_redirect_response()
+
+    total_participants = 1 + len(participant_ids) + guest_count
+    if not solo and total_participants < OPEN_TRAINING_MIN_PARTICIPANTS:
         flash(
             f"Open training needs at least {OPEN_TRAINING_MIN_PARTICIPANTS} participants in total.",
             "error",
@@ -3081,13 +3700,15 @@ def request_open_training():
     cursor = db.execute(
         """
         INSERT INTO open_training_requests (
-            requester_user_id, start_time, status, notes, created_at
-        ) VALUES (?, ?, 'pending', ?, ?)
+            requester_user_id, start_time, status, notes, guest_count, guest_names, created_at
+        ) VALUES (?, ?, 'pending', ?, ?, ?, ?)
         """,
         (
             session.get("user_id"),
             start_dt.isoformat(timespec="minutes"),
             notes,
+            guest_count,
+            guest_names,
             datetime.utcnow().isoformat(),
         ),
     )
@@ -3099,7 +3720,53 @@ def request_open_training():
         )
     db.commit()
 
-    flash("Open training request sent. An instructor will review it shortly.", "success")
+    participant_names = []
+    invitee_rows = []
+    if participant_ids:
+        placeholders = ",".join("?" for _ in participant_ids)
+        invitee_rows = db.execute(
+            f"SELECT id, full_name, email FROM users WHERE id IN ({placeholders}) ORDER BY full_name COLLATE NOCASE",
+            participant_ids,
+        ).fetchall()
+        participant_names = [row["full_name"] for row in invitee_rows if row["full_name"]]
+
+    try:
+        notify_open_training_invitees(
+            db, request_id, (session.get("user_name") or "A member").strip(), start_dt, invitee_rows
+        )
+    except Exception:
+        pass
+
+    send_new_booking_request_email(
+        (session.get("user_name") or "Studio member").strip(),
+        (session.get("user_email") or "").strip(),
+        start_dt,
+        notes,
+        participant_names,
+        guest_count,
+        guest_names,
+    )
+    send_admin_push(
+        db, "New open training request",
+        f"{(session.get('user_name') or 'A member').strip()} asked for {start_dt.strftime('%a %d %b, %H:%M')}.",
+        url="/admin/bookings", tag=f"ot-new-{request_id}",
+    )
+
+    membership = get_open_training_membership(
+        db, session.get("user_id"), session.get("user_email", ""), start_dt
+    )
+    if membership and membership["available"] >= 1:
+        flash(
+            f"Open training request sent. 1 class will be taken from your {membership['name']} "
+            "membership once it is approved.",
+            "success",
+        )
+    else:
+        flash(
+            "Open training request sent. You don't have an active open training membership "
+            "for this session, so please pay at the studio.",
+            "success",
+        )
     return schedule_redirect_response()
 
 
@@ -3108,7 +3775,7 @@ def request_open_training():
 def admin_approve_open_training(request_id):
     db = get_db()
     request_row = db.execute(
-        "SELECT id, requester_user_id, start_time, status FROM open_training_requests WHERE id = ?",
+        "SELECT id, requester_user_id, start_time, status, guest_count, guest_names FROM open_training_requests WHERE id = ?",
         (request_id,),
     ).fetchone()
     if not request_row:
@@ -3142,8 +3809,11 @@ def admin_approve_open_training(request_id):
         (request_id,),
     ).fetchall()
     participants = [requester] + list(participant_rows)
-    capacity = max(len(participants), OPEN_TRAINING_MIN_PARTICIPANTS)
-    capacity = min(capacity, OPEN_TRAINING_MAX_PARTICIPANTS)
+    guest_count = request_row["guest_count"] or 0
+    capacity = min(len(participants) + guest_count, OPEN_TRAINING_MAX_PARTICIPANTS)
+    description = "Member-requested open training (2 hours)."
+    if guest_count and request_row["guest_names"]:
+        description += f" Guests ({guest_count}): {request_row['guest_names']}."
 
     class_cursor = db.execute(
         """
@@ -3154,7 +3824,7 @@ def admin_approve_open_training(request_id):
         """,
         (
             "Open training",
-            "Member-requested open training (2 hours).",
+            description,
             "Open training",
             start_dt.isoformat(timespec="minutes"),
             capacity,
@@ -3162,15 +3832,23 @@ def admin_approve_open_training(request_id):
     )
     class_id = class_cursor.lastrowid
     now_iso = datetime.utcnow().isoformat()
+    # Each person's own open training membership pays for their own spot (one class each).
+    charges = []  # (person, membership that was charged, or None when they pay at the studio)
     for person in participants:
+        person_membership = get_open_training_membership(
+            db, person["id"], person["email"], start_dt, reserve_pending=False
+        )
+        person_charged = bool(person_membership and person_membership["remaining"] >= 1)
+        price_option_id = person_membership["price_option_id"] if person_charged else None
         db.execute(
             """
             INSERT INTO enrollments (
-                class_id, participant_name, participant_email, status, created_at, paid_today
-            ) VALUES (?, ?, ?, 'enrolled', ?, 1)
+                class_id, participant_name, participant_email, status, created_at, paid_today, price_option_id
+            ) VALUES (?, ?, ?, 'enrolled', ?, 1, ?)
             """,
-            (class_id, person["full_name"] or person["email"], (person["email"] or "").lower(), now_iso),
+            (class_id, person["full_name"] or person["email"], (person["email"] or "").lower(), now_iso, price_option_id),
         )
+        charges.append((person, person_membership if person_charged else None))
     db.execute(
         """
         UPDATE open_training_requests
@@ -3180,7 +3858,41 @@ def admin_approve_open_training(request_id):
         (now_iso, session.get("admin_user_id") or session.get("user_id"), class_id, request_id),
     )
     db.commit()
-    flash("Open training approved. It now appears in Bookings.", "success")
+    when_label = start_dt.strftime("%a %d %b, %H:%M")
+    requester_name = requester["full_name"] or requester["email"]
+    taken_lines = []
+    unpaid_names = []
+    for person, person_membership in charges:
+        person_name = person["full_name"] or person["email"]
+        if person_membership:
+            left = person_membership["remaining"] - 1
+            note = f"1 class used from your {person_membership['name']} membership, {left} left."
+            taken_lines.append(f"1 class was taken from {person_name}'s {person_membership['name']} membership.")
+            expire_membership_if_exhausted(db, person["id"], person["email"])
+        else:
+            note = "Please pay at the studio."
+            unpaid_names.append(person_name)
+        if person["id"] == requester["id"]:
+            notify_member(
+                db, person["id"], "requests",
+                "Open training approved", f"You're booked for {when_label}. {note}",
+                url="/user/account?tab=classes", tag=f"ot-{request_id}",
+            )
+        else:
+            notify_member(
+                db, person["id"], "requests",
+                "You're in an open training", f"{requester_name} added you on {when_label}. {note}",
+                url="/user/account?tab=classes", tag=f"ot-{request_id}",
+            )
+    db.commit()
+    message_parts = ["Open training approved."] + taken_lines
+    if unpaid_names:
+        verb = "has" if len(unpaid_names) == 1 else "have"
+        message_parts.append(
+            f"{', '.join(unpaid_names)} {verb} no active open training membership, so collect payment at the studio."
+        )
+    message_parts.append("It now appears in Bookings.")
+    flash(" ".join(message_parts), "success")
     return redirect(url_for("admin_bookings"))
 
 
@@ -3189,7 +3901,7 @@ def admin_approve_open_training(request_id):
 def admin_reject_open_training(request_id):
     db = get_db()
     row = db.execute(
-        "SELECT status FROM open_training_requests WHERE id = ?",
+        "SELECT status, requester_user_id, start_time FROM open_training_requests WHERE id = ?",
         (request_id,),
     ).fetchone()
     if not row:
@@ -3207,6 +3919,15 @@ def admin_reject_open_training(request_id):
         (datetime.utcnow().isoformat(), session.get("admin_user_id") or session.get("user_id"), request_id),
     )
     db.commit()
+    try:
+        when_label = datetime.fromisoformat(row["start_time"]).strftime("%a %d %b, %H:%M")
+    except (TypeError, ValueError):
+        when_label = "the requested time"
+    notify_member(
+        db, row["requester_user_id"], "requests",
+        "Open training request", f"We couldn't fit {when_label}. Try another time.",
+        url="/schedule", tag=f"ot-{request_id}",
+    )
     flash("Open training request rejected.", "info")
     return redirect(url_for("admin_bookings"))
 
@@ -3352,7 +4073,7 @@ def join_class(class_id):
                     # 2) Expiry in ≤7 days (send once per membership)
                     elif pre_expire_mem["end_date"] and not pre_expire_mem["expiry_reminder_sent"]:
                         days_left = (datetime.fromisoformat(pre_expire_mem["end_date"]).date() - datetime.utcnow().date()).days
-                        if days_left <= 7:
+                        if days_left <= 7 and member_email_allowed(email):
                             send_expiry_reminder_email(
                                 user_name, email,
                                 pre_expire_mem["membership_name"],
@@ -3438,7 +4159,10 @@ def request_class_open_notification(class_id):
         (class_id, participant_name, participant_email, datetime.utcnow().isoformat()),
     )
     db.commit()
-    flash("You will be notified by email when this class opens.", "success")
+    if session.get("user_id") and session.get("role") in ("user", "instructor") and not member_accepts_notifications(db, user_id=session.get("user_id")):
+        flash("You're on the list. Turn on notifications in My Info to receive the alert.", "info")
+    else:
+        flash("You will be notified when this class opens.", "success")
     return schedule_redirect_response()
 
 
@@ -3741,12 +4465,19 @@ def user_account():
         for key in terms_status:
             terms_status[key]["accepted_label"] = format_accepted_label(terms_status[key]["accepted_at"])
             terms_status[key]["text"] = get_terms_text(db, key)
+        notifications_available = student_notifications_enabled()
+        notifications_opted_in = member_accepts_notifications(db, user_id=session.get("user_id"))
         return render_template(
             "user_account.html",
             active_user_tab="myinfo",
             my_info_profile=my_info_profile,
             gender_options=["female", "male", "non-binary", "prefer not to say"],
             terms_status=terms_status,
+            notifications_available=notifications_available,
+            notifications_opted_in=notifications_opted_in,
+            push_enabled=push_is_configured() and notifications_available and notifications_opted_in,
+            push_public_key=push_vapid_public_key(),
+            push_preferences=get_push_preferences(db, session.get("user_id")),
         )
 
     if active_tab == "bingo":
@@ -4609,7 +5340,100 @@ def format_accepted_label(value):
 
 OPEN_TRAINING_DURATION_HOURS = 1.5
 OPEN_TRAINING_MIN_PARTICIPANTS = 2  # including requester
-OPEN_TRAINING_MAX_PARTICIPANTS = 5  # including requester
+OPEN_TRAINING_MAX_PARTICIPANTS = 4  # including requester
+OPEN_TRAINING_OPEN_HOUR = 8
+OPEN_TRAINING_CLOSE_HOUR = 22
+OPEN_TRAINING_STEP_MINUTES = 5
+OPEN_TRAINING_BOOKING_DAYS_AHEAD = 28
+OPEN_TRAINING_MIN_LEAD_HOURS = 1
+
+
+def get_open_training_busy_intervals(db):
+    """Every occupied interval: regular classes plus pending/approved Open Training."""
+    intervals = []
+    for class_item in get_schedule_rows():
+        try:
+            class_start = parse_class_time(class_item["start_time"])
+            duration = int(class_item.get("duration_minutes") or 90)
+        except (KeyError, TypeError, ValueError):
+            continue
+        intervals.append(
+            (class_start, class_start + timedelta(minutes=duration), "class", class_item.get("title") or "Class")
+        )
+
+    for status in ("pending", "approved"):
+        for request_item in get_open_training_requests(db, status=status):
+            try:
+                request_start = datetime.fromisoformat(request_item["start_time"])
+            except (TypeError, ValueError):
+                continue
+            intervals.append(
+                (
+                    request_start,
+                    request_start + timedelta(hours=OPEN_TRAINING_DURATION_HOURS),
+                    status,
+                    "Open training" if status == "approved" else "Open training (pending)",
+                )
+            )
+    return intervals
+
+
+def open_training_slot_is_available(db, start_dt):
+    now_value = get_current_time()
+    if start_dt < now_value + timedelta(hours=OPEN_TRAINING_MIN_LEAD_HOURS):
+        return False
+    if start_dt.second or start_dt.microsecond or start_dt.minute % OPEN_TRAINING_STEP_MINUTES:
+        return False
+
+    end_dt = start_dt + timedelta(hours=OPEN_TRAINING_DURATION_HOURS)
+    day_open = datetime.combine(start_dt.date(), datetime.min.time()).replace(hour=OPEN_TRAINING_OPEN_HOUR)
+    day_close = datetime.combine(start_dt.date(), datetime.min.time()).replace(hour=OPEN_TRAINING_CLOSE_HOUR)
+    if start_dt < day_open or end_dt > day_close:
+        return False
+
+    for busy_start, busy_end, _kind, _label in get_open_training_busy_intervals(db):
+        if start_dt < busy_end and end_dt > busy_start:
+            return False
+    return True
+
+
+def build_open_training_timeline(db):
+    """Data for the draggable 90-minute timeline: bookable days + busy blocks per day."""
+    now_value = get_current_time()
+    today = now_value.date()
+    busy_by_day = {}
+    for busy_start, busy_end, kind, label in get_open_training_busy_intervals(db):
+        if busy_end <= now_value or busy_start.date() > today + timedelta(days=OPEN_TRAINING_BOOKING_DAYS_AHEAD):
+            continue
+        busy_by_day.setdefault(busy_start.date().isoformat(), []).append(
+            {
+                "start": busy_start.strftime("%H:%M"),
+                "end": busy_end.strftime("%H:%M"),
+                "kind": kind,
+                "label": label,
+            }
+        )
+
+    days = []
+    for offset in range(OPEN_TRAINING_BOOKING_DAYS_AHEAD + 1):
+        day = today + timedelta(days=offset)
+        days.append(
+            {
+                "date": day.isoformat(),
+                "weekday": day.strftime("%a"),
+                "label": day.strftime("%d %b"),
+                "busy": sorted(busy_by_day.get(day.isoformat(), []), key=lambda item: item["start"]),
+            }
+        )
+    return {
+        "days": days,
+        "open_hour": OPEN_TRAINING_OPEN_HOUR,
+        "close_hour": OPEN_TRAINING_CLOSE_HOUR,
+        "step_minutes": OPEN_TRAINING_STEP_MINUTES,
+        "duration_minutes": int(OPEN_TRAINING_DURATION_HOURS * 60),
+        "min_lead_minutes": OPEN_TRAINING_MIN_LEAD_HOURS * 60,
+        "now": now_value.strftime("%Y-%m-%dT%H:%M"),
+    }
 
 
 def list_user_options(db, exclude_user_id=None):
@@ -4647,6 +5471,7 @@ def get_open_training_requests(db, status=None, requester_user_id=None):
     sql = """
         SELECT r.id, r.requester_user_id, r.start_time, r.status, r.notes,
                r.created_at, r.decided_at, r.approved_class_id, r.price_ron,
+               r.guest_count, r.guest_names,
                u.full_name AS requester_name, u.email AS requester_email
         FROM open_training_requests r
         JOIN users u ON u.id = r.requester_user_id
@@ -4771,6 +5596,24 @@ def _normalize_iso_date(value):
     except ValueError:
         return False
     return value
+
+
+@app.post("/user/notifications")
+@user_required
+def update_user_notifications():
+    """The account-level switch: no emails or push to this member until they turn it on."""
+    if not student_notifications_enabled():
+        flash("Notifications are not available right now.", "error")
+        return redirect(url_for("user_account", tab="myinfo"))
+    if is_write_rate_limited("user-notifications"):
+        flash("Please wait a few seconds.", "error")
+        return redirect(url_for("user_account", tab="myinfo"))
+    db = get_db()
+    turn_on = request.form.get("notifications_opt_in") in ("1", "on", "true")
+    db.execute("UPDATE users SET notifications_opt_in = ? WHERE id = ?", (1 if turn_on else 0, session.get("user_id")))
+    db.commit()
+    flash("Notifications are on." if turn_on else "Notifications are off. You won't get emails or alerts from us.", "success")
+    return redirect(url_for("user_account", tab="myinfo"))
 
 
 @app.post("/user/profile/my-info")
@@ -5408,6 +6251,11 @@ def drop_user_class(enrollment_id):
             dropper_name, enrollment["participant_email"],
             class_item_full, hours_until, waiting,
         )
+        send_admin_push(
+            db, "Class drop-out",
+            f"{dropper_name} left {class_item_full['title']} ({hours_until:.1f}h before).",
+            url="/admin/classes", tag=f"drop-{enrollment['class_id']}-{enrollment_id}",
+        )
     except Exception:
         pass
 
@@ -5676,7 +6524,7 @@ def admin_dashboard():
     # --- Real stats ---------------------------------------------------------
     active_members = db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0]
     active_memberships = db.execute("SELECT COUNT(*) FROM user_memberships WHERE status = 'active'").fetchone()[0]
-    pending_requests = db.execute("SELECT COUNT(*) FROM enrollments WHERE status = 'waiting'").fetchone()[0]
+    pending_requests = db.execute("SELECT COUNT(*) FROM open_training_requests WHERE status = 'pending'").fetchone()[0]
 
     upcoming_classes_count = 0
     today_classes = []
@@ -6096,6 +6944,11 @@ def admin_settings():
         "admin_settings.html",
         active_admin_tab="settings",
         active_tab=tab,
+        # notifications (admin only)
+        push_enabled=push_is_configured(),
+        push_public_key=push_vapid_public_key(),
+        push_preferences=get_push_preferences(db, session.get("admin_user_id")),
+        student_notifications_on=student_notifications_enabled(),
         # reports
         total_classes_held=total_classes_held,
         total_attendances=total_attendances,
@@ -9991,8 +10844,121 @@ def admin_attendance(class_id):
         membership_info_by_email=membership_info_by_email,
         class_total=class_total,
         is_past_class=is_past_class,
+        spots_left=class_spots_left(db, class_item),
+        can_notify_spots=(
+            not is_past_class
+            and class_item["enrollment_status"] == "open"
+            and class_spots_left(db, class_item) > 0
+        ),
+        notify_cooldown_minutes=spots_notify_cooldown_minutes_left(class_item),
         active_admin_tab="classes",
     )
+
+
+@app.post("/admin/classes/<int:class_id>/notify-availability")
+@admin_or_instructor_required
+def admin_notify_class_availability(class_id):
+    """Staff button: tell opted-in students that a class still has free spots."""
+    db = get_db()
+    class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
+    if not class_item:
+        flash("Class not found.", "error")
+        return redirect(url_for("admin_classes"))
+    if session.get("role") == "instructor":
+        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+        if instructor_types is not None and (class_item["class_type"] or "").strip().lower() not in {
+            t.strip().lower() for t in instructor_types
+        }:
+            flash("You don't have access to this class.", "error")
+            return redirect(url_for("admin_classes"))
+
+    back = redirect(url_for("admin_attendance", class_id=class_id))
+    if is_class_in_past(class_item):
+        flash("This class has already started.", "error")
+        return back
+    if class_item["enrollment_status"] != "open":
+        flash("Open enrollment for this class first, then notify students.", "error")
+        return back
+    spots_left = class_spots_left(db, class_item)
+    if spots_left < 1:
+        flash("This class is full, so there is nothing to announce.", "info")
+        return back
+    if is_write_rate_limited("notify-availability"):
+        flash("Please wait a few seconds.", "error")
+        return back
+    wait_minutes = spots_notify_cooldown_minutes_left(class_item)
+    if wait_minutes:
+        flash(f"Students were already notified recently. You can send again in {wait_minutes} min.", "info")
+        return back
+
+    sender_id = session.get("admin_user_id") or session.get("user_id")
+    class_when = parse_class_time(class_item["start_time"]).strftime("%a %d %b, %H:%M")
+    spots_label = f"{spots_left} spot{'s' if spots_left != 1 else ''}"
+    audience = db.execute(
+        """
+        SELECT u.id, u.full_name, u.email
+        FROM users u
+        WHERE u.role IN ('user', 'instructor')
+          AND u.id != COALESCE(?, -1)
+          AND lower(u.email) NOT IN (
+            SELECT lower(e.participant_email) FROM enrollments e WHERE e.class_id = ?
+          )
+        """,
+        (sender_id, class_id),
+    ).fetchall()
+    pushed = 0
+    pushed_emails = set()
+    for person in audience:
+        if send_push(
+            db, person["id"], "spots",
+            "Spots left", f"{spots_label} left in {class_item['title']} on {class_when}. Tap to join.",
+            url="/schedule", tag=f"spots-left-{class_id}", force=True,
+        ):
+            pushed += 1
+            pushed_emails.add((person["email"] or "").strip().lower())
+
+    emailed = 0
+    if smtp_is_configured():
+        waiting = db.execute(
+            """
+            SELECT n.id, n.participant_name, n.participant_email
+            FROM class_open_notifications n
+            WHERE n.class_id = ? AND n.notified_at IS NULL
+              AND lower(n.participant_email) NOT IN (
+                SELECT lower(e.participant_email) FROM enrollments e WHERE e.class_id = ?
+              )
+            """,
+            (class_id, class_id),
+        ).fetchall()
+        for row in waiting:
+            # Members who have not opted in get nothing; the others get the push OR the email, never both.
+            if not member_accepts_notifications(db, email=row["participant_email"]):
+                continue
+            if (row["participant_email"] or "").strip().lower() not in pushed_emails:
+                send_spots_left_email(row["participant_name"], row["participant_email"], class_item, spots_left)
+                emailed += 1
+            db.execute(
+                "UPDATE class_open_notifications SET notified_at = ? WHERE id = ?",
+                (datetime.utcnow().isoformat(), row["id"]),
+            )
+
+    if not pushed and not emailed:
+        db.commit()
+        flash("No one to notify yet: nobody has turned on notifications or asked to be told about this class.", "info")
+        return back
+
+    db.execute(
+        "UPDATE classes SET availability_notified_at = ? WHERE id = ?",
+        (get_current_time().isoformat(), class_id),
+    )
+    db.commit()
+    parts = []
+    if pushed:
+        parts.append(f"push to {pushed}")
+    if emailed:
+        parts.append(f"email to {emailed}")
+    flash(f"Students notified ({', '.join(parts)}): {spots_label} left.", "success")
+    return back
 
 
 @app.post("/admin/classes/<int:class_id>/participants/add")
@@ -10234,6 +11200,16 @@ def update_enrollment_user_notes(enrollment_id):
     return update_enrollment_admin_notes(enrollment_id)
 
 
+def _push_waitlist_promoted(db, enrollment, class_item):
+    when_label = parse_class_time(class_item["start_time"]).strftime("%a %d %b, %H:%M")
+    for user_id in push_user_ids_for_emails(db, [enrollment["participant_email"]]):
+        notify_member(
+            db, user_id, "spots",
+            "A spot opened up", f"You're in {class_item['title']} on {when_label}.",
+            url="/user/account?tab=classes", tag=f"promoted-{class_item['id']}",
+        )
+
+
 @app.post("/admin/enrollment/<int:enrollment_id>/promote")
 @admin_required
 def promote_waiting(enrollment_id):
@@ -10277,11 +11253,13 @@ def promote_waiting(enrollment_id):
                     (matched_price_option_id, enrollment_id),
                 )
                 db.commit()
+                _push_waitlist_promoted(db, enrollment, class_item)
                 flash("Participant moved from waiting list to enrolled.", "success")
                 return redirect(url_for("admin_attendance", class_id=class_id))
 
     db.execute("UPDATE enrollments SET status = 'enrolled' WHERE id = ?", (enrollment_id,))
     db.commit()
+    _push_waitlist_promoted(db, enrollment, class_item)
     flash("Participant moved from waiting list to enrolled.", "success")
     return redirect(url_for("admin_attendance", class_id=class_id))
 
@@ -10406,14 +11384,41 @@ def save_class(class_id=None):
 
     db.commit()
 
-    if class_id is not None and previous_status == "closed" and enrollment_status == "open":
+    if (
+        class_id is not None
+        and previous_status == "closed"
+        and enrollment_status == "open"
+        and student_notifications_enabled()
+    ):
         class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
         pending_notifications = db.execute(
             "SELECT id, participant_name, participant_email FROM class_open_notifications WHERE class_id = ? AND notified_at IS NULL",
             (class_id,),
         ).fetchall()
         sent_count = 0
+        push_count = 0
+        skipped_count = 0
+        class_when = parse_class_time(class_item["start_time"]).strftime("%a %d %b, %H:%M")
         for row in pending_notifications:
+            if not member_accepts_notifications(db, email=row["participant_email"]):
+                skipped_count += 1
+                continue
+            pushed_to_person = False
+            for waiting_user_id in push_user_ids_for_emails(db, [row["participant_email"]]):
+                if send_push(
+                    db, waiting_user_id, "spots",
+                    "Class is open", f"{class_item['title']} on {class_when} is now open to join.",
+                    url="/schedule", tag=f"class-open-{class_id}",
+                ):
+                    pushed_to_person = True
+            if pushed_to_person:
+                # Push replaces the email, so nobody gets both.
+                db.execute(
+                    "UPDATE class_open_notifications SET notified_at = ? WHERE id = ?",
+                    (datetime.utcnow().isoformat(), row["id"]),
+                )
+                push_count += 1
+                continue
             sent, _reason = send_class_open_notification_email(
                 row["participant_name"],
                 row["participant_email"],
@@ -10426,9 +11431,11 @@ def save_class(class_id=None):
                 )
                 sent_count += 1
         if pending_notifications:
+            if push_count > 0:
+                flash(f"Sent {push_count} class-open notification(s) by push.", "success")
             if sent_count > 0:
                 flash(f"Sent {sent_count} class-open notification email(s).", "success")
-            if sent_count < len(pending_notifications):
+            if sent_count + push_count + skipped_count < len(pending_notifications):
                 flash(
                     "Some notification emails were not sent. Configure SMTP settings in app environment.",
                     "error",
@@ -10439,6 +11446,35 @@ def save_class(class_id=None):
     if next_page == "overview":
         return redirect(url_for("admin_class_overview"))
     return redirect(url_for("admin_classes"))
+
+
+def send_new_booking_request_email(requester_name, requester_email, start_dt, notes, participant_names, guest_count=0, guest_names=None):
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip()
+    if not admin_email:
+        return
+
+    participant_lines = ""
+    if participant_names:
+        participant_lines = "\nParticipants: " + ", ".join(participant_names)
+    if guest_count:
+        participant_lines += f"\nGuests (not studio members, {guest_count}): {guest_names or '-'}"
+
+    notes_line = f"\nNotes: {notes}" if notes else ""
+    booking_time = start_dt.strftime("%A, %d %B %Y at %H:%M")
+
+    message = EmailMessage()
+    message["Subject"] = f"New booking request from {requester_name}"
+    message["To"] = admin_email
+    message.set_content(
+        "New booking request!\n\n"
+        f"Requester: {requester_name} ({requester_email})\n"
+        f"Requested time: {booking_time}\n"
+        f"Total participants: {1 + len(participant_names) + guest_count}"
+        f"{participant_lines}{notes_line}\n\n"
+        "Open the admin Requests page to review and approve or reject it:\n"
+        "https://verticalarts.ro/admin/requests"
+    )
+    _smtp_send(message)
 
 
 if __name__ == "__main__":

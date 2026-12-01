@@ -505,6 +505,41 @@
   </div>
 </section>
 
+{% if notifications_available %}
+<section class="va-admin-card" id="va-notify-card">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Notifications</h2>
+    {% if notifications_opted_in %}
+      <span class="va-admin-pill va-admin-pill--ok">On</span>
+    {% else %}
+      <span class="va-admin-pill va-admin-pill--muted">Off</span>
+    {% endif %}
+  </header>
+  <p style="margin:0 0 0.75rem;font-size:0.92rem;line-height:1.45">
+    {% if notifications_opted_in %}
+      You'll hear from us about your own bookings, open training requests and classes you asked about. Nothing else.
+    {% else %}
+      Off for now. Turn it on to get short updates about your own bookings, open training requests and classes you asked about. We won't send you anything until you do.
+    {% endif %}
+  </p>
+  <form method="post" action="{{ url_for('update_user_notifications') }}">
+    {% if notifications_opted_in %}
+      <button type="submit" class="va-btn va-btn--ghost-olive" id="va-notify-toggle">Turn off notifications</button>
+    {% else %}
+      <input type="hidden" name="notifications_opt_in" value="1">
+      <button type="submit" class="va-btn va-btn--olive" id="va-notify-toggle">Turn on notifications</button>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+
+{% if push_enabled %}
+{% include '_push_card.html' %}
+{% endif %}
+
 {% for kind, item in terms_status.items() %}
   <div class="va-modal-backdrop va-terms-modal" id="terms-modal-{{ kind }}" hidden>
     <div class="va-modal-card va-modal-card--scrollable" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title-{{ kind }}">
@@ -1249,6 +1284,7 @@
               <td data-label="When">{{ req['date_label'] }} · {{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</td>
               <td data-label="Participants">
                 <strong>You</strong>{% for p in req['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}
+                {% if req['guest_count'] %}<div class="muted" style="font-size:0.82rem;">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }}: {{ req['guest_names'] }}</div>{% endif %}
                 {% if req['notes'] %}<div class="muted" style="font-size:0.82rem;">“{{ req['notes'] }}”</div>{% endif %}
               </td>
               <td data-label="Status">

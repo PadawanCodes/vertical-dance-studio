@@ -21,6 +21,7 @@
         {% set _ = names.append(p['full_name'] or p['email']) %}
       {% endfor %}
       <strong>{{ req['requester_name'] or req['requester_email'] }}</strong>{% if names %}, {{ names|join(', ') }}{% endif %}
+      {% if req['guest_count'] %}<div class="muted" style="font-size:0.82rem;">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }} (not members): {{ req['guest_names'] }}</div>{% endif %}
       {% if req['notes'] %}<div class="muted" style="font-size:0.82rem;">“{{ req['notes'] }}”</div>{% endif %}
     </td>
     {% if show_actions %}

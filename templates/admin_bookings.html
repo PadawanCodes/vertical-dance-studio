@@ -15,7 +15,36 @@
     {% if pending %}<span class="va-admin-pill va-admin-pill--warn">{{ pending|length }}</span>{% endif %}
   </header>
   {% if pending %}
-  <div class="va-admin-table-wrap">
+  {# ── Mobile: cards ── #}
+  <div class="booking-cards-mobile">
+    {% for req in pending %}
+    <article class="bk-card bk-card--pending">
+      <header class="bk-card__head">
+        <div class="bk-card__when">{{ req['date_label'] }}</div>
+        <div class="bk-card__time">{{ req['time_label'] }}–{{ req['end_time_label'] }}</div>
+      </header>
+      <dl class="bk-card__rows">
+        <div class="bk-row"><dt>Requester</dt><dd>{{ req['requester_name'] or req['requester_email'] }}</dd></div>
+        <div class="bk-row"><dt>Participants</dt><dd>
+          {% if req['participants'] %}{% for p in req['participants'] %}<div>{{ p['full_name'] or p['email'] }}</div>{% endfor %}{% endif %}
+          {% if req['guest_count'] %}<div class="muted">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }}: {{ req['guest_names'] }}</div>{% endif %}
+          {% if not req['participants'] and not req['guest_count'] %}<span class="muted">Training solo</span>{% endif %}
+        </dd></div>
+        <div class="bk-row"><dt>Notes</dt><dd>{{ req['notes'] or '—' }}</dd></div>
+      </dl>
+      <div class="bk-card__actions">
+        <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req['id']) }}">
+          <button type="submit" class="bk-btn bk-btn--primary">Approve</button>
+        </form>
+        <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req['id']) }}" onsubmit="return confirm('Reject this request?');">
+          <button type="submit" class="bk-btn bk-btn--danger">Reject</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {# ── Desktop: table ── #}
+  <div class="va-admin-table-wrap booking-table-desktop">
     <table class="va-admin-table">
       <thead><tr><th>When</th><th>Requester</th><th>Participants</th><th>Notes</th><th>Actions</th></tr></thead>
       <tbody>
@@ -23,7 +52,7 @@
         <tr>
           <td>{{ req['date_label'] }} · {{ req['time_label'] }}–{{ req['end_time_label'] }}</td>
           <td>{{ req['requester_name'] or req['requester_email'] }}</td>
-          <td>{% for p in req['participants'] %}{{ p['full_name'] or p['email'] }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+          <td>{% for p in req['participants'] %}{{ p['full_name'] or p['email'] }}{% if not loop.last %}, {% endif %}{% endfor %}{% if req['guest_count'] %}{% if req['participants'] %}<br>{% endif %}<span class="muted">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }}: {{ req['guest_names'] }}</span>{% endif %}</td>
           <td>{{ req['notes'] or '—' }}</td>
           <td>
             <div class="va-admin-row-actions">
@@ -57,36 +86,38 @@
 
   {% if bookings %}
   {# ── Mobile: cards ── #}
-  <div class="va-class-cards booking-cards-mobile">
+  <div class="booking-cards-mobile">
     {% for b in bookings %}
-    <article class="va-class-card">
-      <header class="va-class-card__head">
-        <span class="va-admin-dot va-admin-dot--open" aria-hidden="true"></span>
-        <div class="va-class-card__title-block">
-          <h3 class="va-class-card__title">{{ b['requester_name'] or b['requester_email'] }}</h3>
-          <p class="va-class-card__meta">
-            {{ b['date_label'] }} · {{ b['time_label'] }}–{{ b['end_time_label'] }}
-            {% if b['participants'] %} · {{ b['participants']|length + 1 }} people{% endif %}
-          </p>
+    <article class="bk-card">
+      <header class="bk-card__head">
+        <div>
+          <div class="bk-card__when">{{ b['date_label'] }}</div>
+          <div class="bk-card__time">{{ b['time_label'] }}–{{ b['end_time_label'] }}</div>
         </div>
-        {% if b.get('price_ron') is not none %}
-        <span class="va-admin-pill va-admin-pill--ok">{{ b['price_ron']|int }} RON</span>
+        {% if b['price_ron'] is not none %}
+        <span class="bk-price">{{ b['price_ron']|int }} RON</span>
+        {% else %}
+        <span class="bk-price bk-price--none">No price</span>
         {% endif %}
       </header>
-      {% if b['participants'] %}
-      <div class="va-class-card__stats" style="grid-template-columns:1fr">
-        <div><span class="va-class-card__stat-label">Participants</span><span class="va-class-card__stat-value va-stat-text" style="font-size:0.75rem">{{ b['requester_name'] or b['requester_email'] }}{% for p in b['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}</span></div>
-      </div>
-      {% endif %}
-      <div class="va-class-card__actions" style="grid-template-columns:1fr 1fr 1fr">
-        <button type="button" class="va-class-action" onclick="openEditBooking({{ b['id'] }}, '{{ b['start_time'] }}', {{ b['price_ron'] if b['price_ron'] is not none else 'null' }}, '{{ (b['notes'] or '')|replace("'", "\\'") }}')">
-          Edit
-        </button>
-        <form method="post" action="{{ url_for('admin_booking_set_price', booking_id=b['id']) }}" class="va-class-action-form">
-              <input type="number" name="price_ron" value="{{ b.get('price_ron', '') if b.get('price_ron') is not none else '' }}" min="0" step="0.01" placeholder="RON" class="va-class-action" style="text-align:center">
-        </form>
-        <form method="post" action="{{ url_for('admin_booking_delete', booking_id=b['id']) }}" class="va-class-action-form" onsubmit="return confirm('Delete this booking?');">
-          <button type="submit" class="va-class-action va-class-action--danger">Delete</button>
+      <dl class="bk-card__rows">
+        <div class="bk-row"><dt>Requester</dt><dd>{{ b['requester_name'] or b['requester_email'] }}</dd></div>
+        <div class="bk-row"><dt>Participants</dt><dd>
+          {% if b['participants'] %}{% for p in b['participants'] %}<div>{{ p['full_name'] or p['email'] }}</div>{% endfor %}{% endif %}
+          {% if b['guest_count'] %}<div class="muted">+ {{ b['guest_count'] }} {{ 'guest' if b['guest_count'] == 1 else 'guests' }}: {{ b['guest_names'] }}</div>{% endif %}
+          {% if not b['participants'] and not b['guest_count'] %}<span class="muted">Training solo</span>{% endif %}
+        </dd></div>
+        <div class="bk-row"><dt>Notes</dt><dd>{{ b['notes'] or '—' }}</dd></div>
+      </dl>
+      <form method="post" action="{{ url_for('admin_booking_set_price', booking_id=b['id']) }}" class="bk-price-form">
+        <label for="bk-price-{{ b['id'] }}">Price (RON)</label>
+        <input id="bk-price-{{ b['id'] }}" type="number" name="price_ron" value="{{ b['price_ron'] if b['price_ron'] is not none else '' }}" min="0" step="0.01" placeholder="—" inputmode="decimal">
+        <button type="submit" class="bk-btn">Save</button>
+      </form>
+      <div class="bk-card__actions">
+        <button type="button" class="bk-btn js-edit-booking" data-id="{{ b['id'] }}" data-start="{{ b['start_time'] }}" data-price="{{ b['price_ron'] if b['price_ron'] is not none else '' }}" data-notes="{{ b['notes'] or '' }}">Edit</button>
+        <form method="post" action="{{ url_for('admin_booking_delete', booking_id=b['id']) }}" onsubmit="return confirm('Delete this booking?');">
+          <button type="submit" class="bk-btn bk-btn--danger">Delete</button>
         </form>
       </div>
     </article>
@@ -110,8 +141,10 @@
           <td>{{ b['date_label'] }} · {{ b['time_label'] }}–{{ b['end_time_label'] }}</td>
           <td>{{ b['requester_name'] or b['requester_email'] }}</td>
           <td>
-            <strong>{{ b['requester_name'] or b['requester_email'] }}</strong>
-            {% if b['participants'] %}, {{ b['participants']|map(attribute='full_name')|join(', ') }}{% endif %}
+            {% for p in b['participants'] %}{{ p['full_name'] or p['email'] }}{% if not loop.last %}, {% endif %}{% endfor %}
+            {% if b['guest_count'] %}{% if b['participants'] %}<br>{% endif %}<span class="muted">+ {{ b['guest_count'] }} {{ 'guest' if b['guest_count'] == 1 else 'guests' }}: {{ b['guest_names'] }}</span>{% endif %}
+            {% if not b['participants'] and not b['guest_count'] %}<span class="muted">—</span>{% endif %}
+            {% if b['notes'] %}<br><span class="muted">Note: {{ b['notes'] }}</span>{% endif %}
           </td>
           <td>
             <form method="post" action="{{ url_for('admin_booking_set_price', booking_id=b['id']) }}" class="va-inline-price-form">
@@ -121,6 +154,12 @@
           </td>
           <td>
             <div class="va-admin-row-actions">
+              <button type="button" class="va-admin-action js-edit-booking" data-id="{{ b['id'] }}" data-start="{{ b['start_time'] }}" data-price="{{ b['price_ron'] if b['price_ron'] is not none else '' }}" data-notes="{{ b['notes'] or '' }}">Edit</button>
+              <form method="post" action="{{ url_for('admin_booking_delete', booking_id=b['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Delete this booking?');">
+                <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+              </form>
+            </div>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -219,10 +258,15 @@
     var form = document.getElementById('edit-booking-form');
     form.action = '/admin/bookings/' + id + '/edit';
     document.getElementById('edit-booking-start').value = startTime ? startTime.slice(0, 16) : '';
-    document.getElementById('edit-booking-price').value = price !== null ? price : '';
+    document.getElementById('edit-booking-price').value = price || '';
     document.getElementById('edit-booking-notes').value = notes || '';
     document.getElementById('edit-booking-modal').hidden = false;
   }
+  document.querySelectorAll('.js-edit-booking').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openEditBooking(btn.dataset.id, btn.dataset.start, btn.dataset.price, btn.dataset.notes);
+    });
+  });
 
   document.querySelectorAll('.va-inline-price-form').forEach(function (f) {
     f.addEventListener('submit', function (e) {
@@ -277,6 +321,25 @@
   [hidden] { display: none !important; }
   /* Mobile: cards; Desktop: table */
   .booking-cards-mobile { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+  .bk-card { background: var(--paper); border: 1px solid rgba(24,24,22,0.14); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .bk-card--pending { border-color: #f5d87a; background: #fffdf5; }
+  .bk-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding-bottom: 10px; border-bottom: 1px dashed rgba(24,24,22,0.2); }
+  .bk-card__when { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.95rem; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.15; color: var(--ink); }
+  .bk-card__time { font-size: 0.82rem; font-weight: 700; color: var(--olive); margin-top: 2px; }
+  .bk-price { background: #e8f0dc; color: var(--olive); font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 10px; white-space: nowrap; }
+  .bk-price--none { background: rgba(24,24,22,0.06); color: var(--muted-ink); }
+  .bk-card__rows { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .bk-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: start; }
+  .bk-row dt { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); padding-top: 2px; }
+  .bk-row dd { margin: 0; font-size: 0.82rem; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+  .bk-price-form { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; margin: 0; }
+  .bk-price-form label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .bk-price-form input { min-width: 0; font-size: 0.85rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); }
+  .bk-card__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bk-card__actions form { margin: 0; display: contents; }
+  .bk-btn { font-size: 0.74rem; font-weight: 700; background: none; border: 1px solid rgba(24,24,22,0.25); border-radius: 4px; padding: 10px 12px; min-height: 40px; cursor: pointer; color: var(--ink); text-align: center; }
+  .bk-btn--primary { background: var(--olive); border-color: var(--olive); color: var(--paper-light); }
+  .bk-btn--danger { border-color: #c0392b; color: #c0392b; }
   .booking-table-desktop { display: none; }
   @media (min-width: 700px) {
     .booking-cards-mobile { display: none; }
