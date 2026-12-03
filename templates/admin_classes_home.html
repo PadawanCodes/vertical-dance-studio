@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico with context %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261204a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminclasses.css') }}?v=20261204a">
+<div class="v2-page bk cl">
+
+  <h1 class="cl-title">Classes</h1>
+
+  <div class="cl__cols">
+    <div class="cl__main">
+
+      <div class="cl-actions" role="group" aria-label="Class tools">
+        <a class="v2-btn v2-btn--orange" href="{{ url_for('admin_new_class') }}">{{ ico('plus') }}Add a class</a>
+        <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_class_planning') }}">{{ ico('diary') }}Plan a class</a>
+      </div>
+
+      {# ─── WEEK + DAY STRIP ─── #}
+      <nav class="bk-week" aria-label="Week">
+        <a class="bk-week__arrow" href="{{ url_for('schedule', week_start=previous_week) }}" aria-label="Previous week">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+        <span class="bk-week__mid">
+          <span class="bk-week__range">{{ week_label }}</span>
+          {% if not is_current_week %}<a class="bk-week__now" href="{{ url_for('schedule') }}">Back to this week</a>{% endif %}
+        </span>
+        <a class="bk-week__arrow" href="{{ url_for('schedule', week_start=next_week) }}" aria-label="Next week">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </nav>
+
+      <div class="bk-days" id="bk-days" role="group" aria-label="Choose a day">
+        {% for day in week_days %}
+          {% set n = day.sessions|length %}
+          <a class="bk-day{% if day.key == selected_day %} is-selected{% endif %}{% if day.key == today_iso %} is-today{% endif %}"
+             href="{{ url_for('schedule', week_start=week_iso, day=day.key) }}" data-day="{{ day.key }}" aria-controls="day-{{ day.key }}"
+             {% if day.key == selected_day %}aria-current="true"{% endif %}
+             aria-label="{{ day.date.strftime('%A') }} {{ day.short_label }}{% if day.key == today_iso %}, today{% endif %}, {{ n }} {{ 'class' if n == 1 else 'classes' }}">
+            <span class="bk-day__wd">{{ day.weekday_label[:3] }}</span>
+            <span class="bk-day__num">{{ day.date.day }}</span>
+            <span class="bk-day__dot{% if not n %} is-none{% endif %}" aria-hidden="true"></span>
+          </a>
+        {% endfor %}
+      </div>
+      <span class="bk-credit">Times are local, Cluj-Napoca</span>
+
+      {# ─── DAY PANELS ─── #}
+      <div class="bk-panels" id="bk-panels">
+      {% for day in week_days %}
+        <section class="bk-panel" id="day-{{ day.key }}" data-day="{{ day.key }}"{% if day.key != selected_day %} hidden{% endif %} aria-labelledby="cl-h-{{ day.key }}">
+          <header class="bk-panel__head">
+            <h2 class="bk-panel__title" id="cl-h-{{ day.key }}">{{ day.heading }}, {{ day.short_label }}</h2>
+            {% if day.sessions %}<span class="bk-panel__count">{{ day.sessions|length }} {{ 'class' if day.sessions|length == 1 else 'classes' }}</span>{% endif %}
+          </header>
+
+          {% if day.sessions %}
+          <ul class="cl-list">
+            {% for s in day.sessions %}
+            {% set pct = ((s.enrolled * 100 / s.capacity)|round|int if s.capacity else 0) %}
+            <li class="cl-sess cl-sess--{{ s.state }}">
+              <div class="v2-panel cl-sess__card">
+                <a class="cl-sess__main" href="{{ url_for('admin_attendance', class_id=s.id) }}" aria-label="Manage {{ s.title }}, {{ s.start_label }} to {{ s.end_label }}">
+                  <span class="cl-sess__top">
+                    <span class="cl-sess__time">{{ s.start_label }}&ndash;{{ s.end_label }}</span>
+                    <span class="cl-pill cl-pill--{{ s.state }}">{{ s.state_label }}</span>
+                  </span>
+                  <span class="cl-sess__title">{{ s.title }}{% if s.is_event %} <span class="v2-chip">Event</span>{% endif %}</span>
+                  {% if s.instructor %}<span class="cl-sess__who">with {{ s.instructor }}</span>{% endif %}
+                  <span class="cl-sess__count">
+                    <span class="cl-bar" aria-hidden="true"><i style="width: {{ [pct, 100]|min }}%"></i></span>
+                    <span><b>{{ s.enrolled }}/{{ s.capacity }}</b> booked{% if s.waiting %} &middot; {{ s.waiting }} waiting{% endif %}</span>
+                  </span>
+                  {% if s.needs_planning %}<span class="cl-flag">Needs planning</span>{% endif %}
+                </a>
+                {% if s.can_plan or s.can_edit %}
+                <div class="cl-sess__acts">
+                  <a class="cl-sess__act" href="{{ url_for('admin_attendance', class_id=s.id) }}" aria-label="Bookings for {{ s.title }}">Bookings</a>
+                  {% if s.can_plan %}<a class="cl-sess__act" href="{{ url_for('admin_plan_class', class_id=s.id) }}" aria-label="Plan {{ s.title }}">Plan</a>{% endif %}
+                  {% if s.can_edit %}<a class="cl-sess__act" href="{{ url_for('admin_edit_class', class_id=s.id) }}" aria-label="Edit {{ s.title }}">Edit</a>{% endif %}
+                </div>
+                {% endif %}
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="cl-empty">{% if day.key == today_iso %}No classes today.{% else %}No classes on this day.{% endif %}</p>
+          {% endif %}
+        </section>
+      {% endfor %}
+      </div>
+    </div>
+
+    <div class="cl__side">
+
+      {# ─── REQUESTS + BOOKINGS ─── #}
+      <section aria-labelledby="cl-req">
+        <h2 class="v2-eyebrow v2-section-label" id="cl-req">Open training requests{% if pending_requests %} <span class="cl-count">{{ pending_requests|length }}</span>{% endif %}</h2>
+        {% if pending_requests %}
+        <ul class="cl-reqs">
+          {% for r in pending_requests[:3] %}
+          <li>
+            <a class="v2-link v2-panel v2-row cl-req" href="{{ url_for('admin_requests') }}">
+              <span class="v2-row__copy">
+                <span class="v2-row__title">{{ r.date_label }}, {{ r.time_label }}</span>
+                <span class="v2-row__sub">{{ r.requester_name }}</span>
+              </span>
+              {{ ico('chevron', 'v2-row__chev') }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        <a class="v2-btn cl-review" href="{{ url_for('admin_requests') }}">{% if pending_requests|length > 3 %}Review all {{ pending_requests|length }} requests{% else %}Review &amp; respond{% endif %}</a>
+        {% else %}
+        <a class="v2-link v2-panel v2-row cl-quiet" href="{{ url_for('admin_requests') }}">
+          <span class="v2-row__copy">
+            <span class="v2-row__title">No pending requests</span>
+            <span class="v2-row__sub">Open training requests and history</span>
+          </span>
+          {{ ico('chevron', 'v2-row__chev') }}
+        </a>
+        {% endif %}
+        <a class="v2-link v2-panel v2-row cl-bookings" href="{{ url_for('admin_bookings') }}">
+          {{ ico('ticket') }}
+          <span class="v2-row__copy">
+            <span class="v2-row__title">Bookings</span>
+            <span class="v2-row__sub">Who is booked into which class</span>
+          </span>
+          {{ ico('chevron', 'v2-row__chev') }}
+        </a>
+      </section>
+
+      {# ─── CLASS MANAGEMENT (configuration tools) ─── #}
+      <section aria-labelledby="cl-manage">
+        <h2 class="v2-eyebrow v2-section-label" id="cl-manage">Class management</h2>
+        <div class="cl-tools">
+          <a class="v2-link v2-panel cl-tool" href="{{ url_for('admin_class_catalog') }}">{{ ico('layers') }}<span>Class catalog</span></a>
+          <a class="v2-link v2-panel cl-tool" href="{{ url_for('admin_class_calculator') }}">{{ ico('chart') }}<span>Class calculator</span></a>
+          <a class="v2-link v2-panel cl-tool" href="{{ url_for('admin_classes') }}">{{ ico('grid') }}<span>All classes</span></a>
+          <a class="v2-link v2-panel cl-tool" href="{{ url_for('admin_class_overview') }}">{{ ico('spark') }}<span>Types &amp; events</span></a>
+        </div>
+        {% include 'v2/_booking_rules.html' %}
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var strip = document.getElementById('bk-days');
+  var chips = strip ? Array.prototype.slice.call(strip.querySelectorAll('.bk-day')) : [];
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.bk-panel'));
+
+  function selectDay(key) {
+    chips.forEach(function (chip) {
+      var on = chip.getAttribute('data-day') === key;
+      chip.classList.toggle('is-selected', on);
+      if (on) chip.setAttribute('aria-current', 'true'); else chip.removeAttribute('aria-current');
+    });
+    panels.forEach(function (panel) { panel.hidden = panel.getAttribute('data-day') !== key; });
+    if (window.history && history.replaceState) {
+      var params = new URLSearchParams(location.search);
+      params.set('day', key);
+      history.replaceState(null, '', location.pathname + '?' + params.toString());
+    }
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function (e) {
+      e.preventDefault();
+      selectDay(chip.getAttribute('data-day'));
+    });
+  });
+  var current = strip && strip.querySelector('.bk-day.is-selected');
+  if (strip && current) strip.scrollLeft = Math.max(0, current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2);
+})();
+</script>
+{% endblock %}

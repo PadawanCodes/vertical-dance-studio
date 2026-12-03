@@ -1,23 +1,14 @@
 {% extends "base.html" %}
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261203b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261204a">
 {% set is_member = session.get('role') in ['user', 'instructor'] %}
 {% set is_visitor = not session.get('role') %}
-{% set is_admin = session.get('role') == 'admin' %}
 {% set week_iso = week_start.isoformat() %}
 
 <div class="v2-page bk">
 
-  {% if is_admin %}
-  {{ hero('Classes', 'Plan the week.') }}
-  <div class="bk-admin" role="group" aria-label="Class tools">
-    <a class="v2-btn v2-btn--orange" href="{{ url_for('admin_new_class') }}">{{ ico('plus') }}Add class</a>
-    <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_class_planning') }}">{{ ico('book') }}Plan a class</a>
-  </div>
-  {% else %}
   {{ hero('Book', 'Make time for movement.') }}
-  {% endif %}
 
   {% if is_visitor %}
   <section class="bk-join" aria-labelledby="bk-join-h">
@@ -118,8 +109,6 @@
                 {% endif %}
               {% elif user_status == 'waiting' %}
                 <span class="bk-status">On waitlist</span>
-              {% elif session.get('role') == 'admin' %}
-                {# admins only view the schedule #}
               {% elif is_visitor %}
                 {% if cls['enrollment_status'] != 'open' %}
                   <span class="bk-status">{{ cls.get('opens_in_label')|capitalize or 'Closed' }}</span>
@@ -195,14 +184,7 @@
   </a>
   {% endif %}
 
-  <details class="bk-rules">
-    <summary>Booking rules</summary>
-    <div class="bk-rules__body">
-      <span>Bookings are opened by instructors. You can book a class once it has been released on the schedule.</span>
-      <span>Free cancellation up to 4 hours before class. Cancel later and it counts as attended, with no refund or credit.</span>
-      <span>Poles are shared during Pole Sport classes. During Open Training, one person per pole applies.</span>
-    </div>
-  </details>
+  {% include 'v2/_booking_rules.html' %}
 
 </div>
 

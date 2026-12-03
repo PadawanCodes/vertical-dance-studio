@@ -1,0 +1,121 @@
+/* Vertical 2.0 admin Classes (/schedule for admins). Builds on book.css (week nav, day strip, rules). Scoped to body.v2 .cl. */
+
+body.v2 .cl-title {
+  margin: 0;
+  padding: 14px 0 12px;
+  font-family: var(--v2-font-display) !important;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(38px, 11vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--v2-ink);
+}
+
+/* Primary actions */
+body.v2 .cl-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+body.v2 .cl-actions .v2-btn { gap: 8px; padding: 0 12px; min-height: 52px; font-size: 15px; font-weight: 700; white-space: nowrap; }
+body.v2 .cl-actions .v2-ico { width: 20px; height: 20px; }
+
+body.v2 .cl .bk-panels { margin-top: 12px; }
+
+/* Session cards */
+body.v2 .cl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+body.v2 .cl-sess__card { padding: 0; overflow: hidden; }
+body.v2 .cl-sess--live .cl-sess__card { border-color: var(--v2-green); box-shadow: inset 4px 0 0 var(--v2-green); }
+body.v2 .cl-sess--done .cl-sess__title { color: var(--v2-muted); }
+body.v2 .cl-sess__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+body.v2 .cl-sess__main > span { display: block; }
+body.v2 .cl-sess__top { display: flex !important; align-items: center; justify-content: space-between; gap: 8px; }
+body.v2 .cl-sess__time { font: 500 13px/1.2 var(--v2-font-mono); letter-spacing: 0.04em; color: var(--v2-green); }
+body.v2 .cl-sess__title { font: 700 17px/1.25 var(--v2-font-body); overflow-wrap: anywhere; color: var(--v2-ink); }
+body.v2 .cl-sess__who { font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .cl-sess__count { display: flex !important; align-items: center; gap: 10px; margin-top: 4px; font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .cl-sess__count b { font-weight: 700; color: var(--v2-ink); }
+body.v2 .cl-bar { flex: none; width: 56px; height: 6px; border-radius: 999px; background: var(--v2-sand); overflow: hidden; }
+body.v2 .cl-bar i { display: block; height: 100%; background: var(--v2-green); }
+body.v2 .cl-sess--full .cl-bar i { background: var(--v2-orange); }
+body.v2 .cl-flag { margin-top: 2px; color: var(--v2-red); font: 700 12px/1.2 var(--v2-font-body); }
+body.v2 .cl-sess__acts { display: flex; border-top: 1px solid var(--v2-hair); }
+body.v2 .cl-sess__act {
+  flex: 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--v2-green);
+  font: 700 13px/1 var(--v2-font-body);
+  text-decoration: none;
+}
+body.v2 .cl-sess__act + .cl-sess__act { border-left: 1px solid var(--v2-hair); }
+body.v2 .cl-sess__act:hover { background: var(--v2-sand); }
+body.v2 .cl-pill {
+  flex: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--v2-sand);
+  color: var(--v2-ink);
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.v2 .cl-pill--live { background: var(--v2-green); color: var(--v2-cream); }
+body.v2 .cl-pill--full { background: var(--v2-orange); color: var(--v2-ink); }
+body.v2 .cl-pill--closed { background: transparent; border: 1px solid var(--v2-muted); color: var(--v2-muted); }
+body.v2 .cl-pill--done { background: transparent; border: 1px solid var(--v2-hair); color: var(--v2-muted); }
+body.v2 .cl-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--v2-sand);
+  font: 400 14px/1.4 var(--v2-font-body);
+}
+
+/* Requests + bookings */
+body.v2 .cl__side { margin-top: 28px; display: grid; gap: 28px; align-content: start; }
+body.v2 .cl__side .v2-section-label { margin-top: 0; }
+body.v2 .cl-reqs { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+body.v2 .cl-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--v2-red);
+  color: #fff;
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+body.v2 .cl-review { width: 100%; margin-bottom: 12px; }
+body.v2 .cl-quiet { margin-bottom: 12px; }
+body.v2 .cl-bookings { min-height: 64px; }
+
+/* Class management (configuration, kept quiet) */
+body.v2 .cl-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body.v2 .cl-tool {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font: 500 14px/1.2 var(--v2-font-body);
+  overflow-wrap: anywhere;
+}
+body.v2 .cl-tool .v2-ico { width: 20px; height: 20px; color: var(--v2-green); }
+
+/* Desktop: calendar on the left, requests and tools on the right. */
+@media (min-width: 900px) {
+  body.v2 .v2-page.cl { max-width: 1080px; padding: 0 32px; }
+  body.v2 .cl__cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  body.v2 .cl__side { margin-top: 0; }
+  body.v2 .cl-tools { grid-template-columns: 1fr; }
+}

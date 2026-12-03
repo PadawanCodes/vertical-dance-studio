@@ -3546,9 +3546,81 @@ def get_open_training_plans(db, user_id):
     return plans
 
 
+def _admin_classes_home(week_start):
+    """Admin Classes landing: the week calendar first, class tools and requests around it."""
+    db = get_db()
+    now_local = get_current_time()
+    today_date = now_local.date()
+    week_end = week_start + timedelta(days=7)
+    planned_ids = _admin_planned_class_ids(db)
+
+    by_day = {(week_start + timedelta(days=offset)).isoformat(): [] for offset in range(7)}
+    for item in get_schedule_rows():
+        class_date = parse_class_time(item["start_time"]).date()
+        if week_start <= class_date < week_end:
+            by_day[class_date.isoformat()].append(_admin_session_card(item, now_local, planned_ids))
+
+    tomorrow_date = today_date + timedelta(days=1)
+    week_days = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        if day == today_date:
+            heading = "Today"
+        elif day == tomorrow_date:
+            heading = "Tomorrow"
+        else:
+            heading = day.strftime("%A")
+        week_days.append(
+            {
+                "date": day,
+                "key": day.isoformat(),
+                "weekday_label": day.strftime("%a"),
+                "short_label": f"{day.day} {day.strftime('%b')}",
+                "heading": heading,
+                "sessions": by_day[day.isoformat()],
+            }
+        )
+
+    day_keys = {day["key"] for day in week_days}
+    requested_day = (request.args.get("day") or "").strip()
+    if requested_day in day_keys:
+        selected_day = requested_day
+    elif today_date.isoformat() in day_keys:
+        selected_day = today_date.isoformat()
+    else:
+        selected_day = next((day["key"] for day in week_days if day["sessions"]), week_days[0]["key"])
+
+    week_last_day = week_start + timedelta(days=6)
+    if week_start.month == week_last_day.month:
+        week_label = f"{week_start.day} \u2013 {week_last_day.day} {week_last_day.strftime('%b')}"
+    else:
+        week_label = (
+            f"{week_start.day} {week_start.strftime('%b')} \u2013 "
+            f"{week_last_day.day} {week_last_day.strftime('%b')}"
+        )
+    current_week_start = get_week_start_for_date(today_date)
+
+    pending_requests = get_open_training_requests(db, status="pending")
+
+    return render_template(
+        "admin_classes_home.html",
+        week_days=week_days,
+        selected_day=selected_day,
+        today_iso=today_date.isoformat(),
+        week_label=week_label,
+        week_iso=week_start.isoformat(),
+        previous_week=(week_start - timedelta(days=7)).isoformat(),
+        next_week=(week_start + timedelta(days=7)).isoformat(),
+        is_current_week=(week_start == current_week_start),
+        pending_requests=pending_requests,
+    )
+
+
 @app.route("/schedule")
 def schedule():
     week_start = get_requested_week_start(request.args.get("week_start", ""))
+    if session.get("role") == "admin":
+        return _admin_classes_home(week_start)
     week_end = week_start + timedelta(days=7)
     db = get_db()
 
@@ -6730,16 +6802,9 @@ def user_bingo_check(item_id):
     return jsonify({"checked": True})
 
 
-@app.route("/admin", methods=["GET"])
-@admin_required
-def admin_dashboard():
-    """Today: what needs attention, what is happening today, what to do next."""
-    db = get_db()
-    now_local = get_current_time()
-    today = now_local.date()
-
-    schedule_rows = get_schedule_rows()
-    planned_ids = {
+def _admin_planned_class_ids(db):
+    """Ids of classes that have at least one enrollment with assigned moves."""
+    return {
         row[0]
         for row in db.execute(
             """
@@ -6750,55 +6815,80 @@ def admin_dashboard():
         ).fetchall()
     }
 
+
+def _admin_short_day(day_value, today):
+    delta = (day_value - today).days
+    if delta == 0:
+        return "Today"
+    if delta == 1:
+        return "Tomorrow"
+    return f"{day_value.strftime('%a')} {day_value.day} {day_value.strftime('%b')}"
+
+
+def _admin_session_card(item, now_local, planned_ids):
+    """Admin-facing summary of one schedule row (shared by Today and Classes)."""
+    start = parse_class_time(item["start_time"])
+    end = start + timedelta(minutes=item.get("duration_minutes") or 90)
+    if now_local >= end:
+        state, state_label = "done", "Finished"
+    elif now_local >= start:
+        state, state_label = "live", "In progress"
+    elif item["is_full"]:
+        state, state_label = "full", "Full"
+    elif not item["is_open"]:
+        state, state_label = "closed", (item["opens_in_label"].capitalize() if item["opens_in_label"] else "Closed")
+    else:
+        state, state_label = "open", "Open"
+    instructor = (item.get("instructor") or "").strip()
+    is_event = bool(item.get("is_event"))
+    upcoming = start > now_local
+    # A class needs planning when it starts within a week, has bookings, and has
+    # neither planning notes nor any moves assigned to its participants.
+    needs_planning = (
+        not is_event
+        and upcoming
+        and start <= now_local + timedelta(days=7)
+        and item["enrolled_count"] > 0
+        and not (item.get("planning_notes") or "").strip()
+        and item["id"] not in planned_ids
+    )
+    return {
+        "id": item["id"],
+        "title": item["title"],
+        "start": start,
+        "day_label": _admin_short_day(start.date(), now_local.date()),
+        "start_label": start.strftime("%H:%M"),
+        "end_label": end.strftime("%H:%M"),
+        "instructor": instructor if instructor and instructor != "Staff" else "",
+        "is_event": is_event,
+        "enrolled": item["enrolled_count"],
+        "waiting": item["waiting_count"],
+        "capacity": item["capacity"],
+        "state": state,
+        "state_label": state_label,
+        "needs_planning": needs_planning,
+        # The plan and edit routes reject classes that have already started.
+        "can_edit": upcoming,
+        "can_plan": upcoming and not is_event,
+    }
+
+
+@app.route("/admin", methods=["GET"])
+@admin_required
+def admin_dashboard():
+    """Today: what needs attention, what is happening today, what to do next."""
+    db = get_db()
+    now_local = get_current_time()
+    today = now_local.date()
+
+    schedule_rows = get_schedule_rows()
+    planned_ids = _admin_planned_class_ids(db)
+
     def short_day(day_value):
-        delta = (day_value - today).days
-        if delta == 0:
-            return "Today"
-        if delta == 1:
-            return "Tomorrow"
-        return f"{day_value.strftime('%a')} {day_value.day} {day_value.strftime('%b')}"
+        return _admin_short_day(day_value, today)
 
     def session_row(item):
-        start = parse_class_time(item["start_time"])
-        end = start + timedelta(minutes=item.get("duration_minutes") or 90)
-        if now_local >= end:
-            state, state_label = "done", "Finished"
-        elif now_local >= start:
-            state, state_label = "live", "In progress"
-        elif item["is_full"]:
-            state, state_label = "full", "Full"
-        elif not item["is_open"]:
-            state, state_label = "closed", (item["opens_in_label"].capitalize() if item["opens_in_label"] else "Closed")
-        else:
-            state, state_label = "open", "Open"
-        instructor = (item.get("instructor") or "").strip()
-        is_event = bool(item.get("is_event"))
-        # A class needs planning when it starts within a week, has bookings, and has
-        # neither planning notes nor any moves assigned to its participants.
-        needs_planning = (
-            not is_event
-            and start > now_local
-            and start <= now_local + timedelta(days=7)
-            and item["enrolled_count"] > 0
-            and not (item.get("planning_notes") or "").strip()
-            and item["id"] not in planned_ids
-        )
-        return {
-            "id": item["id"],
-            "title": item["title"],
-            "start": start,
-            "day_label": short_day(start.date()),
-            "start_label": start.strftime("%H:%M"),
-            "end_label": end.strftime("%H:%M"),
-            "instructor": instructor if instructor and instructor != "Staff" else "",
-            "is_event": is_event,
-            "enrolled": item["enrolled_count"],
-            "waiting": item["waiting_count"],
-            "capacity": item["capacity"],
-            "state": state,
-            "state_label": state_label,
-            "needs_planning": needs_planning,
-        }
+        return _admin_session_card(item, now_local, planned_ids)
 
     rows = [session_row(item) for item in schedule_rows]
     today_sessions = [r for r in rows if r["start"].date() == today]
