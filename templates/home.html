@@ -9,6 +9,16 @@
 
 <div class="v2-page st hm">
 
+  {% if admin_preview %}
+  <a class="v2-link v2-panel v2-row hm-adminpreview" href="{{ url_for('admin_studio_overview') }}">
+    {{ ico('back') }}
+    <span class="v2-row__copy">
+      <span class="v2-row__title">Student view preview</span>
+      <span class="v2-row__sub">This is the student home, as it is right now. Back to Studio.</span>
+    </span>
+  </a>
+  {% endif %}
+
   {{ hero("Let's get vertical", 'All levels welcome.') }}
 
   {# ─── VISITORS: join the club ──────────────────── #}

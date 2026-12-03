@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico with context %}
+
+{% macro plural(n, one, many) %}{{ n }} {{ one if n == 1 else many }}{% endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudio.css') }}?v=20261207a">
+<div class="v2-page sx">
+
+  <h1 class="sx-title">Studio</h1>
+
+  {# ─── STUDENT EXPERIENCE (featured) ─── #}
+  <section class="sx-student" aria-labelledby="sx-student-h">
+    <p class="sx-student__eyebrow">Student experience</p>
+    <h2 class="sx-student__title" id="sx-student-h">What students see on the home page</h2>
+
+    <div class="sx-preview" aria-label="Featured promotion as students see it">
+      <span class="sx-preview__label">Featured now</span>
+      {% if student.featured %}
+      <div class="sx-promo">
+        {% if student.featured.tag %}<span class="sx-promo__tag">{{ student.featured.tag }}</span>{% endif %}
+        <span class="sx-promo__title">{{ student.featured.title }}</span>
+        {% if student.featured.body %}<span class="sx-promo__body">{{ student.featured.body }}</span>{% endif %}
+        {% if student.featured.cta_label %}<span class="sx-promo__cta">{{ student.featured.cta_label }}</span>{% endif %}
+      </div>
+      {% else %}
+      <p class="sx-preview__none">No promo card is live, so students see no Featured section.</p>
+      {% endif %}
+    </div>
+
+    <dl class="sx-live">
+      <div><dt>{{ 'Class' if student.classes == 1 else 'Classes' }} on the calendar</dt><dd>{{ student.classes }}</dd></div>
+      <div><dt>{{ 'Event' if student.events == 1 else 'Events' }} coming up</dt><dd>{{ student.events }}</dd></div>
+      <div><dt>{{ 'Plan' if student.plans == 1 else 'Plans' }} listed</dt><dd>{{ student.plans }}</dd></div>
+      <div><dt>Live promo {{ 'card' if student.live_promos == 1 else 'cards' }}</dt><dd>{{ student.live_promos }}</dd></div>
+    </dl>
+
+    <div class="sx-student__actions">
+      <a class="v2-btn v2-btn--orange" href="{{ student.view_url }}">{{ ico('explore') }}View student home</a>
+      <a class="v2-btn sx-btn-light" href="{{ url_for('studio_page') }}">Studio page</a>
+    </div>
+  </section>
+
+  {# ─── CONTENT MANAGEMENT ─── #}
+  <section aria-labelledby="sx-content-h">
+    <h2 class="v2-eyebrow v2-section-label" id="sx-content-h">Manage content</h2>
+    <ul class="sx-tiles">
+
+      <li>
+        <a class="sx-tile sx-tile--poli" href="{{ url_for('admin_pole_dictionary') }}">
+          <span class="sx-tile__head">{{ ico('diary') }}<span class="sx-tile__name">Polibrary</span></span>
+          <span class="sx-tile__big">{{ polibrary.moves }}</span>
+          <span class="sx-tile__cap">{{ 'move' if polibrary.moves == 1 else 'moves' }} in the dictionary</span>
+          <span class="sx-tile__line">{{ plural(polibrary.combos, 'combo', 'combos') }} &middot; {{ plural(polibrary.transitions, 'transition', 'transitions') }}</span>
+          {% if polibrary.pending_photos %}<span class="sx-tile__flag">{{ plural(polibrary.pending_photos, 'photo', 'photos') }} to review</span>{% endif %}
+          <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
+        </a>
+      </li>
+
+      <li>
+        <a class="sx-tile sx-tile--bingo" href="{{ url_for('admin_settings', tab='bingo') }}">
+          <span class="sx-tile__head">{{ ico('grid') }}<span class="sx-tile__name">Bingo</span></span>
+          <span class="sx-tile__big">{{ bingo.item_count }}</span>
+          <span class="sx-tile__cap">{{ 'square idea' if bingo.item_count == 1 else 'square ideas' }} in the pool</span>
+          <span class="sx-tile__line">{{ plural(bingo.players, 'member', 'members') }} with a card</span>
+          {% if bingo.short_by %}<span class="sx-tile__flag">{{ bingo.short_by }} more to fill a {{ bingo.card_size }}-square card</span>{% endif %}
+          <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
+        </a>
+      </li>
+
+      <li>
+        <a class="sx-tile sx-tile--promo" href="{{ url_for('admin_settings', tab='promo') }}">
+          <span class="sx-tile__head">{{ ico('spark') }}<span class="sx-tile__name">Promo cards</span></span>
+          {% if promos.featured %}
+          <span class="sx-tile__cap">Featured now</span>
+          <span class="sx-tile__feat">{{ promos.featured.title }}</span>
+          {% else %}
+          <span class="sx-tile__feat sx-tile__feat--none">{{ 'No card is live' if promos.total else 'No promo cards yet' }}</span>
+          {% endif %}
+          <span class="sx-tile__line">{{ promos.live }} live of {{ promos.total }}</span>
+          <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
+        </a>
+      </li>
+
+      <li>
+        <a class="sx-tile sx-tile--info" href="{{ url_for('admin_studio') }}">
+          <span class="sx-tile__head">{{ ico('studio') }}<span class="sx-tile__name">Studio info</span></span>
+          {% if studio.description %}<span class="sx-tile__text">{{ studio.description }}</span>{% endif %}
+          {% if studio.owners %}<span class="sx-tile__cap">Run by {{ studio.owners }}</span>{% endif %}
+          <span class="sx-tile__line">{{ plural(studio.announcements, 'announcement', 'announcements') }}</span>
+          <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
+        </a>
+      </li>
+
+    </ul>
+  </section>
+
+  {# ─── CONFIGURATION ─── #}
+  <section aria-labelledby="sx-config-h">
+    <h2 class="v2-eyebrow v2-section-label" id="sx-config-h">Configuration</h2>
+    <ul class="sx-config">
+      <li>
+        <a class="v2-link v2-panel v2-row" href="{{ url_for('admin_settings', tab='terms') }}">
+          {{ ico('check') }}
+          <span class="v2-row__copy">
+            <span class="v2-row__title">Terms</span>
+            <span class="v2-row__sub">{{ config.class_terms_ok }} of {{ config.members_total }} {{ 'member has' if config.members_total == 1 else 'members have' }} accepted the class terms{% if config.terms_updated %} &middot; updated {{ config.terms_updated }}{% endif %}</span>
+          </span>
+          {{ ico('chevron', 'v2-row__chev') }}
+        </a>
+      </li>
+      <li>
+        <a class="v2-link v2-panel v2-row" href="{{ url_for('admin_settings', tab='ux') }}">
+          {{ ico('profile') }}
+          <span class="v2-row__copy">
+            <span class="v2-row__title">User experience</span>
+            <span class="v2-row__sub">{{ config.ux_basic_on }} of {{ config.ux_basic_total }} Basic Info and {{ config.ux_oracol_on }} of {{ config.ux_oracol_total }} Oracol fields visible</span>
+          </span>
+          {{ ico('chevron', 'v2-row__chev') }}
+        </a>
+      </li>
+      <li>
+        <a class="v2-link v2-panel v2-row" href="{{ url_for('admin_settings', tab='notifications') }}">
+          {{ ico('gear') }}
+          <span class="v2-row__copy">
+            <span class="v2-row__title">Settings</span>
+            <span class="v2-row__sub">Member notifications {{ 'on' if config.member_notifications else 'off' }} &middot; push {{ 'configured' if config.push_configured else 'not configured' }}</span>
+          </span>
+          {{ ico('chevron', 'v2-row__chev') }}
+        </a>
+      </li>
+    </ul>
+  </section>
+
+</div>
+{% endblock %}

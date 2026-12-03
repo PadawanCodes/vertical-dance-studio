@@ -1,0 +1,195 @@
+/* Vertical 2.0 admin Studio overview (/admin/studio/overview). Builds on blocks.css + components.css.
+   Scoped to body.v2 .sx. Order: student experience, content tiles, configuration. */
+
+body.v2 .sx-title {
+  margin: 0;
+  padding: 14px 0 12px;
+  font-family: var(--v2-font-display) !important;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(38px, 11vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--v2-ink);
+}
+body.v2 .sx .v2-section-label { margin-top: 28px; }
+
+/* ---------- Student experience ---------- */
+body.v2 .sx-student {
+  padding: 20px 18px 18px;
+  border-radius: 26px;
+  background: var(--v2-green-deep);
+  color: var(--v2-cream);
+}
+body.v2 .sx-student p { margin: 0; }
+body.v2 .sx-student__eyebrow {
+  font: 500 11px/1 var(--v2-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v2-orange-on-dark);
+}
+body.v2 .sx-student__title {
+  margin: 10px 0 0;
+  font-family: var(--v2-font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(26px, 7.5vw, 32px);
+  line-height: 1.08;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--v2-cream);
+}
+body.v2 .sx-preview {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 20px;
+  background: var(--v2-paper);
+  color: var(--v2-ink);
+}
+body.v2 .sx-preview__label {
+  font: 500 11px/1 var(--v2-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v2-muted);
+}
+body.v2 .sx-preview__none { font: 400 14px/1.4 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .sx-promo {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--v2-sand);
+  min-width: 0;
+}
+body.v2 .sx-promo__tag { font: 500 11px/1 var(--v2-font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--v2-green-deep); }
+body.v2 .sx-promo__title { font: italic 500 22px/1.1 var(--v2-font-display); overflow-wrap: anywhere; }
+body.v2 .sx-promo__body { font: 400 14px/1.4 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .sx-promo__cta {
+  justify-self: start;
+  font: 500 14px/1 var(--v2-font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.v2 .sx-live {
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+body.v2 .sx-live > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(244, 240, 230, 0.1);
+  min-width: 0;
+}
+body.v2 .sx-live dd { margin: 0; font: 500 26px/1 var(--v2-font-mono); }
+body.v2 .sx-live dt { font: 500 11px/1.25 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(244, 240, 230, 0.85); }
+body.v2 .sx-student__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+body.v2 .sx-student__actions .v2-btn { flex: 1 1 150px; gap: 8px; min-height: 48px; text-align: center; }
+body.v2 .sx-student__actions .v2-ico { width: 20px; height: 20px; }
+body.v2 .sx-student__actions .v2-btn--orange { flex-basis: 200px; }
+body.v2 .sx-btn-light { background: var(--v2-cream); color: var(--v2-ink); }
+
+/* ---------- Content tiles ---------- */
+body.v2 .sx-tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+body.v2 .sx-tiles > li { min-width: 0; }
+body.v2 .sx-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  height: 100%;
+  min-height: 176px;
+  padding: 18px 64px 18px 18px;
+  border-radius: 24px;
+  color: var(--v2-ink);
+  text-decoration: none;
+  overflow: hidden;
+}
+body.v2 .sx-tile__head { display: flex; align-items: center; gap: 10px; }
+body.v2 .sx-tile__head .v2-ico { width: 26px; height: 26px; flex: none; }
+body.v2 .sx-tile__name { font: italic 500 22px/1.05 var(--v2-font-display); }
+body.v2 .sx-tile__big { margin-top: 6px; font: 500 44px/1 var(--v2-font-mono); letter-spacing: -0.02em; }
+body.v2 .sx-tile__cap { font: 500 11px/1.3 var(--v2-font-mono); letter-spacing: 0.1em; text-transform: uppercase; overflow-wrap: anywhere; }
+body.v2 .sx-tile__line { font: 400 14px/1.35 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .sx-tile__text { margin-top: 4px; font: 400 14px/1.45 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .sx-tile__feat { margin-top: 2px; font: italic 500 22px/1.12 var(--v2-font-display); overflow-wrap: anywhere; }
+body.v2 .sx-tile__feat--none { font-size: 18px; opacity: 0.85; }
+body.v2 .sx-tile__flag {
+  margin-top: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font: 500 11px/1.25 var(--v2-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+body.v2 .sx-tile__go {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body.v2 .sx-tile__go .v2-ico { width: 20px; height: 20px; stroke-width: 2.4; }
+body.v2 .sx-tile:focus-visible { outline: 3px solid var(--v2-ink); outline-offset: 3px; }
+
+/* Polibrary: deep green */
+body.v2 .sx-tile--poli { background: var(--v2-green); color: var(--v2-cream); }
+body.v2 .sx-tile--poli .sx-tile__cap { color: rgba(244, 240, 230, 0.88); }
+body.v2 .sx-tile--poli .sx-tile__flag { background: var(--v2-orange); color: var(--v2-ink); }
+body.v2 .sx-tile--poli .sx-tile__go { background: var(--v2-cream); color: var(--v2-green-deep); }
+/* Bingo: orange */
+body.v2 .sx-tile--bingo { background: var(--v2-orange); }
+body.v2 .sx-tile--bingo .sx-tile__flag { background: var(--v2-ink); color: var(--v2-cream); }
+body.v2 .sx-tile--bingo .sx-tile__go { background: var(--v2-ink); color: var(--v2-cream); }
+/* Promo cards: sand */
+body.v2 .sx-tile--promo { background: var(--v2-sand); }
+body.v2 .sx-tile--promo .sx-tile__cap { color: var(--v2-green-deep); }
+body.v2 .sx-tile--promo .sx-tile__go { background: var(--v2-green); color: var(--v2-cream); }
+/* Studio info: paper with an ink outline */
+body.v2 .sx-tile--info { background: var(--v2-paper); border: 1.5px solid var(--v2-ink); }
+body.v2 .sx-tile--info .sx-tile__head .v2-ico { color: var(--v2-green); }
+body.v2 .sx-tile--info .sx-tile__cap { color: var(--v2-muted); }
+body.v2 .sx-tile--info .sx-tile__go { background: var(--v2-orange); color: #fff; }
+body.v2 .sx-tile--info .sx-tile__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---------- Configuration (quiet) ---------- */
+body.v2 .sx-config { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+body.v2 .sx-config .v2-row { min-height: 60px; }
+
+@media (min-width: 560px) {
+  body.v2 .sx-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  body.v2 .v2-page.sx { max-width: 1160px; padding: 0 32px; }
+  body.v2 .sx-student {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "eyebrow preview" "title preview" "live preview" "actions preview";
+    column-gap: 40px;
+    align-content: start;
+    padding: 28px;
+  }
+  body.v2 .sx-student__eyebrow { grid-area: eyebrow; }
+  body.v2 .sx-student__title { grid-area: title; }
+  body.v2 .sx-live { grid-area: live; }
+  body.v2 .sx-student__actions { grid-area: actions; }
+  body.v2 .sx-preview { grid-area: preview; margin-top: 0; align-self: start; }
+  body.v2 .sx-config { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

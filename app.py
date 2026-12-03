@@ -3273,8 +3273,10 @@ def _home_class_card(item, now_local):
 
 @app.route("/")
 def home():
-    if session.get("role") == "admin":
-        # Admins land on Today; the promotional student Home stays a student/visitor page.
+    admin_preview = session.get("role") == "admin" and request.args.get("preview") == "1"
+    if session.get("role") == "admin" and not admin_preview:
+        # Admins land on Today; the student Home is only shown to them as an explicit preview
+        # (Studio > Overview > View student home).
         return redirect(url_for("admin_dashboard"))
     db = get_db()
     role = session.get("role")
@@ -3326,6 +3328,7 @@ def home():
         all_plans=all_plans,
         promo_cards=promo_cards,
         my_next=my_next,
+        admin_preview=admin_preview,
     )
 
 
@@ -4471,15 +4474,16 @@ ADMIN_NAV = (
         ),
     },
     {
-        "key": "studio", "label": "Studio", "icon": "layers", "landing": ("admin_studio", {}),
+        "key": "studio", "label": "Studio", "icon": "layers", "landing": ("admin_studio_overview", {}),
         "items": (
+            ("Overview", "admin_studio_overview", {}),
             ("Studio info", "admin_studio", {}),
             ("Promo cards", "admin_settings", {"tab": "promo"}),
             ("Polibrary", "admin_pole_dictionary", {}),
             ("Bingo", "admin_settings", {"tab": "bingo"}),
             ("Terms", "admin_settings", {"tab": "terms"}),
             ("User experience", "admin_settings", {"tab": "ux"}),
-            ("Notifications", "admin_settings", {"tab": "notifications"}),
+            ("Settings", "admin_settings", {"tab": "notifications"}),
         ),
     },
 )
@@ -4495,6 +4499,7 @@ ADMIN_ENDPOINT_SECTION = {
     "admin_team": "people", "community": "people", "user_stats": "people",
     "admin_business": "business", "admin_piggy_bank": "business", "admin_price_options": "business",
     "admin_stats": "business",
+    "admin_studio_overview": "studio", "home": "studio",
     "admin_studio": "studio", "admin_pole_dictionary": "studio", "admin_bingo": "studio",
     "admin_bingo_user": "studio", "admin_terms": "studio", "admin_promo_cards": "studio",
     "admin_user_experience": "studio", "admin_bio": "studio", "polibrary": "studio",
@@ -7595,6 +7600,106 @@ def admin_promo_cards():
         return redirect(url_for("admin_promo_cards"))
     cards = db.execute("SELECT * FROM home_promo_cards ORDER BY sort_order ASC, id ASC").fetchall()
     return redirect(url_for("admin_settings", tab="promo"))
+
+
+def _clip_text(value, limit):
+    text = (value or "").strip()
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "\u2026"
+
+
+@app.get("/admin/studio/overview")
+@admin_required
+def admin_studio_overview():
+    """Studio landing: the student experience first, then content tiles, then configuration.
+    Every figure is counted from existing tables; nothing is estimated."""
+    db = get_db()
+
+    # Student experience: what the student Home shows right now (same rules as home()).
+    upcoming = [c for c in get_schedule_rows() if not c["is_past"]]
+    promo_rows = db.execute("SELECT * FROM home_promo_cards ORDER BY sort_order ASC, id ASC").fetchall()
+    live_promos = [r for r in promo_rows if r["is_active"]]
+    featured = live_promos[0] if live_promos else None
+    plans_shown = [o for o in get_price_options() if (o["name"] or "").strip().lower() != "firemsn pass"]
+    student = {
+        "classes": sum(1 for c in upcoming if not c.get("is_event")),
+        "events": sum(1 for c in upcoming if c.get("is_event")),
+        "plans": len(plans_shown),
+        "live_promos": len(live_promos),
+        "featured": {
+            "tag": _clip_text(featured["tag"], 24),
+            "title": _clip_text(featured["title"], 90),
+            "body": _clip_text(featured["body"], 140),
+            "cta_label": _clip_text(featured["cta_label"], 30),
+        } if featured else None,
+        "view_url": url_for("home", preview=1),
+    }
+
+    # Polibrary
+    cat_counts = {
+        r["category"]: r["cnt"]
+        for r in db.execute("SELECT category, COUNT(*) AS cnt FROM pole_moves GROUP BY category").fetchall()
+    }
+    combos = cat_counts.get("combos", 0)
+    transitions = cat_counts.get("transitions", 0)
+    polibrary_tile = {
+        "moves": sum(cnt for key, cnt in cat_counts.items() if key not in ("combos", "transitions")),
+        "combos": combos,
+        "transitions": transitions,
+        "pending_photos": db.execute("SELECT COUNT(*) FROM move_photo_proposals WHERE status = 'pending'").fetchone()[0],
+    }
+
+    # Bingo
+    bingo_items = db.execute("SELECT COUNT(*) FROM bingo_items").fetchone()[0]
+    bingo_tile = {
+        "item_count": bingo_items,
+        "players": db.execute("SELECT COUNT(DISTINCT user_id) FROM user_bingo_cards").fetchone()[0],
+        "card_size": BINGO_SIZE,
+        "short_by": max(BINGO_SIZE - bingo_items, 0) if bingo_items else 0,
+    }
+
+    # Promo cards
+    promo_tile = {
+        "total": len(promo_rows),
+        "live": len(live_promos),
+        "featured": student["featured"],
+    }
+
+    # Studio info
+    studio = db.execute("SELECT description, owners FROM studio WHERE id = 1").fetchone()
+    studio_tile = {
+        "description": _clip_text(studio["description"] if studio else "", 140),
+        "owners": _clip_text(studio["owners"] if studio else "", 80),
+        "announcements": db.execute("SELECT COUNT(*) FROM announcements").fetchone()[0],
+    }
+
+    # Configuration
+    terms_updated = db.execute("SELECT MAX(updated_at) FROM studio_terms").fetchone()[0]
+    members_total = db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0]
+    class_terms_ok = db.execute(
+        "SELECT COUNT(*) FROM users WHERE role = 'user' AND class_terms_accepted_at IS NOT NULL AND class_terms_accepted_at != ''"
+    ).fetchone()[0]
+    ux_fields = get_user_experience_fields(db)
+    config = {
+        "terms_updated": (terms_updated or "")[:10],
+        "members_total": members_total,
+        "class_terms_ok": class_terms_ok,
+        "ux_basic_on": sum(1 for f in ux_fields["basic"] if f["is_enabled"]),
+        "ux_basic_total": len(ux_fields["basic"]),
+        "ux_oracol_on": sum(1 for f in ux_fields["oracol"] if f["is_enabled"]),
+        "ux_oracol_total": len(ux_fields["oracol"]),
+        "member_notifications": student_notifications_enabled(),
+        "push_configured": push_is_configured(),
+    }
+
+    return render_template(
+        "admin_studio_overview.html",
+        student=student,
+        polibrary=polibrary_tile,
+        bingo=bingo_tile,
+        promos=promo_tile,
+        studio=studio_tile,
+        config=config,
+    )
 
 
 @app.route("/admin/studio", methods=["GET", "POST"])
