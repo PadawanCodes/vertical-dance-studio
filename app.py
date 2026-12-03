@@ -8040,9 +8040,21 @@ def admin_pole_dictionary():
         ORDER BY datetime(p.created_at) ASC
         """
     ).fetchall()
+    category_counts = {
+        row["category"]: row["total"]
+        for row in db.execute("SELECT category, COUNT(*) AS total FROM pole_moves GROUP BY category").fetchall()
+    }
 
+    # Admins get the v2 layout; instructors keep the legacy page (they have no v2 shell).
+    template_name = (
+        "admin_pole_dictionary.html"
+        if session.get("role") == "admin"
+        else "admin_pole_dictionary_legacy.html"
+    )
     return render_template(
-        "admin_pole_dictionary.html",
+        template_name,
+        category_counts=category_counts,
+        category_labels=labels,
         active_admin_tab="pole_dictionary",
         pole_categories=get_pole_categories(),
         active_dictionary_tab=category,

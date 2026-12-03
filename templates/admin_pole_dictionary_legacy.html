@@ -1,0 +1,746 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{# === Title === #}
+{% include '_admin_tabs.html' %}
+
+{% if session.get('role') == 'admin' %}
+<a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+  Studio
+</a>
+{% endif %}
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">
+    Pole Dictionary
+  </h1>
+  <p class="va-admin-header__subtitle">Moves, combos, transitions and choreography catalog.</p>
+</header>
+
+{# === PENDING PHOTO PROPOSALS === #}
+{% if pending_proposals %}
+<section class="va-admin-card" style="margin-bottom:14px;border-color:#f5d87a;background:#fffdf5;">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Photo proposals</h2>
+    <span class="va-admin-pill va-admin-pill--warn">{{ pending_proposals|length }} pending</span>
+  </header>
+  <div class="proposal-grid">
+    {% for p in pending_proposals %}
+    <div class="proposal-card">
+      {% if p['image_path'] %}
+      {% set img_path = p['image_path'].replace('\\', '/').strip('/') %}
+      <img src="{{ url_for('pole_move_media', path=img_path) }}" alt="Proposal for {{ p['move_name'] }}" class="proposal-card__img">
+      {% else %}
+      <div class="proposal-card__no-img">No image</div>
+      {% endif %}
+      <div class="proposal-card__info">
+        <div class="proposal-card__move">{{ p['move_name'] }} <span class="proposal-card__cat">{{ p['move_category'] }}</span></div>
+        <div class="proposal-card__submitter">By {{ p['submitter_name'] or p['submitter_email'] or 'Unknown' }}</div>
+        {% if p['note'] %}<div class="proposal-card__note">"{{ p['note'] }}"</div>{% endif %}
+        <div class="proposal-card__actions">
+          <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=p['id']) }}" style="display:inline">
+            <button type="submit" class="va-admin-action">✓ Approve</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=p['id']) }}" style="display:inline" onsubmit="return confirm('Reject this photo?')">
+            <button type="submit" class="va-admin-action va-admin-action--danger">✕ Reject</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# === CATEGORY FILTER === #}
+<div class="plib-filter" style="margin-bottom:14px">
+  {% for category in pole_categories %}
+  <a href="{{ url_for('admin_pole_dictionary', category=category['key']) }}"
+     class="plib-filter__btn{% if active_dictionary_tab == category['key'] %} active{% endif %}">{{ category['label'] }}</a>
+  {% endfor %}
+</div>
+
+{% if active_dictionary_tab not in ['combos', 'transitions'] %}
+  <form method="post" action="{{ url_for('add_pole_move') }}" class="va-pole-add-form" style="gap:8px;margin-bottom:16px">
+    <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+    <input type="text" name="name" placeholder="New move name" required style="border-radius:10px;border:1px solid rgba(24,24,22,0.2);padding:10px 14px;font-family:'IBM Plex Mono',monospace;font-size:0.9rem;width:100%;box-sizing:border-box">
+    <button type="submit" class="va-add-class-bar" style="text-decoration:none;cursor:pointer;border:none;width:100%;font-family:'IBM Plex Mono',monospace;text-transform:none;letter-spacing:0;font-size:0.9rem">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add move
+    </button>
+  </form>
+{% endif %}
+
+  {% if active_dictionary_tab == 'combos' %}
+    <p class="va-section-sub" style="margin-top: 4px;">Each combo can include up to 20 moves from beginner/intermediate/advanced/dynamic tricks.</p>
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Combo</th>
+            <th>Level</th>
+            <th>Details</th>
+            <th>Media</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for move in moves %}
+            <tr id="move-{{ move['id'] }}">
+              <td>
+                <div class="va-pole-move-cell">
+                  {% if move['official_image_url'] %}
+                    <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-pole-thumb">
+                  {% endif %}
+                  <div>
+                    <strong>{{ move['name'] }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if move['combo_level'] %}
+                  <span class="va-admin-pill va-admin-pill--ok">{{ move['combo_level']|capitalize }}</span>
+                {% else %}
+                  <span class="va-admin-pill va-admin-pill--muted">—</span>
+                {% endif %}
+              </td>
+              <td>{{ move['move_names'] }}</td>
+              <td>
+                <div class="va-pole-meta-stack">
+                  <span>{{ move['like_count'] }} likes</span>
+                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                </div>
+              </td>
+              <td class="va-admin-row-actions">
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='combos', edit_combo_id=move['id']) }}">Edit</a>
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='combos', edit_move_id=move['id']) }}#move-{{ move['id'] }}">Photo</a>
+                <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this combo?');" class="va-admin-action-form">
+                  <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5" class="va-admin-card__empty" style="text-align:center;">No combos yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if edit_combo %}
+    <section class="card" style="margin-top: 16px;">
+      <h3>Edit Combo</h3>
+      <form id="combo-edit-form" method="post" action="{{ url_for('update_pole_move', move_id=edit_combo['id']) }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="combos">
+        <input type="hidden" name="move_ids_ordered" value="{{ edit_combo['component_move_ids']|join(',') }}" id="combo-edit-form-order">
+        <label>Combo Name
+          <input type="text" name="name" value="{{ edit_combo['name'] }}" required>
+        </label>
+        <label>Level
+          <select name="combo_level" required>
+            {% for level in combo_levels %}
+              <option value="{{ level }}" {% if edit_combo['combo_level'] == level %}selected{% endif %}>{{ level|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="combo-builder" data-form-id="combo-edit-form">
+          <div class="combo-builder-grid">
+            <div>
+              <p class="moves-group-title">Checklist</p>
+              <input type="text" class="moves-search-input" placeholder="Search moves..." aria-label="Search combo moves" form="combo-edit-form">
+              <div class="moves-picker">
+                {% for source_category in combo_source_categories %}
+                  {% set source_moves = combo_source_moves_by_category.get(source_category['key'], []) %}
+                  {% if source_moves %}
+                  <div class="moves-group">
+                    <p class="moves-group-title">{{ source_category['label'] }}</p>
+                    {% for source_move in source_moves %}
+                      <label class="moves-item">
+                        <input type="checkbox" name="move_ids" value="{{ source_move['id'] }}" data-move-name="{{ source_move['name'] }}" form="combo-edit-form" {% if source_move['id'] in edit_combo['component_move_ids'] %}checked{% endif %}>
+                        <span>{{ source_move['name'] }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <p class="moves-group-title">Combo details</p>
+              <ul class="todo-moves-list combo-details-list"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="actions" style="justify-content: flex-start;">
+          <button type="submit">Save</button>
+          <a href="{{ url_for('admin_pole_dictionary', category='combos') }}">Cancel</a>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="card" style="margin-top: 16px;">
+      <h3>Add Combo</h3>
+      <form id="combo-add-form" method="post" action="{{ url_for('add_pole_move') }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+        <input type="hidden" name="move_ids_ordered" value="" id="combo-add-form-order">
+        <label>Combo Name
+          <input type="text" name="name" placeholder="New combo name" required>
+        </label>
+        <label>Level
+          <select name="combo_level" required>
+            <option value="">Level</option>
+            {% for level in combo_levels %}
+              <option value="{{ level }}">{{ level|capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="combo-builder" data-form-id="combo-add-form">
+          <div class="combo-builder-grid">
+            <div>
+              <p class="moves-group-title">Checklist</p>
+              <input type="text" class="moves-search-input" placeholder="Search moves..." aria-label="Search combo moves" form="combo-add-form">
+              <div class="moves-picker">
+                {% for source_category in combo_source_categories %}
+                  {% set source_moves = combo_source_moves_by_category.get(source_category['key'], []) %}
+                  {% if source_moves %}
+                  <div class="moves-group">
+                    <p class="moves-group-title">{{ source_category['label'] }}</p>
+                    {% for source_move in source_moves %}
+                      <label class="moves-item">
+                        <input type="checkbox" name="move_ids" value="{{ source_move['id'] }}" data-move-name="{{ source_move['name'] }}" form="combo-add-form">
+                        <span>{{ source_move['name'] }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <div>
+              <p class="moves-group-title">Combo details</p>
+              <ul class="todo-moves-list combo-details-list"></ul>
+            </div>
+          </div>
+        </div>
+        <button type="submit">Add Combo</button>
+      </form>
+    </section>
+  {% elif active_dictionary_tab == 'transitions' %}
+    <p class="va-section-sub" style="margin-top: 4px;">Each transition connects two moves from beginner, intermediate, or advanced level.</p>
+    <div class="va-admin-table-wrap">
+      <table class="va-admin-table">
+        <thead>
+          <tr>
+            <th>Transition</th>
+            <th>Media</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for move in moves %}
+            <tr id="move-{{ move['id'] }}">
+              <td>
+                <div class="va-pole-move-cell">
+                  {% if move['official_image_url'] %}
+                    <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-pole-thumb">
+                  {% endif %}
+                  <div>
+                    <strong>{{ move['name'] }}</strong>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="va-pole-meta-stack">
+                  <span>{{ move['like_count'] }} likes</span>
+                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                </div>
+              </td>
+              <td class="va-admin-row-actions">
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='transitions', edit_transition_id=move['id']) }}">Edit</a>
+                <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category='transitions', edit_move_id=move['id']) }}#move-{{ move['id'] }}">Photo</a>
+                <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this transition?');" class="va-admin-action-form">
+                  <input type="hidden" name="category" value="transitions">
+                  <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="va-admin-card__empty" style="text-align:center;">No transitions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if edit_transition %}
+    <section class="card" style="margin-top: 16px;">
+      <h3>Edit Transition</h3>
+      <form method="post" action="{{ url_for('update_pole_move', move_id=edit_transition['id']) }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="transitions">
+        <label>First Move
+          <select name="move_1_id" required>
+            <option value="">Select first move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}" {% if edit_transition['component_move_ids']|length > 0 and edit_transition['component_move_ids'][0] == source_move['id'] %}selected{% endif %}>{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label>Second Move
+          <select name="move_2_id" required>
+            <option value="">Select second move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}" {% if edit_transition['component_move_ids']|length > 1 and edit_transition['component_move_ids'][1] == source_move['id'] %}selected{% endif %}>{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <div class="actions" style="justify-content: flex-start;">
+          <button type="submit">Save</button>
+          <a href="{{ url_for('admin_pole_dictionary', category='transitions') }}">Cancel</a>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="card" style="margin-top: 16px;">
+      <h3>Add Transition</h3>
+      <form method="post" action="{{ url_for('add_pole_move') }}" class="stack" style="gap: 10px;">
+        <input type="hidden" name="category" value="transitions">
+        <label>First Move
+          <select name="move_1_id" required>
+            <option value="">Select first move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}">{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label>Second Move
+          <select name="move_2_id" required>
+            <option value="">Select second move...</option>
+            {% for source_category in transition_source_categories %}
+              {% set source_moves = transition_source_moves_by_category.get(source_category['key'], []) %}
+              {% if source_moves %}
+              <optgroup label="{{ source_category['label'] }}">
+                {% for source_move in source_moves %}
+                  <option value="{{ source_move['id'] }}">{{ source_move['name'] }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <button type="submit">Add Transition</button>
+      </form>
+    </section>
+  {% else %}
+    <div class="plib-search-row" style="margin-bottom:10px">
+      <input id="admin-move-search" type="search" placeholder="Search move…" class="plib-search" aria-label="Search move by name">
+    </div>
+    <div class="plib-move-list is-grid admin-dict-grid">
+      {% for move in moves %}
+        {% set all_photos = [] %}
+        {% if move['official_image_url'] %}{% set _ = all_photos.append({'url': move['official_image_url'], 'label': 'official'}) %}{% endif %}
+        {% for p in move['shared_photos'] %}{% set _ = all_photos.append({'url': p['url'], 'label': p['author'] or ''}) %}{% endfor %}
+        <div class="plib-move-row admin-dict-card" id="admin-move-{{ move['id'] }}"
+             data-move-name="{{ move['name']|lower }}">
+          <div class="plib-move-row__img" style="position:relative" data-slides="{{ all_photos|tojson|e }}" data-idx="0">
+            {% if all_photos %}
+              <img src="{{ all_photos[0]['url'] }}" alt="{{ move['name'] }}" loading="lazy" class="admin-move-img" style="object-position: {{ move['image_position'] or 'center' }};">
+              {% if all_photos|length > 1 %}
+              <div style="position:absolute;bottom:4px;left:0;right:0;display:flex;justify-content:center;gap:3px">
+                {% for p in all_photos %}<span style="width:5px;height:5px;border-radius:50%;background:{% if loop.first %}#fff{% else %}rgba(255,255,255,0.5){% endif %};display:inline-block" class="admin-slide-dot-{{ move['id'] }}"></span>{% endfor %}
+              </div>
+              <button type="button" onclick="adminSlide({{ move['id'] }}, -1)" style="position:absolute;left:2px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.9rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center">‹</button>
+              <button type="button" onclick="adminSlide({{ move['id'] }}, 1)" style="position:absolute;right:2px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.4);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:0.9rem;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center">›</button>
+              {% endif %}
+            {% else %}
+              <div class="plib-move-row__no-img" aria-hidden="true">
+                <span class="admin-no-img-label">{{ move['name'] }}</span>
+              </div>
+            {% endif %}
+          </div>
+          <div class="plib-move-row__body">
+            <form id="move-update-{{ move['id'] }}" method="post" action="{{ url_for('update_pole_move', move_id=move['id']) }}" style="display:contents">
+              <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+              <input class="admin-dict-name-input" type="text" name="name" value="{{ move['name'] }}" required>
+            </form>
+          </div>
+          <div class="plib-move-row__actions admin-dict-actions">
+            <button type="submit" form="move-update-{{ move['id'] }}" class="plib-btn plib-btn--save" title="Save name">✓</button>
+            <a href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab, edit_move_id=move['id']) }}#admin-move-{{ move['id'] }}" class="plib-btn" title="Photos">📷</a>
+            <form method="post" action="{{ url_for('delete_pole_move', move_id=move['id']) }}" onsubmit="return confirm('Delete this move?');" style="display:contents">
+              <input type="hidden" name="category" value="{{ active_dictionary_tab }}">
+              <button type="submit" class="plib-btn plib-btn--del" title="Delete">✕</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p class="va-admin-card__empty">No moves in this category yet.</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if edit_move %}
+    <section class="va-pole-media-editor">
+      <header class="va-pole-media-editor__header">
+        <div>
+          <h3>Photo for {{ edit_move['name'] }}</h3>
+          <p>Upload an official image or review member proposals.</p>
+        </div>
+        <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab) }}">Close</a>
+      </header>
+
+      <div class="va-pole-media-editor__grid">
+        <article class="va-pole-media-card">
+          <h4>Official photo</h4>
+          {% if edit_move['official_image_url'] %}
+            <img src="{{ edit_move['official_image_url'] }}" alt="{{ edit_move['name'] }}" class="va-pole-media-preview">
+          {% else %}
+            <div class="va-pole-media-empty">No official photo yet.</div>
+          {% endif %}
+          <form method="post" action="{{ url_for('admin_upload_pole_move_photo', move_id=edit_move['id']) }}" enctype="multipart/form-data" class="va-pole-media-form">
+            <label>
+              Upload photo
+              <input type="file" name="photo" accept="image/*" required>
+            </label>
+            <button type="submit" class="va-btn va-btn--olive">Save official photo</button>
+          </form>
+          {% if edit_move['official_image_url'] %}
+          {% set _pos = edit_move['image_position'] or 'center center' %}
+          <form method="post" action="{{ url_for('admin_set_move_image_position', move_id=edit_move['id']) }}" class="va-pole-focus">
+            <div class="va-pole-focus__label">Grid focus <em>— which part of the photo shows in the grid</em></div>
+            <div class="va-pole-focus__preview">
+              <img src="{{ edit_move['official_image_url'] }}" alt="" id="va-focus-preview" style="object-position: {{ _pos }};">
+            </div>
+            <div class="va-pole-focus__grid">
+              {% for py in ['top','center','bottom'] %}
+                {% for px in ['left','center','right'] %}
+                  {% set val = px ~ ' ' ~ py %}
+                  <label class="va-pole-focus__cell{% if _pos == val %} is-active{% endif %}">
+                    <input type="radio" name="image_position" value="{{ val }}" {% if _pos == val %}checked{% endif %}>
+                    <span></span>
+                  </label>
+                {% endfor %}
+              {% endfor %}
+            </div>
+            <button type="submit" class="va-btn va-btn--olive">Save focus</button>
+          </form>
+          {% endif %}
+        </article>
+
+        <article class="va-pole-media-card">
+          <h4>Photo proposals</h4>
+          <p class="va-section-sub">Approve one proposal to make it the live image.</p>
+          <div class="va-pole-proposals-list">
+            {% for proposal in edit_move.get('photo_proposals', []) %}
+              <div class="va-pole-proposal-card">
+                {% if proposal['image_url'] %}
+                  <img src="{{ proposal['image_url'] }}" alt="Proposal for {{ edit_move['name'] }}" class="va-pole-proposal-thumb">
+                {% endif %}
+                <div class="va-pole-proposal-card__body">
+                  <div class="va-pole-proposal-card__meta">
+                    <strong>{{ proposal['proposer_name'] or proposal['proposer_email'] or 'Member' }}</strong>
+                    <span class="va-admin-pill {% if proposal['status'] == 'approved' %}va-admin-pill--ok{% elif proposal['status'] == 'rejected' %}va-admin-pill--muted{% else %}va-admin-pill--warn{% endif %}">{{ proposal['status']|capitalize }}</span>
+                  </div>
+                  {% if proposal['note'] %}
+                    <p>{{ proposal['note'] }}</p>
+                  {% endif %}
+                  {% if proposal['reviewed_by_name'] %}
+                    <small class="muted">Reviewed by {{ proposal['reviewed_by_name'] }}</small>
+                  {% endif %}
+                  <div class="va-admin-row-actions">
+                    {% if proposal['status'] != 'approved' %}
+                      <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=proposal['id']) }}" class="va-admin-action-form">
+                        <button type="submit" class="va-admin-action">Approve & publish</button>
+                      </form>
+                    {% endif %}
+                    {% if proposal['status'] == 'pending' %}
+                      <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=proposal['id']) }}" class="va-admin-action-form">
+                        <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% else %}
+              <div class="va-pole-media-empty">No proposals yet for this move.</div>
+            {% endfor %}
+          </div>
+        </article>
+      </div>
+    </section>
+  {% endif %}
+</section>
+{% if active_dictionary_tab == 'combos' %}
+<script>
+(function () {
+  // Mini carousel for admin move cards
+  window.adminSlide = function(moveId, dir) {
+    var card = document.querySelector('#admin-move-' + moveId + ' .plib-move-row__img');
+    if (!card) return;
+    var slides = JSON.parse(card.getAttribute('data-slides') || '[]');
+    if (slides.length <= 1) return;
+    var idx = parseInt(card.getAttribute('data-idx') || '0', 10);
+    idx = (idx + dir + slides.length) % slides.length;
+    card.setAttribute('data-idx', idx);
+    var img = card.querySelector('.admin-move-img');
+    if (img) img.src = slides[idx].url;
+    card.querySelectorAll('.admin-slide-dot-' + moveId).forEach(function(d, i) {
+      d.style.background = i === idx ? '#fff' : 'rgba(255,255,255,0.5)';
+    });
+  };
+  (function () {
+    var comboBuilders = document.querySelectorAll('.combo-builder');
+
+    comboBuilders.forEach(function (builder) {
+      var formId = builder.getAttribute('data-form-id');
+      var checkboxes;
+      if (formId) {
+        checkboxes = document.querySelectorAll('input[type="checkbox"][name="move_ids"][form="' + formId + '"]');
+      } else {
+        checkboxes = builder.querySelectorAll('input[type="checkbox"][name="move_ids"]');
+      }
+
+      var detailsList = builder.querySelector('.combo-details-list');
+      var orderedInput;
+      if (formId) {
+        orderedInput = document.querySelector('input[type="hidden"][name="move_ids_ordered"][form="' + formId + '"]') || document.getElementById(formId + '-order');
+      } else {
+        orderedInput = builder.querySelector('input[type="hidden"][name="move_ids_ordered"]');
+      }
+      var searchInput;
+      if (formId) {
+        searchInput = document.querySelector('.moves-search-input[form="' + formId + '"]');
+      } else {
+        searchInput = builder.querySelector('.moves-search-input');
+      }
+      var groups = builder.querySelectorAll('.moves-group');
+      if (!detailsList || checkboxes.length === 0) {
+        return;
+      }
+
+      var checkboxById = {};
+      checkboxes.forEach(function (checkbox) {
+        checkboxById[String(checkbox.value)] = checkbox;
+      });
+
+      var orderedIds = [];
+      if (orderedInput && orderedInput.value) {
+        orderedIds = orderedInput.value.split(',').map(function (value) {
+          return value.trim();
+        }).filter(function (value) {
+          return !!checkboxById[value] && checkboxById[value].checked;
+        });
+      } else {
+        checkboxes.forEach(function (checkbox) {
+          if (checkbox.checked) {
+            orderedIds.push(String(checkbox.value));
+          }
+        });
+      }
+
+      var syncOrderedInput = function () {
+        if (orderedInput) {
+          orderedInput.value = orderedIds.join(',');
+        }
+      };
+
+      var applySearchFilter = function () {
+        if (!searchInput) {
+          return;
+        }
+
+        var query = (searchInput.value || '').trim().toLowerCase();
+        groups.forEach(function (group) {
+          var visibleInGroup = 0;
+          var items = group.querySelectorAll('.moves-item');
+          items.forEach(function (item) {
+            var labelText = (item.textContent || '').trim().toLowerCase();
+            var visible = query.length === 0 || labelText.indexOf(query) !== -1;
+            item.style.display = visible ? '' : 'none';
+            if (visible) {
+              visibleInGroup += 1;
+            }
+          });
+          group.style.display = visibleInGroup > 0 ? '' : 'none';
+        });
+      };
+
+      var refreshDetails = function () {
+        detailsList.innerHTML = '';
+        if (orderedIds.length === 0) {
+          var emptyItem = document.createElement('li');
+          emptyItem.className = 'muted';
+          emptyItem.textContent = 'No moves selected yet.';
+          detailsList.appendChild(emptyItem);
+          return;
+        }
+
+        orderedIds.forEach(function (idValue) {
+          var checkbox = checkboxById[idValue];
+          if (!checkbox || !checkbox.checked) {
+            return;
+          }
+          var name = checkbox.getAttribute('data-move-name') || 'Move';
+          var item = document.createElement('li');
+          item.textContent = name;
+          detailsList.appendChild(item);
+        });
+      };
+
+      checkboxes.forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+          var idValue = String(checkbox.value);
+          if (checkbox.checked) {
+            if (orderedIds.indexOf(idValue) === -1) {
+              orderedIds.push(idValue);
+            }
+          } else {
+            orderedIds = orderedIds.filter(function (value) {
+              return value !== idValue;
+            });
+          }
+
+          if (orderedIds.length > 20) {
+            checkbox.checked = false;
+            orderedIds = orderedIds.filter(function (value) {
+              return value !== idValue;
+            });
+            alert('A combo can include at most 20 moves.');
+          }
+
+          syncOrderedInput();
+          refreshDetails();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applySearchFilter);
+      }
+
+      if (formId) {
+        var formElement = document.getElementById(formId);
+        if (formElement) {
+          formElement.addEventListener('submit', syncOrderedInput);
+        }
+      }
+
+      applySearchFilter();
+      syncOrderedInput();
+      refreshDetails();
+    });
+  })();
+})();
+</script>
+{% endif %}
+
+<style>
+  /* ── Full polibrary grid CSS (not in shared stylesheet) ── */
+  .plib-move-list.is-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 400px) { .plib-move-list.is-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 540px) { .plib-move-list.is-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+  .plib-move-list.is-grid .plib-move-row { display: flex; flex-direction: column; gap: 0; padding: 0; border-bottom: none; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 16px; overflow: hidden; }
+  .plib-move-list.is-grid .plib-move-row__img { width: 100%; aspect-ratio: 4/3; height: auto; border-radius: 0; flex: none; overflow: hidden; background: var(--paper-dark); }
+  .plib-move-list.is-grid .plib-move-row__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .plib-move-list.is-grid .plib-move-row__no-img { width: 100%; aspect-ratio: 4/3; height: auto; background: var(--paper-dark); display: flex; align-items: center; justify-content: center; }
+  .plib-move-list.is-grid .plib-move-row__body { padding: 8px; }
+  .plib-move-list.is-grid .plib-move-row__actions { padding: 0 8px 8px; display: flex; justify-content: flex-start; gap: 3px; width: 100%; flex-wrap: nowrap; box-sizing: border-box; }
+  /* Admin-specific extras */
+  .admin-no-img-label { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; color: var(--muted-ink); text-align: center; padding: 0 8px; line-height: 1.4; }
+  .admin-dict-name-input { font-family: "IBM Plex Mono",monospace; font-size: 0.83rem; font-weight: 700; color: var(--ink); border: none; background: transparent; padding: 0; width: 100%; outline: none; }
+  .admin-dict-name-input:focus { outline: 1px solid var(--olive); border-radius: 2px; background: var(--paper-light); padding: 1px 3px; }
+  .plib-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(24,24,22,0.15); background: none; cursor: pointer; font-size: 0.72rem; color: var(--muted-ink); display: inline-flex; align-items: center; justify-content: center; transition: all 0.12s; text-decoration: none; }
+  .plib-btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .plib-btn--save { background: rgba(77,95,47,0.1); color: var(--olive); border-color: var(--olive); }
+  .plib-btn--save:hover { background: var(--olive); color: #fff; }
+  .plib-btn--del { background: #fde8e8; color: #c0392b; border-color: #f0bbd4; }
+  .plib-btn--del:hover { background: #c0392b; color: #fff; }
+  /* Search row */
+  .plib-search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .plib-search { flex: 1; font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 7px 10px; background: var(--paper-light); color: var(--ink); min-width: 0; }
+  /* Polibrary-style category filter — 3-per-row on mobile */
+  .plib-filter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; justify-items: center; }
+  @media (min-width: 480px) { .plib-filter { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-start; } }
+  .plib-filter .plib-filter__btn { width: 100%; text-align: center; padding-left: 4px; padding-right: 4px; letter-spacing: 0.04em; }
+  @media (min-width: 480px) { .plib-filter .plib-filter__btn { width: auto; padding-left: 12px; padding-right: 12px; letter-spacing: 0.08em; } }
+  .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); text-decoration: none; display: inline-block; transition: all 0.12s; }
+  .plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
+  /* Photo proposals */
+  .proposal-grid { display: flex; flex-direction: column; gap: 10px; }
+  .proposal-card { display: flex; gap: 12px; align-items: flex-start; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 10px; }
+  .proposal-card__img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; flex: 0 0 90px; border: 1px solid rgba(24,24,22,0.1); }
+  .proposal-card__no-img { width: 90px; height: 90px; background: var(--paper-dark); border-radius: 6px; flex: 0 0 90px; display: flex; align-items: center; justify-content: center; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); }
+  .proposal-card__info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+  .proposal-card__move { font-family: "IBM Plex Mono",monospace; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
+  .proposal-card__cat { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); margin-left: 6px; }
+  .proposal-card__submitter { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+  .proposal-card__note { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--ink); font-style: italic; }
+  .proposal-card__actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .va-admin-pill--warn { display: inline-block; background: #fff8e1; color: #7a5800; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+
+  /* ── Grid focus picker ── */
+  .va-pole-focus { margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(24,24,22,0.18); display: flex; flex-direction: column; gap: 10px; }
+  .va-pole-focus__label { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
+  .va-pole-focus__label em { font-weight: 400; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--muted-ink); }
+  .va-pole-focus__preview { width: 100%; aspect-ratio: 4/3; border-radius: 8px; overflow: hidden; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.12); max-width: 220px; }
+  .va-pole-focus__preview img { width: 100%; height: 100%; object-fit: cover; display: block; transition: object-position 0.15s; }
+  .va-pole-focus__grid { display: grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(3, 30px); gap: 4px; }
+  .va-pole-focus__cell { position: relative; border: 1px solid rgba(24,24,22,0.2); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; background: var(--paper-light); }
+  .va-pole-focus__cell input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .va-pole-focus__cell span { width: 8px; height: 8px; border-radius: 50%; background: rgba(24,24,22,0.25); }
+  .va-pole-focus__cell.is-active { background: var(--olive); border-color: var(--olive); }
+  .va-pole-focus__cell.is-active span { background: var(--paper-light); }
+</style>
+<script>
+  (function () {
+    var grid = document.querySelector('.va-pole-focus__grid');
+    if (!grid) return;
+    var preview = document.getElementById('va-focus-preview');
+    grid.addEventListener('change', function (e) {
+      var input = e.target.closest('input[name="image_position"]');
+      if (!input) return;
+      if (preview) preview.style.objectPosition = input.value;
+      grid.querySelectorAll('.va-pole-focus__cell').forEach(function (c) {
+        c.classList.toggle('is-active', c.querySelector('input').checked);
+      });
+    });
+  })();
+</script>
+
+<script>
+(function () {
+  var searchInput = document.getElementById('admin-move-search');
+  if (!searchInput) return;
+  searchInput.addEventListener('input', function () {
+    var q = searchInput.value.trim().toLowerCase();
+    document.querySelectorAll('.admin-dict-card').forEach(function (card) {
+      var name = card.getAttribute('data-move-name') || '';
+      card.style.display = (!q || name.includes(q)) ? '' : 'none';
+    });
+  });
+})();
+</script>
+{% endblock %}
