@@ -1,0 +1,110 @@
+/* Vertical 2.0 admin Today (/admin). Builds on blocks.css. Scoped to body.v2 .td. */
+
+body.v2 .td-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+body.v2 .td-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--v2-red);
+  color: #fff;
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+
+/* Needs your attention */
+body.v2 .td-attn { display: flex; align-items: center; gap: 14px; min-height: 72px; }
+body.v2 .td-attn__num {
+  min-width: 34px;
+  font: italic 500 34px/1 var(--v2-font-display);
+  color: var(--v2-red);
+  text-align: center;
+}
+body.v2 .td-attn__cta {
+  flex: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--v2-green);
+  color: var(--v2-cream);
+  font: 500 13px/1 var(--v2-font-body);
+}
+body.v2 .td-clear, body.v2 .td-empty {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--v2-sand);
+  font: 400 14px/1.4 var(--v2-font-body);
+}
+body.v2 .td-clear { display: flex; align-items: center; gap: 12px; background: var(--v2-green); color: var(--v2-cream); }
+body.v2 .td-clear .v2-ico { color: var(--v2-orange-on-dark); }
+
+/* Today's schedule */
+body.v2 .td-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+body.v2 .td-sess { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: stretch; }
+body.v2 .td-sess__time { display: flex; flex-direction: column; padding-top: 14px; font-family: var(--v2-font-mono); }
+body.v2 .td-sess__time b { font: 500 15px/1.2 var(--v2-font-mono); color: var(--v2-ink); }
+body.v2 .td-sess__time span { font: 400 12px/1.4 var(--v2-font-mono); color: var(--v2-muted); }
+body.v2 .td-sess__card { display: flex; align-items: stretch; gap: 8px; padding: 0; overflow: hidden; }
+body.v2 .td-sess--live .td-sess__card { border-color: var(--v2-green); box-shadow: inset 4px 0 0 var(--v2-green); }
+body.v2 .td-sess__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 0 12px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+body.v2 .td-sess__title { font: 700 15px/1.25 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .td-sess__meta { font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .td-sess__side { flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; padding: 10px 6px 4px 0; }
+body.v2 .td-sess__act {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+  color: var(--v2-green);
+  font: 700 13px/1 var(--v2-font-body);
+  text-decoration: none;
+}
+body.v2 .td-sess__act:hover { text-decoration: underline; }
+body.v2 .td-flag {
+  margin-top: 2px;
+  color: var(--v2-red);
+  font: 700 12px/1.2 var(--v2-font-body);
+}
+body.v2 .td-pill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--v2-sand);
+  color: var(--v2-ink);
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.v2 .td-pill--live { background: var(--v2-green); color: var(--v2-cream); }
+body.v2 .td-pill--full { background: var(--v2-orange); color: var(--v2-ink); }
+body.v2 .td-pill--closed { background: transparent; border: 1px solid var(--v2-muted); color: var(--v2-muted); }
+body.v2 .td-pill--done { background: transparent; border: 1px solid var(--v2-hair); color: var(--v2-muted); }
+
+/* Quick actions */
+body.v2 .td-quick { min-height: 96px; justify-content: space-between; }
+
+/* Coming up */
+body.v2 .td-up { align-items: flex-start; }
+body.v2 .td-up__when { flex: none; width: 66px; display: flex; flex-direction: column; font-family: var(--v2-font-mono); }
+body.v2 .td-up__when b { font: 500 13px/1.3 var(--v2-font-mono); }
+body.v2 .td-up__when span { font: 400 12px/1.4 var(--v2-font-mono); color: var(--v2-muted); }
+body.v2 .td-up .v2-row__chev { align-self: center; }
+
+/* Desktop: two columns beside the sidebar. */
+@media (min-width: 900px) {
+  body.v2 .v2-page.td { max-width: 1080px; padding: 0 32px; }
+  body.v2 .td__cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  body.v2 .td .v2-hero { min-height: 130px; }
+}

@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico, hero with context %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/admintoday.css') }}?v=20261204a">
+<div class="v2-page td">
+
+  {{ hero('Today', today_label) }}
+
+  <div class="td__cols">
+    <div class="td__main">
+
+      {# 1. What needs my attention? #}
+      <section aria-labelledby="td-attn">
+        <h2 class="v2-eyebrow v2-section-label" id="td-attn">Needs your attention{% if attention %} <span class="td-count">{{ attention|sum(attribute='count') }}</span>{% endif %}</h2>
+        {% if attention %}
+        <ul class="td-list">
+          {% for a in attention %}
+          <li>
+            <a class="v2-link v2-panel td-attn" href="{{ a.url }}">
+              <span class="td-attn__num" aria-hidden="true">{{ a.count }}</span>
+              <span class="v2-row__copy">
+                <span class="v2-row__title">{{ a.count }} {{ a.title }}</span>
+                <span class="v2-row__sub">{{ a.detail }}</span>
+              </span>
+              <span class="td-attn__cta">{{ a.cta }}</span>
+              {{ ico('chevron', 'v2-row__chev') }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="td-clear">{{ ico('check') }}<span><strong>All caught up.</strong> Nothing is waiting on you.</span></p>
+        {% endif %}
+      </section>
+
+      {# 2. What is happening today? #}
+      <section aria-labelledby="td-sched">
+        <h2 class="v2-eyebrow v2-section-label" id="td-sched">Today's schedule</h2>
+        {% if today_sessions %}
+        <ol class="td-timeline">
+          {% for s in today_sessions %}
+          <li class="td-sess td-sess--{{ s.state }}">
+            <div class="td-sess__time"><b>{{ s.start_label }}</b><span>{{ s.end_label }}</span></div>
+            <div class="v2-panel td-sess__card">
+              <a class="td-sess__main" href="{{ url_for('admin_attendance', class_id=s.id) }}" aria-label="Manage {{ s.title }}, {{ s.start_label }} to {{ s.end_label }}">
+                <span class="td-sess__title">{{ s.title }}{% if s.is_event %} <span class="v2-chip">Event</span>{% endif %}</span>
+                <span class="td-sess__meta">{% if s.instructor %}{{ s.instructor }} &middot; {% endif %}{{ s.enrolled }}/{{ s.capacity }} booked{% if s.waiting %} &middot; {{ s.waiting }} waiting{% endif %}</span>
+                {% if s.needs_planning %}<span class="td-flag">Needs planning</span>{% endif %}
+              </a>
+              <div class="td-sess__side">
+                <span class="td-pill td-pill--{{ s.state }}">{{ s.state_label }}</span>
+                {% if s.needs_planning %}
+                <a class="td-sess__act" href="{{ url_for('admin_plan_class', class_id=s.id) }}" aria-label="Plan {{ s.title }}">Plan</a>
+                {% else %}
+                <a class="td-sess__act" href="{{ url_for('admin_edit_class', class_id=s.id) }}" aria-label="Edit {{ s.title }}">Edit</a>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="td-empty">No classes or events today.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="td__side">
+
+      {# 3. What do I need to do next? #}
+      <section aria-labelledby="td-quick">
+        <h2 class="v2-eyebrow v2-section-label" id="td-quick">Quick actions</h2>
+        <div class="v2-grid2">
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_new_class') }}">{{ ico('plus') }}
+            <span><span class="v2-tile__title">Add a class</span></span></a>
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_class_planning') }}">{{ ico('diary') }}
+            <span><span class="v2-tile__title">Plan a class</span></span></a>
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_users') }}">{{ ico('community') }}
+            <span><span class="v2-tile__title">Members</span></span></a>
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_piggy_bank') }}">{{ ico('ticket') }}
+            <span><span class="v2-tile__title">Piggy Bank</span></span></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="td-next">
+        <h2 class="v2-eyebrow v2-section-label" id="td-next">Coming up</h2>
+        {% if coming_up %}
+        <ul class="td-list">
+          {% for c in coming_up %}
+          <li>
+            <a class="v2-link v2-panel v2-row td-up" href="{{ url_for('admin_plan_class', class_id=c.id) if c.needs_planning else url_for('admin_attendance', class_id=c.id) }}">
+              <span class="td-up__when"><b>{{ c.day_label }}</b><span>{{ c.start_label }}</span></span>
+              <span class="v2-row__copy">
+                <span class="v2-row__title">{{ c.title }}{% if c.is_event %} <span class="v2-chip">Event</span>{% endif %}</span>
+                <span class="v2-row__sub">{% if c.instructor %}{{ c.instructor }} &middot; {% endif %}{{ c.enrolled }}/{{ c.capacity }} booked</span>
+                {% if c.needs_planning %}<span class="td-flag">Needs planning</span>{% endif %}
+              </span>
+              {{ ico('chevron', 'v2-row__chev') }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="td-empty">Nothing scheduled in the next two weeks.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

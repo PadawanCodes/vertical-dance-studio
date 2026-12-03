@@ -3273,6 +3273,9 @@ def _home_class_card(item, now_local):
 
 @app.route("/")
 def home():
+    if session.get("role") == "admin":
+        # Admins land on Today; the promotional student Home stays a student/visitor page.
+        return redirect(url_for("admin_dashboard"))
     db = get_db()
     role = session.get("role")
     now_local = get_current_time()
@@ -6730,54 +6733,128 @@ def user_bingo_check(item_id):
 @app.route("/admin", methods=["GET"])
 @admin_required
 def admin_dashboard():
-    """New Overview landing page for admins."""
+    """Today: what needs attention, what is happening today, what to do next."""
     db = get_db()
-
-    # --- Real stats ---------------------------------------------------------
-    active_members = db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0]
-    active_memberships = db.execute("SELECT COUNT(*) FROM user_memberships WHERE status = 'active'").fetchone()[0]
-    pending_requests = db.execute("SELECT COUNT(*) FROM open_training_requests WHERE status = 'pending'").fetchone()[0]
-
-    upcoming_classes_count = 0
-    today_classes = []
-    try:
-        schedule_rows = get_schedule_rows()
-    except Exception:
-        schedule_rows = []
-    now_date = get_current_time().date()
-    for class_item in schedule_rows:
-        if class_item.get("is_past"):
-            continue
-        upcoming_classes_count += 1
-        try:
-            class_date = parse_class_time(class_item["start_time"]).date()
-        except Exception:
-            continue
-        if class_date == now_date:
-            today_classes.append(class_item)
-
     now_local = get_current_time()
+    today = now_local.date()
 
-    def me_card(class_item):
-        card = _home_class_card(class_item, now_local)
-        card.update(
-            id=class_item["id"],
-            enrolled=class_item["enrolled_count"],
-            waiting=class_item["waiting_count"],
-            capacity=class_item["capacity"],
+    schedule_rows = get_schedule_rows()
+    planned_ids = {
+        row[0]
+        for row in db.execute(
+            """
+            SELECT DISTINCT e.class_id
+            FROM enrollment_moves em
+            JOIN enrollments e ON e.id = em.enrollment_id
+            """
+        ).fetchall()
+    }
+
+    def short_day(day_value):
+        delta = (day_value - today).days
+        if delta == 0:
+            return "Today"
+        if delta == 1:
+            return "Tomorrow"
+        return f"{day_value.strftime('%a')} {day_value.day} {day_value.strftime('%b')}"
+
+    def session_row(item):
+        start = parse_class_time(item["start_time"])
+        end = start + timedelta(minutes=item.get("duration_minutes") or 90)
+        if now_local >= end:
+            state, state_label = "done", "Finished"
+        elif now_local >= start:
+            state, state_label = "live", "In progress"
+        elif item["is_full"]:
+            state, state_label = "full", "Full"
+        elif not item["is_open"]:
+            state, state_label = "closed", (item["opens_in_label"].capitalize() if item["opens_in_label"] else "Closed")
+        else:
+            state, state_label = "open", "Open"
+        instructor = (item.get("instructor") or "").strip()
+        is_event = bool(item.get("is_event"))
+        # A class needs planning when it starts within a week, has bookings, and has
+        # neither planning notes nor any moves assigned to its participants.
+        needs_planning = (
+            not is_event
+            and start > now_local
+            and start <= now_local + timedelta(days=7)
+            and item["enrolled_count"] > 0
+            and not (item.get("planning_notes") or "").strip()
+            and item["id"] not in planned_ids
         )
-        return card
+        return {
+            "id": item["id"],
+            "title": item["title"],
+            "start": start,
+            "day_label": short_day(start.date()),
+            "start_label": start.strftime("%H:%M"),
+            "end_label": end.strftime("%H:%M"),
+            "instructor": instructor if instructor and instructor != "Staff" else "",
+            "is_event": is_event,
+            "enrolled": item["enrolled_count"],
+            "waiting": item["waiting_count"],
+            "capacity": item["capacity"],
+            "state": state,
+            "state_label": state_label,
+            "needs_planning": needs_planning,
+        }
+
+    rows = [session_row(item) for item in schedule_rows]
+    today_sessions = [r for r in rows if r["start"].date() == today]
+    upcoming = [r for r in rows if r["start"] > now_local and r["start"].date() > today]
+    upcoming_window = [r for r in upcoming if r["start"].date() <= today + timedelta(days=14)]
+    # Sessions that need preparation come first; each group stays chronological.
+    coming_up = sorted(upcoming_window, key=lambda r: (not r["needs_planning"], r["start"]))[:6]
+
+    # --- Needs your attention ----------------------------------------------
+    attention = []
+    pending_requests = db.execute(
+        "SELECT COUNT(*) AS n, MIN(start_time) AS first_start FROM open_training_requests WHERE status = 'pending'"
+    ).fetchone()
+    if pending_requests["n"]:
+        detail = "Approve or decline"
+        try:
+            first = parse_class_time(pending_requests["first_start"])
+            detail = f"Earliest: {short_day(first.date())}, {first.strftime('%H:%M')}"
+        except (TypeError, ValueError):
+            pass
+        attention.append({
+            "count": pending_requests["n"],
+            "title": "Open training request" + ("" if pending_requests["n"] == 1 else "s"),
+            "detail": detail,
+            "url": url_for("admin_requests"),
+            "cta": "Review",
+        })
+
+    to_plan = sorted((r for r in rows if r["needs_planning"]), key=lambda r: r["start"])
+    if to_plan:
+        first = to_plan[0]
+        attention.append({
+            "count": len(to_plan),
+            "title": ("Class needs" if len(to_plan) == 1 else "Classes need") + " planning",
+            "detail": f"Next: {first['title']}, {first['day_label']} {first['start_label']}",
+            "url": url_for("admin_plan_class", class_id=first["id"]) if len(to_plan) == 1 else url_for("admin_class_planning"),
+            "cta": "Plan",
+        })
+
+    pending_photos = db.execute("SELECT COUNT(*) FROM move_photo_proposals WHERE status = 'pending'").fetchone()[0]
+    if pending_photos:
+        attention.append({
+            "count": pending_photos,
+            "title": "Move photo" + (" proposal" if pending_photos == 1 else " proposals"),
+            "detail": "Pole dictionary submissions to review",
+            "url": url_for("admin_pole_dictionary"),
+            "cta": "Review",
+        })
 
     return render_template(
-        "admin_me.html",
+        "admin_today.html",
         active_admin_tab="overview",
-        stats={
-            "active_members": active_members,
-            "active_memberships": active_memberships,
-            "pending_requests": pending_requests,
-        },
-        today_classes=[me_card(c) for c in today_classes],
-        upcoming_to_plan=[me_card(c) for c in schedule_rows if not c.get("is_past")][:6],
+        today_label=f"{now_local.strftime('%a')} {now_local.day} {now_local.strftime('%b')}",
+        attention=attention,
+        today_sessions=today_sessions,
+        coming_up=coming_up,
     )
 
 
