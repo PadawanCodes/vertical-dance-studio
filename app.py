@@ -10982,9 +10982,36 @@ def admin_assign_membership_from_class(class_id):
 def admin_class_planning():
     classes = get_schedule_rows()
     upcoming_classes = [class_item for class_item in classes if not class_item["is_past"]]
+    if session.get("role") != "admin":
+        # Instructors have no v2 shell, so they keep the original page.
+        return render_template(
+            "admin_class_planning_legacy.html",
+            upcoming_classes=upcoming_classes,
+            active_admin_tab="classes",
+            active_admin_subtab="class_planning",
+        )
+
+    now_local = get_current_time()
+    planned_ids = _admin_planned_class_ids(get_db())
+    cards = []
+    for class_item in upcoming_classes:
+        card = _admin_session_card(class_item, now_local, planned_ids)
+        card["planned"] = class_item["id"] in planned_ids or bool((class_item.get("planning_notes") or "").strip())
+        cards.append(card)
+    needs_planning = [card for card in cards if card["needs_planning"]]
+    days = []
+    for card in cards:
+        if card["needs_planning"]:
+            continue
+        key = card["start"].date().isoformat()
+        if not days or days[-1]["key"] != key:
+            days.append({"key": key, "label": card["day_label"], "items": []})
+        days[-1]["items"].append(card)
     return render_template(
         "admin_class_planning.html",
-        upcoming_classes=upcoming_classes,
+        needs_planning=needs_planning,
+        days=days,
+        total_upcoming=len(cards),
         active_admin_tab="classes",
         active_admin_subtab="class_planning",
     )

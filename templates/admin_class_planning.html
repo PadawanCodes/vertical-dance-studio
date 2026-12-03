@@ -1,36 +1,64 @@
 {% extends 'base.html' %}
-{% block content %}
-{% include '_admin_tabs.html' %}
 
-<section class="card">
-  <h2 class="admin-mobile-centered-title">Class Planning</h2>
-  <table class="class-planning-list-table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>When</th>
-        <th>Capacity</th>
-        <th>Enrolled</th>
-        <th>Waiting</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for class_item in upcoming_classes %}
-        <tr>
-          <td data-label="Title">{{ class_item['title'] }}</td>
-          <td data-label="When">{{ class_item['formatted_time'] }}</td>
-          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
-          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
-          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
-          <td data-label="Actions" class="actions">
-            <a href="{{ url_for('admin_plan_class', class_id=class_item['id']) }}">Plan</a>
-          </td>
-        </tr>
-      {% else %}
-        <tr class="planning-empty-row"><td colspan="6">No upcoming classes found.</td></tr>
+{% block content %}
+{% macro plan_card(s) %}
+  {% set pct = ((s.enrolled * 100 / s.capacity)|round|int if s.capacity else 0) %}
+  <li class="v2-panel pp-card{% if s.needs_planning %} pp-card--flag{% endif %}">
+    <a class="pp-card__main" href="{{ url_for('admin_plan_class', class_id=s.id) }}" aria-label="Plan {{ s.title }}, {{ s.day_label }} {{ s.start_label }}">
+      <span class="pp-card__top">
+        <span class="pp-when">{{ s.day_label }} &middot; {{ s.start_label }}&ndash;{{ s.end_label }}</span>
+        {% if s.planned %}<span class="pp-pill pp-pill--ok">Planned</span>{% endif %}
+      </span>
+      <span class="pp-card__title">{{ s.title }}{% if s.is_event %} <span class="v2-chip">Event</span>{% endif %}</span>
+      {% if s.instructor %}<span class="pp-card__who">with {{ s.instructor }}</span>{% endif %}
+      <span class="pp-card__count">
+        <span class="pp-bar" aria-hidden="true"><i style="width: {{ [pct, 100]|min }}%"></i></span>
+        <span><b>{{ s.enrolled }}/{{ s.capacity }}</b> booked{% if s.waiting %} &middot; {{ s.waiting }} waiting{% endif %}</span>
+      </span>
+      {% if s.needs_planning %}<span class="pp-flag">Needs planning</span>{% endif %}
+    </a>
+    <div class="pp-acts">
+      <a class="pp-act" href="{{ url_for('admin_attendance', class_id=s.id) }}" aria-label="Bookings for {{ s.title }}">Bookings</a>
+      <a class="pp-act pp-act--main" href="{{ url_for('admin_plan_class', class_id=s.id) }}" aria-label="Plan {{ s.title }}">Plan</a>
+    </div>
+  </li>
+{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminplanning.css') }}?v=20261208a">
+<div class="v2-page pp">
+
+  <a class="ad-back" href="{{ url_for('schedule') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Classes
+  </a>
+  <h1 class="pp-title">Class planning</h1>
+  <p class="pp-intro">Choose what each upcoming class will work on. A class is flagged when it starts within a week, has bookings and no plan yet.</p>
+
+  {% if needs_planning %}
+  <section class="pp-block" aria-labelledby="pp-need-h">
+    <h2 class="v2-eyebrow v2-section-label" id="pp-need-h">Needs planning <span class="pp-count">{{ needs_planning|length }}</span></h2>
+    <ul class="pp-list">
+      {% for s in needs_planning %}{{ plan_card(s) }}{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="pp-block" aria-labelledby="pp-up-h">
+    <h2 class="v2-eyebrow v2-section-label" id="pp-up-h">{% if needs_planning %}Also coming up{% else %}Upcoming classes{% endif %}</h2>
+    {% if days %}
+      {% for day in days %}
+      <div class="pp-day">
+        <h3 class="pp-day__h">{{ day.label }}</h3>
+        <ul class="pp-list">
+          {% for s in day['items'] %}{{ plan_card(s) }}{% endfor %}
+        </ul>
+      </div>
       {% endfor %}
-    </tbody>
-  </table>
-</section>
+    {% elif needs_planning %}
+      <p class="pp-empty">Nothing else is scheduled.</p>
+    {% else %}
+      <p class="pp-empty">No upcoming classes found.</p>
+    {% endif %}
+  </section>
+
+</div>
 {% endblock %}
