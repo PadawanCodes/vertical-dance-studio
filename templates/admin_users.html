@@ -4,6 +4,10 @@
 {# === Title === #}
 {% include '_admin_tabs.html' %}
 
+<a class="ad-back" href="{{ url_for('admin_people') }}">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+  People
+</a>
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
     Members
@@ -36,6 +40,7 @@
     <select id="va-members-role">
       <option value="all">All roles</option>
       <option value="user">Users</option>
+      <option value="instructor">Instructors</option>
       <option value="admin">Admins</option>
     </select>
   </div>
@@ -743,6 +748,30 @@
       el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', applyMemberFilters);
     });
     applyMemberFilters();
+
+    // Deep links from People: ?q=&role=&membership=&open=membership|attendance|info&add=1
+    window.addEventListener('load', function () {
+      var params = new URLSearchParams(window.location.search);
+      var q = (params.get('q') || '').trim();
+      var hasOption = function (sel, value) {
+        return !!sel && Array.prototype.some.call(sel.options, function (o) { return o.value === value; });
+      };
+      if (usersSearchInput && q) usersSearchInput.value = q;
+      if (hasOption(roleSel, params.get('role'))) roleSel.value = params.get('role');
+      if (hasOption(membershipSel, params.get('membership'))) membershipSel.value = params.get('membership');
+      applyMemberFilters();
+
+      var selectors = { membership: '.open-membership-modal', attendance: '.open-attendance-history-modal', info: '.open-profile-modal' };
+      var panel = params.get('open');
+      if (q && selectors[panel]) {
+        var visibleCards = Array.prototype.filter.call(memberCards, function (c) { return c.style.display !== 'none'; });
+        var exact = visibleCards.filter(function (c) { return c.getAttribute('data-user-email') === q.toLowerCase(); });
+        var target = exact[0] || visibleCards[0];
+        var trigger = target && target.querySelector(selectors[panel]);
+        if (trigger) trigger.click();
+      }
+      if (params.get('add') === '1') openButton.click();
+    });
 
     // Expand/collapse the member card details (chevron)
     memberCards.forEach(function (card) {

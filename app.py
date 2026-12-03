@@ -1411,7 +1411,7 @@ def get_requested_week_start(value):
 
 
 def is_safe_local_path(value):
-    return bool(value) and value.startswith("/") and not value.startswith("//") and "\\" not in value
+    return bool(value) and value.isprintable() and value.startswith("/") and not value.startswith("//") and "\\" not in value
 
 
 def schedule_redirect_response():
@@ -4452,8 +4452,9 @@ ADMIN_NAV = (
         ),
     },
     {
-        "key": "people", "label": "People", "icon": "community", "landing": ("admin_users", {}),
+        "key": "people", "label": "People", "icon": "community", "landing": ("admin_people", {}),
         "items": (
+            ("Overview", "admin_people", {}),
             ("Members", "admin_users", {}),
             ("Instructors", "admin_instructors", {}),
             ("Team", "admin_team", {}),
@@ -4489,7 +4490,7 @@ ADMIN_ENDPOINT_SECTION = {
     "admin_plan_class": "classes", "admin_attendance": "classes", "admin_class_calculator": "classes",
     "admin_class_calculator_detail": "classes", "admin_bookings": "classes", "admin_requests": "classes",
     "admin_class_catalog": "classes",
-    "admin_users": "people", "admin_user_attendance_history": "people", "admin_instructors": "people",
+    "admin_people": "people", "admin_users": "people", "admin_user_attendance_history": "people", "admin_instructors": "people",
     "admin_team": "people", "community": "people", "user_stats": "people",
     "admin_piggy_bank": "business", "admin_price_options": "business", "admin_stats": "business",
     "admin_studio": "studio", "admin_pole_dictionary": "studio", "admin_bingo": "studio",
@@ -5056,46 +5057,25 @@ def my_diary():
     )
 
 
-@app.get("/community")
-def community():
-    db = get_db()
-    role = session.get("role")
-    if role not in {"admin", "user", "instructor"}:
-        return render_template("community_join.html")
+def _ago_label(created_at, now_value):
+    """Short relative label for a UTC ISO timestamp ("3h ago")."""
+    try:
+        delta = now_value - datetime.fromisoformat(created_at)
+    except (TypeError, ValueError):
+        return ""
+    if delta.days >= 1:
+        return f"{delta.days}d ago"
+    if delta.seconds >= 3600:
+        return f"{delta.seconds // 3600}h ago"
+    if delta.seconds >= 60:
+        return f"{delta.seconds // 60}m ago"
+    return "just now"
 
-    viewer_id = session.get("user_id") or session.get("admin_user_id")
 
-    # --- Oracol Corner ---
-    oracol_rows = db.execute(
-        """
-        SELECT id, full_name, preferred_name, email,
-               spirit_animal, emotional_support_song, move_obsessed, move_humbles_weekly,
-               signature_spin_energy, pole_alter_ego_name, post_class_ritual,
-               pole_start_reason, younger_self_thoughts
-        FROM users
-        WHERE share_oracol_with_others = 1
-        ORDER BY datetime(created_at) DESC
-        LIMIT 6
-        """
-    ).fetchall()
-    oracol_entries = []
-    for row in oracol_rows:
-        display_name = (row["preferred_name"] or row["full_name"] or row["email"] or "User").strip()
-        oracol_entries.append({
-            "id": row["id"],
-            "display_name": display_name,
-            "handle": "@" + (row["email"] or "member").split("@")[0],
-            "spirit_animal": row["spirit_animal"] or "",
-            "emotional_support_song": row["emotional_support_song"] or "",
-            "move_obsessed": row["move_obsessed"] or "",
-            "move_humbles_weekly": row["move_humbles_weekly"] or "",
-            "signature_spin_energy": row["signature_spin_energy"] or "",
-            "pole_alter_ego_name": row["pole_alter_ego_name"] or "",
-            "post_class_ritual": row["post_class_ritual"] or "",
-            "pole_start_reason": row["pole_start_reason"] or "",
-            "younger_self_thoughts": row["younger_self_thoughts"] or "",
-        })
+def _community_pulse(db, viewer_id, role):
+    """Celebrations, wins, studio events, event suggestions and stats.
 
+    Shared by the Community page and the admin People landing."""
     # --- Celebrations feed ---
     celebration_rows = db.execute(
         """
@@ -5133,24 +5113,12 @@ def community():
     celebration_entries = []
     for row in celebration_rows:
         display_name = (row["preferred_name"] or row["full_name"] or row["email"] or "User").strip()
-        ago_label = ""
-        try:
-            created_dt = datetime.fromisoformat(row["created_at"])
-            delta = now_value - created_dt
-            if delta.days >= 1:
-                ago_label = f"{delta.days}d ago"
-            elif delta.seconds >= 3600:
-                ago_label = f"{delta.seconds // 3600}h ago"
-            elif delta.seconds >= 60:
-                ago_label = f"{delta.seconds // 60}m ago"
-            else:
-                ago_label = "just now"
-        except ValueError:
-            ago_label = ""
+        ago_label = _ago_label(row["created_at"], now_value)
         celebration_entries.append({
             "id": row["id"],
             "display_name": display_name,
             "body": row["body"],
+            "created_at": row["created_at"] or "",
             "ago_label": ago_label,
             "like_count": likes_count_by_id.get(row["id"], 0),
             "viewer_has_liked": row["id"] in viewer_likes_set,
@@ -5185,31 +5153,10 @@ def community():
             "id": row["id"],
             "display_name": display_name,
             "title": row["title"],
+            "created_at": row["created_at"] or "",
+            "ago_label": _ago_label(row["created_at"], datetime.utcnow()),
             "like_count": row["like_count"] or 0,
             "viewer_has_clapped": viewer_has_clapped,
-        })
-
-    # --- Training Buddy Board ---
-    buddy_rows = db.execute(
-        """
-        SELECT b.id, b.level, b.looking_for, b.availability, b.created_at,
-               u.preferred_name, u.full_name, u.email
-        FROM community_buddy_posts b
-        JOIN users u ON u.id = b.user_id
-        WHERE datetime(b.created_at) >= datetime('now', '-30 days')
-        ORDER BY datetime(b.created_at) DESC
-        LIMIT 6
-        """
-    ).fetchall()
-    buddy_entries = []
-    for row in buddy_rows:
-        display_name = (row["preferred_name"] or row["full_name"] or row["email"] or "User").strip()
-        buddy_entries.append({
-            "id": row["id"],
-            "display_name": display_name,
-            "level": row["level"],
-            "looking_for": row["looking_for"],
-            "availability": row["availability"] or "",
         })
 
     # --- Upcoming studio events (workshops / open training in the next 30 days) ---
@@ -5277,6 +5224,8 @@ def community():
             "preferred_date": row["preferred_date"] or "",
             "preferred_time": row["preferred_time"] or "",
             "status": row["status"],
+            "created_at": row["created_at"] or "",
+            "ago_label": _ago_label(row["created_at"], datetime.utcnow()),
         })
 
     # --- Studio stats (real counts only) ---
@@ -5297,15 +5246,89 @@ def community():
         ).fetchone()[0],
     }
 
+    return {
+        "celebration_entries": celebration_entries,
+        "wins_entries": wins_entries,
+        "upcoming_events": upcoming_events,
+        "event_suggestions": event_suggestions,
+        "studio_stats": studio_stats,
+    }
+
+
+@app.get("/community")
+def community():
+    db = get_db()
+    role = session.get("role")
+    if role not in {"admin", "user", "instructor"}:
+        return render_template("community_join.html")
+
+    viewer_id = session.get("user_id") or session.get("admin_user_id")
+
+    # --- Oracol Corner ---
+    oracol_rows = db.execute(
+        """
+        SELECT id, full_name, preferred_name, email,
+               spirit_animal, emotional_support_song, move_obsessed, move_humbles_weekly,
+               signature_spin_energy, pole_alter_ego_name, post_class_ritual,
+               pole_start_reason, younger_self_thoughts
+        FROM users
+        WHERE share_oracol_with_others = 1
+        ORDER BY datetime(created_at) DESC
+        LIMIT 6
+        """
+    ).fetchall()
+    oracol_entries = []
+    for row in oracol_rows:
+        display_name = (row["preferred_name"] or row["full_name"] or row["email"] or "User").strip()
+        oracol_entries.append({
+            "id": row["id"],
+            "display_name": display_name,
+            "handle": "@" + (row["email"] or "member").split("@")[0],
+            "spirit_animal": row["spirit_animal"] or "",
+            "emotional_support_song": row["emotional_support_song"] or "",
+            "move_obsessed": row["move_obsessed"] or "",
+            "move_humbles_weekly": row["move_humbles_weekly"] or "",
+            "signature_spin_energy": row["signature_spin_energy"] or "",
+            "pole_alter_ego_name": row["pole_alter_ego_name"] or "",
+            "post_class_ritual": row["post_class_ritual"] or "",
+            "pole_start_reason": row["pole_start_reason"] or "",
+            "younger_self_thoughts": row["younger_self_thoughts"] or "",
+        })
+
+    # --- Training Buddy Board ---
+    buddy_rows = db.execute(
+        """
+        SELECT b.id, b.level, b.looking_for, b.availability, b.created_at,
+               u.preferred_name, u.full_name, u.email
+        FROM community_buddy_posts b
+        JOIN users u ON u.id = b.user_id
+        WHERE datetime(b.created_at) >= datetime('now', '-30 days')
+        ORDER BY datetime(b.created_at) DESC
+        LIMIT 6
+        """
+    ).fetchall()
+    buddy_entries = []
+    for row in buddy_rows:
+        display_name = (row["preferred_name"] or row["full_name"] or row["email"] or "User").strip()
+        buddy_entries.append({
+            "id": row["id"],
+            "display_name": display_name,
+            "level": row["level"],
+            "looking_for": row["looking_for"],
+            "availability": row["availability"] or "",
+        })
+
+    pulse = _community_pulse(db, viewer_id, role)
+
     return render_template(
         "community.html",
-        studio_stats=studio_stats,
+        studio_stats=pulse["studio_stats"],
         oracol_entries=oracol_entries,
-        celebration_entries=celebration_entries,
-        wins_entries=wins_entries,
+        celebration_entries=pulse["celebration_entries"],
+        wins_entries=pulse["wins_entries"],
         buddy_entries=buddy_entries,
-        upcoming_events=upcoming_events,
-        event_suggestions=event_suggestions,
+        upcoming_events=pulse["upcoming_events"],
+        event_suggestions=pulse["event_suggestions"],
         viewer_is_user=(role == "user"),
         viewer_is_admin=(role == "admin"),
         buddy_levels=["Beginner", "Intermediate", "Advanced", "All levels"],
@@ -5472,9 +5495,11 @@ def post_community_event_suggestion():
 @admin_required
 def admin_decide_event_suggestion(suggestion_id, decision):
     decision = (decision or "").strip().lower()
+    next_raw = (request.form.get("next") or "").strip()
+    back = next_raw if is_safe_local_path(next_raw) else url_for("community") + "#event-suggestions"
     if decision not in {"reviewed", "rejected", "pending"}:
         flash("Unknown decision.", "error")
-        return redirect(url_for("community") + "#event-suggestions")
+        return redirect(back)
     db = get_db()
     updated = db.execute(
         """
@@ -5489,7 +5514,7 @@ def admin_decide_event_suggestion(suggestion_id, decision):
         flash("Suggestion not found.", "error")
     else:
         flash(f"Suggestion marked as {decision}.", "success")
-    return redirect(url_for("community") + "#event-suggestions")
+    return redirect(back)
 
 
 @app.get("/account-preview")
@@ -8584,6 +8609,233 @@ def admin_stats():
     revenue_months = list(revenue_by_month_plan.keys())
 
     return redirect(url_for("admin_settings", tab="reports"))
+
+
+def _people_milestones(db, active_rows, today):
+    """Upcoming member moments, built only from existing data: plans ending, plans running low,
+    studio anniversaries. Most imminent first."""
+    items = []
+    horizon = today + timedelta(days=14)
+
+    def open_url(email, panel=None):
+        kwargs = {"q": email}
+        if panel:
+            kwargs["open"] = panel
+        return url_for("admin_users", **kwargs)
+
+    for row in active_rows:
+        name = (row["full_name"] or row["email"] or "Member").strip()
+        if row["end_date"]:
+            try:
+                end_day = datetime.fromisoformat(row["end_date"]).date()
+            except ValueError:
+                end_day = None
+            if end_day and today <= end_day <= horizon:
+                items.append({
+                    "kind": "plan_end", "name": name,
+                    "text": f"{row['membership_name']} ends {_admin_short_day(end_day, today)}",
+                    "sort": end_day, "url": open_url(row["email"], "membership"),
+                })
+        if (row["classes_count"] or 0) > 0:
+            remaining, total = compute_membership_classes_left(db, row["email"], row)
+            if remaining <= 2:
+                items.append({
+                    "kind": "low", "name": name,
+                    "text": f"{remaining} of {total} classes left on {row['membership_name']}",
+                    "sort": today, "url": open_url(row["email"], "membership"),
+                })
+
+    for row in db.execute(
+        """
+        SELECT full_name, email, studio_start_date
+        FROM users
+        WHERE role = 'user' AND studio_start_date IS NOT NULL AND studio_start_date != ''
+        """
+    ).fetchall():
+        try:
+            start = datetime.fromisoformat(row["studio_start_date"]).date()
+        except ValueError:
+            continue
+        try:
+            upcoming = start.replace(year=today.year)
+        except ValueError:  # 29 Feb in a non-leap year
+            upcoming = start.replace(year=today.year, day=28)
+        if upcoming < today:
+            try:
+                upcoming = start.replace(year=today.year + 1)
+            except ValueError:
+                upcoming = start.replace(year=today.year + 1, day=28)
+        years = upcoming.year - start.year
+        if years >= 1 and upcoming <= horizon:
+            items.append({
+                "kind": "anniversary",
+                "name": (row["full_name"] or row["email"] or "Member").strip(),
+                "text": f"{years} {'year' if years == 1 else 'years'} at the studio, {_admin_short_day(upcoming, today)}",
+                "sort": upcoming, "url": open_url(row["email"]),
+            })
+
+    items.sort(key=lambda item: (item["sort"], item["name"].lower()))
+    return items
+
+
+@app.get("/admin/people")
+@admin_required
+def admin_people():
+    """People: member overview first, then the community pulse."""
+    db = get_db()
+    now_local = get_current_time()
+    today = now_local.date()
+
+    # --- Members -----------------------------------------------------------
+    total_members = db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0]
+    active_rows = db.execute(
+        """
+        SELECT m.id, m.user_id, m.membership_name, m.price_option_id, m.classes_count,
+               m.classes_used_offset, m.start_date, m.end_date, m.category,
+               u.full_name, u.email
+        FROM user_memberships m
+        JOIN users u ON u.id = m.user_id
+        WHERE m.status = 'active'
+          AND u.role = 'user'
+          AND (m.end_date IS NULL OR date(m.end_date) >= date(?))
+        ORDER BY m.id
+        """,
+        (today.isoformat(),),
+    ).fetchall()
+    plan_by_user = {}
+    for row in active_rows:
+        plan_by_user.setdefault(row["user_id"], row["membership_name"])
+    members_with_plan = len(plan_by_user)
+    cutoff = (datetime.utcnow() - timedelta(days=30)).isoformat()
+    new_30d = db.execute(
+        "SELECT COUNT(*) FROM users WHERE role = 'user' AND datetime(created_at) >= datetime(?)",
+        (cutoff,),
+    ).fetchone()[0]
+    instructor_count = db.execute("SELECT COUNT(*) FROM users WHERE role = 'instructor'").fetchone()[0]
+
+    newest = []
+    for row in db.execute(
+        """
+        SELECT id, full_name, email, created_at
+        FROM users WHERE role = 'user'
+        ORDER BY datetime(created_at) DESC, id DESC
+        LIMIT 4
+        """
+    ).fetchall():
+        try:
+            joined_dt = datetime.fromisoformat(row["created_at"])
+            joined = f"Joined {joined_dt.day} {joined_dt.strftime('%b')}"
+        except (TypeError, ValueError):
+            joined = ""
+        newest.append({
+            "name": (row["full_name"] or row["email"] or "Member").strip(),
+            "joined": joined,
+            "plan": plan_by_user.get(row["id"], ""),
+            "url": url_for("admin_users", q=row["email"]),
+        })
+
+    milestones = _people_milestones(db, active_rows, today)
+
+    # --- Instructors ---------------------------------------------------------
+    class_types_by_instructor = {}
+    for row in db.execute("SELECT instructor_user_id, class_type_name FROM instructor_class_types").fetchall():
+        class_types_by_instructor.setdefault(row["instructor_user_id"], []).append(row["class_type_name"])
+    now_iso = now_local.strftime("%Y-%m-%dT%H:%M:%S")
+    horizon_iso = (now_local + timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%S")
+    upcoming_by_name = {
+        (row[0] or "").strip().lower(): row[1]
+        for row in db.execute(
+            """
+            SELECT instructor, COUNT(*) FROM classes
+            WHERE datetime(start_time) >= datetime(?) AND datetime(start_time) < datetime(?)
+            GROUP BY lower(trim(instructor))
+            """,
+            (now_iso, horizon_iso),
+        ).fetchall()
+    }
+    instructors = []
+    for row in db.execute(
+        "SELECT id, full_name, email, specialty FROM users WHERE role = 'instructor' ORDER BY full_name COLLATE NOCASE"
+    ).fetchall():
+        name = (row["full_name"] or row["email"] or "Instructor").strip()
+        instructors.append({
+            "name": name,
+            "specialty": row["specialty"] or "",
+            "types": class_types_by_instructor.get(row["id"], []),
+            "upcoming": upcoming_by_name.get(name.lower(), 0),
+        })
+
+    # --- Community pulse -----------------------------------------------------
+    pulse = _community_pulse(db, session.get("user_id") or session.get("admin_user_id"), "admin")
+    feed = []
+    for entry in pulse["celebration_entries"]:
+        feed.append({**entry, "kind": "celebrations", "kind_label": "Celebration"})
+    for entry in pulse["wins_entries"]:
+        feed.append({**entry, "kind": "wins", "kind_label": "Win"})
+    for entry in pulse["event_suggestions"]:
+        feed.append({**entry, "kind": "events", "kind_label": "Event idea"})
+    feed.sort(key=lambda item: item["created_at"], reverse=True)
+    pending_ideas = sum(1 for entry in pulse["event_suggestions"] if entry["status"] == "pending")
+
+    return render_template(
+        "admin_people.html",
+        total_members=total_members,
+        members_with_plan=members_with_plan,
+        members_without_plan=max(total_members - members_with_plan, 0),
+        new_30d=new_30d,
+        instructor_count=instructor_count,
+        newest=newest,
+        milestones=milestones,
+        instructors=instructors,
+        feed=feed,
+        pending_ideas=pending_ideas,
+        upcoming_events=pulse["upcoming_events"][:4],
+        studio_stats=pulse["studio_stats"],
+    )
+
+
+@app.get("/admin/people/search")
+@admin_required
+def admin_people_search():
+    """Quick member lookup for the People landing (name or email)."""
+    query = (request.args.get("q") or "").strip()[:80]
+    if len(query) < 2:
+        return jsonify({"results": []})
+    db = get_db()
+    # Matched in Python so accents and capitals fold the same way as the directory filter
+    # (SQLite LIKE only folds ASCII case).
+    needle = query.casefold()
+    rows = [
+        row for row in db.execute(
+            "SELECT id, full_name, email, role FROM users ORDER BY full_name COLLATE NOCASE, email"
+        ).fetchall()
+        if needle in (row["full_name"] or "").casefold() or needle in (row["email"] or "").casefold()
+    ][:8]
+    plans = {}
+    if rows:
+        placeholders = ",".join("?" for _ in rows)
+        for row in db.execute(
+            f"""
+            SELECT user_id, membership_name FROM user_memberships
+            WHERE status = 'active' AND (end_date IS NULL OR date(end_date) >= date('now'))
+              AND user_id IN ({placeholders})
+            ORDER BY id
+            """,
+            [r["id"] for r in rows],
+        ).fetchall():
+            plans.setdefault(row["user_id"], row["membership_name"])
+    return jsonify({"results": [
+        {
+            "name": (row["full_name"] or row["email"] or "").strip(),
+            "email": row["email"],
+            "role": row["role"],
+            "plan": plans.get(row["id"], ""),
+            "url": url_for("admin_users", q=row["email"]),
+            "membership_url": url_for("admin_users", q=row["email"], open="membership"),
+            "attendance_url": url_for("admin_users", q=row["email"], open="attendance"),
+        }
+        for row in rows
+    ]})
 
 
 @app.get("/admin/users")

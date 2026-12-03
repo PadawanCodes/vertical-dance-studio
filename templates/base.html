@@ -2,7 +2,7 @@
 {%- set v2_member = session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') -%}
 {%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community'] -%}
 {#- Admins keep their own header, but the schedule page body uses the v2 tokens. -#}
-{%- set v2_admin_page = session.get('role') == 'admin' and request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard'] -%}
+{%- set v2_admin_page = session.get('role') == 'admin' and request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people'] -%}
 {#- Admins get the v2 top bar and bottom tabs below 900px on every page; desktop keeps the legacy header. -#}
 {%- set v2_adminnav = session.get('role') == 'admin' -%}
 {%- set v2 = v2_member or v2_visitor or v2_admin_page -%}
@@ -29,7 +29,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/tokens.css') }}?v=20261203b">
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/components.css') }}?v=20261203b">
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261202a">
-  {% if v2_adminnav %}<link rel="stylesheet" href="{{ url_for('static', filename='v2/admin.css') }}?v=20261204a">{% endif %}
+  {% if v2_adminnav %}<link rel="stylesheet" href="{{ url_for('static', filename='v2/admin.css') }}?v=20261205a">{% endif %}
   {% endif %}
 
   <meta name="theme-color" content="#4e5d30">

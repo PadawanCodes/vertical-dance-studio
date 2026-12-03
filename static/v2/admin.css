@@ -103,6 +103,33 @@ body.v2-adminnav .ad-avatar:focus-visible {
 body.v2-adminnav .ad-tabbar .v2-tab__label { font-size: 10.5px; }
 .ad-side { display: none; }
 
+/* Back link to the section landing (legacy admin pages) */
+body.v2-adminnav .ad-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px 0 4px;
+  color: var(--v2-green-deep);
+  font: 600 14px/1 var(--v2-font-body);
+  text-decoration: none;
+}
+body.v2-adminnav .ad-back:hover, body.v2-adminnav .ad-back:focus-visible { text-decoration: underline; }
+
+/* Legacy card grids: let tracks shrink below content width (no overflow at 320px) */
+body.v2-adminnav .va-class-card { min-width: 0; }
+body.v2-adminnav .va-class-card__actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.v2-adminnav .va-class-card__actions[style*="1fr 1fr 1fr 1fr"],
+body.v2-adminnav .va-class-card--past .va-class-card__actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+body.v2-adminnav .va-class-action { min-width: 0; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 400px) {
+  body.v2-adminnav .va-class-card__actions .va-class-action { font-size: 0.76rem; gap: 3px; }
+  body.v2-adminnav .va-class-card__actions .va-class-action svg { display: none; }
+}
+@media (max-width: 759px) {
+  body.v2-adminnav .va-class-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* ---------- Desktop: sidebar ---------- */
 @media (min-width: 900px) {
   body.v2-adminnav {
