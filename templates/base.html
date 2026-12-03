@@ -1,3 +1,11 @@
+{#- Vertical 2.0 shell: members outside /admin/, and visitors on the Studio/Book pages. -#}
+{%- set v2_member = session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') -%}
+{%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community'] -%}
+{#- Admins keep their own header, but the schedule page body uses the v2 tokens. -#}
+{%- set v2_admin_page = session.get('role') == 'admin' and request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard'] -%}
+{#- Admins get the v2 top bar and bottom tabs below 900px on every page; desktop keeps the legacy header. -#}
+{%- set v2_adminnav = session.get('role') == 'admin' -%}
+{%- set v2 = v2_member or v2_visitor or v2_admin_page -%}
 <!doctype html>
 <html lang="en">
 <head>
@@ -16,6 +24,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260701">
   <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260701">
+  {% if v2 or v2_adminnav %}
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@1,400;1,500;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/tokens.css') }}?v=20261203b">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/components.css') }}?v=20261203b">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261202a">
+  {% endif %}
 
   <meta name="theme-color" content="#4e5d30">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +38,7 @@
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 </head>
-<body class="{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
+<body class="{% if v2 %}v2 {% endif %}{% if v2_adminnav %}v2-adminnav {% endif %}{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
 {% if session.get('role') == 'admin' or (session.get('role') == 'instructor' and request.path.startswith('/admin/')) %}
   <header class="va-header">
     <div class="va-header__inner">
@@ -82,8 +96,11 @@
   </aside>
 
   {# ============ MOBILE RIGHT DRAWER (admin) - removed: account menu replaced by hello label + left drawer logout ============ #}
+  {% if v2_adminnav %}{% include 'v2/_shell.html' %}{% endif %}
+{% elif v2 %}
+  {% include 'v2/_shell.html' %}
 {% elif session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') %}
-  {# ============ USER HEADER (member redesign) ============ #}
+  {# ============ LEGACY USER HEADER (unused once v2 is active) ============ #}
   <header class="va-header va-header--member">
     <div class="va-header__inner">
       <button type="button" class="va-mobile-btn va-mobile-btn--menu" id="va-open-nav" aria-label="Open navigation" aria-controls="va-nav-drawer">
@@ -209,7 +226,7 @@
   <main class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
-        <ul class="flash-list">
+        <ul class="flash-list" role="status">
           {% for category, message in messages %}
             <li class="flash {{ category }}">{{ message }}</li>
           {% endfor %}

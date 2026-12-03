@@ -1405,12 +1405,18 @@ def get_requested_week_start(value):
         parsed = datetime.fromisoformat(candidate).date()
     except ValueError:
         return get_week_start_for_date(get_current_time().date())
+    if not 2000 <= parsed.year <= 2100:
+        return get_week_start_for_date(get_current_time().date())
     return get_week_start_for_date(parsed)
+
+
+def is_safe_local_path(value):
+    return bool(value) and value.startswith("/") and not value.startswith("//") and "\\" not in value
 
 
 def schedule_redirect_response():
     next_raw = (request.form.get("next") or request.args.get("next") or "").strip()
-    if next_raw.startswith("/") and not next_raw.startswith("//"):
+    if is_safe_local_path(next_raw):
         return redirect(next_raw)
     week_start_raw = request.form.get("week_start") or request.args.get("week_start")
     if (week_start_raw or "").strip():
@@ -2949,19 +2955,23 @@ def build_user_dashboard_context(db, user_id, user_email):
     schedule_rows = get_schedule_rows()
     schedule_by_id = {item["id"]: item for item in schedule_rows}
 
+    now_local = get_current_time()
+    # Class times are stored in local time, so compare the class END against local now.
     upcoming_rows = db.execute(
         """
-        SELECT e.id, e.class_id, e.status, e.created_at, c.title, c.instructor, c.start_time
+        SELECT e.id, e.class_id, e.status, e.created_at, c.title, c.instructor, c.start_time,
+               c.duration_minutes, c.is_event
         FROM enrollments e
         JOIN classes c ON c.id = e.class_id
         WHERE e.participant_email = ? COLLATE NOCASE
-          AND datetime(c.start_time) >= datetime('now')
+          AND datetime(c.start_time, '+' || COALESCE(c.duration_minutes, 90) || ' minutes') > datetime(?)
         ORDER BY c.start_time ASC
         LIMIT 3
         """,
-        (user_email,),
+        (user_email, now_local.strftime("%Y-%m-%d %H:%M:%S")),
     ).fetchall()
     upcoming_enrollments = []
+    next_class = None
     for row in upcoming_rows:
         item = dict(row)
         start_value = parse_class_time(row["start_time"])
@@ -2973,6 +2983,24 @@ def build_user_dashboard_context(db, user_id, user_email):
         item["class_badge_tone"] = "waitlist" if row["status"] == "waiting" else "booked"
         item["image_url"] = url_for("static", filename="studio.jpeg")
         upcoming_enrollments.append(item)
+
+        end_value = start_value + timedelta(minutes=int(row["duration_minutes"] or 90))
+        if next_class is None and end_value > now_local:
+            day_delta = (start_value.date() - now_local.date()).days
+            if day_delta == 0:
+                day_label = "Today"
+            elif day_delta == 1:
+                day_label = "Tomorrow"
+            else:
+                day_label = start_value.strftime("%a %d %b")
+            next_class = {
+                "title": row["title"],
+                "instructor": row["instructor"],
+                "day_label": day_label,
+                "time_range": f"{start_value.strftime('%H:%M')} \u2013 {end_value.strftime('%H:%M')}",
+                "is_waitlist": row["status"] == "waiting",
+                "is_event": bool(row["is_event"]),
+            }
 
     active_memberships = db.execute(
         """
@@ -3039,63 +3067,44 @@ def build_user_dashboard_context(db, user_id, user_email):
 
     total_completed_moves = sum(item["achieved"] for item in progress_stats)
 
-    recent_activity_rows = db.execute(
+    all_move_ids = {move["id"] for moves in moves_by_category.values() for move in moves}
+    journey_total = len(all_move_ids)
+    journey_achieved = sum(1 for mid in all_move_ids if move_status_map.get(mid) in {"achieved", "both_sides"})
+    diary_entries = sum(
+        1
+        for mid in all_move_ids
+        if move_status_map.get(mid) in {"achieved", "both_sides", "in_progress", "wishlist"}
+    )
+
+    classes_taken = db.execute(
         """
-        SELECT e.id, e.class_id, e.status, e.created_at, c.title, c.start_time
+        SELECT COUNT(*) AS n
         FROM enrollments e
         JOIN classes c ON c.id = e.class_id
         WHERE e.participant_email = ? COLLATE NOCASE
-        ORDER BY datetime(e.created_at) DESC
-        LIMIT 4
+          AND e.status = 'enrolled'
+          AND datetime(c.start_time) < datetime(?)
         """,
-        (user_email,),
-    ).fetchall()
-    recent_activity = []
-    for row in recent_activity_rows:
-        created_label = row["created_at"]
-        if created_label:
-            try:
-                created_label = datetime.fromisoformat(created_label).strftime("%d %b %Y · %H:%M")
-            except ValueError:
-                created_label = str(created_label).replace("T", " ")[:16]
-        recent_activity.append(
-            {
-                "title": ("Booked " if row["status"] == "enrolled" else "Joined waitlist for ") + row["title"],
-                "meta": created_label,
-                "href": url_for("user_account", tab="classes"),
-                "action_label": "View",
-                "tone": "booked" if row["status"] == "enrolled" else "waitlist",
-            }
-        )
+        (user_email, now_local.strftime("%Y-%m-%d %H:%M:%S")),
+    ).fetchone()["n"]
 
-    if membership_card and membership_card.get("expiry_label"):
-        recent_activity.append(
-            {
-                "title": membership_card["name"],
-                "meta": f"Expires on {membership_card['expiry_label']}",
-                "href": url_for("user_account", tab="membership"),
-                "action_label": "Details",
-                "tone": "membership",
-            }
-        )
-
-    announcements = get_announcements(db, limit=5)
-
-    quick_actions = [
-        {"label": "Book a class", "href": url_for("schedule"), "icon": "calendar"},
-        {"label": "My classes", "href": url_for("user_account", tab="classes"), "icon": "ticket"},
-        {"label": "My membership", "href": url_for("user_account", tab="membership"), "icon": "card"},
-        {"label": "Update profile", "href": url_for("user_account", tab="info"), "icon": "user"},
+    # Oracol answers: a few live in users columns, the rest in custom values.
+    oracol_fields = [
+        f["field_key"] for f in get_user_experience_fields(db).get("oracol", []) if f.get("is_enabled")
     ]
-
-    sidebar_links = [
-        {"label": "Dashboard", "href": url_for("user_account"), "active": True, "icon": "home"},
-        {"label": "My Classes", "href": url_for("user_account", tab="classes"), "active": False, "icon": "calendar"},
-        {"label": "My Membership", "href": url_for("user_account", tab="membership"), "active": False, "icon": "card"},
-        {"label": "My Pole Diary", "href": url_for("user_account", tab="dictionary"), "active": False, "icon": "star"},
-        {"label": "Progress", "href": url_for("user_stats"), "active": False, "icon": "chart"},
-        {"label": "Log out", "href": url_for("logout"), "active": False, "icon": "logout"},
-    ]
+    oracol_custom = get_user_custom_values(db, user_id).get("oracol", {})
+    oracol_column_keys = [k for k in oracol_fields if k in ORACOL_USER_COLUMN_KEYS]
+    oracol_row = (
+        db.execute(f"SELECT {', '.join(oracol_column_keys)} FROM users WHERE id = ?", (user_id,)).fetchone()
+        if oracol_column_keys
+        else None
+    )
+    oracol_answered = 0
+    for key in oracol_fields:
+        value = oracol_row[key] if (oracol_row is not None and key in oracol_column_keys) else oracol_custom.get(key)
+        if (value or "").strip():
+            oracol_answered += 1
+    oracol_total = len(oracol_fields)
 
     return {
         "dashboard_user": user_profile,
@@ -3107,10 +3116,19 @@ def build_user_dashboard_context(db, user_id, user_email):
         "dashboard_membership": membership_card,
         "dashboard_progress_stats": progress_stats,
         "dashboard_total_completed_moves": total_completed_moves,
-        "dashboard_recent_activity": recent_activity[:4],
-        "dashboard_announcements": announcements,
-        "dashboard_quick_actions": quick_actions,
-        "dashboard_sidebar_links": sidebar_links,
+        "dashboard_next_class": next_class,
+        "dashboard_journey": {
+            "achieved": journey_achieved,
+            "total": journey_total,
+            "percent": round(journey_achieved * 100 / journey_total) if journey_total else 0,
+        },
+        "dashboard_diary_entries": diary_entries,
+        "dashboard_classes_taken": classes_taken,
+        "dashboard_oracol": {
+            "answered": oracol_answered,
+            "pending": oracol_total - oracol_answered,
+            "total": oracol_total,
+        },
     }
 
 
@@ -3203,7 +3221,7 @@ def add_response_headers(response):
         except ValueError:
             cache_seconds = 5
 
-        if session.get("user_id"):
+        if session.get("user_id") or session.get("role"):
             response.headers["Cache-Control"] = (
                 f"private, max-age={cache_seconds}, stale-while-revalidate=15"
             )
@@ -3215,36 +3233,144 @@ def add_response_headers(response):
     return response
 
 
+def _home_class_card(item, now_local):
+    """One upcoming class or event for the Home page, built from real schedule data."""
+    start = parse_class_time(item["start_time"])
+    end = start + timedelta(minutes=item.get("duration_minutes") or 90)
+    day_delta = (start.date() - now_local.date()).days
+    if day_delta == 0:
+        day_label = "Today"
+    elif day_delta == 1:
+        day_label = "Tomorrow"
+    else:
+        day_label = f"{start.strftime('%a')} {start.day} {start.strftime('%b')}"
+    if item["is_full"]:
+        status = "Full"
+    elif not item["is_open"]:
+        status = item["opens_in_label"].capitalize() if item["opens_in_label"] else "Registration closed"
+    else:
+        status = f"{item['spots_left']} spot{'' if item['spots_left'] == 1 else 's'} left"
+    instructor = (item.get("instructor") or "").strip()
+    return {
+        "title": item["title"],
+        "day_label": day_label,
+        "time_range": f"{start.strftime('%H:%M')}\u2013{end.strftime('%H:%M')}",
+        "instructor": instructor if instructor and instructor != "Staff" else "",
+        "status": status,
+        "is_full": bool(item["is_full"]),
+        "is_event": bool(item.get("is_event")),
+        "url": url_for(
+            "schedule",
+            week_start=get_week_start_for_date(start.date()).isoformat(),
+            day=start.date().isoformat(),
+        ),
+    }
+
+
 @app.route("/")
 def home():
     db = get_db()
     role = session.get("role")
+    now_local = get_current_time()
     all_upcoming = [c for c in get_schedule_rows() if not c["is_past"]]
-    classes = [c for c in all_upcoming if not c.get("is_event")]
-    # Events happening this calendar month
-    now = datetime.utcnow()
-    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    next_month = (month_start.replace(month=month_start.month % 12 + 1, day=1)
-                  if month_start.month < 12
-                  else month_start.replace(year=month_start.year + 1, month=1, day=1))
-    events_this_month = [
-        c for c in all_upcoming
-        if c.get("is_event")
-        and month_start <= parse_class_time(c["start_time"]) < next_month
-    ]
-    membership_options = db.execute(
-        "SELECT name, label, amount_ron, classes_count, availability_window, is_membership, plan_category FROM price_options ORDER BY sort_order ASC, id ASC"
-    ).fetchall()
+    coming_up = [_home_class_card(c, now_local) for c in all_upcoming if not c.get("is_event")][:5]
+    home_events = [_home_class_card(c, now_local) for c in all_upcoming if c.get("is_event")][:3]
     all_plans = [
         o for o in get_price_options()
         if (o["name"] or "").strip().lower() != "firemsn pass"
     ]
+    promo_cards = db.execute(
+        "SELECT * FROM home_promo_cards WHERE is_active=1 ORDER BY sort_order ASC, id ASC"
+    ).fetchall()
+    # Members see their own next booking, from their real enrollments.
+    my_next = None
+    if role in ("user", "instructor") and session.get("user_email"):
+        row = db.execute(
+            """
+            SELECT e.status, c.title, c.instructor, c.start_time, c.duration_minutes, c.is_event
+            FROM enrollments e
+            JOIN classes c ON c.id = e.class_id
+            WHERE e.participant_email = ? COLLATE NOCASE
+              AND datetime(c.start_time, '+' || COALESCE(c.duration_minutes, 90) || ' minutes') > datetime(?)
+            ORDER BY c.start_time ASC
+            LIMIT 1
+            """,
+            (session.get("user_email"), now_local.strftime("%Y-%m-%d %H:%M:%S")),
+        ).fetchone()
+        if row:
+            start = parse_class_time(row["start_time"])
+            end = start + timedelta(minutes=int(row["duration_minutes"] or 90))
+            day_delta = (start.date() - now_local.date()).days
+            my_next = {
+                "title": row["title"],
+                "day_label": "Today" if day_delta == 0 else "Tomorrow" if day_delta == 1 else f"{start.strftime('%a')} {start.day} {start.strftime('%b')}",
+                "time_range": f"{start.strftime('%H:%M')}\u2013{end.strftime('%H:%M')}",
+                "is_waitlist": row["status"] == "waiting",
+                "url": url_for(
+                    "schedule",
+                    week_start=get_week_start_for_date(start.date()).isoformat(),
+                    day=start.date().isoformat(),
+                ),
+            }
+    return render_template(
+        "home.html",
+        coming_up=coming_up,
+        home_events=home_events,
+        all_plans=all_plans,
+        promo_cards=promo_cards,
+        my_next=my_next,
+    )
+
+
+@app.route("/studio")
+def studio_page():
+    db = get_db()
+    role = session.get("role")
+    all_upcoming = [c for c in get_schedule_rows() if not c["is_past"]]
+    classes = [c for c in all_upcoming if not c.get("is_event")]
     if not role or role in ('admin', 'user', 'instructor'):
-        db = get_db()
-        promo_cards = db.execute(
-            "SELECT * FROM home_promo_cards WHERE is_active=1 ORDER BY sort_order ASC, id ASC"
-        ).fetchall()
-        return render_template("index_public.html", classes=classes, events_this_month=events_this_month, all_plans=all_plans, promo_cards=promo_cards)
+        # Studio tab: the next event on the calendar, built from real class data only.
+        upcoming_event = None
+        next_event = next((c for c in all_upcoming if c.get("is_event")), None)
+        if next_event:
+            ev_start = parse_class_time(next_event["start_time"])
+            ev_end = ev_start + timedelta(minutes=next_event.get("duration_minutes") or 90)
+            if next_event["is_full"]:
+                ev_status = "Full"
+            elif not next_event["is_open"]:
+                ev_status = next_event["opens_in_label"].capitalize() if next_event["opens_in_label"] else "Registration closed"
+            else:
+                ev_status = f"{next_event['spots_left']} spot{'' if next_event['spots_left'] == 1 else 's'} left"
+            if role in ("user", "instructor", "admin"):
+                ev_url = url_for("classes_events")
+            else:
+                ev_url = url_for(
+                    "schedule",
+                    week_start=get_week_start_for_date(ev_start.date()).isoformat(),
+                    day=ev_start.date().isoformat(),
+                )
+            upcoming_event = {
+                "title": next_event["title"],
+                "date_label": f"{ev_start.strftime('%a').upper()} {ev_start.day} {ev_start.strftime('%b').upper()}",
+                "time_range": f"{ev_start.strftime('%H:%M')}\u2013{ev_end.strftime('%H:%M')}",
+                "instructor": next_event.get("instructor"),
+                "status": ev_status,
+                "is_full": bool(next_event["is_full"]),
+                "url": ev_url,
+            }
+        # Disciplines come from the class types the studio actually runs.
+        disciplines = [
+            r["name"]
+            for r in db.execute(
+                "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+            ).fetchall()
+            if (r["name"] or "").strip()
+        ]
+        return render_template(
+            "studio.html",
+            upcoming_event=upcoming_event,
+            disciplines=disciplines,
+        )
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
     announcements = get_announcements(db, limit=20)
     return render_template("index.html", studio=studio, classes=classes, announcements=announcements)
@@ -3266,6 +3392,7 @@ Sitemap: {domain}/sitemap.xml
 def sitemap():
     pages = [
         {'loc': '/', 'priority': '1.0'},
+        {'loc': '/studio', 'priority': '0.8'},
         {'loc': '/schedule', 'priority': '0.9'},
         {'loc': '/about-us', 'priority': '0.8'},
         {'loc': '/memberships', 'priority': '0.7'},
@@ -3449,18 +3576,17 @@ def schedule():
                 session.get("user_email", ""),
                 active_membership,
             )
-            schedule_membership_classes_left = f"{remaining_classes}/{total_classes}"
+            if total_classes > 0:
+                schedule_membership_classes_left = f"{remaining_classes}/{total_classes}"
 
         db.commit()
 
     user_participation_by_class = {}
     user_enrollment_id_by_class = {}
-    user_notes_by_class = {}
-    attendance_lists_by_class = {}
     if session.get("user_id") and session.get("role") == "user":
         user_enrollments = db.execute(
             """
-            SELECT id, class_id, status, user_notes
+            SELECT id, class_id, status
             FROM enrollments
             WHERE participant_email = ? COLLATE NOCASE
             """,
@@ -3476,30 +3602,6 @@ def schedule():
             if status_value == "enrolled" or existing_status is None:
                 user_participation_by_class[class_id] = status_value
                 user_enrollment_id_by_class[class_id] = row["id"]
-                user_notes_by_class[class_id] = row["user_notes"] or ""
-
-        joined_class_ids = list(user_participation_by_class.keys())
-        if joined_class_ids:
-            placeholders = ",".join("?" for _ in joined_class_ids)
-            attendance_rows = db.execute(
-                f"""
-                SELECT class_id, participant_name, participant_email, status
-                FROM enrollments
-                WHERE class_id IN ({placeholders})
-                ORDER BY class_id ASC,
-                         CASE status WHEN 'enrolled' THEN 0 ELSE 1 END,
-                         created_at ASC
-                """,
-                joined_class_ids,
-            ).fetchall()
-
-            for row in attendance_rows:
-                name_value = (row["participant_name"] or "").strip()
-                email_value = (row["participant_email"] or "").strip()
-                display_name = name_value or (email_value.split("@")[0] if email_value else "User")
-                attendance_lists_by_class.setdefault(row["class_id"], []).append(
-                    {"name": display_name, "status": row["status"]}
-                )
 
     classes = [class_item for class_item in get_schedule_rows() if not class_item["is_past"]]
     classes = [
@@ -3518,15 +3620,13 @@ def schedule():
         class_start = parse_class_time(class_item["start_time"])
         day_key = class_start.date().isoformat()
         item = dict(class_item)
-        item["time_label"] = class_start.strftime("%H:%M")
-        item["date_time_label"] = class_start.strftime("%d.%m.%Y %H:%M")
+        class_end = class_start + timedelta(minutes=item.get("duration_minutes") or 90)
+        item["time_range"] = f"{class_start.strftime('%H:%M')}\u2013{class_end.strftime('%H:%M')}"
+        item["day_label"] = f"{class_start.strftime('%a')} {class_start.day} {class_start.strftime('%b')}"
         user_status = user_participation_by_class.get(item["id"])
         user_enrollment_id = user_enrollment_id_by_class.get(item["id"])
         item["user_participation_status"] = user_status
-        item["can_view_attendance_list"] = user_status in {"enrolled", "waiting"}
-        item["attendance_list"] = attendance_lists_by_class.get(item["id"], [])
         item["user_enrollment_id"] = user_enrollment_id
-        item["user_note"] = user_notes_by_class.get(item["id"], "")
         item["can_drop"] = bool(user_enrollment_id) and (class_start - now_value) > timedelta(hours=4)
         classes_by_day.setdefault(day_key, []).append(item)
 
@@ -3546,60 +3646,48 @@ def schedule():
     previous_week = (week_start - timedelta(days=7)).isoformat()
     next_week = (week_start + timedelta(days=7)).isoformat()
 
-    # --- Extras for the redesigned schedule (week-grid + right rail) ---
-    # Build the union of time slots used this week, sorted chronologically
-    time_slot_set = set()
-    instructor_set = set()
-    for day in week_days:
-        for class_item in day["classes"]:
-            time_slot_set.add(class_item["time_label"])
-            if class_item.get("instructor"):
-                instructor_set.add(class_item["instructor"])
-
-            # Enrich for drawer / list / rail rendering
-            start_dt = parse_class_time(class_item["start_time"])
-            class_item["_short_weekday"] = start_dt.strftime("%a")
-            class_item["_short_date"] = start_dt.strftime("%b %d")
-            duration_minutes = class_item.get("duration_minutes")
-            if duration_minutes:
-                class_item["duration_label"] = f"{duration_minutes} min"
-            else:
-                class_item["duration_label"] = ""
-
-    time_slots = sorted(time_slot_set)
-    instructor_list = sorted(instructor_set)
-
-    # Today's classes (only if today falls within the displayed week)
     today_date = get_current_time().date()
-    today_classes = []
-    today_label = ""
-    if week_start <= today_date < (week_start + timedelta(days=7)):
-        today_label = today_date.strftime("%A, %B %d")
-        today_classes = classes_by_day.get(today_date.isoformat(), [])
 
-    # Upcoming sessions (next 4 classes after today, across the displayed week)
-    upcoming_classes = []
+    # Day strip: which day is shown first, and how each day is labelled.
+    tomorrow_date = today_date + timedelta(days=1)
+    week_day_keys = {day["key"] for day in week_days}
+    requested_day = (request.args.get("day") or "").strip()
+    if requested_day in week_day_keys:
+        selected_day = requested_day
+    elif today_date.isoformat() in week_day_keys:
+        selected_day = today_date.isoformat()
+    else:
+        selected_day = next((day["key"] for day in week_days if day["classes"]), week_days[0]["key"])
     for day in week_days:
-        if day["date"] > today_date:
-            for class_item in day["classes"]:
-                upcoming_classes.append(class_item)
-                if len(upcoming_classes) >= 4:
-                    break
-        if len(upcoming_classes) >= 4:
-            break
+        day_date = day["date"]
+        day["short_label"] = f"{day_date.day} {day_date.strftime('%b')}"
+        if day_date == today_date:
+            day["heading"] = "Today"
+        elif day_date == tomorrow_date:
+            day["heading"] = "Tomorrow"
+        else:
+            day["heading"] = day_date.strftime("%A")
+    week_last_day = week_start + timedelta(days=6)
+    if week_start.month == week_last_day.month:
+        week_label = f"{week_start.day} \u2013 {week_last_day.day} {week_last_day.strftime('%b')}"
+    else:
+        week_label = (
+            f"{week_start.day} {week_start.strftime('%b')} \u2013 "
+            f"{week_last_day.day} {week_last_day.strftime('%b')}"
+        )
+    current_week_start = get_week_start_for_date(today_date)
 
     can_open_training = bool(session.get("user_id")) and session.get("role") in {"user", "instructor"}
     open_training_timeline = build_open_training_timeline(db) if can_open_training else None
 
     return render_template(
         "schedule.html",
+        selected_day=selected_day,
+        week_label=week_label,
+        is_current_week=(week_start == current_week_start),
+        current_week_start=current_week_start.isoformat(),
         week_days=week_days,
-        time_slots=time_slots,
-        instructor_list=instructor_list,
-        today_classes=today_classes,
-        today_label=today_label,
         today_iso=today_date.isoformat(),
-        upcoming_classes=upcoming_classes,
         week_start=week_start,
         previous_week=previous_week,
         next_week=next_week,
@@ -3607,8 +3695,6 @@ def schedule():
         can_open_training=can_open_training,
         open_training_user_options=list_user_options(db, exclude_user_id=session.get("user_id")) if can_open_training else [],
         open_training_my_requests=get_open_training_requests(db, status="pending", requester_user_id=session.get("user_id")) if can_open_training else [],
-        open_training_pending_requests=get_open_training_requests(db, status="pending") if session.get("role") == "admin" else [],
-        open_training_duration_hours=OPEN_TRAINING_DURATION_HOURS,
         open_training_min_participants=OPEN_TRAINING_MIN_PARTICIPANTS,
         open_training_max_participants=OPEN_TRAINING_MAX_PARTICIPANTS,
         open_training_timeline=open_training_timeline,
@@ -4224,7 +4310,7 @@ def clear_admin_session():
 
 def safe_next_path(default_endpoint):
     next_path = request.form.get("next") or request.args.get("next")
-    if next_path and next_path.startswith("/") and not next_path.startswith("/login"):
+    if next_path and is_safe_local_path(next_path) and not next_path.startswith("/login"):
         return next_path
     return url_for(default_endpoint)
 
@@ -4268,20 +4354,22 @@ def get_user_membership_header_summary(db, user_id, user_email):
 @app.context_processor
 def inject_navigation_flags():
     show_community_nav = False
-    header_membership_summary = None
+    notify_needs_setup = False
     role = session.get("role")
     if role in {"user", "admin"} and session.get("user_id"):
         show_community_nav = True
-    if role == "user" and session.get("user_id"):
-        db = get_db()
-        header_membership_summary = get_user_membership_header_summary(
-            db,
-            session.get("user_id"),
-            session.get("user_email"),
-        )
+    if role in {"user", "instructor"} and session.get("user_id"):
+        try:
+            opt_row = get_db().execute(
+                "SELECT notifications_opt_in FROM users WHERE id = ?", (session.get("user_id"),)
+            ).fetchone()
+            notify_needs_setup = not (opt_row and opt_row["notifications_opt_in"])
+        except sqlite3.Error:
+            notify_needs_setup = False
     return {
         "show_community_nav": show_community_nav,
-        "header_membership_summary": header_membership_summary,
+        "header_membership_summary": None,
+        "notify_needs_setup": notify_needs_setup,
     }
 
 
@@ -4795,7 +4883,7 @@ def community():
     db = get_db()
     role = session.get("role")
     if role not in {"admin", "user", "instructor"}:
-        return redirect(url_for("login", next=request.path))
+        return render_template("community_join.html")
 
     viewer_id = session.get("user_id") or session.get("admin_user_id")
 
@@ -5013,8 +5101,27 @@ def community():
             "status": row["status"],
         })
 
+    # --- Studio stats (real counts only) ---
+    studio_stats = {
+        "members": db.execute("SELECT COUNT(*) FROM users WHERE role = 'user'").fetchone()[0],
+        "classes_30d": db.execute(
+            """
+            SELECT COUNT(*)
+            FROM enrollments e
+            JOIN classes c ON c.id = e.class_id
+            WHERE e.status = 'enrolled'
+              AND datetime(c.start_time) >= datetime('now', '-30 days')
+              AND datetime(c.start_time) < datetime('now')
+            """
+        ).fetchone()[0],
+        "moves_achieved": db.execute(
+            "SELECT COUNT(*) FROM user_move_status WHERE status = 'achieved'"
+        ).fetchone()[0],
+    }
+
     return render_template(
         "community.html",
+        studio_stats=studio_stats,
         oracol_entries=oracol_entries,
         celebration_entries=celebration_entries,
         wins_entries=wins_entries,
@@ -6115,21 +6222,23 @@ def drop_user_class(enrollment_id):
         flash("Too many drop attempts in a short time. Please wait a few seconds and try again.", "error")
         source = (request.form.get("source") or "").strip().lower()
         week_start = (request.form.get("week_start") or "").strip()
+        day_arg = (request.form.get("day") or "").strip() or None
         if source == "schedule":
             if week_start:
-                return redirect(url_for("schedule", week_start=week_start))
-            return redirect(url_for("schedule"))
+                return redirect(url_for("schedule", week_start=week_start, day=day_arg))
+            return redirect(url_for("schedule", day=day_arg))
         return redirect(url_for("user_account", tab="classes"))
 
     db = get_db()
     source = (request.form.get("source") or "").strip().lower()
     week_start = (request.form.get("week_start") or "").strip()
+    day_arg = (request.form.get("day") or "").strip() or None
 
     def redirect_after_drop():
         if source == "schedule":
             if week_start:
-                return redirect(url_for("schedule", week_start=week_start))
-            return redirect(url_for("schedule"))
+                return redirect(url_for("schedule", week_start=week_start, day=day_arg))
+            return redirect(url_for("schedule", day=day_arg))
         return redirect(url_for("user_account", tab="classes"))
 
     enrollment = db.execute(
@@ -6544,40 +6653,28 @@ def admin_dashboard():
         if class_date == now_date:
             today_classes.append(class_item)
 
-    # Recent members (last 5 created)
-    recent_members = db.execute(
-        """
-        SELECT id, full_name, email, membership_status, created_at
-        FROM users
-        WHERE role = 'user'
-        ORDER BY datetime(created_at) DESC
-        LIMIT 5
-        """
-    ).fetchall()
+    now_local = get_current_time()
 
-    # Memberships / offers
-    price_options = db.execute(
-        "SELECT id, name, label, amount_ron, classes_count, availability_window FROM price_options ORDER BY sort_order, id"
-    ).fetchall()
-
-    # Class types (we only have 2 for now)
-    class_types = CLASS_TYPE_OPTIONS
+    def me_card(class_item):
+        card = _home_class_card(class_item, now_local)
+        card.update(
+            id=class_item["id"],
+            enrolled=class_item["enrolled_count"],
+            waiting=class_item["waiting_count"],
+            capacity=class_item["capacity"],
+        )
+        return card
 
     return render_template(
-        "admin_overview.html",
+        "admin_me.html",
         active_admin_tab="overview",
-        # stats
         stats={
             "active_members": active_members,
             "active_memberships": active_memberships,
             "pending_requests": pending_requests,
-            "monthly_revenue": None,
         },
-        today_classes=today_classes,
-        upcoming_to_plan=[c for c in schedule_rows if not c.get("is_past")][:6],
-        recent_members=recent_members,
-        price_options=price_options,
-        class_types=class_types,
+        today_classes=[me_card(c) for c in today_classes],
+        upcoming_to_plan=[me_card(c) for c in schedule_rows if not c.get("is_past")][:6],
     )
 
 
@@ -9339,10 +9436,12 @@ def toggle_user_move_like(move_id):
 @user_required
 def propose_user_move_photo(move_id):
     db = get_db()
+    next_raw = (request.form.get("next") or "").strip()
+    back_to = next_raw if is_safe_local_path(next_raw) else url_for("user_account", tab="dictionary")
     move = db.execute("SELECT id, name FROM pole_moves WHERE id = ?", (move_id,)).fetchone()
     if not move:
         flash("Move not found.", "error")
-        return redirect(url_for("user_account", tab="dictionary"))
+        return redirect(back_to)
 
     note = (request.form.get("note") or "").strip() or None
     image_file = request.files.get("photo")
@@ -9353,7 +9452,7 @@ def propose_user_move_photo(move_id):
             flash("Choose an image before sending your proposal.", "error")
         else:
             flash("Please upload a JPG, PNG, GIF, or WEBP image.", "error")
-        return redirect(url_for("user_account", tab="dictionary"))
+        return redirect(back_to)
 
     proposer_name = (session.get("user_name") or session.get("user_email") or "User").strip()
     proposer_email = (session.get("user_email") or "").strip().lower() or None
@@ -9381,7 +9480,7 @@ def propose_user_move_photo(move_id):
         flash(f"Photo added for {move['name']} and shared with the community.", "success")
     else:
         flash(f"Photo added for {move['name']}. Only you can see it.", "success")
-    return redirect(url_for("user_account", tab="dictionary"))
+    return redirect(back_to)
 
 
 @app.post("/user/moves/photos/<int:photo_id>/share-toggle")
@@ -9451,6 +9550,53 @@ def about_us_update():
     return redirect(url_for("about_us"))
 
 
+TRICK_OF_WEEK_CATEGORIES = ("beginner", "intermediate", "advanced", "dynamic_tricks")
+
+
+def pick_trick_of_the_week(moves_by_category, pole_categories, move_status_map):
+    """Rotate through the library one move per week. Prefers moves that have a photo.
+
+    Not curated by anyone: the pick only depends on the calendar week and the library.
+    """
+    labels = {c["key"]: c["label"] for c in pole_categories}
+    pool = [
+        (key, move)
+        for key in TRICK_OF_WEEK_CATEGORIES
+        for move in moves_by_category.get(key, [])
+    ]
+    if not pool:
+        return None
+    pool.sort(key=lambda item: item[1]["id"])
+    with_photo = [item for item in pool if item[1]["shared_photos"] or item[1]["official_image_url"]]
+    pool = with_photo or pool
+    week_index = (get_current_time().date().toordinal() - 1) // 7
+    key, move = pool[week_index % len(pool)]
+    photo = move["shared_photos"][0]["url"] if move["shared_photos"] else move["official_image_url"]
+    return {
+        "id": move["id"],
+        "name": move["name"],
+        "category_label": labels.get(key, key),
+        "image_url": photo,
+        "image_position": move.get("image_position") or "center",
+        "status": move_status_map.get(move["id"]),
+        "category_key": key,
+    }
+
+
+def get_bingo_summary(db, user_id):
+    """Progress on the member's own bingo card, or None when no bingo items exist."""
+    if not db.execute("SELECT 1 FROM bingo_items LIMIT 1").fetchone():
+        return None
+    total = db.execute("SELECT COUNT(*) FROM user_bingo_cards WHERE user_id = ?", (user_id,)).fetchone()[0]
+    checked = db.execute(
+        """SELECT COUNT(*) FROM user_bingo_checked ubch
+           JOIN user_bingo_cards ubc ON ubc.user_id = ubch.user_id AND ubc.bingo_item_id = ubch.bingo_item_id
+           WHERE ubch.user_id = ?""",
+        (user_id,),
+    ).fetchone()[0]
+    return {"total": total, "checked": checked}
+
+
 @app.get("/polibrary")
 def polibrary():
     if not session.get("user_id") and session.get("role") != "admin":
@@ -9472,6 +9618,17 @@ def polibrary():
                 if s in status_lists:
                     status_lists[s].append(move)
     pole_categories = get_pole_categories()
+    category_cards = []
+    for category in pole_categories:
+        category_moves = moves_by_category.get(category["key"], [])
+        category_cards.append({
+            "key": category["key"],
+            "label": category["label"],
+            "total": len(category_moves),
+            "achieved": sum(1 for m in category_moves if move_status_map.get(m["id"]) == "achieved"),
+        })
+    trick_of_week = pick_trick_of_the_week(moves_by_category, pole_categories, move_status_map)
+    bingo_summary = get_bingo_summary(db, viewer_user_id) if viewer_user_id else None
     diary_stats = []
     for category_key, category_label in POLE_MOVE_CATEGORIES:
         if category_key not in {"beginner", "intermediate", "advanced", "dynamic_tricks"}:
@@ -9514,6 +9671,9 @@ def polibrary():
         move_status_map=move_status_map,
         status_lists=status_lists,
         pole_categories=pole_categories,
+        category_cards=category_cards,
+        trick_of_week=trick_of_week,
+        bingo_summary=bingo_summary,
         diary_stats=diary_stats,
         active_user_tab="dictionary",
         shared_photos_map=shared_photos_map,

@@ -1,127 +1,80 @@
 {% extends 'base.html' %}
+{% from 'v2/_macros.html' import hero, explore_toggle with context %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261203b">
+{% set total = card|length %}
+{% set checked_count = card|selectattr('checked', 'equalto', 1)|list|length %}
 
-<div class="user-bingo-page">
+<div class="v2-page ex">
 
-  <header class="user-bingo-header">
-    <h1 class="user-bingo-header__title">
-      <svg viewBox="0 0 16 16" width="16" height="16" fill="#b08300" aria-hidden="true" style="vertical-align:middle;margin-right:6px"><path d="M8 0 L9.8 5.5 L16 8 L9.8 10.5 L8 16 L6.2 10.5 L0 8 L6.2 5.5 Z"/></svg>
-      Bingo Card
-    </h1>
-    <p class="user-bingo-header__sub">Check off what you've experienced at Vertical Arts!</p>
-    {% set checked_count = card|selectattr('checked','equalto',1)|list|length %}
-    <p class="user-bingo-header__progress">
-      <span class="user-bingo-badge">{{ checked_count }} / {{ card|length }}</span>
-      {% if checked_count == card|length and card %}
-        <strong style="color:#2a3a0e;margin-left:8px">🎉 BINGO! You got them all!</strong>
-      {% endif %}
-    </p>
-  </header>
+  {{ hero('Explore', 'Find your next move.') }}
+
+  {{ explore_toggle('bingo') }}
+
+  <div class="ex-bingo-head">
+    <h2 class="ex-h2">Bingo Challenge</h2>
+    <p class="ex-sub">Tick off what you have tried at Vertical Arts.</p>
+    {% if card %}
+    <span class="ex-count" id="bingo-count">{{ checked_count }} of {{ total }} ticked</span>
+    <span class="v2-bar" aria-hidden="true"><span id="bingo-bar" style="width: {{ (checked_count * 100 / total)|round|int }}%"></span></span>
+    <p class="ex-done" id="bingo-done" role="status"{% if checked_count != total %} hidden{% endif %}>Bingo! You ticked them all.</p>
+    {% endif %}
+  </div>
 
   {% if card %}
-    <div class="user-bingo-grid">
-      {% for cell in card %}
-        <button type="button"
-          class="bingo-tile {% if cell['checked'] %}bingo-tile--checked{% endif %}"
-          data-item-id="{{ cell['item_id'] }}"
-          aria-pressed="{{ 'true' if cell['checked'] else 'false' }}">
-          <span class="bingo-tile__text">{{ cell['text'] }}</span>
-          <svg class="bingo-tile__check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-        </button>
-      {% endfor %}
-    </div>
+  <ul class="ex-tiles">
+    {% for cell in card %}
+    <li>
+      <button type="button" class="ex-tile" data-item-id="{{ cell['item_id'] }}" aria-pressed="{{ 'true' if cell['checked'] else 'false' }}">
+        <span class="ex-tile__text">{{ cell['text'] }}</span>
+        <svg class="ex-tile__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      </button>
+    </li>
+    {% endfor %}
+  </ul>
   {% else %}
-    <p class="muted" style="text-align:center;padding:40px 20px">No bingo items have been set up yet. Check back soon!</p>
+  <p class="ex-sub" style="text-align:center;padding:32px 8px">No bingo items have been set up yet. Check back soon.</p>
   {% endif %}
 
 </div>
 
-<style>
-  body { background: #f3ede2; }
-  .user-bingo-page { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px; }
-
-  .user-bingo-header { text-align: center; margin-bottom: 20px; }
-  .user-bingo-header__title { margin: 0 0 4px; font-size: 1.5rem; font-weight: 800; color: #1e2e0a; display: flex; align-items: center; justify-content: center; }
-  .user-bingo-header__sub { margin: 0 0 8px; font-size: 0.88rem; color: #5a6040; }
-  .user-bingo-header__progress { margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .user-bingo-badge {
-    background: #2a3a0e; color: #fff;
-    padding: 3px 12px; border-radius: 999px;
-    font-size: 0.82rem; font-weight: 700;
-  }
-
-  .user-bingo-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-
-  .bingo-tile {
-    background: #fff;
-    border: 2px solid #ddd7cc;
-    border-radius: 12px;
-    padding: 10px 6px;
-    min-height: 72px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 6px; text-align: center; cursor: pointer;
-    position: relative; overflow: hidden;
-    transition: border-color 0.15s, background 0.15s;
-    font: inherit;
-  }
-  .bingo-tile:hover { border-color: #2a3a0e; background: #f0f5ea; }
-  .bingo-tile--checked {
-    background: #e6f0da;
-    border-color: #2a3a0e;
-  }
-  .bingo-tile__text {
-    font-size: 0.72rem; font-weight: 700; color: #1e2e0a; line-height: 1.25;
-  }
-  .bingo-tile__check {
-    color: #2a3a0e; opacity: 0;
-    transition: opacity 0.15s;
-    flex: 0 0 auto;
-  }
-  .bingo-tile--checked .bingo-tile__check { opacity: 1; }
-
-  /* Checked animation */
-  .bingo-tile--just-checked { animation: bingoCheck 0.3s ease; }
-  @keyframes bingoCheck {
-    0%   { transform: scale(1); }
-    50%  { transform: scale(1.08); }
-    100% { transform: scale(1); }
-  }
-
-  @media (max-width: 400px) {
-    .user-bingo-grid { gap: 6px; }
-    .bingo-tile { min-height: 60px; padding: 8px 4px; }
-    .bingo-tile__text { font-size: 0.66rem; }
-  }
-</style>
+<div class="ex-toast" id="ex-toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
-  document.querySelectorAll('.bingo-tile[data-item-id]').forEach(function (tile) {
+  var tiles = document.querySelectorAll('.ex-tile[data-item-id]');
+  var countEl = document.getElementById('bingo-count');
+  var barEl = document.getElementById('bingo-bar');
+  var doneEl = document.getElementById('bingo-done');
+  var toastEl = document.getElementById('ex-toast');
+  var toastTimer = null;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 4500);
+  }
+  function refresh() {
+    var total = tiles.length;
+    var checked = document.querySelectorAll('.ex-tile[aria-pressed="true"]').length;
+    countEl.textContent = checked + ' of ' + total + ' ticked';
+    barEl.style.width = (total ? Math.round(checked * 100 / total) : 0) + '%';
+    doneEl.hidden = checked !== total;
+  }
+
+  tiles.forEach(function (tile) {
     tile.addEventListener('click', function () {
-      var itemId = tile.getAttribute('data-item-id');
-      fetch('/bingo/check/' + itemId, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
-        .then(function (r) { return r.json(); })
+      tile.disabled = true;
+      fetch('/bingo/check/' + tile.getAttribute('data-item-id'), { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
         .then(function (data) {
-          tile.classList.toggle('bingo-tile--checked', data.checked);
           tile.setAttribute('aria-pressed', data.checked ? 'true' : 'false');
-          if (data.checked) {
-            tile.classList.add('bingo-tile--just-checked');
-            setTimeout(function () { tile.classList.remove('bingo-tile--just-checked'); }, 400);
-          }
-          // Update progress count
-          var checked = document.querySelectorAll('.bingo-tile--checked').length;
-          var total   = document.querySelectorAll('.bingo-tile').length;
-          var badge   = document.querySelector('.user-bingo-badge');
-          if (badge) badge.textContent = checked + ' / ' + total;
+          refresh();
         })
-        .catch(function () {});
+        .catch(function () { toast('Could not save that tick. Try again.'); })
+        .then(function () { tile.disabled = false; tile.focus(); });
     });
   });
 })();
 </script>
-
 {% endblock %}

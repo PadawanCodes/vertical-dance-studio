@@ -1,0 +1,232 @@
+/* Vertical 2.0 page blocks: hero, rows, tiles, sub-page header, legacy reskin. Scoped to body.v2. */
+
+body.v2 .v2-ico { width: 22px; height: 22px; flex: none; }
+body.v2 .v2-next__time, body.v2 .v2-next__what, body.v2 .v2-tile__title, body.v2 .v2-tile__sub,
+body.v2 .v2-row__title, body.v2 .v2-row__sub, body.v2 .v2-journey__title, body.v2 .v2-journey__meta { display: block; }
+body.v2 { background: var(--v2-cream) !important; }
+body.v2 .v2-page { max-width: 640px; margin: 0 auto; padding: 0 var(--v2-pad); }
+
+/* ---------- Hero ---------- */
+body.v2 .v2-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 18px 0 22px;
+  min-height: 150px;
+}
+body.v2 .v2-hero__art {
+  position: absolute;
+  top: -8px;
+  right: -34px;
+  width: min(62%, 250px);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+body.v2 .v2-hero__copy { position: relative; z-index: 1; max-width: 70%; }
+body.v2 .v2-hero__title {
+  font-family: var(--v2-font-display) !important;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(46px, 15vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--v2-ink);
+  text-transform: none;
+}
+body.v2 .v2-hero__sub {
+  font-family: var(--v2-font-mono) !important;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--v2-ink);
+  margin: 12px 0 0;
+  max-width: 16ch;
+}
+body.v2 .v2-hero__action {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  z-index: 2;
+  background: rgba(251, 248, 241, 0.7);
+}
+
+/* ---------- Sub-page header ---------- */
+body.v2 .v2-subhead { padding: 6px 0 14px; }
+body.v2 .v2-subhead__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding-right: 12px;
+  color: var(--v2-green);
+  font: 500 14px/1 var(--v2-font-body);
+  text-decoration: none;
+}
+body.v2 .v2-subhead__back, body.v2 .v2-subhead__back span { font-family: var(--v2-font-body) !important; }
+body.v2 .v2-subhead__title {
+  font-family: var(--v2-font-display) !important;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(34px, 10vw, 46px);
+  line-height: 1.05;
+  margin: 4px 0 0;
+  color: var(--v2-ink);
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+body.v2 .v2-subhead__sub {
+  font-family: var(--v2-font-mono) !important;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--v2-muted);
+  margin: 10px 0 0;
+}
+
+/* ---------- Cards, tiles, rows ---------- */
+body.v2 .v2-stack { display: grid; gap: 12px; }
+body.v2 .v2-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+body.v2 .v2-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+body.v2 .v2-panel {
+  background: var(--v2-paper);
+  border: 1px solid var(--v2-hair);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 1px 0 rgba(24, 24, 22, 0.03);
+}
+body.v2 .v2-panel--green { background: var(--v2-green); border-color: transparent; color: var(--v2-cream); }
+
+body.v2 .v2-medal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--v2-orange);
+  color: var(--v2-ink);
+  flex: none;
+}
+body.v2 .v2-go {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--v2-orange);
+  color: #fff;
+  flex: none;
+}
+body.v2 .v2-go .v2-ico { width: 20px; height: 20px; stroke-width: 2.4; }
+
+body.v2 .v2-journey { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; }
+body.v2 .v2-journey__title { font: 700 16px/1.2 var(--v2-font-body); margin: 0; }
+body.v2 .v2-journey__meta { font: 500 12px/1.2 var(--v2-font-mono); color: var(--v2-muted); }
+body.v2 .v2-bar {
+  grid-column: 2 / 3;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(24, 24, 22, 0.1);
+  overflow: hidden;
+  margin-top: 8px;
+}
+body.v2 .v2-bar > span { display: block; height: 100%; background: var(--v2-orange); border-radius: 999px; }
+body.v2 .v2-journey__copy { min-width: 0; }
+
+body.v2 .v2-next { display: flex; align-items: center; gap: 14px; }
+body.v2 .v2-next__ico { color: var(--v2-green); }
+body.v2 .v2-next__copy { flex: 1; min-width: 0; }
+body.v2 .v2-eyebrow { display: block; margin-bottom: 6px; }
+body.v2 .v2-next__time { font: 700 20px/1.1 var(--v2-font-body); margin: 0; }
+body.v2 .v2-next__what { font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-muted); margin: 4px 0 0; overflow-wrap: anywhere; }
+body.v2 .v2-next__day { font: 500 12px/1 var(--v2-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-ink); }
+body.v2 .v2-next__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+body.v2 .v2-next--empty { background: var(--v2-green); color: var(--v2-cream); border-color: transparent; }
+body.v2 .v2-next--empty .v2-eyebrow, body.v2 .v2-next--empty .v2-next__what { color: rgba(244, 240, 230, 0.82); }
+body.v2 .v2-next--empty .v2-next__time { font-family: var(--v2-font-display); font-style: italic; font-weight: 500; font-size: 24px; }
+
+body.v2 .v2-tile { display: flex; flex-direction: column; gap: 10px; min-height: 112px; }
+body.v2 .v2-tile .v2-ico { width: 30px; height: 30px; color: var(--v2-green); }
+body.v2 .v2-tile__title { font: 700 15px/1.2 var(--v2-font-body); margin: 0; }
+body.v2 .v2-tile__sub { font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); margin: 2px 0 0; }
+
+body.v2 .v2-row { display: flex; align-items: center; gap: 14px; min-height: 64px; }
+body.v2 .v2-row > .v2-ico:first-child { color: var(--v2-green); width: 26px; height: 26px; }
+body.v2 .v2-row__copy { flex: 1; min-width: 0; }
+body.v2 .v2-row__title { font: 700 15px/1.2 var(--v2-font-body); margin: 0; }
+body.v2 .v2-row__sub { font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); margin: 3px 0 0; }
+body.v2 .v2-row__chev { color: var(--v2-muted); width: 20px; height: 20px; }
+
+body.v2 .v2-section-label { margin: 22px 2px 10px; }
+body.v2 .v2-logout {
+  width: 100%;
+  margin-top: 22px;
+  min-height: 48px;
+  gap: 8px;
+}
+
+/* ---------- Legacy account sub-pages (classes, membership, diary, my info, oracol, bingo) ---------- */
+body.v2 .account-main { max-width: 640px !important; margin: 0 auto; padding: 0 var(--v2-pad); }
+body.v2 .account-main .va-admin-card,
+body.v2 .account-main .card {
+  background: var(--v2-paper) !important;
+  border: 1px solid var(--v2-hair) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+body.v2 .account-main .va-admin-card__title,
+body.v2 .account-main h2,
+body.v2 .account-main h3 {
+  font-family: var(--v2-font-display) !important;
+  font-style: italic;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--v2-ink) !important;
+}
+body.v2 .account-main label,
+body.v2 .account-main input,
+body.v2 .account-main select,
+body.v2 .account-main textarea,
+body.v2 .account-main button,
+body.v2 .account-main p,
+body.v2 .account-main li,
+body.v2 .account-main td,
+body.v2 .account-main th {
+  font-family: var(--v2-font-body) !important;
+}
+body.v2 .account-main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]),
+body.v2 .account-main select,
+body.v2 .account-main textarea {
+  font-size: 16px !important; /* stops iOS zoom on focus */
+  border-radius: 12px !important;
+  border: 1px solid rgba(24, 24, 22, 0.28) !important;
+  background: #fff !important;
+  color: var(--v2-ink) !important;
+}
+body.v2 .account-main .va-btn--olive,
+body.v2 .account-main .btn--primary {
+  background: var(--v2-green) !important;
+  border-color: var(--v2-green) !important;
+  color: var(--v2-cream) !important;
+  border-radius: 999px !important;
+  min-height: 44px;
+}
+body.v2 .account-main .va-btn--ghost-olive {
+  background: transparent !important;
+  color: var(--v2-green) !important;
+  border: 1.5px solid var(--v2-green) !important;
+  border-radius: 999px !important;
+  min-height: 44px;
+}
+body.v2 .account-main .va-admin-card__icon { display: none !important; }
+body.v2 .account-main p a, body.v2 .account-main li a:not([class]), body.v2 .account-main a:not([class]) { color: var(--v2-green); }
+body.v2 .account-main .va-admin-table-wrap { overflow-x: auto; }

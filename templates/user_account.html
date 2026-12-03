@@ -1,20 +1,17 @@
 {% extends 'base.html' %}
+{% from 'v2/_macros.html' import subhead with context %}
 {% block content %}
 <div class="account-main">
 
 {% if active_user_tab in ('classes', 'membership', 'dictionary', 'myinfo', 'bingo', 'info') %}
-{% include '_user_tabs.html' %}
-{# === Title === #}
-<header class="vp-header page">
-  <div class="vp-header__copy">
-    <h1 class="vp-header__title">
-      {% if active_user_tab == 'classes' %}My Classes{% elif active_user_tab == 'membership' %}My Membership{% elif active_user_tab == 'myinfo' %}My Info{% elif active_user_tab == 'bingo' %}Vertical Bingo{% elif active_user_tab == 'info' %}{% if info_view == 'oracol' %}Oracol{% else %}My Info{% endif %}{% else %}My Pole Diary{% endif %}
-    </h1>
-    <p class="vp-header__sub">
-      {% if active_user_tab == 'classes' %}Your upcoming bookings and class history.{% elif active_user_tab == 'membership' %}Your active plan, options, and past memberships.{% elif active_user_tab == 'myinfo' %}The essentials your instructors need to know.{% elif active_user_tab == 'bingo' %}Complete fun pole goals and track your progress.{% elif active_user_tab == 'info' %}{% if info_view == 'oracol' %}The fun stuff — your pole personality.{% else %}The essentials your instructors need to know.{% endif %}{% else %}Track your wishlist, progress, and achievements.{% endif %}
-    </p>
-  </div>
-</header>
+{% if active_user_tab == 'classes' %}{% set sub_title = 'My classes' %}{% set sub_text = 'Your upcoming bookings and class history.' %}
+{% elif active_user_tab == 'membership' %}{% set sub_title = 'My membership' %}{% set sub_text = 'Your active plan, options, and past memberships.' %}
+{% elif active_user_tab == 'myinfo' %}{% set sub_title = 'Profile & settings' %}{% set sub_text = 'The essentials your instructors need to know.' %}
+{% elif active_user_tab == 'bingo' %}{% set sub_title = 'Vertical Bingo' %}{% set sub_text = 'Complete fun pole goals and track your progress.' %}
+{% elif active_user_tab == 'info' and info_view == 'oracol' %}{% set sub_title = 'My Oracol' %}{% set sub_text = 'The fun stuff: your pole personality.' %}
+{% elif active_user_tab == 'info' %}{% set sub_title = 'My info' %}{% set sub_text = 'The essentials your instructors need to know.' %}
+{% else %}{% set sub_title = 'My pole diary' %}{% set sub_text = 'Track your wishlist, progress, and achievements.' %}{% endif %}
+{{ subhead(sub_title, sub_text, url_for('user_account')) }}
 {% else %}
 <h1 class="vp-header__title" style="margin-bottom:var(--s2)">My Account</h1>
 {% endif %}
@@ -85,7 +82,7 @@
       {% endif %}
     {% endfor %}
     </div>
-    <button type="submit" style="margin-top:14px;">Save</button>
+    <button type="submit" class="va-btn va-btn--olive" style="margin-top:14px;">Save</button>
   </form>
   <script>
     (function () {
@@ -134,7 +131,7 @@
       {% endif %}
     {% endfor %}
     </div>
-    <button type="submit" style="margin-top:14px;">Save Oracol</button>
+    <button type="submit" class="va-btn va-btn--olive" style="margin-top:14px;">Save Oracol</button>
   </form>
 </section>
 
@@ -786,7 +783,7 @@
         <input type="checkbox" name="share_with_others" value="1">
         <span>Share with others <em>(your photo will appear in the public polibrary for everyone. If unchecked, only you can see it.)</em></span>
       </label>
-      <button type="submit">Send proposal</button>
+      <button type="submit" class="va-btn va-btn--olive">Send proposal</button>
     </form>
   </div>
 </div>

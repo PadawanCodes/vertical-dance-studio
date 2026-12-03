@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico, hero with context %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261203a">
+{% set role = session.get('role') %}
+{% set is_visitor = not role %}
+{% set plans_url = url_for('memberships_page') %}
+
+<div class="v2-page st">
+
+  {{ hero('Studio', 'Discover Vertical.') }}
+
+  {# ─── UPCOMING EVENT ───────────────────────────── #}
+  {% if upcoming_event %}
+  <a class="v2-link v2-panel st-event" href="{{ upcoming_event.url }}">
+    <span class="st-event__copy">
+      <span class="v2-eyebrow">Upcoming event</span>
+      <span class="st-event__title">{{ upcoming_event.title }}</span>
+      <span class="st-event__meta">{{ upcoming_event.date_label }} &middot; {{ upcoming_event.time_range }}</span>
+      {% if upcoming_event.instructor and upcoming_event.instructor != 'Staff' %}<span class="st-event__who">with {{ upcoming_event.instructor }}</span>{% endif %}
+      <span class="st-pill{% if upcoming_event.is_full %} st-pill--full{% endif %}">{{ upcoming_event.status }}</span>
+    </span>
+    <span class="v2-go" aria-hidden="true">{{ ico('arrow') }}</span>
+  </a>
+  {% else %}
+  <section class="v2-panel st-event st-event--empty" aria-label="Upcoming event">
+    <span class="st-event__copy">
+      <span class="v2-eyebrow">Upcoming event</span>
+      <span class="st-event__title">No events on the calendar yet.</span>
+      <span class="st-event__who">Check back soon.</span>
+    </span>
+  </section>
+  {% endif %}
+
+  {# ─── EXPLORE THE STUDIO ───────────────────────── #}
+  <h2 class="v2-eyebrow st-label">The studio</h2>
+  <div class="st-rows">
+    {% if is_visitor %}
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('schedule') }}">
+      {{ ico('grid') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">Classes &amp; Events</span>
+        <span class="v2-row__sub">See what is on this week</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('home', _anchor='plans') }}">
+      {{ ico('ticket') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">Vertical Plans</span>
+        <span class="v2-row__sub">Memberships and drop-ins</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    {% else %}
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('classes_events') }}">
+      {{ ico('grid') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">Classes &amp; Events</span>
+        <span class="v2-row__sub">Class types and upcoming events</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    <a class="v2-link v2-panel v2-row" href="{{ plans_url }}">
+      {{ ico('ticket') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">Vertical Plans</span>
+        <span class="v2-row__sub">Memberships and drop-ins</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    {% endif %}
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('about_us') }}">
+      {{ ico('studio') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">About Us</span>
+        <span class="v2-row__sub">Our space and team</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+  </div>
+
+  {# ─── DISCIPLINES ──────────────────────────────── #}
+  {% if disciplines %}
+  <h2 class="v2-eyebrow st-label">Disciplines at Vertical</h2>
+  <ul class="st-chips">
+    {% for name in disciplines %}<li>{{ name }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {# ─── FOOTER ───────────────────────────────────── #}
+  <footer class="st-foot">
+    <span class="st-foot__brand">Vertical Arts</span>
+    <p class="st-foot__sub">Pole studio, Cluj-Napoca, RO</p>
+    <a class="st-foot__link" href="https://instagram.com/vertical.arts" target="_blank" rel="noopener noreferrer" aria-label="Instagram (opens in a new tab)">Instagram</a>
+  </footer>
+
+</div>
+{% endblock %}

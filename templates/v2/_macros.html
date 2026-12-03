@@ -1,0 +1,41 @@
+{# Vertical 2.0 shared macros. Import with: {% from 'v2/_macros.html' import ico, hero, subhead with context %} #}
+
+{% macro ico(name, cls='') -%}
+<svg class="v2-ico {{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#v2i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{# Big editorial page header with the orange sparkle and green arc from the reference. #}
+{% macro hero(title, sub, action_href=None, action_label=None, action_icon='gear') -%}
+<header class="v2-hero">
+  <svg class="v2-hero__art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+    <circle cx="210" cy="150" r="78" fill="#4d5f2f"/>
+    <circle cx="232" cy="176" r="46" fill="#2f3b1c" opacity="0.55"/>
+    <path d="M6 196C40 70 150 22 238 40" fill="none" stroke="#e8611a" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M92 30c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" fill="#e8611a" transform="translate(-6 -6) scale(1.15)"/>
+  </svg>
+  <div class="v2-hero__copy">
+    <h1 class="v2-hero__title">{{ title }}</h1>
+    <p class="v2-hero__sub">{{ sub }}</p>
+  </div>
+  {% if action_href %}
+  <a class="v2-iconbtn v2-hero__action" href="{{ action_href }}" aria-label="{{ action_label }}">{{ ico(action_icon) }}</a>
+  {% endif %}
+</header>
+{%- endmacro %}
+
+{# Compact header for sub-pages: back link + title. #}
+{% macro subhead(title, sub, back_href, back_label='You') -%}
+<header class="v2-subhead">
+  <a class="v2-subhead__back" href="{{ back_href }}">{{ ico('back') }}<span>{{ back_label }}</span></a>
+  <h1 class="v2-subhead__title">{{ title }}</h1>
+  {% if sub %}<p class="v2-subhead__sub">{{ sub }}</p>{% endif %}
+</header>
+{%- endmacro %}
+
+{# Explore tab: Polibrary | Bingo segmented switch. #}
+{% macro explore_toggle(active) -%}
+<nav class="v2-seg" aria-label="Explore sections">
+  <a class="v2-seg__item" href="{{ url_for('polibrary') }}" {% if active == 'polibrary' %}aria-current="page"{% endif %}>Polibrary</a>
+  {% if session.get('user_id') %}<a class="v2-seg__item" href="{{ url_for('user_bingo') }}" {% if active == 'bingo' %}aria-current="page"{% endif %}>Bingo</a>{% elif session.get('role') == 'admin' %}<a class="v2-seg__item" href="{{ url_for('admin_settings', tab='bingo') }}">Bingo</a>{% endif %}
+</nav>
+{%- endmacro %}

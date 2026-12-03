@@ -1,95 +1,91 @@
 {% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261203b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261203a">
+{% set can_post = viewer_is_user or viewer_is_admin %}
 
-<div class="cm-page">
+<div class="v2-page ex cm">
 
-  {# ─── HEADER ────────────────────────────────── #}
-  <header class="va-admin-header">
-    <h1 class="va-admin-header__title">Community</h1>
-    <p class="va-admin-header__subtitle">Connect, inspire and celebrate together.</p>
-  </header>
+  {{ hero('Community', 'Connect, inspire, celebrate.') }}
 
-  {# ─── ORACOL CORNER (coming soon) ──────────────── #}
-  <div class="cm-oracol-teaser">
-    <span class="cm-oracol-teaser__star" aria-hidden="true">✦</span>
-    <div>
-      <strong class="cm-oracol-teaser__title">Monthly Oracol — coming soon</strong>
-      <p class="cm-oracol-teaser__sub">Every month we'll spotlight the studio's best answers. Fill in your Oracol so you're ready!</p>
+  <div class="cm-chips" role="group" aria-label="Filter the community feed">
+    <button type="button" class="cm-chip" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="cm-chip" data-filter="celebrations" aria-pressed="false">Celebrations</button>
+    <button type="button" class="cm-chip" data-filter="wins" aria-pressed="false">Wins</button>
+    <button type="button" class="cm-chip" data-filter="events" aria-pressed="false">Events</button>
+    <button type="button" class="cm-chip" data-filter="stats" aria-pressed="false">Stats</button>
+  </div>
+
+  {# ─── ORACOL TEASER ──────────────────────────── #}
+  <div class="v2-panel cm-teaser" data-group="oracol">
+    {{ ico('spark') }}
+    <div class="cm-teaser__copy">
+      <h2 class="cm-teaser__title">Monthly Oracol, coming soon</h2>
+      <p class="cm-teaser__sub">Every month we will spotlight the studio's best answers. Fill in yours so you are ready.</p>
     </div>
     {% if viewer_is_user %}
-    <a href="{{ url_for('user_account', tab='info', info_view='oracol') }}" class="cm-oracol-teaser__btn">Fill mine →</a>
+    <a class="cm-pill" href="{{ url_for('user_account', tab='info', info_view='oracol') }}">Fill mine</a>
     {% endif %}
   </div>
 
-  <hr class="divider">
-
   {# ─── CELEBRATIONS ───────────────────────────── #}
-  <section class="cm-section">
-    <div class="cm-section__head">
-      <div class="cm-section__icon cm-section__icon--olive">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      </div>
-      <h2 class="cm-section__title">Celebrations</h2>
-      {% if viewer_is_user or viewer_is_admin %}
-      <button type="button" class="cm-share-btn" id="open-add-celebration">+ Share ✨</button>
-      {% endif %}
-      <button type="button" class="cm-view-all" id="open-all-celebrations">VIEW ALL →</button>
+  <section class="cm-section" data-group="celebrations" aria-labelledby="cm-h-celebrations">
+    <div class="cm-head">
+      <h2 class="cm-h2" id="cm-h-celebrations">Celebrations</h2>
+      {% if can_post %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-celebration">Share</button>{% endif %}
     </div>
-    <p class="cm-section__sub">What are you celebrating today? Big or small, it all matters.</p>
-
+    <p class="cm-sub">What are you celebrating today? Big or small, it all matters.</p>
     {% if celebration_entries %}
-    <ul class="cm-feed" id="celebrations">
+    <ul class="cm-list">
       {% for entry in celebration_entries %}
-      <li class="cm-feed__item">
-        <span class="cm-avatar cm-avatar--sm" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-        </span>
-        <div class="cm-feed__body">
-          <div class="cm-feed__head">
-            <span class="cm-feed__name">{{ entry['display_name'] }}</span>
-            {% if entry['ago_label'] %}<span class="cm-feed__time">{{ entry['ago_label'] }}</span>{% endif %}
-          </div>
-          <p class="cm-feed__text">{{ entry['body'] }}</p>
+      <li class="v2-panel cm-card">
+        <span class="cm-avatar" aria-hidden="true">{{ (entry['display_name'][:1] or '?')|upper }}</span>
+        <div class="cm-card__head">
+          <span class="cm-card__name">{{ entry['display_name'] }}</span>
+          {% if entry['ago_label'] %}<span class="cm-card__time">{{ entry['ago_label'] }}</span>{% endif %}
         </div>
-        <button type="button" class="cm-react-btn {% if entry['viewer_has_liked'] %}cm-react-btn--active{% endif %}" data-like-url="{{ url_for('like_community_celebration', celebration_id=entry['id']) }}" data-liked="{{ '1' if entry['viewer_has_liked'] else '0' }}">
-          ♥ <span class="cm-react-count">{{ entry['like_count'] if entry['like_count'] else '' }}</span>
-        </button>
+        <p class="cm-card__text">{{ entry['body'] }}</p>
+        {% if can_post %}
+        <div class="cm-card__foot">
+          <button type="button" class="cm-react" data-react-url="{{ url_for('like_community_celebration', celebration_id=entry['id']) }}" aria-pressed="{{ 'true' if entry['viewer_has_liked'] else 'false' }}">
+            Like <span class="cm-react__count">{{ entry['like_count'] if entry['like_count'] else '' }}</span>
+          </button>
+        </div>
+        {% elif entry['like_count'] %}
+        <div class="cm-card__foot"><span class="v2-chip">{{ entry['like_count'] }} like{{ '' if entry['like_count'] == 1 else 's' }}</span></div>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="cm-empty">No celebrations yet — be the first!</p>
+    <p class="cm-empty">No celebrations yet. Be the first.</p>
     {% endif %}
   </section>
 
-  <hr class="divider">
-
   {# ─── WINS OF THE WEEK ───────────────────────── #}
-  <section class="cm-section">
-    <div class="cm-section__head">
-      <div class="cm-section__icon cm-section__icon--plum">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M21 5h-4v4a4 4 0 0 0 4-4z"/><path d="M3 5h4v4a4 4 0 0 1-4-4z"/></svg>
-      </div>
-      <h2 class="cm-section__title">Wins of the week</h2>
-      {% if viewer_is_user or viewer_is_admin %}
-      <button type="button" class="cm-share-btn" id="open-add-win">+ Share 🏆</button>
-      {% endif %}
-      <button type="button" class="cm-view-all" id="open-all-wins">VIEW ALL →</button>
+  <section class="cm-section" data-group="wins" aria-labelledby="cm-h-wins">
+    <div class="cm-head">
+      <h2 class="cm-h2" id="cm-h-wins">Wins of the week</h2>
+      {% if can_post %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-win">Share</button>{% endif %}
     </div>
+    <p class="cm-sub">Small steps count too.</p>
     {% if wins_entries %}
-    <ul class="cm-wins" id="wins">
+    <ul class="cm-list">
       {% for win in wins_entries %}
-      <li class="cm-wins__item">
-        <span class="cm-avatar cm-avatar--sm" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-        </span>
-        <div style="flex:1">
-          <div class="cm-wins__name">{{ win['display_name'] }}</div>
-          <div class="cm-wins__text">{{ win['title'] }}</div>
+      <li class="v2-panel cm-card">
+        <span class="cm-avatar" aria-hidden="true">{{ (win['display_name'][:1] or '?')|upper }}</span>
+        <div class="cm-card__head"><span class="cm-card__name">{{ win['display_name'] }}</span></div>
+        <p class="cm-card__text">{{ win['title'] }}</p>
+        {% if can_post %}
+        <div class="cm-card__foot">
+          <button type="button" class="cm-react" data-react-url="{{ url_for('clap_community_win', win_id=win['id']) }}" aria-pressed="{{ 'true' if win['viewer_has_clapped'] else 'false' }}">
+            Clap <span class="cm-react__count">{{ win['like_count'] if win['like_count'] else '' }}</span>
+          </button>
         </div>
-        <button type="button" class="cm-react-btn {% if win['viewer_has_clapped'] %}cm-react-btn--active{% endif %}" data-clap-url="/community/wins/{{ win['id'] }}/clap" data-clapped="{{ '1' if win['viewer_has_clapped'] else '0' }}">
-          👏 <span class="cm-react-count">{{ win['like_count'] if win['like_count'] else '' }}</span>
-        </button>
+        {% elif win['like_count'] %}
+        <div class="cm-card__foot"><span class="v2-chip">{{ win['like_count'] }} clap{{ '' if win['like_count'] == 1 else 's' }}</span></div>
+        {% endif %}
       </li>
       {% endfor %}
     </ul>
@@ -98,450 +94,215 @@
     {% endif %}
   </section>
 
-  <hr class="divider">
-
-  {# ─── UPCOMING STUDIO EVENTS ─────────────────── #}
-  <section class="cm-section">
-    <div class="cm-section__head">
-      <div class="cm-section__icon cm-section__icon--olive">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <h2 class="cm-section__title">Upcoming Studio Events</h2>
-      {% if viewer_is_user %}
-      <button type="button" class="cm-share-btn" id="open-propose-event">+ Propose</button>
-      {% endif %}
-      <a class="cm-view-all" href="{{ url_for('admin_class_overview') }}">SEE ALL →</a>
+  {# ─── UPCOMING EVENTS ────────────────────────── #}
+  <section class="cm-section" data-group="events" aria-labelledby="cm-h-events">
+    <div class="cm-head">
+      <h2 class="cm-h2" id="cm-h-events">Studio events</h2>
+      {% if viewer_is_user %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-event">Propose</button>{% endif %}
     </div>
+    <p class="cm-sub">Coming up in the next 30 days.</p>
     {% if upcoming_events %}
-    <ul class="cm-events-list">
+    <ul class="cm-list">
       {% for ev in upcoming_events %}
-      <li class="cm-event-row">
-        <div class="cm-event-row__date">
-          <span class="cm-event-row__month">{{ ev['month_label'] }}</span>
-          <span class="cm-event-row__day">{{ ev['day_label'] }}</span>
-          <span class="cm-event-row__wd">{{ ev['weekday_label'] }}</span>
+      <li class="v2-panel cm-ev">
+        <div class="cm-ev__date" aria-hidden="true">
+          <span class="cm-ev__month">{{ ev['month_label'] }}</span>
+          <span class="cm-ev__day">{{ ev['day_label'] }}</span>
+          <span class="cm-ev__wd">{{ ev['weekday_label'] }}</span>
         </div>
-        <div class="cm-event-row__body">
-          <div class="cm-event-row__title">{{ ev['title'] }}</div>
-          <div class="cm-event-row__meta">{{ ev['description'] or ev['class_type'] }}</div>
-          <div class="cm-event-row__time">
-            <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            {{ ev['time_label'] }}
-            <span class="cm-event-row__badge">{{ ev['class_type'] }}</span>
-          </div>
+        <div class="cm-ev__body">
+          <span class="cm-ev__title">{{ ev['title'] }}</span>
+          <span class="cm-ev__meta">{{ ev['description'] or ev['class_type'] }}</span>
+          <span class="cm-ev__time">{{ ev['weekday_label']|title }} {{ ev['day_label'] }} {{ ev['month_label']|title }}, {{ ev['time_label'] }} <span class="v2-chip">{{ ev['class_type'] }}</span></span>
         </div>
       </li>
       {% endfor %}
     </ul>
+    <p class="cm-stats-link"><a class="v2-btn v2-btn--ghost" href="{{ url_for('schedule') }}">See the schedule</a></p>
     {% else %}
     <p class="cm-empty">No upcoming studio events.</p>
     {% endif %}
   </section>
 
-</div>
-{# ─── ORACOL ALL MODAL ────────────────────────── #}
-<div id="modal-all-oracol" class="cm-modal-backdrop" hidden>
-  <div class="cm-modal cm-modal--wide">
-    <div class="cm-modal__head">
-      <h2 class="cm-modal__title">Oracol Corner</h2>
-      <button type="button" class="cm-modal__close" data-cm-close="modal-all-oracol">×</button>
+  {# ─── STUDIO STATS ───────────────────────────── #}
+  <section class="cm-section" data-group="stats" aria-labelledby="cm-h-stats">
+    <div class="cm-head">
+      <h2 class="cm-h2" id="cm-h-stats">Studio stats</h2>
     </div>
-    <div class="cm-modal__body">
-      {% if oracol_entries %}
-        {% for entry in oracol_entries %}
-        <div class="cm-oracol-card" style="margin-bottom:12px">
-          <div class="cm-oracol-card__head">
-            <span class="cm-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
-            <div>
-              <div class="cm-oracol-card__name">{{ entry['display_name'] }}</div>
-              <div class="cm-oracol-card__handle">{{ entry['handle'] }}</div>
-            </div>
-          </div>
-          <ul class="cm-oracol-card__list">
-            {% set oracol_fields = [
-              ('🐆', entry['spirit_animal']),
-              ('🎶', entry['emotional_support_song']),
-              ('🔥', entry['move_obsessed']),
-              ('💔', entry['move_humbles_weekly']),
-              ('💃', entry['signature_spin_energy']),
-              ('🎭', entry['pole_alter_ego_name']),
-              ('🍵', entry['post_class_ritual']),
-              ('💌', entry['pole_start_reason']),
-              ('✨', entry['younger_self_thoughts']),
-            ] %}
-            {% for emoji, val in oracol_fields %}
-            {% if val %}
-            <li><span class="cm-pill cm-pill--val">{{ emoji }} {{ val }}</span></li>
-            {% endif %}
-            {% endfor %}
-          </ul>
-        </div>
-        {% endfor %}
-      {% else %}
-      <p class="cm-empty" style="padding:16px 0">No one is sharing their Oracol yet.</p>
+    <p class="cm-sub">Counted from real bookings and move diaries.</p>
+    <div class="v2-panel">
+      <div class="cm-stats">
+        <div><span class="cm-stat__num">{{ studio_stats.members }}</span><span class="cm-stat__label">Members</span></div>
+        <div><span class="cm-stat__num">{{ studio_stats.classes_30d }}</span><span class="cm-stat__label">Classes taken, last 30 days</span></div>
+        <div><span class="cm-stat__num">{{ studio_stats.moves_achieved }}</span><span class="cm-stat__label">Moves achieved</span></div>
+      </div>
+      {% if viewer_is_user %}
+      <p class="cm-stats-link"><a class="v2-btn" href="{{ url_for('user_stats') }}">See the leaderboards</a></p>
       {% endif %}
     </div>
-  </div>
+  </section>
+
 </div>
-{# ─── CELEBRATIONS MODALS ──────────────────────── #}
-{% if viewer_is_user or viewer_is_admin %}
-<div id="modal-add-celebration" class="cm-modal-backdrop" hidden>
-  <div class="cm-modal">
-    <div class="cm-modal__head">
-      <h2 class="cm-modal__title">Share a celebration</h2>
-      <button type="button" class="cm-modal__close" data-cm-close="modal-add-celebration">×</button>
+
+{# ─── SHARE SHEETS ───────────────────────────────── #}
+{% if can_post %}
+<div id="cm-sheet-celebration" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-celebration-t" tabindex="-1">
+    <div class="ex-sheet__head">
+      <h2 class="ex-sheet__title" id="cm-sheet-celebration-t">Share a celebration</h2>
+      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
     </div>
-    <form method="post" action="{{ url_for('post_community_celebration') }}" class="cm-modal__form">
-      <label class="cm-modal__field">
+    <form method="post" action="{{ url_for('post_community_celebration') }}">
+      <label class="ex-field">
         <span>What are you celebrating?</span>
         <textarea name="body" rows="3" maxlength="280" placeholder="Finally held my jasmine!" required></textarea>
       </label>
-      <div class="cm-modal__actions">
-        <button type="button" class="btn btn--secondary" data-cm-close="modal-add-celebration">Cancel</button>
-        <button type="submit" class="btn btn--primary">Share ✨</button>
+      <div class="ex-actions">
+        <button type="button" class="v2-btn v2-btn--ghost" data-sheet-close>Cancel</button>
+        <button type="submit" class="v2-btn">Share</button>
       </div>
     </form>
   </div>
 </div>
-{% endif %}
-<div id="modal-all-celebrations" class="cm-modal-backdrop" hidden>
-  <div class="cm-modal cm-modal--wide">
-    <div class="cm-modal__head">
-      <h2 class="cm-modal__title">All Celebrations</h2>
-      <button type="button" class="cm-modal__close" data-cm-close="modal-all-celebrations">×</button>
-    </div>
-    <div class="cm-modal__body">
-      {% if celebration_entries %}
-      <ul class="cm-feed" style="margin:0">
-        {% for entry in celebration_entries %}
-        <li class="cm-feed__item">
-          <span class="cm-avatar cm-avatar--sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
-          <div class="cm-feed__body">
-            <div class="cm-feed__head"><span class="cm-feed__name">{{ entry['display_name'] }}</span>{% if entry['ago_label'] %}<span class="cm-feed__time">{{ entry['ago_label'] }}</span>{% endif %}</div>
-            <p class="cm-feed__text">{{ entry['body'] }}</p>
-          </div>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="cm-empty" style="padding:16px 0">No celebrations yet.</p>{% endif %}
-    </div>
-  </div>
-</div>
 
-{# ─── WINS MODALS ────────────────────────────────── #}
-{% if viewer_is_user or viewer_is_admin %}
-<div id="modal-add-win" class="cm-modal-backdrop" hidden>
-  <div class="cm-modal">
-    <div class="cm-modal__head">
-      <h2 class="cm-modal__title">Share a win</h2>
-      <button type="button" class="cm-modal__close" data-cm-close="modal-add-win">×</button>
+<div id="cm-sheet-win" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-win-t" tabindex="-1">
+    <div class="ex-sheet__head">
+      <h2 class="ex-sheet__title" id="cm-sheet-win-t">Share a win</h2>
+      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
     </div>
-    <form method="post" action="{{ url_for('post_community_win') }}" class="cm-modal__form">
-      <label class="cm-modal__field">
-        <span>What's your win this week?</span>
-        <input type="text" name="title" maxlength="160" placeholder="e.g. First pole sit, booked 5 classes…" required>
+    <form method="post" action="{{ url_for('post_community_win') }}">
+      <label class="ex-field">
+        <span>Your win this week</span>
+        <input type="text" name="title" maxlength="160" placeholder="First pole sit, booked 5 classes" required>
       </label>
-      <div class="cm-modal__actions">
-        <button type="button" class="btn btn--secondary" data-cm-close="modal-add-win">Cancel</button>
-        <button type="submit" class="btn btn--primary">Share 🏆</button>
+      <div class="ex-actions">
+        <button type="button" class="v2-btn v2-btn--ghost" data-sheet-close>Cancel</button>
+        <button type="submit" class="v2-btn">Share</button>
       </div>
     </form>
   </div>
 </div>
 {% endif %}
-<div id="modal-all-wins" class="cm-modal-backdrop" hidden>
-  <div class="cm-modal cm-modal--wide">
-    <div class="cm-modal__head">
-      <h2 class="cm-modal__title">Wins of the week</h2>
-      <button type="button" class="cm-modal__close" data-cm-close="modal-all-wins">×</button>
-    </div>
-    <div class="cm-modal__body">
-      {% if wins_entries %}
-      <ul class="cm-wins" style="margin:0">
-        {% for win in wins_entries %}
-        <li class="cm-wins__item">
-          <span class="cm-avatar cm-avatar--sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
-          <div><div class="cm-wins__name">{{ win['display_name'] }}</div><div class="cm-wins__text">{{ win['title'] }}</div></div>
-        </li>
-        {% endfor %}
-      </ul>
-      {% else %}<p class="cm-empty" style="padding:16px 0">No wins yet.</p>{% endif %}
-    </div>
-  </div>
-</div>
 
-{# ─── PROPOSE EVENT MODAL (users only) ─────────── #}
 {% if viewer_is_user %}
-<div id="modal-propose-event" class="cm-modal-backdrop" hidden>
-  <div class="cm-modal">
-    <div class="cm-modal__head">
-      <h2 class="cm-modal__title">Propose an event</h2>
-      <button type="button" class="cm-modal__close" id="close-propose">×</button>
+<div id="cm-sheet-event" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-event-t" tabindex="-1">
+    <div class="ex-sheet__head">
+      <h2 class="ex-sheet__title" id="cm-sheet-event-t">Propose an event</h2>
+      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
     </div>
-    <form method="post" action="{{ url_for('post_community_event_suggestion') }}" class="cm-modal__form">
-      <label class="cm-modal__field">
+    <form method="post" action="{{ url_for('post_community_event_suggestion') }}">
+      <label class="ex-field">
         <span>Event name</span>
-        <input type="text" name="title" maxlength="120" placeholder="e.g. Floorwork workshop, Social night…" required>
+        <input type="text" name="title" maxlength="120" placeholder="Floorwork workshop, social night" required>
       </label>
-      <label class="cm-modal__field">
-        <span>Description <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
-        <textarea name="description" rows="3" maxlength="400" placeholder="Tell us more about your idea…"></textarea>
+      <label class="ex-field">
+        <span>Description (optional)</span>
+        <textarea name="description" rows="3" maxlength="400" placeholder="Tell us more about your idea"></textarea>
       </label>
-      <div class="cm-modal__actions">
-        <button type="button" class="btn btn--secondary" id="cancel-propose">Cancel</button>
-        <button type="submit" class="btn btn--primary">Propose</button>
+      <div class="ex-actions">
+        <button type="button" class="v2-btn v2-btn--ghost" data-sheet-close>Cancel</button>
+        <button type="submit" class="v2-btn">Send idea</button>
       </div>
     </form>
   </div>
 </div>
 {% endif %}
 
-<style>
-  /* ── COMMUNITY MODAL ── */
-  .cm-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
-  /* ── Oracol teaser banner ── */
-  .cm-oracol-teaser { display: flex; align-items: center; gap: 12px; background: #fde8f0; border: 1px dashed #f0bbd4; border-radius: 8px; padding: 14px 16px; margin-bottom: 0; flex-wrap: wrap; }
-  .cm-oracol-teaser__star { font-size: 1.2rem; color: #9c2858; flex: 0 0 auto; }
-  .cm-oracol-teaser__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b1035; display: block; margin-bottom: 2px; }
-  .cm-oracol-teaser__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: #9c2858; margin: 0; }
-  .cm-oracol-teaser > div { flex: 1; min-width: 0; }
-  .cm-oracol-teaser__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; color: #9c2858; text-decoration: none; border: 1px solid #f0bbd4; border-radius: 20px; padding: 5px 12px; white-space: nowrap; background: #fff; }
-  /* ── CAROUSEL (kept for other uses) ── */
-  .cm-carousel { position: relative; overflow: hidden; }
-  .cm-carousel__track { display: flex; transition: transform 0.35s ease; }
-  .cm-carousel__slide { min-width: 100%; box-sizing: border-box; }
-  .cm-carousel__nav { display: flex; align-items: center; justify-content: center; margin-top: 6px; }
-  .cm-carousel__btn { display: none; }
-  .cm-carousel__dots { display: flex; gap: 5px; align-items: center; }
-  .cm-carousel__dot { width: 5px; height: 5px; min-width: 5px; min-height: 5px; border-radius: 50%; background: rgba(24,24,22,0.18); border: none; padding: 0; margin: 0; cursor: pointer; transition: background 0.15s; flex: 0 0 5px; line-height: 1; font-size: 0; }
-  .cm-carousel__dot.active { background: var(--olive); }
-
-  .cm-modal-backdrop[hidden] { display: none; }
-  .cm-modal { background: var(--paper); border-radius: 8px; width: 100%; max-width: 420px; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
-  .cm-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
-  .cm-modal__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
-  .cm-modal__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); line-height: 1; padding: 0 4px; }
-  .cm-modal__form { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
-  .cm-modal__field { display: flex; flex-direction: column; gap: 4px; }
-  .cm-modal__field span { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
-  .cm-modal__field input, .cm-modal__field textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; }
-  .cm-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
-  .cm-modal--wide { max-width: 520px; }
-  .cm-modal__body { padding: 0 20px 20px; max-height: 60vh; overflow-y: auto; }
-</style>
+<div class="ex-toast" id="ex-toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
-  // Generic modal open/close
-  function openModal(id) { var m = document.getElementById(id); if (m) { m.hidden = false; document.body.style.overflow = 'hidden'; } }
-  function closeModal(id) { var m = document.getElementById(id); if (m) { m.hidden = true; document.body.style.overflow = ''; } }
+  var toastEl = document.getElementById('ex-toast');
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 4500);
+  }
 
-  // Wire all [data-cm-close] buttons
-  document.querySelectorAll('[data-cm-close]').forEach(function (btn) {
-    btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-cm-close')); });
+  // ---- Filter chips ---------------------------------------------------
+  var chips = document.querySelectorAll('.cm-chip');
+  var groups = document.querySelectorAll('[data-group]');
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var f = chip.getAttribute('data-filter');
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      groups.forEach(function (g) {
+        g.hidden = f !== 'all' && g.getAttribute('data-group') !== f;
+      });
+    });
   });
-  // Wire backdrops
-  document.querySelectorAll('.cm-modal-backdrop').forEach(function (backdrop) {
-    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(backdrop.id); });
+
+  // ---- Like and clap --------------------------------------------------
+  document.querySelectorAll('[data-react-url]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      fetch(btn.getAttribute('data-react-url'), { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (r) {
+          if (!r.ok) throw new Error();
+          var on = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var countEl = btn.querySelector('.cm-react__count');
+          var n = parseInt(countEl.textContent || '0', 10) || 0;
+          n = on ? n + 1 : Math.max(0, n - 1);
+          countEl.textContent = n > 0 ? String(n) : '';
+        })
+        .catch(function () { toast('Could not save that. Try again.'); })
+        .then(function () { btn.disabled = false; btn.focus(); });
+    });
+  });
+
+  // ---- Sheets ---------------------------------------------------------
+  var inertEls = document.querySelectorAll('.v2-page, .v2-top, .v2-tabbar');
+  var openSheetEl = null;
+  var opener = null;
+
+  function boxOf(s) { return s.querySelector('.ex-sheet__box'); }
+  function focusables(s) {
+    return Array.prototype.slice.call(boxOf(s).querySelectorAll('a[href], button:not([disabled]), input, select, textarea')).filter(function (el) {
+      return el.offsetParent !== null;
+    });
+  }
+  function openSheet(s, from) {
+    opener = from;
+    openSheetEl = s;
+    inertEls.forEach(function (el) { el.setAttribute('inert', ''); });
+    s.hidden = false;
+    document.body.style.overflow = 'hidden';
+    boxOf(s).focus();
+  }
+  function closeSheet() {
+    if (!openSheetEl) return;
+    openSheetEl.hidden = true;
+    openSheetEl = null;
+    inertEls.forEach(function (el) { el.removeAttribute('inert'); });
+    document.body.style.overflow = '';
+    if (opener && document.body.contains(opener)) opener.focus();
+  }
+
+  document.querySelectorAll('[data-sheet-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openSheet(document.getElementById(btn.getAttribute('data-sheet-open')), btn);
+    });
+  });
+  document.querySelectorAll('[data-sheet-close]').forEach(function (btn) {
+    btn.addEventListener('click', closeSheet);
+  });
+  document.querySelectorAll('.ex-sheet').forEach(function (s) {
+    s.addEventListener('click', function (e) { if (e.target === s) closeSheet(); });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') document.querySelectorAll('.cm-modal-backdrop:not([hidden])').forEach(function (m) { closeModal(m.id); });
+    if (!openSheetEl) return;
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    var f = focusables(openSheetEl);
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1], box = boxOf(openSheetEl);
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-
-  // AJAX clap for wins
-  document.querySelectorAll('[data-clap-url]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var url = btn.getAttribute('data-clap-url');
-      var clapped = btn.getAttribute('data-clapped') === '1';
-      var countEl = btn.querySelector('.cm-react-count');
-      fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(function () {
-        clapped = !clapped;
-        btn.setAttribute('data-clapped', clapped ? '1' : '0');
-        btn.classList.toggle('cm-react-btn--active', clapped);
-        if (countEl) {
-          var n = parseInt(countEl.textContent || '0', 10);
-          countEl.textContent = clapped ? (n + 1) || 1 : Math.max(0, n - 1) || '';
-        }
-      });
-    });
-  });
-
-  // Oracol View all
-  var allOracolBtn = document.getElementById('open-all-oracol');
-  if (allOracolBtn) allOracolBtn.addEventListener('click', function () { openModal('modal-all-oracol'); });
-
-  // AJAX like for celebration hearts
-  document.querySelectorAll('[data-like-url]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var url = btn.getAttribute('data-like-url');
-      var liked = btn.getAttribute('data-liked') === '1';
-      var countEl = btn.querySelector('.cm-react-count');
-      fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(function () {
-        liked = !liked;
-        btn.setAttribute('data-liked', liked ? '1' : '0');
-        btn.classList.toggle('cm-react-btn--active', liked);
-        if (countEl) {
-          var n = parseInt(countEl.textContent || '0', 10);
-          countEl.textContent = liked ? (n + 1) || 1 : Math.max(0, n - 1) || '';
-        }
-      });
-    });
-  });
-
-  // Propose event
-  var proposeBtn = document.getElementById('open-propose-event');
-  var proposeClose = document.getElementById('close-propose');
-  var proposeCancel = document.getElementById('cancel-propose');
-  if (proposeBtn) proposeBtn.addEventListener('click', function () { openModal('modal-propose-event'); });
-  if (proposeClose) proposeClose.addEventListener('click', function () { closeModal('modal-propose-event'); });
-  if (proposeCancel) proposeCancel.addEventListener('click', function () { closeModal('modal-propose-event'); });
-
-  // Celebrations
-  var addCelebBtn = document.getElementById('open-add-celebration');
-  if (addCelebBtn) addCelebBtn.addEventListener('click', function () { openModal('modal-add-celebration'); });
-  var allCelebBtn = document.getElementById('open-all-celebrations');
-  if (allCelebBtn) allCelebBtn.addEventListener('click', function () { openModal('modal-all-celebrations'); });
-
-  // Wins
-  var addWinBtn = document.getElementById('open-add-win');
-  if (addWinBtn) addWinBtn.addEventListener('click', function () { openModal('modal-add-win'); });
-  var allWinsBtn = document.getElementById('open-all-wins');
-  if (allWinsBtn) allWinsBtn.addEventListener('click', function () { openModal('modal-all-wins'); });
-
-  // Oracol carousel
-  var track = document.getElementById('oracol-track');
-  if (track) {
-    var slides = track.querySelectorAll('.cm-carousel__slide');
-    var total = slides.length;
-    var current = 0;
-    var dotsContainer = document.getElementById('oracol-dots');
-
-    // Create dots
-    if (dotsContainer) {
-      slides.forEach(function (_, i) {
-        var dot = document.createElement('button');
-        dot.className = 'cm-carousel__dot' + (i === 0 ? ' active' : '');
-        dot.addEventListener('click', function () { goTo(i); });
-        dotsContainer.appendChild(dot);
-      });
-    }
-
-    function goTo(idx) {
-      current = (idx + total) % total;
-      track.style.transform = 'translateX(-' + (current * 100) + '%)';
-      if (dotsContainer) {
-        dotsContainer.querySelectorAll('.cm-carousel__dot').forEach(function (d, i) {
-          d.classList.toggle('active', i === current);
-        });
-      }
-    }
-
-    var prevBtn = document.getElementById('oracol-prev');
-    var nextBtn = document.getElementById('oracol-next');
-    if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
-    // swipe support
-    var startX = 0;
-    track.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, {passive:true});
-    track.addEventListener('touchend', function (e) {
-      var diff = startX - e.changedTouches[0].clientX;
-      if (Math.abs(diff) > 40) goTo(diff > 0 ? current + 1 : current - 1);
-    });
-  }
 })();
 </script>
-
-<style>
-  body { background: var(--paper); }
-  .cm-page { padding-bottom: var(--s6); }
-
-  /* ── SECTION ── */
-  .cm-section { padding-block: var(--s3); }
-  .cm-section__head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-  .cm-section__icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: 0 0 32px; }
-  .cm-section__icon--olive { background: var(--olive); color: var(--paper-light); }
-  .cm-section__icon--plum { background: #6b1f4a; color: #fde8f0; }
-  .cm-section__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); margin: 0; flex: 1; }
-  .cm-section__sub { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0 0 12px; }
-  .cm-share-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; color: var(--ink); background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 3px 9px; cursor: pointer; white-space: nowrap; }
-  .cm-share-btn:hover { background: rgba(24,24,22,0.12); }
-  .cm-view-all { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; color: var(--olive); text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; padding: 0; }
-  .cm-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); margin: 0 0 10px; }
-  .cm-cta { margin-top: 10px; display: inline-flex; }
-
-  /* ── AVATAR ── */
-  .cm-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.12); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 36px; color: var(--muted-ink); }
-  .cm-avatar--sm { width: 28px; height: 28px; flex: 0 0 28px; }
-
-  /* ── ORACOL ── */
-  .cm-oracol-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .cm-oracol-card { background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 14px; }
-  .cm-oracol-card__head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-  .cm-oracol-card__name { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; font-weight: 700; color: var(--ink); }
-  .cm-oracol-card__handle { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); }
-  .cm-oracol-card__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
-  .cm-oracol-card__list li { display: block; }
-  .cm-oracol-card__list li > span:first-child { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-  .cm-pill { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; padding: 3px 0; white-space: normal; word-break: break-word; }
-  .cm-pill--val { color: var(--ink); font-weight: 700; }
-  .cm-pill--empty { color: var(--muted-ink); opacity: 0.6; font-style: italic; }
-
-  /* ── FEED (celebrations) ── */
-  .cm-feed { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; }
-  .cm-feed__item { display: flex; align-items: flex-start; gap: 10px; padding: 12px 0; border-bottom: 1px dotted rgba(24,24,22,0.12); }
-  .cm-feed__item:last-child { border-bottom: none; }
-  .cm-feed__body { flex: 1; }
-  .cm-feed__head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 3px; }
-  .cm-feed__name { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
-  .cm-feed__time { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); }
-  .cm-feed__text { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0; line-height: 1.5; }
-  .cm-like { display: none; }
-  .cm-like--active { display: none; }
-  .cm-react-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: 1px solid rgba(24,24,22,0.15); border-radius: 20px; padding: 4px 9px; font-size: 0.68rem; cursor: pointer; color: var(--muted-ink); line-height: 1; }
-  .cm-react-btn:hover { background: var(--paper-dark); }
-  .cm-react-btn--active { color: #9c2858; border-color: #f0bbd4; background: #fde8f0; }
-  .cm-react-btn--static { border: none; background: none; font-size: 1rem; cursor: default; padding: 0; }
-
-  /* ── WINS ── */
-  .cm-wins { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .cm-wins__item { display: flex; align-items: center; gap: 10px; }
-  .cm-wins__name { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
-  .cm-wins__text { font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; color: var(--muted-ink); }
-
-  /* ── BUDDY ── */
-  .cm-buddy-list { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; }
-  .cm-buddy-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px dotted rgba(24,24,22,0.12); }
-  .cm-buddy-row:last-child { border-bottom: none; }
-  .cm-buddy-row__body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-  .cm-buddy-row__name { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
-  .cm-buddy-row__desc { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
-  .cm-level-badge { display: inline-block; font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; color: var(--olive); border: 1px solid var(--olive); border-radius: 10px; padding: 2px 7px; width: fit-content; }
-  .cm-connect-btn { font-size: 0.68rem; padding: 6px 12px; }
-
-  /* ── EVENTS LIST ── */
-  .cm-events-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-  .cm-event-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px dotted rgba(24,24,22,0.12); }
-  .cm-event-row:last-child { border-bottom: none; }
-  .cm-event-row__date { background: var(--olive); color: var(--paper-light); border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; min-width: 46px; flex: 0 0 46px; }
-  .cm-event-row__month { font-family: "IBM Plex Mono",monospace; font-size: 0.55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.85; }
-  .cm-event-row__day { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.3rem; letter-spacing: -0.04em; line-height: 1; }
-  .cm-event-row__wd { font-family: "IBM Plex Mono",monospace; font-size: 0.52rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; }
-  .cm-event-row__body { flex: 1; }
-  .cm-event-row__title { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
-  .cm-event-row__meta { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); margin-bottom: 4px; }
-  .cm-event-row__time { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; color: var(--muted-ink); display: flex; align-items: center; gap: 6px; }
-  .cm-event-row__badge { background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.12); border-radius: 10px; padding: 1px 7px; font-size: 0.58rem; color: var(--ink); }
-
-  /* ── POST FORM ── */
-  .cm-post-form { display: flex; gap: 8px; margin-top: 10px; }
-  .cm-post-form input, .cm-post-form select { flex: 1; font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); }
-  .cm-post-form--grid { flex-direction: column; }
-  .cm-post-form--grid input, .cm-post-form--grid select { width: 100%; box-sizing: border-box; }
-
-  @media (max-width: 500px) {
-    .cm-oracol-grid { grid-template-columns: 1fr; }
-    .cm-post-form { flex-direction: column; }
-  }
-</style>
-
 {% endblock %}

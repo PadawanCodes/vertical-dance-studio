@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico, hero with context %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261203a">
+
+<div class="v2-page cm">
+
+  {{ hero('Community', 'Join the club.') }}
+
+  <section class="v2-panel v2-panel--green cm-join" aria-labelledby="cm-join-title">
+    <h2 class="cm-join__title" id="cm-join-title">Create an account and join the club</h2>
+    <p class="cm-join__lead">Vertical Arts is more than classes. Members share wins, cheer each other on and shape what happens at the studio.</p>
+    <ul class="cm-join__list">
+      <li>{{ ico('community') }}<span>Share celebrations and wins of the week, and cheer on other members.</span></li>
+      <li>{{ ico('book') }}<span>Book classes and open training, and keep track of your tickets.</span></li>
+      <li>{{ ico('explore') }}<span>Browse the Polibrary, keep a move diary and tick off the Bingo Challenge.</span></li>
+      <li>{{ ico('spark') }}<span>Propose events you would like to see at the studio.</span></li>
+    </ul>
+    <div class="cm-join__cta">
+      <a class="v2-btn v2-btn--orange" href="{{ url_for('user_register') }}">Create an account</a>
+      <a class="v2-btn v2-btn--ghost" href="{{ url_for('login', next=url_for('community')) }}">Log in</a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

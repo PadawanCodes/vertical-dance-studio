@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico, hero with context %}
+
+{% macro manage_row(href, icon, title, sub, badge=0) -%}
+<a class="v2-link v2-panel v2-row" href="{{ href }}">
+  {{ ico(icon) }}
+  <span class="v2-row__copy">
+    <span class="v2-row__title">{{ title }}</span>
+    <span class="v2-row__sub">{{ sub }}</span>
+  </span>
+  {% if badge %}<span class="v2-chip" aria-label="{{ badge }} pending">{{ badge }}</span>{% endif %}
+  {{ ico('chevron', 'v2-row__chev') }}
+</a>
+{%- endmacro %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminme.css') }}?v=20261203a">
+<div class="v2-page me">
+
+  {{ hero('Me', 'Run the studio.') }}
+
+  <div class="v2-grid2">
+    <a class="v2-link v2-panel v2-tile me-stat{% if stats.pending_requests %} me-stat--alert{% endif %}" href="{{ url_for('admin_bookings') }}">
+      <span class="me-stat__num">{{ stats.pending_requests }}</span>
+      <span>
+        <span class="v2-tile__title">Pending requests</span>
+        <span class="v2-tile__sub">Open training</span>
+      </span>
+    </a>
+    <a class="v2-link v2-panel v2-tile me-stat" href="{{ url_for('schedule') }}">
+      <span class="me-stat__num">{{ today_classes|length }}</span>
+      <span>
+        <span class="v2-tile__title">{{ 'Class' if today_classes|length == 1 else 'Classes' }} today</span>
+        <span class="v2-tile__sub">See the schedule</span>
+      </span>
+    </a>
+    <a class="v2-link v2-panel v2-tile me-stat" href="{{ url_for('admin_users') }}">
+      <span class="me-stat__num">{{ stats.active_members }}</span>
+      <span>
+        <span class="v2-tile__title">Members</span>
+        <span class="v2-tile__sub">Registered accounts</span>
+      </span>
+    </a>
+    <a class="v2-link v2-panel v2-tile me-stat" href="{{ url_for('admin_users') }}">
+      <span class="me-stat__num">{{ stats.active_memberships }}</span>
+      <span>
+        <span class="v2-tile__title">Active plans</span>
+        <span class="v2-tile__sub">Memberships running</span>
+      </span>
+    </a>
+  </div>
+
+  <h2 class="v2-eyebrow v2-section-label">Today</h2>
+  {% if today_classes %}
+  <div class="v2-stack">
+    {% for c in today_classes %}
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('admin_attendance', class_id=c.id) }}">
+      <span class="v2-row__copy">
+        <span class="v2-row__title">{{ c.title }}</span>
+        <span class="v2-row__sub">{{ c.time_range }} &middot; {{ c.enrolled }}/{{ c.capacity }} booked{% if c.waiting %} &middot; {{ c.waiting }} waiting{% endif %}</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="me-empty">No classes today.</p>
+  {% endif %}
+
+  <h2 class="v2-eyebrow v2-section-label">To plan</h2>
+  {% if upcoming_to_plan %}
+  <div class="v2-stack">
+    {% for c in upcoming_to_plan %}
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('admin_plan_class', class_id=c.id) }}">
+      <span class="v2-row__copy">
+        <span class="v2-row__title">{{ c.title }}</span>
+        <span class="v2-row__sub">{{ c.day_label }} &middot; {{ c.time_range }} &middot; {{ c.enrolled }} booked</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="me-empty">No upcoming classes.</p>
+  {% endif %}
+
+  <h2 class="v2-eyebrow v2-section-label">Classes and people</h2>
+  <div class="v2-stack">
+    {{ manage_row(url_for('admin_bookings'), 'book', 'Bookings', 'Attendance and payments') }}
+    {{ manage_row(url_for('admin_requests'), 'spark', 'Open training requests', 'Approve or decline', stats.pending_requests) }}
+    {{ manage_row(url_for('admin_users'), 'you', 'Members', 'Accounts and memberships') }}
+    {{ manage_row(url_for('admin_instructors'), 'hub', 'Instructors', 'Team and class types') }}
+    {{ manage_row(url_for('admin_class_catalog'), 'grid', 'Class catalog', 'Class types and events') }}
+    {{ manage_row(url_for('admin_class_calculator'), 'ticket', 'Class calculator', 'Costs per class') }}
+  </div>
+
+  <h2 class="v2-eyebrow v2-section-label">Money</h2>
+  <div class="v2-stack">
+    {{ manage_row(url_for('admin_piggy_bank'), 'ticket', 'Piggy bank', 'Income and expenses') }}
+    {{ manage_row(url_for('admin_price_options'), 'ticket', 'Plans and offers', 'Prices and memberships') }}
+    {{ manage_row(url_for('admin_settings', tab='reports'), 'grid', 'Reports', 'Studio numbers') }}
+  </div>
+
+  <h2 class="v2-eyebrow v2-section-label">Studio</h2>
+  <div class="v2-stack">
+    {{ manage_row(url_for('admin_studio'), 'studio', 'Studio info', 'About page and details') }}
+    {{ manage_row(url_for('admin_settings', tab='promo'), 'spark', 'Promo cards', 'Featured on Home') }}
+    {{ manage_row(url_for('admin_settings', tab='terms'), 'profile', 'Terms', 'Studio terms') }}
+    {{ manage_row(url_for('admin_settings', tab='ux'), 'community', 'User experience', 'What members see') }}
+    {{ manage_row(url_for('admin_settings'), 'gear', 'Settings', 'All studio settings') }}
+  </div>
+
+  <h2 class="v2-eyebrow v2-section-label">Explore content</h2>
+  <div class="v2-stack">
+    {{ manage_row(url_for('admin_pole_dictionary'), 'diary', 'Pole dictionary', 'Moves and categories') }}
+    {{ manage_row(url_for('admin_settings', tab='bingo'), 'grid', 'Bingo', 'Goals and member progress') }}
+  </div>
+
+  <a class="v2-btn v2-btn--ghost v2-logout" href="{{ url_for('logout') }}">{{ ico('logout') }}Log out</a>
+</div>
+{% endblock %}

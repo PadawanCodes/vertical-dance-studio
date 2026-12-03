@@ -1,0 +1,227 @@
+/* Vertical 2.0 shell and shared components. Everything is scoped to body.v2. */
+
+body.v2 {
+  background: var(--v2-cream);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page content clears the fixed bottom bar. */
+body.v2:not(.va-admin-shell) > main.container {
+  padding-bottom: calc(var(--v2-tab-h) + var(--v2-safe-bottom) + 40px);
+}
+
+body.v2 a:focus-visible,
+body.v2 button:focus-visible,
+body.v2-adminnav .v2-top a:focus-visible,
+body.v2-adminnav .v2-tabbar a:focus-visible {
+  outline: 2px solid var(--v2-green);
+  outline-offset: 2px;
+  box-shadow: var(--v2-focus);
+}
+
+.v2-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Legacy page CSS forces fonts with !important; the shell must not inherit that. */
+body.v2 .v2-top, body.v2 .v2-top *,
+body.v2 .v2-tabbar, body.v2 .v2-tabbar *,
+body.v2-adminnav .v2-top, body.v2-adminnav .v2-top *,
+body.v2-adminnav .v2-tabbar, body.v2-adminnav .v2-tabbar * {
+  font-family: var(--v2-font-body) !important;
+}
+
+/* ---------- Top bar ---------- */
+.v2-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--v2-cream);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.v2-top__inner {
+  height: var(--v2-top-h);
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 var(--v2-pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v2-top__brand { display: inline-flex; align-items: center; min-height: 44px; }
+.v2-top__logo { height: 26px; width: auto; display: block; }
+.v2-top__actions { display: flex; align-items: center; gap: 4px; }
+
+.v2-iconbtn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--v2-ink);
+  background: transparent;
+  border: 0;
+  text-decoration: none;
+  cursor: pointer;
+}
+.v2-iconbtn:hover { background: rgba(24, 24, 22, 0.06); }
+.v2-iconbtn svg { width: 22px; height: 22px; }
+.v2-iconbtn__dot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--v2-orange);
+  border: 2px solid var(--v2-cream);
+}
+
+/* Visitor buttons in the top bar */
+.v2-pillbtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 500 13px/1 var(--v2-font-body);
+  text-decoration: none;
+  border: 1.5px solid var(--v2-ink);
+  color: var(--v2-ink);
+}
+.v2-pillbtn--solid { background: var(--v2-green); border-color: var(--v2-green); color: var(--v2-cream); }
+
+/* ---------- Bottom tab bar (floating, dark green) ---------- */
+.v2-tabbar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + var(--v2-safe-bottom));
+  z-index: 50;
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--v2-green-deep);
+  border-radius: 26px;
+  box-shadow: 0 10px 28px rgba(24, 24, 22, 0.28);
+}
+.v2-tabbar__list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0 6px;
+  height: var(--v2-tab-h);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.v2-tab {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--v2-cream);
+  text-decoration: none;
+  font: 500 11px/1 var(--v2-font-body);
+  letter-spacing: 0.02em;
+  min-width: 44px;
+}
+.v2-tab svg { width: 24px; height: 24px; }
+.v2-tab[aria-current="page"] { color: var(--v2-orange-on-dark); }
+.v2-tab[aria-current="page"] svg { stroke-width: 2.2; }
+body.v2 .v2-tab:focus-visible { outline-color: var(--v2-cream); }
+
+/* ---------- Shared components (used by later phases) ---------- */
+.v2-eyebrow {
+  font: 500 11px/1 var(--v2-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--v2-muted);
+}
+.v2-h1, .v2-h2 {
+  font-family: var(--v2-font-display);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.05;
+  margin: 0;
+}
+.v2-h1 { font-size: clamp(30px, 8vw, 44px); }
+.v2-h2 { font-size: 24px; }
+
+.v2-card {
+  background: var(--v2-paper);
+  border: 1px solid var(--v2-hair);
+  border-radius: var(--v2-radius);
+  padding: var(--v2-pad);
+}
+.v2-card--green  { background: var(--v2-green);  color: var(--v2-cream); border-color: transparent; }
+.v2-card--orange { background: var(--v2-orange); color: var(--v2-ink); border-color: transparent; }
+.v2-card--sand   { background: var(--v2-sand);   color: var(--v2-ink);   border-color: transparent; }
+
+.v2-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--v2-green);
+  color: var(--v2-cream);
+  font: 500 14px/1 var(--v2-font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.v2-btn--orange { background: var(--v2-orange); color: var(--v2-ink); }
+.v2-btn--ghost { background: transparent; color: var(--v2-ink); border: 1.5px solid var(--v2-ink); }
+
+.v2-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--v2-sand);
+  color: var(--v2-ink);
+}
+
+/* ---------- Flash messages ---------- */
+body.v2 .flash-list { list-style: none; max-width: 640px; margin: 4px auto 8px; padding: 0 var(--v2-pad); }
+body.v2 .flash {
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  background: var(--v2-paper);
+  color: var(--v2-ink);
+  border: 1px solid var(--v2-hair);
+  border-left: 4px solid var(--v2-ink);
+  border-radius: 14px;
+  font: 400 14px/1.45 var(--v2-font-body);
+}
+body.v2 .flash.success { border-left-color: var(--v2-green); }
+body.v2 .flash.error { border-left-color: var(--v2-red); }
+body.v2 .flash.info { border-left-color: var(--v2-orange); }
+
+/* ---------- Admin: v2 shell below 900px, legacy header on desktop ---------- */
+@media (min-width: 900px) {
+  body.v2-adminnav .v2-top,
+  body.v2-adminnav .v2-tabbar { display: none; }
+}
+@media (max-width: 899px) {
+  body.v2-adminnav .va-header,
+  body.v2-adminnav .va-mobile-drawer { display: none !important; }
+  body.v2-adminnav { padding-bottom: calc(var(--v2-tab-h) + var(--v2-safe-bottom) + 40px); }
+  /* The Me tab is the way into admin pages, so the old horizontal tab strip goes. */
+  body.v2-adminnav .va-admin-tabs__bar { display: none; }
+}
