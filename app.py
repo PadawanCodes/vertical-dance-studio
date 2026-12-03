@@ -3230,6 +3230,10 @@ def add_response_headers(response):
             response.headers["Cache-Control"] = (
                 f"public, max-age={cache_seconds}, stale-while-revalidate=15"
             )
+    if session.get("role") == "admin" and not request.path.startswith("/static"):
+        # Admin pages show live, private data: never let a browser or proxy keep them.
+        response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Vary"] = "Cookie"
     return response
 
 
@@ -4351,6 +4355,102 @@ def get_user_membership_header_summary(db, user_id, user_email):
     return " · ".join(parts)
 
 
+# Admin navigation: five sections. Single source of truth for the mobile bottom bar,
+# the desktop sidebar and which section a nested page highlights.
+# Item = (label, endpoint, url_for kwargs).
+ADMIN_NAV = (
+    {
+        "key": "today", "label": "Today", "icon": "studio", "landing": ("admin_dashboard", {}),
+        "items": (),
+    },
+    {
+        "key": "classes", "label": "Classes", "icon": "book", "landing": ("schedule", {}),
+        "items": (
+            ("Calendar", "schedule", {}),
+            ("Bookings", "admin_bookings", {}),
+            ("Open training", "admin_requests", {}),
+            ("Class list", "admin_classes", {}),
+            ("Class planning", "admin_class_planning", {}),
+            ("Types & events", "admin_class_overview", {}),
+            ("Catalog", "admin_class_catalog", {}),
+            ("Calculator", "admin_class_calculator", {}),
+        ),
+    },
+    {
+        "key": "people", "label": "People", "icon": "community", "landing": ("admin_users", {}),
+        "items": (
+            ("Members", "admin_users", {}),
+            ("Instructors", "admin_instructors", {}),
+            ("Team", "admin_team", {}),
+            ("Community", "community", {}),
+        ),
+    },
+    {
+        "key": "business", "label": "Business", "icon": "chart", "landing": ("admin_piggy_bank", {}),
+        "items": (
+            ("Piggy Bank", "admin_piggy_bank", {}),
+            ("Plans & offers", "admin_price_options", {}),
+            ("Reports", "admin_settings", {"tab": "reports"}),
+        ),
+    },
+    {
+        "key": "studio", "label": "Studio", "icon": "layers", "landing": ("admin_studio", {}),
+        "items": (
+            ("Studio info", "admin_studio", {}),
+            ("Promo cards", "admin_settings", {"tab": "promo"}),
+            ("Polibrary", "admin_pole_dictionary", {}),
+            ("Bingo", "admin_settings", {"tab": "bingo"}),
+            ("Terms", "admin_settings", {"tab": "terms"}),
+            ("User experience", "admin_settings", {"tab": "ux"}),
+            ("Notifications", "admin_settings", {"tab": "notifications"}),
+        ),
+    },
+)
+
+ADMIN_ENDPOINT_SECTION = {
+    "admin_dashboard": "today",
+    "schedule": "classes", "admin_classes": "classes", "admin_class_overview": "classes",
+    "admin_new_class": "classes", "admin_edit_class": "classes", "admin_class_planning": "classes",
+    "admin_plan_class": "classes", "admin_attendance": "classes", "admin_class_calculator": "classes",
+    "admin_class_calculator_detail": "classes", "admin_bookings": "classes", "admin_requests": "classes",
+    "admin_class_catalog": "classes",
+    "admin_users": "people", "admin_user_attendance_history": "people", "admin_instructors": "people",
+    "admin_team": "people", "community": "people", "user_stats": "people",
+    "admin_piggy_bank": "business", "admin_price_options": "business", "admin_stats": "business",
+    "admin_studio": "studio", "admin_pole_dictionary": "studio", "admin_bingo": "studio",
+    "admin_bingo_user": "studio", "admin_terms": "studio", "admin_promo_cards": "studio",
+    "admin_user_experience": "studio", "admin_bio": "studio", "polibrary": "studio",
+    "studio_page": "studio", "about_us": "studio", "classes_events": "studio", "memberships_page": "studio",
+}
+
+
+def _admin_nav_context():
+    """Build the admin nav (with URLs) and the active section/item for the current request."""
+    endpoint = request.endpoint or ""
+    if endpoint == "admin_settings":
+        section = "business" if request.args.get("tab") == "reports" else "studio"
+    else:
+        section = ADMIN_ENDPOINT_SECTION.get(endpoint, "")
+    current_tab = request.args.get("tab", "")
+    nav = []
+    for sec in ADMIN_NAV:
+        items = []
+        for label, ep, kwargs in sec["items"]:
+            if ep == endpoint:
+                active = kwargs.get("tab", "") == current_tab if ep == "admin_settings" else True
+            else:
+                active = False
+            items.append({"label": label, "url": url_for(ep, **kwargs), "active": active})
+        landing_ep, landing_kwargs = sec["landing"]
+        nav.append({
+            "key": sec["key"], "label": sec["label"], "icon": sec["icon"],
+            "url": url_for(landing_ep, **landing_kwargs),
+            "active": sec["key"] == section,
+            "items": items,
+        })
+    return nav, section
+
+
 @app.context_processor
 def inject_navigation_flags():
     show_community_nav = False
@@ -4366,11 +4466,14 @@ def inject_navigation_flags():
             notify_needs_setup = not (opt_row and opt_row["notifications_opt_in"])
         except sqlite3.Error:
             notify_needs_setup = False
-    return {
+    ctx = {
         "show_community_nav": show_community_nav,
         "header_membership_summary": None,
         "notify_needs_setup": notify_needs_setup,
     }
+    if role == "admin":
+        ctx["admin_nav"], ctx["admin_section"] = _admin_nav_context()
+    return ctx
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -4403,7 +4506,7 @@ def login():
             session["admin_name"] = user["full_name"]
             session["admin_email"] = user["email"]
             flash("Logged in as girlboss, another day another slay!", "success")
-            return redirect(url_for("home"))
+            return redirect(safe_next_path("admin_dashboard"))
 
         if user["role"] == "instructor":
             session["role"] = "instructor"
@@ -6832,7 +6935,7 @@ def _piggy_net_for_month(db, month):
 
 
 @app.post("/admin/piggy-bank/entry/add")
-@admin_or_instructor_required
+@admin_required
 def admin_piggy_bank_add_entry():
     class_id = request.form.get("class_id", type=int)
     participant_label = request.form.get("participant_label", "").strip()
@@ -6950,7 +7053,7 @@ def admin_piggy_bank_update_entry(entry_id):
 
 
 @app.post("/admin/piggy-bank/entry/<int:entry_id>/delete")
-@admin_or_instructor_required
+@admin_required
 def admin_piggy_bank_delete_entry(entry_id):
     month = request.form.get("month", "")
     is_ajax = request.form.get('redirect_to') == 'ajax'
@@ -10211,7 +10314,7 @@ def admin_class_planning():
 
 
 @app.get("/admin/class-calculator")
-@admin_or_instructor_required
+@admin_required
 def admin_class_calculator():
     db = get_db()
     classes = get_schedule_rows()
@@ -10240,7 +10343,7 @@ def admin_class_calculator():
 
 
 @app.get("/admin/classes/<int:class_id>/calculator")
-@admin_or_instructor_required
+@admin_required
 def admin_class_calculator_detail(class_id):
     db = get_db()
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()

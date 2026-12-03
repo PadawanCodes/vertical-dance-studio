@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/tokens.css') }}?v=20261203b">
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/components.css') }}?v=20261203b">
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261202a">
+  {% if v2_adminnav %}<link rel="stylesheet" href="{{ url_for('static', filename='v2/admin.css') }}?v=20261204a">{% endif %}
   {% endif %}
 
   <meta name="theme-color" content="#4e5d30">
@@ -39,7 +40,9 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 </head>
 <body class="{% if v2 %}v2 {% endif %}{% if v2_adminnav %}v2-adminnav {% endif %}{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
-{% if session.get('role') == 'admin' or (session.get('role') == 'instructor' and request.path.startswith('/admin/')) %}
+{% if v2_adminnav %}
+  {% include 'v2/_admin_shell.html' %}
+{% elif session.get('role') == 'admin' or (session.get('role') == 'instructor' and request.path.startswith('/admin/')) %}
   <header class="va-header">
     <div class="va-header__inner">
       <button type="button" class="va-mobile-btn va-mobile-btn--menu" id="va-open-nav" aria-label="Open navigation" aria-controls="va-nav-drawer">
@@ -96,7 +99,6 @@
   </aside>
 
   {# ============ MOBILE RIGHT DRAWER (admin) - removed: account menu replaced by hello label + left drawer logout ============ #}
-  {% if v2_adminnav %}{% include 'v2/_shell.html' %}{% endif %}
 {% elif v2 %}
   {% include 'v2/_shell.html' %}
 {% elif session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') %}

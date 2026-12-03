@@ -1,0 +1,98 @@
+{# Vertical 2.0 admin shell: top bar, mobile bottom bar (<900px) and desktop sidebar (>=900px).
+   Nav data comes from ADMIN_NAV in app.py via the admin_nav / admin_section context. #}
+{% set _admin_name = session.get('admin_name') or 'Admin' %}
+{% set _admin_email = session.get('admin_email') or '' %}
+
+{% include 'v2/_icons.html' %}
+
+<header class="v2-top ad-top" role="banner">
+  <div class="v2-top__inner">
+    <a class="v2-top__brand ad-top__brand" href="{{ url_for('admin_dashboard') }}" aria-label="Vertical Arts, Admin home">
+      <img class="v2-top__logo" src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts">
+    </a>
+    <span class="ad-chip">Admin</span>
+    <div class="v2-top__actions ad-top__actions">
+      <a class="v2-iconbtn" href="{{ url_for('admin_settings', tab='notifications') }}" aria-label="Notification settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-bell"/></svg>
+      </a>
+      <div class="ad-menu" data-ad-menu>
+        <button type="button" class="ad-avatar" aria-haspopup="true" aria-expanded="false" aria-controls="ad-menu-panel" aria-label="Account menu for {{ _admin_name }}">
+          <span aria-hidden="true">{{ _admin_name[:1]|upper }}</span>
+        </button>
+        <div class="ad-menu__panel" id="ad-menu-panel" hidden>
+          <div class="ad-menu__who">
+            <strong>{{ _admin_name }}</strong>
+            {% if _admin_email %}<span>{{ _admin_email }}</span>{% endif %}
+          </div>
+          <a class="ad-menu__item" href="{{ url_for('admin_settings', tab='notifications') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-bell"/></svg>
+            Notification settings
+          </a>
+          <a class="ad-menu__item" href="{{ url_for('logout') }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-logout"/></svg>
+            Log out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+{# Desktop sidebar #}
+<nav class="ad-side" aria-label="Admin">
+  <a class="ad-side__brand" href="{{ url_for('admin_dashboard') }}" aria-label="Vertical Arts, Admin home">
+    <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts">
+  </a>
+  {% for sec in admin_nav %}
+  <div class="ad-side__group">
+    <a class="ad-side__head{% if sec.active %} is-active{% endif %}" href="{{ sec.url }}" {% if sec.active and not sec['items'] %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-{{ sec.icon }}"/></svg>
+      {{ sec.label }}
+    </a>
+    {% if sec['items'] %}
+    <ul class="ad-side__list">
+      {% for it in sec['items'] %}
+      <li><a class="ad-side__link{% if it.active %} is-active{% endif %}" href="{{ it.url }}" {% if it.active %}aria-current="page"{% endif %}>{{ it.label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+</nav>
+
+{# Mobile bottom bar #}
+<nav class="v2-tabbar ad-tabbar" aria-label="Admin sections">
+  <ul class="v2-tabbar__list">
+    {% for sec in admin_nav %}
+    <li><a class="v2-tab" href="{{ sec.url }}" {% if sec.active %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-{{ sec.icon }}"/></svg>
+      <span class="v2-tab__label">{{ sec.label }}</span></a></li>
+    {% endfor %}
+  </ul>
+</nav>
+
+<script>
+(function () {
+  var wrap = document.querySelector('[data-ad-menu]');
+  if (!wrap) return;
+  var btn = wrap.querySelector('.ad-avatar');
+  var panel = wrap.querySelector('.ad-menu__panel');
+  function setOpen(open, refocus) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var first = panel.querySelector('a');
+      if (first) first.focus();
+    } else if (refocus) {
+      btn.focus();
+    }
+  }
+  btn.addEventListener('click', function () { setOpen(panel.hidden, false); });
+  document.addEventListener('click', function (e) {
+    if (!panel.hidden && !wrap.contains(e.target)) setOpen(false, false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) setOpen(false, true);
+  });
+})();
+</script>

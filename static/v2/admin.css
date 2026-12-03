@@ -1,0 +1,176 @@
+/* Vertical 2.0 admin shell: top bar, mobile bottom bar, desktop sidebar.
+   Reuses .v2-top / .v2-tabbar from components.css. Scoped to body.v2-adminnav. */
+
+body.v2-adminnav {
+  background: var(--v2-cream);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+  -webkit-font-smoothing: antialiased;
+  /* Content clears the floating bottom bar on mobile. */
+  padding-bottom: calc(var(--v2-tab-h) + var(--v2-safe-bottom) + 40px);
+}
+
+/* The old horizontal tab strip is replaced by the section nav. */
+body.v2-adminnav .va-admin-tabs__bar { display: none; }
+
+body.v2-adminnav .v2-top, body.v2-adminnav .v2-top *,
+body.v2-adminnav .ad-side, body.v2-adminnav .ad-side *,
+body.v2-adminnav .ad-menu__panel, body.v2-adminnav .ad-menu__panel * {
+  font-family: var(--v2-font-body) !important;
+}
+
+/* ---------- Top bar ---------- */
+.ad-chip {
+  margin-right: auto;
+  margin-left: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--v2-green-deep);
+  color: var(--v2-cream);
+  font: 500 11px/1 var(--v2-font-mono) !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ad-top__actions { position: relative; }
+body.v2-adminnav .v2-top .ad-chip { font-family: var(--v2-font-mono) !important; }
+
+.ad-avatar {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.ad-avatar span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--v2-green);
+  color: var(--v2-cream);
+  font: 700 14px/1 var(--v2-font-body);
+}
+body.v2-adminnav .ad-avatar:focus-visible {
+  outline: 2px solid var(--v2-green);
+  outline-offset: 2px;
+}
+
+.ad-menu { position: relative; }
+.ad-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 60;
+  min-width: 240px;
+  background: var(--v2-paper);
+  border: 1px solid var(--v2-hair);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(24, 24, 22, 0.18);
+  padding: 6px;
+}
+.ad-menu__panel[hidden] { display: none; }
+.ad-menu__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--v2-hair);
+  margin-bottom: 4px;
+}
+.ad-menu__who strong { font: 700 14px/1.2 var(--v2-font-body); color: var(--v2-ink); }
+.ad-menu__who span { font: 400 12px/1.3 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
+.ad-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--v2-ink);
+  text-decoration: none;
+  font: 500 14px/1 var(--v2-font-body);
+}
+.ad-menu__item:hover, .ad-menu__item:focus-visible { background: var(--v2-cream); }
+.ad-menu__item svg { width: 20px; height: 20px; flex: none; }
+
+/* ---------- Mobile: bottom bar, 5 tabs ---------- */
+body.v2-adminnav .ad-tabbar .v2-tab__label { font-size: 10.5px; }
+.ad-side { display: none; }
+
+/* ---------- Desktop: sidebar ---------- */
+@media (min-width: 900px) {
+  body.v2-adminnav {
+    padding-left: 248px;
+    padding-bottom: 0;
+  }
+  body.v2-adminnav .ad-tabbar { display: none; }
+  body.v2-adminnav .ad-top__brand { display: none; }
+  body.v2-adminnav .ad-chip { margin-left: 0; }
+
+  .ad-side {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 248px;
+    overflow-y: auto;
+    z-index: 45;
+    padding: 18px 14px 28px;
+    background: var(--v2-green-deep);
+    color: var(--v2-cream);
+  }
+  .ad-side__brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    margin: 0 0 16px 4px;
+    border-radius: 12px;
+    background: var(--v2-cream);
+  }
+  .ad-side__brand img { height: 24px; width: auto; display: block; }
+  .ad-side__group { margin-bottom: 14px; }
+  .ad-side__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--v2-cream);
+    text-decoration: none;
+    font: 700 14px/1 var(--v2-font-body);
+    letter-spacing: 0.01em;
+  }
+  .ad-side__head svg { width: 20px; height: 20px; flex: none; }
+  .ad-side__head:hover { background: rgba(244, 240, 230, 0.08); }
+  .ad-side__head.is-active { color: var(--v2-orange-on-dark); }
+  .ad-side__list { list-style: none; margin: 2px 0 0; padding: 0 0 0 20px; }
+  .ad-side__link {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: rgba(244, 240, 230, 0.78);
+    text-decoration: none;
+    font: 400 13.5px/1 var(--v2-font-body);
+  }
+  .ad-side__link:hover { color: var(--v2-cream); background: rgba(244, 240, 230, 0.08); }
+  .ad-side__link.is-active {
+    color: var(--v2-orange-on-dark);
+    background: rgba(244, 240, 230, 0.1);
+    font-weight: 700;
+  }
+  body.v2-adminnav .ad-side a:focus-visible {
+    outline: 2px solid var(--v2-orange-on-dark);
+    outline-offset: 2px;
+  }
+}

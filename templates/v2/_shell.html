@@ -1,16 +1,7 @@
-{# Vertical 2.0 shell: top bar + bottom tab bar. Included from base.html for members, visitors and (below 900px) admins. #}
+{# Vertical 2.0 shell: top bar + bottom tab bar. Included from base.html for members and visitors. Admins use v2/_admin_shell.html. #}
 {% set _ep = request.endpoint %}
 {% set _is_member = session.get('role') in ['user', 'instructor'] %}
-{% set _is_admin = session.get('role') == 'admin' %}
-{% if _is_admin %}
-  {#- Admin tabs: Studio / Classes / Explore / Community / Me. Everything under /admin belongs to Me unless listed. -#}
-  {% if _ep in ['studio_page', 'about_us', 'classes_events', 'memberships_page'] %}{% set _active = 'studio' %}
-  {% elif _ep in ['schedule', 'admin_classes', 'admin_class_overview', 'admin_new_class', 'admin_edit_class', 'admin_class_planning', 'admin_plan_class', 'admin_attendance', 'admin_class_calculator', 'admin_class_calculator_detail'] %}{% set _active = 'book' %}
-  {% elif _ep in ['polibrary', 'admin_pole_dictionary', 'admin_bingo', 'admin_bingo_user'] or (_ep == 'admin_settings' and request.args.get('tab') == 'bingo') %}{% set _active = 'explore' %}
-  {% elif _ep in ['community', 'user_stats'] %}{% set _active = 'community' %}
-  {% elif (_ep or '').startswith('admin_') %}{% set _active = 'you' %}
-  {% else %}{% set _active = '' %}{% endif %}
-{% elif _ep in ['home'] %}{% set _active = '' %}
+{% if _ep in ['home'] %}{% set _active = '' %}
 {% elif _ep in ['studio_page', 'about_us', 'classes_events', 'memberships_page'] %}{% set _active = 'studio' %}
 {% elif _ep in ['schedule'] %}{% set _active = 'book' %}
 {% elif _ep in ['polibrary', 'my_diary', 'user_bingo'] %}{% set _active = 'explore' %}
@@ -29,10 +20,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-bell"/></svg>
           {% if notify_needs_setup %}<span class="v2-iconbtn__dot" aria-hidden="true"></span>{% endif %}
         </a>
-      {% elif _is_admin %}
-        <a class="v2-iconbtn" href="{{ url_for('logout') }}" aria-label="Log out">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-logout"/></svg>
-        </a>
       {% else %}
         <a class="v2-pillbtn" href="{{ url_for('login') }}">Log in</a>
         <a class="v2-pillbtn v2-pillbtn--solid" href="{{ url_for('user_register') }}">Join</a>
@@ -50,8 +37,8 @@
       <span class="v2-tab__label">Studio</span></a></li>
     <li><a class="v2-tab" href="{{ url_for('schedule') }}" {% if _active == 'book' %}aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-book"/></svg>
-      <span class="v2-tab__label">{{ 'Classes' if _is_admin else 'Book' }}</span></a></li>
-    {% if _is_member or _is_admin %}
+      <span class="v2-tab__label">Book</span></a></li>
+    {% if _is_member %}
     <li><a class="v2-tab" href="{{ url_for('polibrary') }}" {% if _active == 'explore' %}aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-explore"/></svg>
       <span class="v2-tab__label">Explore</span></a></li>
@@ -63,10 +50,6 @@
     <li><a class="v2-tab" href="{{ url_for('user_account') }}" {% if _active == 'you' %}aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-you"/></svg>
       <span class="v2-tab__label">You</span></a></li>
-    {% elif _is_admin %}
-    <li><a class="v2-tab" href="{{ url_for('admin_dashboard') }}" {% if _active == 'you' %}aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-you"/></svg>
-      <span class="v2-tab__label">Me</span></a></li>
     {% endif %}
   </ul>
 </nav>

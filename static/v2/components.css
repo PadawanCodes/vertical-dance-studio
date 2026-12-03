@@ -213,15 +213,4 @@ body.v2 .flash.success { border-left-color: var(--v2-green); }
 body.v2 .flash.error { border-left-color: var(--v2-red); }
 body.v2 .flash.info { border-left-color: var(--v2-orange); }
 
-/* ---------- Admin: v2 shell below 900px, legacy header on desktop ---------- */
-@media (min-width: 900px) {
-  body.v2-adminnav .v2-top,
-  body.v2-adminnav .v2-tabbar { display: none; }
-}
-@media (max-width: 899px) {
-  body.v2-adminnav .va-header,
-  body.v2-adminnav .va-mobile-drawer { display: none !important; }
-  body.v2-adminnav { padding-bottom: calc(var(--v2-tab-h) + var(--v2-safe-bottom) + 40px); }
-  /* The Me tab is the way into admin pages, so the old horizontal tab strip goes. */
-  body.v2-adminnav .va-admin-tabs__bar { display: none; }
-}
+/* ---------- Admin shell: see admin.css ---------- */
