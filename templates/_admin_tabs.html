@@ -107,13 +107,4 @@
     </a>
     {% endif %}
   </nav>
-
-  {% if active_admin_tab == 'members' %}
-    <nav class="admin-sub-nav" aria-label="Members submenu">
-      <a href="{{ url_for('admin_settings', tab='ux') }}" class="tab {% if active_admin_subtab == 'user_experience' %}active{% endif %}">
-        <span>User experience</span>
-        <span class="tab-underline"></span>
-      </a>
-    </nav>
-  {% endif %}
 </section>

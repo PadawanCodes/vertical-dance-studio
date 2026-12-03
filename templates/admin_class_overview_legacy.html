@@ -1,0 +1,764 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="co-page">
+
+  {# ─── HEADER ────────────────────────────────── #}
+  <header class="va-admin-header">
+    <h1 class="va-admin-header__title">Classes</h1>
+    <p class="va-admin-header__subtitle">Manage class types and upcoming events.</p>
+  </header>
+
+  {# ─── OPEN TRAINING BANNER ───────────────────── #}
+  <div class="co-ot-banner">
+    <div class="co-ot-banner__copy">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+      <span>Open training requests are now open — members can request a private slot when they can't make a scheduled class.</span>
+    </div>
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('admin_bookings') }}" class="co-ot-banner__link">Manage requests →</a>
+    {% elif session.get('role') == 'user' %}
+    <a href="{{ url_for('schedule') }}#open-training" class="co-ot-banner__link">Request a slot →</a>
+    {% endif %}
+  </div>
+
+  {# ─── CLASS TYPES ────────────────────────────── #}
+  <section class="co-section">
+    <div class="co-section__head">
+      <h2 class="co-section__title">Class Types</h2>
+      {% if session.get('role') == 'admin' %}
+      <button type="button" class="btn btn--primary co-add-btn" id="open-add-type">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add class type
+      </button>
+      {% endif %}
+    </div>
+
+    {% if class_types %}
+    <div class="co-list">
+      {% for ct in class_types %}
+      <div class="co-row" id="ct-{{ ct['id'] }}">
+        <div class="co-row__main" onclick="toggleCT({{ ct['id'] }})">
+          <span class="co-row__dot {% if ct['is_popular'] %}co-row__dot--popular{% else %}co-row__dot--olive{% endif %}" aria-hidden="true"></span>
+          <span class="co-row__name">{{ ct['name'] }}</span>
+          <span class="co-row__badge {% if ct['is_popular'] %}co-row__badge--popular{% elif ct['is_event']|default(0) %}co-row__badge--specialty{% elif ct['level'] == 'Beginner' %}co-row__badge--beginner{% elif ct['level'] == 'Specialty' %}co-row__badge--specialty{% else %}co-row__badge--default{% endif %}">
+            {{ 'Popular' if ct['is_popular'] else ('Event' if ct['is_event']|default(0) else ct['level']) }}
+          </span>
+          {% if session.get('role') == 'admin' %}
+          <div class="co-row__actions">
+            <button type="button" class="vp-row-btn"
+              data-edit-ct="{{ ct['id'] }}"
+              data-ct-name="{{ ct['name'] }}"
+              data-ct-desc="{{ ct['description'] or '' }}"
+              data-ct-level="{{ ct['level'] }}"
+              data-ct-duration="{{ ct['duration_minutes'] }}"
+              data-ct-capacity="{{ ct['capacity'] }}"
+              data-ct-note="{{ ct['note'] or '' }}"
+              data-ct-slots="{{ ct['slots'] or '' }}"
+              data-ct-instructors="{{ ct['instructors'] or '' }}"
+              data-ct-popular="{{ '1' if ct['is_popular'] else '0' }}"
+              data-ct-event="{{ '1' if ct['is_event']|default(0) else '0' }}"
+              title="Edit">✎</button>
+            <form method="post" action="{{ url_for('admin_delete_class_type', ct_id=ct['id']) }}" onsubmit="return confirm('Delete this class type?')" style="display:inline">
+              <button type="submit" class="vp-row-btn vp-row-btn--del" title="Delete">✕</button>
+            </form>
+          </div>
+          {% endif %}
+          <svg class="co-row__chev" id="chev-{{ ct['id'] }}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="co-row__detail" id="detail-{{ ct['id'] }}">
+          {% if ct['description'] %}
+            <p class="co-detail__desc">{{ ct['description'] }}</p>
+          {% endif %}
+          <div class="co-detail__meta">
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div>
+                <div class="co-detail__label">Duration</div>
+                <div class="co-detail__val">{{ ct['duration_minutes'] }} min</div>
+              </div>
+            </div>
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <div>
+                <div class="co-detail__label">Level</div>
+                <div class="co-detail__val">{{ ct['level'] }}</div>
+              </div>
+            </div>
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <div>
+                <div class="co-detail__label">Class size</div>
+                <div class="co-detail__val">Max {{ ct['capacity'] }}</div>
+              </div>
+            </div>
+          </div>
+          {% if ct['slots'] %}
+          <div class="co-detail__note">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div>
+              <div class="co-detail__label">Schedule</div>
+              <div class="co-detail__val">{{ ct['slots'] }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if ct['instructors'] %}
+          <div class="co-detail__note">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div>
+              <div class="co-detail__label">Instructor(s)</div>
+              <div class="co-detail__val">{{ ct['instructors'] }}</div>
+            </div>
+          </div>
+          {% endif %}
+          {% if ct['note'] %}
+          <div class="co-detail__note">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12.01" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/></svg>
+            <div>
+              <div class="co-detail__label">Note</div>
+              <div class="co-detail__val">{{ ct['note'] }}</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="co-empty">No class types yet. Click "Add class type" to create one.</p>
+    {% endif %}
+  </section>
+
+  <hr class="divider">
+  <hr class="divider">
+
+  {# ─── EVENTS HEADER ────────────────────────── #}
+  <header class="va-admin-header" style="margin-bottom:0">
+    <h1 class="va-admin-header__title" style="font-size:clamp(1.4rem,4vw,2rem)">Events</h1>
+    <p class="va-admin-header__subtitle">Scheduled classes and open training sessions.</p>
+  </header>
+  {# ─── UPCOMING EVENTS ────────────────────────── #}
+  <section class="co-section">
+    <div class="co-section__head">
+      <h2 class="co-section__title">Upcoming Events</h2>
+      <span class="co-count">{{ upcoming|length }} event{{ 's' if upcoming|length != 1 else '' }}</span>
+      {% if session.get('role') == 'admin' %}
+      <button type="button" class="btn btn--primary co-add-btn" id="open-add-event">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add event
+      </button>
+      {% endif %}
+    </div>
+
+    {% if upcoming %}
+    <div class="co-list">
+      {% for ev in upcoming %}
+      <div class="co-row" id="ev-{{ ev['id'] }}">
+        <div class="co-row__main" onclick="toggleEV({{ ev['id'] }})">
+          <span class="co-row__dot co-row__dot--olive" aria-hidden="true"></span>
+          <span class="co-row__name">{{ ev['title'] }}</span>
+          <span class="co-row__badge co-row__badge--default">{{ ev['date_label'] }} · {{ ev['time_label'] }}</span>
+          {# ── inline widgets always visible ── #}
+          <div class="co-row__widgets">
+            {% if session.get('role') == 'admin' %}
+            <span class="co-widget co-widget--money">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              {{ class_totals_by_id.get(ev['id'], 0) | int }} RON
+            </span>
+            {% endif %}
+            <span class="co-widget co-widget--plan">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              {{ ev['enrolled_count'] or 0 }}/{{ ev['capacity'] }}
+            </span>
+          </div>
+          {% if session.get('role') == 'admin' %}
+          <div class="co-row__actions">
+            <button type="button" class="vp-row-btn"
+              data-edit-ev="{{ ev['id'] }}"
+              data-ev-title="{{ ev['title'] }}"
+              data-ev-desc="{{ ev['description'] or '' }}"
+              data-ev-instructor="{{ ev['instructor'] or '' }}"
+              data-ev-time="{{ ev['start_time'] }}"
+              data-ev-capacity="{{ ev['capacity'] }}"
+              data-ev-duration="{{ ev['duration_minutes'] or '' }}"
+              data-ev-fee="{{ ev['event_fee'] or '' }}"
+              data-ev-level="{{ ev['class_level'] }}"
+              onclick="event.stopPropagation()" title="Edit">✎</button>
+            <form method="post" action="{{ url_for('admin_delete_class', class_id=ev['id']) }}" onsubmit="return confirm('Delete this event?')" style="display:inline" onclick="event.stopPropagation()">
+              <button type="submit" class="vp-row-btn vp-row-btn--del" title="Delete">✕</button>
+            </form>
+          </div>
+          {% endif %}
+          <svg class="co-row__chev" id="evchev-{{ ev['id'] }}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="co-row__detail" id="evdetail-{{ ev['id'] }}" hidden>
+          {% if ev['description'] %}
+            <p class="co-detail__desc">{{ ev['description'] }}</p>
+          {% endif %}
+            <div class="co-detail__meta">
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="1"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <div>
+                <div class="co-detail__label">Date &amp; time</div>
+                <div class="co-detail__val">{{ ev['date_label'] }} at {{ ev['time_label'] }}</div>
+              </div>
+            </div>
+            {% if ev['instructor'] and ev['instructor'] != 'Staff' %}
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <div>
+                <div class="co-detail__label">Instructor</div>
+                <div class="co-detail__val">{{ ev['instructor'] }}</div>
+              </div>
+            </div>
+            {% endif %}
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              <div>
+                <div class="co-detail__label">Enrolled / Capacity</div>
+                <div class="co-detail__val">{{ ev['enrolled_count'] or 0 }} / {{ ev['capacity'] }}</div>
+              </div>
+            </div>
+            {% if ev['duration_minutes'] %}
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <div>
+                <div class="co-detail__label">Duration</div>
+                <div class="co-detail__val">{{ ev['duration_minutes'] }} min</div>
+              </div>
+            </div>
+            {% endif %}
+            {% if ev['event_fee'] %}
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              <div>
+                <div class="co-detail__label">Fee</div>
+                <div class="co-detail__val">{{ ev['event_fee'] | int }} RON</div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {# ── WIDGETS ── #}
+          <div class="co-widgets">
+            {% if session.get('role') == 'admin' %}
+            <div class="co-widget co-widget--money">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              <span class="co-widget__label">Revenue</span>
+              <span class="co-widget__val">{{ class_totals_by_id.get(ev['id'], 0) | int }} RON</span>
+            </div>
+            {% endif %}
+            <div class="co-widget co-widget--plan">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span class="co-widget__label">Spots left</span>
+              <span class="co-widget__val">{{ [0, ev['capacity'] - (ev['enrolled_count'] or 0)] | max }} / {{ ev['capacity'] }}</span>
+            </div>
+            {% if session.get('role') == 'admin' %}
+            <a class="co-widget co-widget--link" href="{{ url_for('admin_class_calculator_detail', class_id=ev['id']) }}">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+              <span>Full breakdown →</span>
+            </a>
+            {% endif %}
+          </div>
+          {% if session.get('role') in ['user', 'instructor'] %}
+          <div class="co-event-join">
+            {% if ev['id'] in enrolled_event_ids %}
+              <span class="co-event-joined">✓ You're going</span>
+            {% elif (ev['capacity'] - (ev['enrolled_count'] or 0)) <= 0 %}
+              <span class="co-event-full">Event full</span>
+            {% else %}
+              <form method="post" action="{{ url_for('join_class', class_id=ev['id']) }}">
+                <input type="hidden" name="next" value="{{ url_for('classes_events') }}">
+                <button type="submit" class="btn btn--primary co-event-join__btn">Join event{% if ev['event_fee'] %} · {{ ev['event_fee'] | int }} RON{% endif %}</button>
+              </form>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="co-empty">No upcoming events.</p>
+    {% endif %}
+  </section>
+
+  <hr class="divider">
+
+  {# ─── PAST EVENTS ─────────────────────────────── #}
+  <section class="co-section">
+    <div class="co-section__head">
+      <h2 class="co-section__title">Past Events</h2>
+      <span class="co-count">{{ past_events|length }} event{{ 's' if past_events|length != 1 else '' }}</span>
+    </div>
+    {% if past_events %}
+    <div class="co-list">
+      {% for ev in past_events %}
+      <div class="co-row" id="pev-{{ ev['id'] }}">
+        <div class="co-row__main" onclick="togglePEV({{ ev['id'] }})">
+          <span class="co-row__dot" style="background:var(--muted-ink);opacity:0.35" aria-hidden="true"></span>
+          <span class="co-row__name" style="color:var(--muted-ink)">{{ ev['title'] }}</span>
+          <span class="co-row__badge co-row__badge--default" style="opacity:0.6">{{ ev['date_label'] }} · {{ ev['time_label'] }}</span>
+          {% if session.get('role') == 'admin' %}
+          <div class="co-row__actions">
+            <form method="post" action="{{ url_for('admin_delete_class', class_id=ev['id']) }}" onsubmit="return confirm('Delete this event?')" style="display:inline" onclick="event.stopPropagation()">
+              <button type="submit" class="vp-row-btn vp-row-btn--del" title="Delete">✕</button>
+            </form>
+          </div>
+          {% endif %}
+          <svg class="co-row__chev" id="pevchev-{{ ev['id'] }}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="co-row__detail" id="pevdetail-{{ ev['id'] }}" hidden>
+          <div class="co-detail__meta">
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <div>
+                <div class="co-detail__label">Instructor</div>
+                <div class="co-detail__val">{{ ev['instructor'] }}</div>
+              </div>
+            </div>
+            <div class="co-detail__item">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              <div>
+                <div class="co-detail__label">Attended / Capacity</div>
+                <div class="co-detail__val">{{ ev['enrolled_count'] or 0 }} / {{ ev['capacity'] }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="co-empty">No past events yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+{# ─── EDIT EVENT MODAL ────────────────────────── #}
+<div id="modal-edit-event" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Edit event</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-edit-event">×</button>
+    </div>
+    <form id="edit-ev-form" method="post" action="" class="vp-modal__form">
+      <input type="hidden" name="is_event" value="1">
+      <label class="vp-field">
+        <span>Title</span>
+        <input type="text" name="title" id="eev-title" required>
+      </label>
+      <label class="vp-field">
+        <span>Description</span>
+        <textarea name="description" id="eev-desc" rows="2"></textarea>
+      </label>
+      <label class="vp-field">
+        <span>Instructor <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+        <input type="text" name="instructor" id="eev-instructor" placeholder="Leave blank if none">
+      </label>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Date &amp; Time</span>
+          <input type="datetime-local" name="start_time" id="eev-time" required>
+        </label>
+        <label class="vp-field">
+          <span>Duration (min)</span>
+          <input type="number" name="duration_minutes" id="eev-duration" min="15" step="5" placeholder="e.g. 90">
+        </label>
+      </div>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Capacity</span>
+          <input type="number" name="capacity" id="eev-capacity" min="1" required>
+        </label>
+        <label class="vp-field">
+          <span>Fee (RON) <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+          <input type="number" name="event_fee" id="eev-fee" min="0" step="1" placeholder="e.g. 50">
+        </label>
+      </div>
+      <label class="vp-field">
+        <span>Level <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+        <select name="class_level" id="eev-level">
+          <option value="all levels">All levels</option>
+          {% for l in level_options %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-edit-event">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ─── ADD EVENT MODAL ────────────────────────── #}
+<div id="modal-add-event" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Add event</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-add-event">×</button>
+    </div>
+    <form method="post" action="{{ url_for('admin_new_class', next='overview') }}" class="vp-modal__form">
+      <input type="hidden" name="is_event" value="1">
+      <label class="vp-field">
+        <span>Event title</span>
+        <input type="text" name="title" placeholder="e.g. Summer Showcase" required>
+      </label>
+      <label class="vp-field">
+        <span>Description</span>
+        <textarea name="description" rows="2" placeholder="Optional description…"></textarea>
+      </label>
+      <label class="vp-field">
+        <span>Instructor <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+        <input type="text" name="instructor" placeholder="Leave blank if none">
+      </label>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Date &amp; Time</span>
+          <input type="datetime-local" name="start_time" required>
+        </label>
+        <label class="vp-field">
+          <span>Duration (min)</span>
+          <input type="number" name="duration_minutes" min="15" step="5" placeholder="e.g. 90">
+        </label>
+      </div>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Capacity</span>
+          <input type="number" name="capacity" min="1" value="10" required>
+        </label>
+        <label class="vp-field">
+          <span>Fee (RON) <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+          <input type="number" name="event_fee" min="0" step="1" placeholder="e.g. 50">
+        </label>
+      </div>
+      <label class="vp-field">
+        <span>Level <em style="font-weight:400;font-style:italic;text-transform:none;letter-spacing:0">(optional)</em></span>
+        <select name="class_level">
+          <option value="all levels">All levels</option>
+          {% for l in level_options %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-add-event">Cancel</button>
+        <button type="submit" class="btn btn--primary">Create event</button>
+      </div>
+    </form>
+  </div>
+</div>
+{# ─── ADD CLASS TYPE MODAL ────────────────────── #}
+<div id="modal-add-type" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Add class type</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-add-type">×</button>
+    </div>
+    <form method="post" action="{{ url_for('admin_add_class_type') }}" class="vp-modal__form">
+      <label class="vp-field">
+        <span>Name</span>
+        <input type="text" name="name" placeholder="e.g. Pole Tricks & Flows" required>
+      </label>
+      <label class="vp-field">
+        <span>Description</span>
+        <textarea name="description" rows="2" placeholder="Short description…"></textarea>
+      </label>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Level</span>
+          <select name="level">
+            {% for l in level_options %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="vp-field">
+          <span>Duration (min)</span>
+          <input type="number" name="duration_minutes" value="60" min="15" step="5">
+        </label>
+      </div>
+      <label class="vp-field">
+        <span>Max class size</span>
+        <input type="number" name="capacity" value="10" min="1">
+      </label>
+      <label class="vp-field">
+        <span>Note</span>
+        <input type="text" name="note" placeholder="Optional note for members…">
+      </label>
+      <label class="vp-field">
+        <span>Schedule slots <em style="text-transform:none;letter-spacing:0;font-weight:400">(e.g. Mon 18:00, Wed 19:00)</em></span>
+        <input type="text" name="slots" placeholder="e.g. Mon 18:00, Wed 19:00">
+      </label>
+      <label class="vp-field">
+        <span>Instructor(s)</span>
+        <input type="text" name="instructors" placeholder="e.g. Ana Popescu">
+      </label>
+      <label class="vp-field vp-field--check">
+        <input type="checkbox" name="is_popular">
+        <span>Mark as Popular</span>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-add-type">Cancel</button>
+        <button type="submit" class="va-admin-add-btn">+ Add class type</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{# ─── EDIT CLASS TYPE MODAL ───────────────────── #}
+<div id="modal-edit-type" class="vp-modal-backdrop" hidden>
+  <div class="vp-modal">
+    <div class="vp-modal__head">
+      <h2 class="vp-modal__title">Edit class type</h2>
+      <button type="button" class="vp-modal__close" data-close-modal="modal-edit-type">×</button>
+    </div>
+    <form id="edit-type-form" method="post" action="" class="vp-modal__form">
+      <label class="vp-field">
+        <span>Name</span>
+        <input type="text" name="name" id="ect-name" required>
+      </label>
+      <label class="vp-field">
+        <span>Description</span>
+        <textarea name="description" id="ect-desc" rows="2"></textarea>
+      </label>
+      <div class="vp-field-row">
+        <label class="vp-field">
+          <span>Level</span>
+          <select name="level" id="ect-level">
+            {% for l in level_options %}<option value="{{ l }}">{{ l }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="vp-field">
+          <span>Duration (min)</span>
+          <input type="number" name="duration_minutes" id="ect-duration" min="15" step="5">
+        </label>
+      </div>
+      <label class="vp-field">
+        <span>Max class size</span>
+        <input type="number" name="capacity" id="ect-capacity" min="1">
+      </label>
+      <label class="vp-field">
+        <span>Note</span>
+        <input type="text" name="note" id="ect-note">
+      </label>
+      <label class="vp-field">
+        <span>Schedule slots <em style="text-transform:none;letter-spacing:0;font-weight:400">(e.g. Mon 18:00, Wed 19:00)</em></span>
+        <input type="text" name="slots" id="ect-slots" placeholder="e.g. Mon 18:00, Wed 19:00">
+      </label>
+      <label class="vp-field">
+        <span>Instructor(s)</span>
+        <input type="text" name="instructors" id="ect-instructors" placeholder="e.g. Ana Popescu">
+      </label>
+      <label class="vp-field vp-field--check">
+        <input type="checkbox" name="is_popular" id="ect-popular">
+        <span>Mark as Popular</span>
+      </label>
+      <div class="vp-modal__actions">
+        <button type="button" class="btn btn--secondary" data-close-modal="modal-edit-type">Cancel</button>
+        <button type="submit" class="btn btn--primary">Save changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .co-page { padding-bottom: var(--s5); }
+
+  /* ── Open training banner ── */
+  .co-ot-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff8e1; border: 1px solid #f5d87a; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .co-ot-banner__copy { display: flex; align-items: center; gap: 8px; font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: #7a5800; flex: 1; }
+  .co-ot-banner__link { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; color: var(--olive); text-decoration: none; white-space: nowrap; border-bottom: 1px solid var(--olive); padding-bottom: 1px; }
+
+  /* ── SECTION ── */
+  .co-section { padding-block: var(--s3); }
+  .co-section__head { display: flex; align-items: center; gap: 10px; margin-bottom: var(--s3); }
+  .co-section__title {
+    font-family: "Archivo Black","Anton",sans-serif;
+    font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--ink); margin: 0; flex: 1;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .co-section__title::after { content: ''; flex: 1; height: 1px; background: rgba(24,24,22,0.15); }
+  .co-count { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); white-space: nowrap; }
+  .co-add-btn { font-size: 0.68rem; padding: 7px 12px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .co-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.8rem; color: var(--muted-ink); }
+
+  /* ── LIST / ROW ── */
+  .co-list { display: flex; flex-direction: column; border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; overflow: hidden; }
+  .co-row { border-bottom: 1px solid rgba(24,24,22,0.08); }
+  .co-row:last-child { border-bottom: none; }
+  .co-row__main {
+    display: grid; grid-template-columns: 10px 1fr auto auto auto auto;
+    align-items: center; gap: 8px;
+    padding: 14px 14px; cursor: pointer;
+    background: var(--paper-light); transition: background 0.1s;
+  }
+  .co-row__main:hover { background: var(--paper-dark); }
+  .co-row__main--event { grid-template-columns: auto 1fr auto; }
+  .co-row__dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; }
+  .co-row__dot--olive { background: var(--olive); }
+  .co-row__dot--popular { background: var(--mustard, #e2ae24); }
+  .co-row__name { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.92rem; font-weight: 400; text-transform: uppercase; letter-spacing: -0.01em; color: var(--ink); }
+  .co-row__badge { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; border: 1px solid transparent; }
+  .co-row__badge--popular  { background: #fff8e1; color: #8a6200; border-color: #f5d87a; }
+  .co-row__badge--default  { background: var(--paper-dark); color: var(--muted-ink); border-color: rgba(24,24,22,0.15); }
+  .co-row__badge--beginner { background: #e8f4fd; color: #1a5f8a; border-color: #b8dcf5; }
+  .co-row__badge--specialty{ background: #fde8f0; color: #a0245e; border-color: #f0bbd4; }
+  .co-row__actions { display: flex; gap: 4px; }
+  .co-row__chev { color: var(--muted-ink); transition: transform 0.2s; flex: 0 0 auto; }
+  .co-row__chev.open { transform: rotate(180deg); }
+
+  /* ── DETAIL PANEL ── */
+  .co-row__detail { padding: 12px 14px 14px 34px; background: var(--paper); border-top: 1px solid rgba(24,24,22,0.06); }
+  .co-detail__desc { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); line-height: 1.5; margin: 0 0 12px; }
+  .co-detail__meta { display: flex; gap: 20px; flex-wrap: wrap; }
+  .co-detail__meta--inline { gap: 8px; flex-wrap: wrap; }
+  .co-detail__item { display: flex; align-items: flex-start; gap: 8px; }
+  .co-detail__label { font-family: "IBM Plex Mono",monospace; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
+  .co-detail__val { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--ink); font-weight: 700; }
+  .co-detail__note { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; background: var(--paper-dark); border-radius: 4px; padding: 8px 10px; }
+
+  /* ── INLINE WIDGETS ── */
+  .co-row__widgets { display: flex; gap: 5px; align-items: center; }
+  .co-widgets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .co-widget { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 20px; border: 1px solid rgba(24,24,22,0.12); font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; white-space: nowrap; }
+  .co-widget--money { background: #fff8e1; border-color: #f5d87a; color: #7a5800; }
+  .co-widget--money svg { color: #b8860b; }
+  .co-widget--plan { background: rgba(77,95,47,0.1); border-color: var(--olive); color: var(--olive); }
+  .co-widget__label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.58rem; opacity: 0.8; }
+  .co-widget__val { font-weight: 700; }
+  .co-widget--link { background: none; border-color: rgba(24,24,22,0.15); color: var(--ink); text-decoration: none; font-size: 0.65rem; }
+  @media (max-width: 500px) { .co-row__widgets { display: none; } }
+
+  /* ── EVENT JOIN (user/instructor) ── */
+  .co-event-join { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(24,24,22,0.1); display: flex; align-items: center; gap: 10px; }
+  .co-event-join__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 8px 16px; border-radius: 8px; }
+  .co-event-joined { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; color: var(--olive); background: rgba(77,95,47,0.12); border-radius: 8px; padding: 6px 12px; }
+  .co-event-full { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; color: var(--muted-ink); background: var(--paper-dark); border-radius: 8px; padding: 6px 12px; }
+
+  /* ── EVENTS ── */
+  .co-ev__date { min-width: 80px; }
+  .co-ev__day  { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .co-ev__time { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.1rem; letter-spacing: -0.04em; color: var(--ink); line-height: 1; }
+  .co-ev__info { flex: 1; }
+  .co-ev__title { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+  .co-ev__instructor { font-family: "IBM Plex Mono",monospace; font-size: 0.7rem; color: var(--muted-ink); display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+  .co-ev__chip { display: inline-flex; align-items: center; gap: 4px; font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); background: var(--paper-dark); border-radius: 20px; padding: 3px 8px; }
+  .co-view-all { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 1px; }
+
+  @media (max-width: 500px) {
+    .co-row__main { grid-template-columns: 10px 1fr auto auto; }
+    .co-row__chev { display: none; }
+    .co-ev__date { min-width: 65px; }
+  }
+
+  /* ── MODAL OVERLAY ── */
+  .vp-modal-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .vp-modal-backdrop[hidden] { display: none; }
+  .vp-modal { background: var(--paper); border-radius: 8px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(24,24,22,0.22); }
+  .vp-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
+  .vp-modal__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 1rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); margin: 0; }
+  .vp-modal__close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); line-height: 1; padding: 0 4px; }
+  .vp-modal__form { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .vp-field { display: flex; flex-direction: column; gap: 4px; }
+  .vp-field span { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); }
+  .vp-field input, .vp-field select, .vp-field textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; }
+  .vp-field textarea { resize: vertical; }
+  .vp-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .vp-field--check { flex-direction: row; align-items: center; gap: 8px; }
+  .vp-field--check span { text-transform: none; letter-spacing: 0; font-size: 0.75rem; }
+  .vp-modal__actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+</style>
+
+<script>
+(function () {
+  function openModal(id) { var m = document.getElementById(id); if (m) { m.hidden = false; document.body.style.overflow = 'hidden'; } }
+  function closeModal(id) { var m = document.getElementById(id); if (m) { m.hidden = true; document.body.style.overflow = ''; } }
+
+  var openType = document.getElementById('open-add-type');
+  if (openType) openType.addEventListener('click', function () { openModal('modal-add-type'); });
+
+  document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function () { closeModal(btn.getAttribute('data-close-modal')); });
+  });
+  document.querySelectorAll('.vp-modal-backdrop').forEach(function (backdrop) {
+    backdrop.addEventListener('click', function (e) { if (e.target === backdrop) closeModal(backdrop.id); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.vp-modal-backdrop:not([hidden])').forEach(function (m) { closeModal(m.id); });
+  });
+
+  var openEvent = document.getElementById('open-add-event');
+  if (openEvent) openEvent.addEventListener('click', function () { openModal('modal-add-event'); });
+
+  // Edit class type
+  document.querySelectorAll('[data-edit-ct]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var form = document.getElementById('edit-type-form');
+      var id = btn.getAttribute('data-edit-ct');
+      form.action = '/admin/class-types/' + id + '/update';
+      document.getElementById('ect-name').value = btn.getAttribute('data-ct-name') || '';
+      document.getElementById('ect-desc').value = btn.getAttribute('data-ct-desc') || '';
+      document.getElementById('ect-level').value = btn.getAttribute('data-ct-level') || 'All levels';
+      document.getElementById('ect-duration').value = btn.getAttribute('data-ct-duration') || '60';
+      document.getElementById('ect-capacity').value = btn.getAttribute('data-ct-capacity') || '10';
+      document.getElementById('ect-note').value = btn.getAttribute('data-ct-note') || '';
+      document.getElementById('ect-slots').value = btn.getAttribute('data-ct-slots') || '';
+      document.getElementById('ect-instructors').value = btn.getAttribute('data-ct-instructors') || '';
+      document.getElementById('ect-popular').checked = btn.getAttribute('data-ct-popular') === '1';
+      openModal('modal-edit-type');
+    });
+  });
+
+  // Expand/collapse class types
+  window.toggleCT = function (id) {
+    var detail = document.getElementById('detail-' + id);
+    var chev   = document.getElementById('chev-' + id);
+    if (!detail) return;
+    detail.hidden = !detail.hidden;
+    if (chev) chev.classList.toggle('open', !detail.hidden);
+  };
+
+  // All class type rows start expanded — rotate chevrons accordingly
+  document.querySelectorAll('[id^="chev-"]').forEach(function (el) {
+    el.classList.add('open');
+  });
+
+  // Edit event buttons
+  document.querySelectorAll('[data-edit-ev]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var form = document.getElementById('edit-ev-form');
+      var id = btn.getAttribute('data-edit-ev');
+      form.action = '/admin/classes/' + id + '/edit?next=overview';
+      document.getElementById('eev-title').value = btn.getAttribute('data-ev-title') || '';
+      document.getElementById('eev-desc').value = btn.getAttribute('data-ev-desc') || '';
+      document.getElementById('eev-instructor').value = btn.getAttribute('data-ev-instructor') || '';
+      // datetime-local expects YYYY-MM-DDTHH:MM
+      var t = (btn.getAttribute('data-ev-time') || '').replace(' ', 'T').slice(0, 16);
+      document.getElementById('eev-time').value = t;
+      document.getElementById('eev-capacity').value = btn.getAttribute('data-ev-capacity') || '10';
+      document.getElementById('eev-duration').value = btn.getAttribute('data-ev-duration') || '';
+      document.getElementById('eev-fee').value = btn.getAttribute('data-ev-fee') || '';
+      document.getElementById('eev-level').value = btn.getAttribute('data-ev-level') || 'all levels';
+      openModal('modal-edit-event');
+    });
+  });
+
+  // Expand/collapse events
+  window.toggleEV = function (id) {
+    var detail = document.getElementById('evdetail-' + id);
+    var chev   = document.getElementById('evchev-' + id);
+    if (!detail) return;
+    detail.hidden = !detail.hidden;
+    if (chev) chev.classList.toggle('open', !detail.hidden);
+  };
+
+  // Expand/collapse past events
+  window.togglePEV = function (id) {
+    var detail = document.getElementById('pevdetail-' + id);
+    var chev   = document.getElementById('pevchev-' + id);
+    if (!detail) return;
+    detail.hidden = !detail.hidden;
+    if (chev) chev.classList.toggle('open', !detail.hidden);
+  };
+})();
+</script>
+
+{% endblock %}

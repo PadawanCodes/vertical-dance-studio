@@ -1,111 +1,83 @@
 {% extends 'base.html' %}
+
 {% block content %}
+{% macro chev() %}<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<div class="v2-page fm">
 
-{# === Title === #}
-{% include '_admin_tabs.html' %}
+  <a class="ad-back" href="{{ url_for('admin_people') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    People
+  </a>
+  <h1 class="fm-title">Team</h1>
+  <p class="fm-intro">Create instructor accounts and edit their public profile.</p>
 
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    The Team
-  </h1>
-  <p class="va-admin-header__subtitle">Meet the instructors. Add new instructor accounts — they'll be able to add and edit classes.</p>
-</header>
-
-{# === ADD INSTRUCTOR === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Add a new instructor</h2>
-  </header>
-  <form method="post" action="{{ url_for('admin_add_instructor') }}" class="va-add-form va-catalog-form">
-    <div class="va-user-form__grid">
-      <label class="va-user-form__field">
-        <span>Full name</span>
-        <input type="text" name="full_name" maxlength="120" placeholder="Ana Popescu" required>
+  <details class="v2-panel fm-fold fm-fold--narrow">
+    <summary class="fm-fold__sum"><span>Add a new instructor</span>{{ chev() }}</summary>
+    <form method="post" action="{{ url_for('admin_add_instructor') }}" class="fm-form">
+      <div class="fm-grid">
+        <label class="fm-field"><span>Full name</span>
+          <input type="text" name="full_name" maxlength="120" required autocomplete="off">
+        </label>
+        <label class="fm-field"><span>Email</span>
+          <input type="email" name="email" maxlength="120" required autocomplete="off">
+        </label>
+        <label class="fm-field"><span>Password</span>
+          <input type="password" name="password" minlength="6" required autocomplete="new-password">
+        </label>
+        <label class="fm-field"><span>Specialty</span>
+          <input type="text" name="specialty" maxlength="120" placeholder="e.g. Pole sport, flexibility">
+        </label>
+      </div>
+      <label class="fm-field"><span>Bio</span>
+        <textarea name="bio" rows="3" maxlength="600"></textarea>
       </label>
-      <label class="va-user-form__field">
-        <span>Email</span>
-        <input type="email" name="email" maxlength="120" placeholder="ana@vertical-arts.studio" required>
-      </label>
-      <label class="va-user-form__field">
-        <span>Temporary password</span>
-        <input type="text" name="password" minlength="6" placeholder="At least 6 characters" required>
-      </label>
-      <label class="va-user-form__field">
-        <span>Specialty</span>
-        <input type="text" name="specialty" maxlength="120" placeholder="e.g. Pole tricks, Flexibility">
-      </label>
-    </div>
-    <label class="va-user-form__field va-user-form__field--wide">
-      <span>Bio</span>
-      <textarea name="bio" rows="3" maxlength="600" placeholder="A short intro about the instructor."></textarea>
-    </label>
-    <div class="va-user-form__actions">
-      <button type="submit" class="va-btn va-btn--olive">Create instructor account</button>
-    </div>
-  </form>
-</section>
+      <button type="submit" class="v2-btn v2-btn--orange">Add instructor</button>
+    </form>
+  </details>
 
-{# === TEAM GRID === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M3 21c0-3 2.5-5 6-5s6 2 6 5"/><path d="M14 21c0-2.5 2-4.5 4.5-4.5S23 18.5 23 21"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Our instructors</h2>
-    <span class="va-admin-pill va-admin-pill--ok">{{ instructors|length }}</span>
-  </header>
-
-  {% if instructors %}
-    <div class="va-team-grid">
-      {% for instructor in instructors %}
-        <article class="va-team-card">
-          <header class="va-team-card__head">
-            <span class="va-team-card__avatar" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-            </span>
+  <section class="fm-block" aria-labelledby="tm-all-h">
+    <h2 class="v2-eyebrow v2-section-label" id="tm-all-h">Our instructors <span class="fm-count">{{ instructors|length }}</span></h2>
+    {% if instructors %}
+    <ul class="fm-list">
+      {% for ins in instructors %}
+      <li class="v2-panel fm-card">
+        <div class="fm-card__main">
+          <div class="fm-card__head">
+            <span class="fm-avatar" aria-hidden="true">{{ (ins['full_name'] or '?')|trim|first|upper }}</span>
             <div>
-              <strong>{{ instructor['full_name'] }}</strong>
-              <small>{{ instructor['email'] }}</small>
+              <span class="fm-card__title">{{ ins['full_name'] }}</span><br>
+              <span class="fm-card__sub">{{ ins['email'] }}</span>
             </div>
-          </header>
-          {% if instructor['specialty'] %}
-            <p class="va-team-card__specialty"><span class="va-admin-pill va-admin-pill--warn">{{ instructor['specialty'] }}</span></p>
-          {% endif %}
-          {% if instructor['bio'] %}
-            <p class="va-team-card__bio">{{ instructor['bio'] }}</p>
-          {% endif %}
-          <details class="va-team-card__edit">
-            <summary>Edit</summary>
-            <form method="post" action="{{ url_for('admin_edit_instructor', instructor_id=instructor['id']) }}" class="va-add-form">
-              <label class="va-user-form__field">
-                <span>Full name</span>
-                <input type="text" name="full_name" value="{{ instructor['full_name'] }}" required>
-              </label>
-              <label class="va-user-form__field">
-                <span>Specialty</span>
-                <input type="text" name="specialty" value="{{ instructor['specialty'] or '' }}">
-              </label>
-              <label class="va-user-form__field va-user-form__field--wide">
-                <span>Bio</span>
-                <textarea name="bio" rows="3" maxlength="600">{{ instructor['bio'] or '' }}</textarea>
-              </label>
-              <div class="va-user-form__actions">
-                <button type="submit" class="va-btn va-btn--olive">Save changes</button>
-              </div>
-            </form>
-            <form method="post" action="{{ url_for('admin_delete_instructor', instructor_id=instructor['id']) }}" onsubmit="return confirm('Remove this instructor account?');" class="va-admin-action-form" style="margin-top: 8px;">
-              <button type="submit" class="va-btn va-btn--ghost-olive">Remove instructor</button>
-            </form>
-          </details>
-        </article>
+          </div>
+          {% if ins['specialty'] %}<div class="fm-tags"><span class="fm-tag">{{ ins['specialty'] }}</span></div>{% endif %}
+          {% if ins['bio'] %}<p class="fm-card__text">{{ ins['bio'] }}</p>{% endif %}
+        </div>
+        <details class="fm-edit">
+          <summary class="fm-fold__sum"><span>Edit profile</span>{{ chev() }}</summary>
+          <form method="post" action="{{ url_for('admin_edit_instructor', instructor_id=ins['id']) }}" class="fm-form">
+            <label class="fm-field"><span>Full name</span>
+              <input type="text" name="full_name" maxlength="120" required value="{{ ins['full_name'] }}">
+            </label>
+            <label class="fm-field"><span>Specialty</span>
+              <input type="text" name="specialty" maxlength="120" value="{{ ins['specialty'] or '' }}">
+            </label>
+            <label class="fm-field"><span>Bio</span>
+              <textarea name="bio" rows="3" maxlength="600">{{ ins['bio'] or '' }}</textarea>
+            </label>
+            <button type="submit" class="v2-btn v2-btn--orange">Save changes</button>
+          </form>
+        </details>
+        <form class="fm-del" method="post" action="{{ url_for('admin_delete_instructor', instructor_id=ins['id']) }}" onsubmit="return confirm('Remove this instructor account?')">
+          <button type="submit" class="fm-del__btn">Delete instructor account</button>
+        </form>
+      </li>
       {% endfor %}
-    </div>
-  {% else %}
-    <p class="va-admin-card__empty">No instructors yet. Add the first one above.</p>
-  {% endif %}
-</section>
+    </ul>
+    {% else %}
+    <p class="fm-empty">No instructors yet. Add the first one above.</p>
+    {% endif %}
+  </section>
 
+</div>
 {% endblock %}

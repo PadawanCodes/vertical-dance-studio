@@ -1,172 +1,110 @@
 {% extends 'base.html' %}
+
 {% block content %}
+{% macro chev() %}<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<div class="v2-page fm">
 
-{% include '_admin_tabs.html' %}
+  <a class="ad-back" href="{{ url_for('admin_people') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    People
+  </a>
+  <h1 class="fm-title">Instructors</h1>
+  <p class="fm-intro">Choose which class types each instructor teaches.</p>
 
-<a class="ad-back" href="{{ url_for('admin_people') }}">
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-  People
-</a>
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">Instructors</h1>
-  <p class="va-admin-header__subtitle">Manage instructor accounts and their class type assignments.</p>
-</header>
-
-{# ── Add instructor bar ── #}
-<button type="button" class="va-add-class-bar" id="open-add-instructor">
-  + Add instructor
-</button>
-
-{# ── Instructor cards ── #}
-{% if instructors %}
-<section class="va-class-cards" style="margin-top:var(--s3)">
-  {% for instructor in instructors %}
-  {% set assigned = assignments.get(instructor['id'], []) %}
-  <article class="va-class-card">
-    <header class="va-class-card__head">
-      {% if instructor['instructor_photo_path'] %}
-        <img src="{{ url_for('instructor_media', path=instructor['instructor_photo_path']) }}"
-             style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex:0 0 36px;border:1px solid var(--soft-line)" alt="">
-      {% else %}
-        <span class="va-admin-dot va-admin-dot--pole" aria-hidden="true"></span>
-      {% endif %}
-      <div class="va-class-card__title-block">
-        <h3 class="va-class-card__title">{{ instructor['full_name'] }}</h3>
-        <p class="va-class-card__meta">{{ instructor['email'] }}</p>
-      </div>
-      <div style="display:flex;flex-wrap:wrap;gap:3px;align-items:center;flex:1;justify-content:flex-end">
-        {% for ct in class_types %}
-          {% if ct['name'] in assigned %}
-          <span class="vp-cat-tag" style="font-size:0.58rem;padding:2px 7px">{{ ct['name'] }}</span>
-          {% endif %}
-        {% endfor %}
-        {% if not assigned %}
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted-ink);font-style:italic">no class types</span>
-        {% endif %}
-      </div>
-      <button type="button" class="va-class-card__toggle" aria-label="Toggle details" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-    </header>
-
-    <div class="va-class-card__details" hidden>
-      {% if instructor['specialty'] %}
-      <p style="font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--muted-ink);margin:0 0 10px">{{ instructor['specialty'] }}</p>
-      {% endif %}
-      {% if instructor['bio'] %}
-      <p style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--ink);margin:0 0 12px;line-height:1.5">{{ instructor['bio'] }}</p>
-      {% endif %}
-
-      <form method="post" action="{{ url_for('admin_instructors') }}">
-        <input type="hidden" name="instructor_id" value="{{ instructor['id'] }}">
-        <div style="font-family:'IBM Plex Mono',monospace;font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-ink);margin-bottom:6px">Class types</div>
-        {% if class_types %}
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
-          {% for ct in class_types %}
-          <label style="display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;cursor:pointer;white-space:nowrap">
-            <input type="checkbox" name="class_types" value="{{ ct['name'] }}" {% if ct['name'] in assigned %}checked{% endif %}>
-            {{ ct['name'] }}
-          </label>
-          {% endfor %}
-        </div>
-        {% else %}
-          <p style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted-ink);margin-bottom:10px">No class types yet.</p>
-        {% endif %}
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <button type="submit" class="va-btn va-btn--olive" style="font-size:0.72rem;padding:6px 14px">Save</button>
-          <button type="submit" form="remove-instr-{{ instructor['id'] }}" class="va-btn va-btn--ghost-olive" style="font-size:0.72rem;padding:6px 12px"
-                  onclick="return confirm('Remove instructor role from {{ instructor['full_name'] }}?')">Remove instructor</button>
-        </div>
-      </form>
-      <form id="remove-instr-{{ instructor['id'] }}" method="post" action="{{ url_for('admin_set_user_role', user_id=instructor['id']) }}" style="display:none">
-        <input type="hidden" name="role" value="user">
-      </form>
-    </div>
-  </article>
-  {% endfor %}
-</section>
-{% else %}
-  <p class="va-admin-card__empty va-class-empty" style="margin-top:var(--s3)">
-    No instructors yet. Click "Add instructor" above to promote a member.
-  </p>
-{% endif %}
-
-{# ── Add instructor modal ── #}
-<div class="va-modal-backdrop" id="add-instructor-modal" hidden>
-  <div class="va-modal-card" role="dialog" aria-modal="true" aria-labelledby="add-instructor-title">
-    <div class="va-modal-card__header">
-      <h3 id="add-instructor-title">Add instructor</h3>
-      <button type="button" class="va-modal-close" id="close-add-instructor" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <form method="post" action="{{ url_for('admin_set_user_role', user_id=0) }}" id="add-instructor-form" class="va-add-form">
+  <details class="v2-panel fm-fold fm-fold--narrow" id="in-add">
+    <summary class="fm-fold__sum"><span>Add instructor</span>{{ chev() }}</summary>
+    <form method="post" id="in-add-form" action="{{ url_for('admin_set_user_role', user_id=0) }}" data-tpl="{{ url_for('admin_set_user_role', user_id=0) }}" class="fm-form">
       <input type="hidden" name="role" value="instructor">
-      <label class="va-modal-label">Member
-        <select name="_user_id_unused" id="add-instructor-select" required>
-          <option value="">— choose a member —</option>
+      <label class="fm-field"><span>Member to promote</span>
+        <select id="in-add-member" required>
+          <option value="">Choose a member…</option>
           {% for m in members %}
-          <option value="{{ m['id'] }}">{{ m['full_name'] }} ({{ m['email'] }})</option>
+          <option value="{{ m['id'] }}">{{ m['full_name'] }} · {{ m['email'] }}</option>
           {% endfor %}
         </select>
       </label>
       {% if class_types %}
-      <div>
-        <label style="font-family:'IBM Plex Mono',monospace;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-ink);display:block;margin-bottom:6px">Class types <em style="font-weight:400;text-transform:none;letter-spacing:0;font-size:0.72rem">(optional)</em></label>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          {% for ct in class_types %}
-          <label style="display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:0.75rem;cursor:pointer;white-space:nowrap">
-            <input type="checkbox" name="class_types" value="{{ ct['name'] }}">
-            {{ ct['name'] }}
-          </label>
-          {% endfor %}
-        </div>
-      </div>
+      <fieldset class="fm-checks" style="border:0;margin:0;padding:0">
+        <legend class="fm-label" style="padding:0 0 4px">Class types <em>(optional)</em></legend>
+        {% for name in class_types %}
+        <label class="fm-check"><input type="checkbox" name="class_types" value="{{ name }}"> {{ name }}</label>
+        {% endfor %}
+      </fieldset>
       {% endif %}
-      <div class="va-modal-card__footer" style="border-top:none;padding-top:4px">
-        <button type="button" class="va-btn va-btn--ghost-olive" id="cancel-add-instructor">Cancel</button>
-        <button type="submit" class="va-btn va-btn--olive">Make instructor</button>
-      </div>
+      <button type="submit" class="v2-btn v2-btn--orange">Make instructor</button>
     </form>
-  </div>
-</div>
+  </details>
 
+  <section class="fm-block" aria-labelledby="in-all-h">
+    <h2 class="v2-eyebrow v2-section-label" id="in-all-h">All instructors <span class="fm-count">{{ instructors|length }}</span></h2>
+    {% if instructors %}
+    <ul class="fm-list">
+      {% for ins in instructors %}
+      {% set assigned = assignments.get(ins['id'], []) %}
+      <li class="v2-panel fm-card">
+        <div class="fm-card__main">
+          <div class="fm-card__head">
+            {% if ins['instructor_photo_path'] %}
+            <img class="fm-avatar" src="{{ url_for('instructor_media', path=ins['instructor_photo_path']) }}" alt="" loading="lazy">
+            {% else %}
+            <span class="fm-avatar" aria-hidden="true">{{ (ins['full_name'] or '?')|trim|first|upper }}</span>
+            {% endif %}
+            <div>
+              <span class="fm-card__title">{{ ins['full_name'] }}</span><br>
+              <span class="fm-card__sub">{{ ins['email'] }}</span>
+            </div>
+          </div>
+          {% if ins['specialty'] %}<p class="fm-card__text"><b>Specialty:</b> {{ ins['specialty'] }}</p>{% endif %}
+          {% if ins['bio'] %}<p class="fm-card__text">{{ ins['bio'] }}</p>{% endif %}
+          {% if assigned %}
+          <div class="fm-tags">{% for name in assigned %}<span class="fm-tag">{{ name }}</span>{% endfor %}</div>
+          {% else %}
+          <p class="fm-card__text">No class types assigned.</p>
+          {% endif %}
+        </div>
+        <details class="fm-edit">
+          <summary class="fm-fold__sum"><span>Class types</span>{{ chev() }}</summary>
+          <form method="post" action="{{ url_for('admin_instructors') }}" class="fm-form">
+            <input type="hidden" name="instructor_id" value="{{ ins['id'] }}">
+            {% if class_types %}
+            <div class="fm-checks">
+              {% for name in class_types %}
+              <label class="fm-check"><input type="checkbox" name="class_types" value="{{ name }}"{% if name in assigned %} checked{% endif %}> {{ name }}</label>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="fm-card__text">No class types to assign yet.</p>
+            {% endif %}
+            <button type="submit" class="v2-btn v2-btn--orange">Save</button>
+          </form>
+        </details>
+        <form class="fm-del" method="post" action="{{ url_for('admin_set_user_role', user_id=ins['id']) }}" data-name="{{ ins['full_name'] }}" onsubmit="return confirm('Remove instructor role from ' + this.dataset.name + '?')">
+          <input type="hidden" name="role" value="user">
+          <button type="submit" class="fm-del__btn">Remove instructor role</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="fm-empty">No instructors yet. Use "Add instructor" to promote a member.</p>
+    {% endif %}
+  </section>
+
+</div>
 <script>
 (function () {
-  // Card expand/collapse
-  document.querySelectorAll('.va-class-card__toggle').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var card = btn.closest('.va-class-card');
-      var details = card && card.querySelector('.va-class-card__details');
-      if (!details) return;
-      var open = details.hidden;
-      details.hidden = !open;
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      var svg = btn.querySelector('svg');
-      if (svg) svg.style.transform = open ? 'rotate(180deg)' : '';
-    });
-  });
-
-  // Add instructor modal
-  var modal = document.getElementById('add-instructor-modal');
-  var form  = document.getElementById('add-instructor-form');
-  var sel   = document.getElementById('add-instructor-select');
-  var baseAction = form.getAttribute('action');
-
-  document.getElementById('open-add-instructor').addEventListener('click', function () {
-    modal.hidden = false; document.body.style.overflow = 'hidden';
-  });
-  function closeModal() { modal.hidden = true; document.body.style.overflow = ''; }
-  document.getElementById('close-add-instructor').addEventListener('click', closeModal);
-  document.getElementById('cancel-add-instructor').addEventListener('click', closeModal);
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
-
+  var form = document.getElementById('in-add-form');
+  var pick = document.getElementById('in-add-member');
+  if (!form || !pick) return;
+  function sync() {
+    if (pick.value) form.action = form.dataset.tpl.replace('/0/', '/' + encodeURIComponent(pick.value) + '/');
+  }
+  pick.addEventListener('change', sync);
   form.addEventListener('submit', function (e) {
-    var uid = sel.value;
-    if (!uid) { e.preventDefault(); sel.focus(); return; }
-    form.action = baseAction.replace(/\/0\/set-role$/, '/' + uid + '/set-role');
+    if (!pick.value) { e.preventDefault(); pick.focus(); return; }
+    sync();
   });
 })();
 </script>
-
 {% endblock %}

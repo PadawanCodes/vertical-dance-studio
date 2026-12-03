@@ -7361,7 +7361,7 @@ def _month_label(month_key):
 @app.get("/admin/business")
 @admin_required
 def admin_business():
-    """Business landing: Piggy Bank first, a Reports preview, then Plans & offers.
+    """Business landing: Piggy Bank first, a Reports preview, then Vertical plans.
     Every figure comes from the same recorded data and maths as the full pages."""
     db = get_db()
 
@@ -7408,7 +7408,7 @@ def admin_business():
         "month_total": sum(row["total_ron"] or 0 for row in report_rows),
     }
 
-    # Plans & offers
+    # Vertical plans
     active_by_plan = {
         row["price_option_id"]: row["cnt"]
         for row in db.execute(
@@ -7418,18 +7418,14 @@ def admin_business():
     all_plans = [dict(option) for option in get_price_options()]
     for plan in all_plans:
         plan["active_count"] = active_by_plan.get(plan["id"], 0)
-    deals_all = get_deals(db)
-    live_deals = [deal for deal in deals_all if not deal["is_expired"]]
 
     return render_template(
         "admin_business.html",
         piggy=piggy,
         reports=reports_view,
-        plans=all_plans[:6],
+        plans=all_plans,
         plan_total=len(all_plans),
-        live_deals=live_deals[:3],
-        live_deal_total=len(live_deals),
-        expired_deal_total=len(deals_all) - len(live_deals),
+        availability_options=PRICE_AVAILABILITY_OPTIONS,
     )
 
 
@@ -8708,9 +8704,11 @@ def admin_instructors():
         FROM users WHERE role = 'instructor' ORDER BY full_name COLLATE NOCASE
         """
     ).fetchall()
-    class_types = db.execute(
-        "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
-    ).fetchall()
+    class_types = [
+        row["name"] for row in db.execute(
+            "SELECT name FROM class_types WHERE is_event = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
+    ]
     assignments = {}
     for row in db.execute("SELECT instructor_user_id, class_type_name FROM instructor_class_types").fetchall():
         assignments.setdefault(row["instructor_user_id"], [])
@@ -9030,10 +9028,73 @@ def admin_people():
         feed.append({**entry, "kind": "celebrations", "kind_label": "Celebration"})
     for entry in pulse["wins_entries"]:
         feed.append({**entry, "kind": "wins", "kind_label": "Win"})
-    for entry in pulse["event_suggestions"]:
-        feed.append({**entry, "kind": "events", "kind_label": "Event idea"})
     feed.sort(key=lambda item: item["created_at"], reverse=True)
-    pending_ideas = sum(1 for entry in pulse["event_suggestions"] if entry["status"] == "pending")
+
+    # Published studio events only (is_event classes the admins have scheduled).
+    studio_events = []
+    for row in db.execute(
+        """
+        SELECT id, title, start_time, class_type
+        FROM classes
+        WHERE is_event = 1 AND datetime(start_time) >= datetime(?)
+        ORDER BY datetime(start_time) ASC
+        LIMIT 6
+        """,
+        (now_local.strftime("%Y-%m-%dT%H:%M:%S"),),
+    ).fetchall():
+        try:
+            start_dt = parse_class_time(row["start_time"])
+        except Exception:
+            continue
+        studio_events.append({
+            "title": row["title"],
+            "class_type": row["class_type"],
+            "month_label": start_dt.strftime("%b").upper(),
+            "day_label": start_dt.strftime("%d"),
+            "weekday_label": start_dt.strftime("%a").upper(),
+            "time_label": start_dt.strftime("%H:%M"),
+        })
+
+    # Member and Polibrary highlights: the leader of each board, from real data.
+    board = _stats_leaderboards(db)
+    top_move_row = db.execute(
+        """
+        SELECT pm.name, pm.category, COUNT(*) AS count
+        FROM user_move_status ums
+        JOIN pole_moves pm ON pm.id = ums.pole_move_id
+        WHERE ums.status = 'achieved'
+        GROUP BY ums.pole_move_id
+        ORDER BY count DESC, pm.name
+        LIMIT 1
+        """
+    ).fetchone()
+
+    def _highlight(group, label, rows, unit_one, unit_many, count_key="count"):
+        row = rows[0] if rows else None
+        if row is None:
+            return {"group": group, "label": label, "name": "", "sub": "", "value": None}
+        value = row[count_key]
+        keys = row.keys()
+        return {
+            "group": group,
+            "label": label,
+            "name": (row["name"] or "").strip() or "Unknown",
+            "sub": (row["category"] or "").capitalize() if "category" in keys else "",
+            "value": value,
+            "unit": unit_one if value == 1 else unit_many,
+        }
+
+    highlights = [
+        _highlight("members", "Most present in class", board["top_attendees"], "class", "classes"),
+        _highlight("members", "Top of the waiting list", board["waiting_list_warriors"], "time", "times"),
+        _highlight("members", "First to book", board["early_birds"], "time in the first 3", "times in the first 3"),
+        _highlight("members", "Longest streak", board["longest_streaks"], "class in a row", "classes in a row", "longest_streak"),
+        _highlight("members", "Most moves achieved", board["top_achievers"], "move", "moves"),
+        _highlight("members", "Most moves in progress", board["hard_workers"], "move", "moves"),
+        _highlight("moves", "Most achieved move", [top_move_row] if top_move_row else [], "student", "students"),
+        _highlight("moves", "Trending move, last 30 days", board["popular_moves_30d"], "time in class", "times in class"),
+        _highlight("moves", "Most wanted move", board["most_wanted_moves"], "student", "students"),
+    ]
 
     return render_template(
         "admin_people.html",
@@ -9046,9 +9107,8 @@ def admin_people():
         milestones=milestones,
         instructors=instructors,
         feed=feed,
-        pending_ideas=pending_ideas,
-        upcoming_events=pulse["upcoming_events"][:4],
-        studio_stats=pulse["studio_stats"],
+        upcoming_events=studio_events,
+        highlights=highlights,
     )
 
 
@@ -10570,8 +10630,13 @@ def admin_class_overview():
         ).fetchall()
         enrolled_event_ids = {row["class_id"] for row in rows}
 
+    overview_template = (
+        "admin_class_overview.html"
+        if session.get("role") == "admin" and request.endpoint == "admin_class_overview"
+        else "admin_class_overview_legacy.html"
+    )
     return render_template(
-        "admin_class_overview.html",
+        overview_template,
         class_types=class_types,
         upcoming=upcoming_list,
         past_events=past_list,
@@ -11232,6 +11297,11 @@ def update_class_planning_notes(class_id):
     return redirect(url_for("admin_plan_class", class_id=class_id))
 
 
+def price_option_back_url(default_url):
+    next_raw = (request.form.get("next") or "").strip()
+    return next_raw if is_safe_local_path(next_raw) else default_url
+
+
 @app.post("/admin/price-options/add")
 @admin_required
 def add_price_option():
@@ -11320,6 +11390,8 @@ def add_price_option():
 @app.post("/admin/price-options/<int:option_id>/update")
 @admin_required
 def update_price_option(option_id):
+    back_url = price_option_back_url(url_for("memberships_page"))
+    error_url = price_option_back_url(url_for("admin_price_options"))
     name = request.form.get("name", "").strip()
     label = request.form.get("label", "").strip()
     amount_raw = request.form.get("amount_ron", "").strip()
@@ -11337,14 +11409,19 @@ def update_price_option(option_id):
     if plan_category not in valid_ct:
         plan_category = valid_ct[0]
     plan_categories = ",".join(c for c in plan_categories_raw if c in valid_ct) or None
+    keep_categories = (
+        "categories_present" not in request.form
+        and "plan_category" not in request.form
+        and not plan_categories_raw
+    )
 
     if not name:
         flash("Membership name is required.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(error_url)
 
     if not label:
         flash("Membership description is required.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(error_url)
 
     try:
         amount_ron = int(amount_raw)
@@ -11352,7 +11429,7 @@ def update_price_option(option_id):
             raise ValueError
     except ValueError:
         flash("Price option amount must be a non-negative integer.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(error_url)
 
     try:
         classes_count = int(classes_count_raw)
@@ -11360,17 +11437,25 @@ def update_price_option(option_id):
             raise ValueError
     except ValueError:
         flash("Number of classes must be a positive integer.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(error_url)
 
     if not availability_window:
         flash("Please choose a valid availability window.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(error_url)
 
     db = get_db()
     existing = db.execute("SELECT id FROM price_options WHERE id = ?", (option_id,)).fetchone()
     if not existing:
         flash("Price option not found.", "error")
-        return redirect(url_for("admin_price_options"))
+        return redirect(error_url)
+
+    if keep_categories:
+        # Forms that do not carry the category fields must not wipe them.
+        current = db.execute(
+            "SELECT plan_category, plan_categories FROM price_options WHERE id = ?", (option_id,)
+        ).fetchone()
+        plan_category = current["plan_category"]
+        plan_categories = current["plan_categories"]
 
     db.execute(
         """
@@ -11399,23 +11484,24 @@ def update_price_option(option_id):
     )
     db.commit()
     flash("Price option updated.", "success")
-    return redirect(url_for("memberships_page"))
+    return redirect(back_url)
 
 
 @app.post("/admin/price-options/<int:option_id>/delete")
 @admin_required
 def delete_price_option(option_id):
+    back_url = price_option_back_url(url_for("memberships_page"))
     db = get_db()
     existing = db.execute("SELECT id FROM price_options WHERE id = ?", (option_id,)).fetchone()
     if not existing:
         flash("Price option not found.", "error")
-        return redirect(url_for("memberships_page"))
+        return redirect(back_url)
 
     db.execute("UPDATE enrollments SET price_option_id = NULL WHERE price_option_id = ?", (option_id,))
     db.execute("DELETE FROM price_options WHERE id = ?", (option_id,))
     db.commit()
     flash("Price option deleted.", "success")
-    return redirect(url_for("memberships_page"))
+    return redirect(back_url)
 
 
 @app.route("/admin/classes/new", methods=["GET", "POST"])

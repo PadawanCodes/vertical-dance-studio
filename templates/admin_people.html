@@ -3,7 +3,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261203a">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminpeople.css') }}?v=20261205a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminpeople.css') }}?v=20261209a">
 <div class="v2-page pl">
 
   <h1 class="pl-title">People</h1>
@@ -39,7 +39,6 @@
         </div>
         <div class="pl-dir">
           <a class="v2-btn pl-dir__main" href="{{ url_for('admin_users') }}">{{ ico('community') }}Member directory</a>
-          <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_users', add=1) }}">{{ ico('plus') }}Add member</a>
         </div>
       </section>
 
@@ -136,26 +135,31 @@
           <button type="button" class="cm-chip" data-filter="stats" aria-pressed="false">Stats</button>
         </div>
 
-        {% if pending_ideas %}
-        <button type="button" class="pl-review" data-filter-jump="events" data-group="events">
-          <span class="pl-review__num" aria-hidden="true">{{ pending_ideas }}</span>
-          <span>Event {{ 'idea' if pending_ideas == 1 else 'ideas' }} waiting for your review</span>
-          {{ ico('chevron', 'v2-row__chev') }}
-        </button>
-        {% endif %}
-
-        <div class="v2-panel pl-stats" data-group="stats">
-          <h3 class="pl-h3">Studio stats</h3>
-          <div class="cm-stats">
-            <div><span class="cm-stat__num">{{ studio_stats.members }}</span><span class="cm-stat__label">Members</span></div>
-            <div><span class="cm-stat__num">{{ studio_stats.classes_30d }}</span><span class="cm-stat__label">Classes taken, last 30 days</span></div>
-            <div><span class="cm-stat__num">{{ studio_stats.moves_achieved }}</span><span class="cm-stat__label">Moves achieved</span></div>
-          </div>
+        {% macro hl_tile(h) %}
+          <li class="v2-panel pl-hl">
+            <span class="pl-hl__label">{{ h.label }}</span>
+            {% if h.value is none %}
+            <span class="pl-hl__none">No data yet</span>
+            {% else %}
+            <span class="pl-hl__name">{{ h.name }}</span>
+            <span class="pl-hl__val"><b>{{ h.value }}</b> {{ h.unit }}{% if h.sub %} &middot; {{ h.sub }}{% endif %}</span>
+            {% endif %}
+          </li>
+        {% endmacro %}
+        <div class="pl-stats" data-group="stats">
+          <h3 class="pl-h3">Members</h3>
+          <ul class="pl-hls">
+            {% for h in highlights if h.group == 'members' %}{{ hl_tile(h) }}{% endfor %}
+          </ul>
+          <h3 class="pl-h3">Polibrary moves</h3>
+          <ul class="pl-hls">
+            {% for h in highlights if h.group == 'moves' %}{{ hl_tile(h) }}{% endfor %}
+          </ul>
         </div>
 
         {% if upcoming_events %}
         <div class="pl-evs" data-group="events">
-          <h3 class="pl-h3">Coming up at the studio</h3>
+          <h3 class="pl-h3">Studio events</h3>
           <ul class="cm-list">
             {% for ev in upcoming_events %}
             <li class="v2-panel cm-ev">
@@ -197,33 +201,12 @@
                 Clap <span class="cm-react__count">{{ item['like_count'] if item['like_count'] else '' }}</span>
               </button>
             </div>
-            {% else %}
-            <p class="cm-card__text"><strong>{{ item['title'] }}</strong>{% if item['description'] %}<br>{{ item['description'] }}{% endif %}</p>
-            {% if item['preferred_date'] or item['preferred_time'] %}<p class="pl-pref">Preferred: {{ item['preferred_date'] }} {{ item['preferred_time'] }}</p>{% endif %}
-            <div class="cm-card__foot pl-decide">
-              {% if item['status'] == 'pending' %}
-              <form method="post" action="{{ url_for('admin_decide_event_suggestion', suggestion_id=item['id'], decision='reviewed') }}">
-                <input type="hidden" name="next" value="{{ url_for('admin_people') }}#pulse">
-                <button type="submit" class="v2-btn">Mark reviewed</button>
-              </form>
-              <form method="post" action="{{ url_for('admin_decide_event_suggestion', suggestion_id=item['id'], decision='rejected') }}">
-                <input type="hidden" name="next" value="{{ url_for('admin_people') }}#pulse">
-                <button type="submit" class="v2-btn v2-btn--ghost">Decline</button>
-              </form>
-              {% else %}
-              <span class="v2-chip pl-status pl-status--{{ item['status'] }}">{{ 'Reviewed' if item['status'] == 'reviewed' else 'Declined' if item['status'] == 'rejected' else item['status']|capitalize }}</span>
-              <form method="post" action="{{ url_for('admin_decide_event_suggestion', suggestion_id=item['id'], decision='pending') }}">
-                <input type="hidden" name="next" value="{{ url_for('admin_people') }}#pulse">
-                <button type="submit" class="pl-reopen">Reopen</button>
-              </form>
-              {% endif %}
-            </div>
             {% endif %}
           </li>
           {% endfor %}
         </ul>
         {% if not feed %}
-        <p class="cm-empty pl-quiet" data-group="all-empty">Nothing shared yet. Celebrations, wins and event ideas from members will show up here.</p>
+        <p class="cm-empty pl-quiet" data-group="all-empty">Nothing shared yet. Celebrations and wins from members will show up here.</p>
         {% endif %}
         <p class="cm-empty pl-filter-empty" id="pl-filter-empty" hidden>Nothing here yet.</p>
         <p class="pl-toast" id="pl-toast" role="status" aria-live="polite"></p>
@@ -253,9 +236,6 @@
   }
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () { applyFilter(chip.getAttribute('data-filter')); });
-  });
-  document.querySelectorAll('[data-filter-jump]').forEach(function (btn) {
-    btn.addEventListener('click', function () { applyFilter(btn.getAttribute('data-filter-jump')); });
   });
 
   /* ---------- Like and clap ---------- */

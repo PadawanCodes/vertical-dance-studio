@@ -2,8 +2,9 @@
 {% from 'v2/_macros.html' import ico with context %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261206a">
-<div class="v2-page bz">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261209b">
+<div class="v2-page bz fm">
 
   <h1 class="bz-title">Business</h1>
 
@@ -85,54 +86,57 @@
         {% endif %}
       </div>
 
-      <div class="bz-actions">
-        <a class="v2-btn v2-btn--ghost bz-actions__main" href="{{ url_for('admin_settings', tab='reports') }}">Open reports</a>
-      </div>
+      {# "Open reports" button hidden for now (route: admin_settings, tab=reports). #}
     </section>
   </div>
 
-  {# ─── PLANS & OFFERS ─── #}
+  {# ─── VERTICAL PLANS ─── #}
   <section class="bz__plans" aria-labelledby="bz-plans">
-    <h2 class="v2-eyebrow v2-section-label" id="bz-plans">Plans &amp; offers{% if plan_total %} <span class="bz-count">{{ plan_total }}</span>{% endif %}</h2>
+    <h2 class="v2-eyebrow v2-section-label" id="bz-plans">Vertical plans{% if plan_total %} <span class="bz-count">{{ plan_total }}</span>{% endif %}</h2>
 
     {% if plans %}
     <ul class="bz-cards">
       {% for p in plans %}
-      <li class="bz-card{% if p.is_membership %} bz-card--member{% endif %}">
-        <span class="bz-card__kicker">{{ 'Membership' if p.is_membership else (p.plan_category or 'Class pass') }}</span>
+      <li class="bz-card{% if p.is_membership %} bz-card--member{% endif %}" data-plan-id="{{ p.id }}">
+        <span class="bz-card__kicker">{{ 'Membership' if p.is_membership else 'Drop-in' }}</span>
         <h3 class="bz-card__name">{{ p.name }}</h3>
+        {% if p.label %}<p class="bz-card__desc">{{ p.label }}</p>{% endif %}
         <p class="bz-card__price"><span>{{ '%g'|format(p.amount_ron) }}</span> RON</p>
-        <p class="bz-card__meta">
-          {{ p.classes_count }} class{% if p.classes_count != 1 %}es{% endif %}{% if p.availability_window %} &middot; {{ p.availability_window }}{% endif %}{% if p.is_membership and p.price_per_class_ron %} &middot; {{ '%.0f'|format(p.price_per_class_ron) }} RON/class{% endif %}
-        </p>
+        <dl class="bz-card__facts">
+          <div><dt>Classes</dt><dd>{{ p.classes_count }}</dd></div>
+          <div><dt>Per class</dt><dd>{{ '%.0f'|format(p.price_per_class_ron or 0) }} RON</dd></div>
+          {% if p.availability_window %}<div><dt>Available for</dt><dd>{{ p.availability_window }}</dd></div>{% endif %}
+        </dl>
         {% if p.active_count %}<span class="bz-card__active">{{ p.active_count }} active</span>{% endif %}
+
+        <details class="bz-edit">
+          <summary class="bz-edit__sum">Edit plan<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <form class="fm-form bz-edit__form" method="post" action="{{ url_for('update_price_option', option_id=p.id) }}">
+            <input type="hidden" name="next" value="{{ url_for('admin_business') }}#bz-plans">
+            <label class="fm-field"><span>Name</span><input type="text" name="name" value="{{ p.name }}" maxlength="120" required></label>
+            <label class="fm-field"><span>Description</span><input type="text" name="label" value="{{ p.label }}" maxlength="300" required></label>
+            <label class="fm-check"><input type="checkbox" name="is_membership"{% if p.is_membership %} checked{% endif %}><span>This is a membership (not a drop-in)</span></label>
+            <div class="fm-grid">
+              <label class="fm-field"><span>Price (RON)</span><input type="number" name="amount_ron" min="0" step="1" inputmode="numeric" value="{{ p.amount_ron|int }}" required></label>
+              <label class="fm-field"><span>Classes</span><input type="number" name="classes_count" min="1" step="1" inputmode="numeric" value="{{ p.classes_count }}" required></label>
+            </div>
+            <label class="fm-field"><span>Available for</span>
+              <select name="availability_window" required>
+                {% for a in availability_options %}<option value="{{ a }}"{% if p.availability_window == a %} selected{% endif %}>{{ a }}</option>{% endfor %}
+              </select>
+            </label>
+            <button type="submit" class="v2-btn">Save plan</button>
+          </form>
+        </details>
       </li>
       {% endfor %}
     </ul>
-    {% if plan_total > plans|length %}<p class="bz-more">+{{ plan_total - plans|length }} more in plan management</p>{% endif %}
     {% else %}
     <p class="bz-empty">No plans yet. Add the first one in plan management.</p>
     {% endif %}
 
-    <h3 class="v2-eyebrow bz-sub">Live offers</h3>
-    {% if live_deals %}
-    <ul class="bz-deals">
-      {% for d in live_deals %}
-      <li class="v2-panel bz-deal">
-        <span class="bz-deal__title">{{ d.title }}</span>
-        <span class="bz-deal__until">{% if d.valid_until %}Valid until {{ d.valid_until }}{% else %}No end date{% endif %}</span>
-      </li>
-      {% endfor %}
-    </ul>
-    {% if live_deal_total > live_deals|length %}<p class="bz-more">+{{ live_deal_total - live_deals|length }} more live</p>{% endif %}
-    {% else %}
-    <p class="bz-empty">No live offers.</p>
-    {% endif %}
-    {% if expired_deal_total %}<p class="bz-more">{{ expired_deal_total }} expired offer{% if expired_deal_total != 1 %}s{% endif %} kept in offer management</p>{% endif %}
-
     <div class="bz-actions bz-actions--plans">
-      <a class="v2-btn bz-actions__main" href="{{ url_for('admin_price_options') }}#plans">{{ ico('ticket') }}Manage plans &amp; prices</a>
-      <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_price_options') }}#deals">Manage offers</a>
+      <a class="v2-btn bz-actions__main" href="{{ url_for('admin_price_options') }}#plans">{{ ico('ticket') }}Add or remove plans</a>
       <a class="v2-btn v2-btn--ghost" href="{{ url_for('memberships_page') }}">See student page</a>
     </div>
   </section>
