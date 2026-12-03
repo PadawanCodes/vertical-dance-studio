@@ -2,6 +2,12 @@
 {% block content %}
 {% include '_admin_tabs.html' %}
 
+{% if active_tab == 'reports' %}
+<a class="ad-back" href="{{ url_for('admin_business') }}">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+  Business
+</a>
+{% endif %}
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">Settings</h1>
   <p class="va-admin-header__subtitle">Reports, T&amp;Cs, promo cards and user experience configuration.</p>

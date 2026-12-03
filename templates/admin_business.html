@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico with context %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261206a">
+<div class="v2-page bz">
+
+  <h1 class="bz-title">Business</h1>
+
+  <div class="bz__top">
+
+    {# ─── PIGGY BANK (primary) ─── #}
+    <section class="bz__piggy" aria-labelledby="bz-piggy">
+      <h2 class="v2-eyebrow v2-section-label" id="bz-piggy">Piggy Bank</h2>
+
+      {% if piggy.has_data %}
+      <div class="bz-hero">
+        <p class="bz-hero__label">All time (net)</p>
+        <p class="bz-hero__num"><span id="bz-net-total">{{ piggy.net_total|int }}</span> <small>RON</small></p>
+
+        {% if piggy.month %}
+        <p class="bz-hero__month">{{ piggy.month_label }}</p>
+        <dl class="bz-eq">
+          <div><dt>Class revenue</dt><dd>{{ piggy.revenue|int }} RON</dd></div>
+          <div><dt>Expenses</dt><dd>&minus;{{ piggy.expenses|int }} RON</dd></div>
+          <div><dt>Other income</dt><dd>+{{ piggy.incomes|int }} RON</dd></div>
+          <div class="bz-eq__net"><dt>Net</dt><dd>{{ piggy.net|int }} RON</dd></div>
+        </dl>
+        {% endif %}
+      </div>
+
+      {% if piggy.months %}
+      <ul class="bz-months" aria-label="Net by month">
+        {% for m in piggy.months %}
+        <li>
+          <a class="v2-link v2-panel v2-row bz-month" href="{{ m.url }}">
+            <span class="v2-row__copy"><span class="v2-row__title">{{ m.label }}</span></span>
+            <span class="bz-month__net">{{ m.net|int }} RON</span>
+            {{ ico('chevron', 'v2-row__chev') }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% else %}
+      <p class="bz-empty">Nothing recorded in the Piggy Bank yet. Revenue entries, expenses and other income will show up here.</p>
+      {% endif %}
+
+      <div class="bz-actions">
+        <a class="v2-btn bz-actions__main" href="{{ piggy.url }}">{{ ico('chart') }}Open Piggy Bank</a>
+      </div>
+
+      <a class="v2-link v2-panel v2-row bz-calc" href="{{ url_for('admin_class_calculator') }}">
+        {{ ico('book') }}
+        <span class="v2-row__copy">
+          <span class="v2-row__title">Class calculator</span>
+          <span class="v2-row__sub">Per-class totals from paid participants</span>
+        </span>
+        {{ ico('chevron', 'v2-row__chev') }}
+      </a>
+    </section>
+
+    {# ─── REPORTS (secondary, compact) ─── #}
+    <section class="bz__reports" aria-labelledby="bz-reports">
+      <h2 class="v2-eyebrow v2-section-label" id="bz-reports">Reports</h2>
+
+      <div class="bz-stats">
+        {% for label, value in reports.stats %}
+        <div class="v2-panel bz-stat"><span class="bz-stat__num">{{ value }}</span><span class="bz-stat__label">{{ label }}</span></div>
+        {% endfor %}
+      </div>
+
+      <div class="v2-panel bz-rev">
+        {% if reports.month %}
+        <p class="bz-rev__head"><span>Revenue recorded</span><span>{{ reports.month_label }}</span></p>
+        <ul class="bz-rev__list">
+          {% for row in reports.rows %}
+          <li><span class="bz-rev__plan">{{ row.plan_label }}<em>{{ row.cnt }}&times;</em></span><span class="bz-rev__amt">{{ row.total_ron|int }} RON</span></li>
+          {% endfor %}
+          {% if reports.more_rows %}<li class="bz-rev__more">+{{ reports.more_rows }} more</li>{% endif %}
+        </ul>
+        <p class="bz-rev__total"><span>Total</span><span>{{ reports.month_total|int }} RON</span></p>
+        {% else %}
+        <p class="bz-rev__none">No revenue recorded yet.</p>
+        {% endif %}
+      </div>
+
+      <div class="bz-actions">
+        <a class="v2-btn v2-btn--ghost bz-actions__main" href="{{ url_for('admin_settings', tab='reports') }}">Open reports</a>
+      </div>
+    </section>
+  </div>
+
+  {# ─── PLANS & OFFERS ─── #}
+  <section class="bz__plans" aria-labelledby="bz-plans">
+    <h2 class="v2-eyebrow v2-section-label" id="bz-plans">Plans &amp; offers{% if plan_total %} <span class="bz-count">{{ plan_total }}</span>{% endif %}</h2>
+
+    {% if plans %}
+    <ul class="bz-cards">
+      {% for p in plans %}
+      <li class="bz-card{% if p.is_membership %} bz-card--member{% endif %}">
+        <span class="bz-card__kicker">{{ 'Membership' if p.is_membership else (p.plan_category or 'Class pass') }}</span>
+        <h3 class="bz-card__name">{{ p.name }}</h3>
+        <p class="bz-card__price"><span>{{ '%g'|format(p.amount_ron) }}</span> RON</p>
+        <p class="bz-card__meta">
+          {{ p.classes_count }} class{% if p.classes_count != 1 %}es{% endif %}{% if p.availability_window %} &middot; {{ p.availability_window }}{% endif %}{% if p.is_membership and p.price_per_class_ron %} &middot; {{ '%.0f'|format(p.price_per_class_ron) }} RON/class{% endif %}
+        </p>
+        {% if p.active_count %}<span class="bz-card__active">{{ p.active_count }} active</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if plan_total > plans|length %}<p class="bz-more">+{{ plan_total - plans|length }} more in plan management</p>{% endif %}
+    {% else %}
+    <p class="bz-empty">No plans yet. Add the first one in plan management.</p>
+    {% endif %}
+
+    <h3 class="v2-eyebrow bz-sub">Live offers</h3>
+    {% if live_deals %}
+    <ul class="bz-deals">
+      {% for d in live_deals %}
+      <li class="v2-panel bz-deal">
+        <span class="bz-deal__title">{{ d.title }}</span>
+        <span class="bz-deal__until">{% if d.valid_until %}Valid until {{ d.valid_until }}{% else %}No end date{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if live_deal_total > live_deals|length %}<p class="bz-more">+{{ live_deal_total - live_deals|length }} more live</p>{% endif %}
+    {% else %}
+    <p class="bz-empty">No live offers.</p>
+    {% endif %}
+    {% if expired_deal_total %}<p class="bz-more">{{ expired_deal_total }} expired offer{% if expired_deal_total != 1 %}s{% endif %} kept in offer management</p>{% endif %}
+
+    <div class="bz-actions bz-actions--plans">
+      <a class="v2-btn bz-actions__main" href="{{ url_for('admin_price_options') }}#plans">{{ ico('ticket') }}Manage plans &amp; prices</a>
+      <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_price_options') }}#deals">Manage offers</a>
+      <a class="v2-btn v2-btn--ghost" href="{{ url_for('memberships_page') }}">See student page</a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

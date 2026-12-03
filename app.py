@@ -4462,8 +4462,9 @@ ADMIN_NAV = (
         ),
     },
     {
-        "key": "business", "label": "Business", "icon": "chart", "landing": ("admin_piggy_bank", {}),
+        "key": "business", "label": "Business", "icon": "chart", "landing": ("admin_business", {}),
         "items": (
+            ("Overview", "admin_business", {}),
             ("Piggy Bank", "admin_piggy_bank", {}),
             ("Plans & offers", "admin_price_options", {}),
             ("Reports", "admin_settings", {"tab": "reports"}),
@@ -4492,7 +4493,8 @@ ADMIN_ENDPOINT_SECTION = {
     "admin_class_catalog": "classes",
     "admin_people": "people", "admin_users": "people", "admin_user_attendance_history": "people", "admin_instructors": "people",
     "admin_team": "people", "community": "people", "user_stats": "people",
-    "admin_piggy_bank": "business", "admin_price_options": "business", "admin_stats": "business",
+    "admin_business": "business", "admin_piggy_bank": "business", "admin_price_options": "business",
+    "admin_stats": "business",
     "admin_studio": "studio", "admin_pole_dictionary": "studio", "admin_bingo": "studio",
     "admin_bingo_user": "studio", "admin_terms": "studio", "admin_promo_cards": "studio",
     "admin_user_experience": "studio", "admin_bio": "studio", "polibrary": "studio",
@@ -6973,6 +6975,57 @@ def admin_dashboard():
     )
 
 
+def _piggy_figures(db):
+    """Piggy Bank month figures, exactly as the Piggy Bank page defines them.
+
+    Class revenue = revenue entries of non-event classes, grouped by the class's start month.
+    Net = class revenue - expenses + other income (any non-expense adjustment counts as income).
+    Shared by the Piggy Bank page and the Business landing so the numbers cannot drift."""
+    class_rows = db.execute(
+        "SELECT id, start_time FROM classes WHERE is_event = 0 ORDER BY start_time DESC"
+    ).fetchall()
+    class_month_map = {row["id"]: (row["start_time"] or "")[:7] for row in class_rows}
+    class_months = []
+    for row in class_rows:
+        month_key = (row["start_time"] or "")[:7]
+        if month_key and month_key not in class_months:
+            class_months.append(month_key)
+
+    revenue_by_month = {}
+    entry_count_by_month = {}
+    for entry in db.execute("SELECT class_id, amount_ron FROM revenue_entries").fetchall():
+        month_key = class_month_map.get(entry["class_id"], "")
+        if month_key:
+            revenue_by_month[month_key] = revenue_by_month.get(month_key, 0.0) + (entry["amount_ron"] or 0)
+            entry_count_by_month[month_key] = entry_count_by_month.get(month_key, 0) + 1
+
+    expenses_by_month = {}
+    incomes_by_month = {}
+    adjustment_count = 0
+    net_by_month = dict(revenue_by_month)
+    for adj in db.execute("SELECT month, adj_type, amount_ron FROM piggy_month_adjustments").fetchall():
+        adjustment_count += 1
+        month_key = adj["month"]
+        amount = adj["amount_ron"] or 0
+        if adj["adj_type"] == "expense":
+            expenses_by_month[month_key] = expenses_by_month.get(month_key, 0.0) + amount
+            amount = -amount
+        elif adj["adj_type"] == "income":
+            incomes_by_month[month_key] = incomes_by_month.get(month_key, 0.0) + amount
+        net_by_month[month_key] = net_by_month.get(month_key, 0.0) + amount
+
+    return {
+        "class_months": class_months,  # newest first, classes only (matches the Piggy Bank month strip)
+        "revenue_by_month": revenue_by_month,
+        "expenses_by_month": expenses_by_month,
+        "incomes_by_month": incomes_by_month,
+        "net_by_month": net_by_month,
+        "net_total": sum(net_by_month.values()),
+        "entry_count_by_month": entry_count_by_month,
+        "adjustment_count": adjustment_count,
+    }
+
+
 @app.get("/admin/piggy-bank")
 @admin_required
 def admin_piggy_bank():
@@ -7014,15 +7067,9 @@ def admin_piggy_bank():
     for entry in all_entries:
         entries_by_class.setdefault(entry["class_id"], []).append(dict(entry))
 
-    # Revenue totals by month (via class start_time)
-    class_month_map = {cls["id"]: (cls["start_time"] or "")[:7] for cls in classes}
-    revenue_by_month = {}
-    total_all_time = 0.0
-    for entry in all_entries:
-        mk = class_month_map.get(entry["class_id"], "")
-        if mk:
-            revenue_by_month[mk] = revenue_by_month.get(mk, 0.0) + (entry["amount_ron"] or 0)
-        total_all_time += (entry["amount_ron"] or 0)
+    # Month totals (shared with the Business landing)
+    figures = _piggy_figures(db)
+    revenue_by_month = figures["revenue_by_month"]
 
     revenue_by_class = {cid: sum(e["amount_ron"] or 0 for e in ents) for cid, ents in entries_by_class.items()}
 
@@ -7049,15 +7096,8 @@ def admin_piggy_bank():
         adjustments_by_month.setdefault(adj["month"], []).append(dict(adj))
 
     # Net monthly totals (class revenue +/- adjustments)
-    net_by_month = dict(revenue_by_month)
-    for adj in all_adjustments:
-        mk = adj["month"]
-        delta = (adj["amount_ron"] or 0)
-        if adj["adj_type"] == "expense":
-            delta = -delta
-        net_by_month[mk] = net_by_month.get(mk, 0.0) + delta
-
-    total_all_time_net = sum(net_by_month.values())
+    net_by_month = figures["net_by_month"]
+    total_all_time_net = figures["net_total"]
 
     return render_template(
         "admin_piggy_bank.html",
@@ -7275,13 +7315,9 @@ def admin_piggy_bank_delete_entry(entry_id):
 
 
 
-@app.get("/admin/settings")
-@admin_required
-def admin_settings():
-    db = get_db()
-    tab = request.args.get("tab", "reports")
-
-    # ── Reports data ──
+def _reports_overview(db):
+    """Figures of Business > Reports, exactly as the Reports tab defines them.
+    Revenue here comes from every class that has revenue entries (events included)."""
     total_classes_held = db.execute("SELECT COUNT(*) FROM classes WHERE datetime(start_time) < datetime('now')").fetchone()[0]
     total_attendances = db.execute(
         "SELECT COUNT(*) FROM enrollments e JOIN classes c ON c.id = e.class_id WHERE e.status='enrolled' AND datetime(c.start_time)<datetime('now')"
@@ -7300,7 +7336,112 @@ def admin_settings():
     revenue_by_month_plan = {}
     for row in revenue_rows:
         revenue_by_month_plan.setdefault(row["month"], []).append(dict(row))
-    revenue_months = list(revenue_by_month_plan.keys())
+    return {
+        "total_classes_held": total_classes_held,
+        "total_attendances": total_attendances,
+        "total_unique_attendees": total_unique_attendees,
+        "total_moves_achieved": total_moves_achieved,
+        "revenue_by_month_plan": revenue_by_month_plan,
+        "revenue_months": list(revenue_by_month_plan.keys()),
+    }
+
+
+def _month_label(month_key):
+    try:
+        return datetime.strptime(month_key, "%Y-%m").strftime("%B %Y")
+    except (TypeError, ValueError):
+        return month_key or ""
+
+
+@app.get("/admin/business")
+@admin_required
+def admin_business():
+    """Business landing: Piggy Bank first, a Reports preview, then Plans & offers.
+    Every figure comes from the same recorded data and maths as the full pages."""
+    db = get_db()
+
+    # Piggy Bank
+    figures = _piggy_figures(db)
+    month_rows = []
+    for month_key in figures["class_months"][:4]:
+        month_rows.append({
+            "key": month_key,
+            "label": _month_label(month_key),
+            "net": figures["net_by_month"].get(month_key, 0),
+            "url": url_for("admin_piggy_bank", month=month_key),
+        })
+    current_month = figures["class_months"][0] if figures["class_months"] else ""
+    piggy = {
+        "has_data": bool(figures["entry_count_by_month"] or figures["adjustment_count"]),
+        "net_total": figures["net_total"],
+        "month": current_month,
+        "month_label": _month_label(current_month),
+        "revenue": figures["revenue_by_month"].get(current_month, 0),
+        "expenses": figures["expenses_by_month"].get(current_month, 0),
+        "incomes": figures["incomes_by_month"].get(current_month, 0),
+        "net": figures["net_by_month"].get(current_month, 0),
+        "entries": figures["entry_count_by_month"].get(current_month, 0),
+        "months": month_rows,
+        "url": url_for("admin_piggy_bank", month=current_month) if current_month else url_for("admin_piggy_bank"),
+    }
+
+    # Reports preview
+    reports = _reports_overview(db)
+    report_month = reports["revenue_months"][0] if reports["revenue_months"] else ""
+    report_rows = reports["revenue_by_month_plan"].get(report_month, [])
+    reports_view = {
+        "stats": [
+            ("Classes held", reports["total_classes_held"]),
+            ("Attendances", reports["total_attendances"]),
+            ("Unique attendees", reports["total_unique_attendees"]),
+            ("Moves achieved", reports["total_moves_achieved"]),
+        ],
+        "month": report_month,
+        "month_label": _month_label(report_month),
+        "rows": report_rows[:3],
+        "more_rows": max(len(report_rows) - 3, 0),
+        "month_total": sum(row["total_ron"] or 0 for row in report_rows),
+    }
+
+    # Plans & offers
+    active_by_plan = {
+        row["price_option_id"]: row["cnt"]
+        for row in db.execute(
+            "SELECT price_option_id, COUNT(*) AS cnt FROM user_memberships WHERE status='active' GROUP BY price_option_id"
+        ).fetchall()
+    }
+    all_plans = [dict(option) for option in get_price_options()]
+    for plan in all_plans:
+        plan["active_count"] = active_by_plan.get(plan["id"], 0)
+    deals_all = get_deals(db)
+    live_deals = [deal for deal in deals_all if not deal["is_expired"]]
+
+    return render_template(
+        "admin_business.html",
+        piggy=piggy,
+        reports=reports_view,
+        plans=all_plans[:6],
+        plan_total=len(all_plans),
+        live_deals=live_deals[:3],
+        live_deal_total=len(live_deals),
+        expired_deal_total=len(deals_all) - len(live_deals),
+    )
+
+
+@app.get("/admin/settings")
+@admin_required
+def admin_settings():
+    db = get_db()
+    tab = request.args.get("tab", "reports")
+
+    # ── Reports data ──
+    reports = _reports_overview(db)
+    total_classes_held = reports["total_classes_held"]
+    total_attendances = reports["total_attendances"]
+    total_unique_attendees = reports["total_unique_attendees"]
+    total_moves_achieved = reports["total_moves_achieved"]
+    revenue_by_month_plan = reports["revenue_by_month_plan"]
+    revenue_months = reports["revenue_months"]
 
     # ── T&Cs data ──
     terms = {}
