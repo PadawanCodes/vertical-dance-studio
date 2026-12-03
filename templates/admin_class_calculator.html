@@ -1,72 +1,51 @@
 {% extends 'base.html' %}
+
 {% block content %}
-{% include '_admin_tabs.html' %}
+{% macro calc_card(c) %}
+  <li class="v2-panel cc-card">
+    <div class="cc-card__main">
+      <span class="cc-card__top">
+        <span class="cc-when">{{ c['formatted_time'] }}</span>
+        <span class="cc-total"><b>{{ '%g'|format(c['class_total'] or 0) }}</b> RON</span>
+      </span>
+      <span class="cc-card__title">{{ c['title'] }}</span>
+      {% if c['instructor'] %}<span class="cc-card__who">with {{ c['instructor'] }}</span>{% endif %}
+      <span class="cc-card__stats"><b>{{ c['enrolled_count'] }}/{{ c['capacity'] }}</b> booked{% if c['waiting_count'] %} &middot; {{ c['waiting_count'] }} waiting{% endif %}</span>
+    </div>
+    <a class="cc-act" href="{{ url_for('admin_class_calculator_detail', class_id=c['id']) }}" aria-label="Open calculator for {{ c['title'] }}">Open calculator</a>
+  </li>
+{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/admincalc.css') }}?v=20261209a">
+<div class="v2-page cc">
 
-<section class="card">
-  <h2 class="admin-mobile-centered-title">Upcoming Classes</h2>
-  <table class="class-planning-list-table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>When</th>
-        <th>Capacity</th>
-        <th>Enrolled</th>
-        <th>Waiting</th>
-        <th>Total</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for class_item in upcoming_classes %}
-        <tr>
-          <td data-label="Title">{{ class_item['title'] }}</td>
-          <td data-label="When">{{ class_item['formatted_time'] }}</td>
-          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
-          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
-          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
-          <td data-label="Total">{{ class_item['class_total'] }} RON</td>
-          <td data-label="Action" class="actions">
-            <a href="{{ url_for('admin_class_calculator_detail', class_id=class_item['id']) }}">Open Calculator</a>
-          </td>
-        </tr>
-      {% else %}
-        <tr class="planning-empty-row"><td colspan="7">No upcoming classes found.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</section>
+  <a class="ad-back" href="{{ url_for('schedule') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Classes
+  </a>
+  <h1 class="cc-title">Class calculator</h1>
+  <p class="cc-intro">See what each class earned from paid bookings. Open a class to work out the details.</p>
 
-<section class="card">
-  <h2 class="admin-mobile-centered-title">Past Classes</h2>
-  <table class="class-planning-list-table">
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>When</th>
-        <th>Capacity</th>
-        <th>Enrolled</th>
-        <th>Waiting</th>
-        <th>Total</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for class_item in past_classes %}
-        <tr>
-          <td data-label="Title">{{ class_item['title'] }}</td>
-          <td data-label="When">{{ class_item['formatted_time'] }}</td>
-          <td data-label="Capacity">{{ class_item['capacity'] }}</td>
-          <td data-label="Enrolled">{{ class_item['enrolled_count'] }}</td>
-          <td data-label="Waiting">{{ class_item['waiting_count'] }}</td>
-          <td data-label="Total">{{ class_item['class_total'] }} RON</td>
-          <td data-label="Action" class="actions">
-            <a href="{{ url_for('admin_class_calculator_detail', class_id=class_item['id']) }}">Open Calculator</a>
-          </td>
-        </tr>
-      {% else %}
-        <tr class="planning-empty-row"><td colspan="7">No past classes found.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</section>
+  <section class="cc-block" aria-labelledby="cc-up-h">
+    <h2 class="v2-eyebrow v2-section-label" id="cc-up-h">Upcoming classes <span class="cc-count">{{ upcoming_classes|length }}</span></h2>
+    {% if upcoming_classes %}
+    <ul class="cc-list">
+      {% for c in upcoming_classes %}{{ calc_card(c) }}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="cc-empty">No upcoming classes found.</p>
+    {% endif %}
+  </section>
+
+  <section class="cc-block" aria-labelledby="cc-past-h">
+    <h2 class="v2-eyebrow v2-section-label" id="cc-past-h">Past classes <span class="cc-count">{{ past_classes|length }}</span></h2>
+    {% if past_classes %}
+    <ul class="cc-list">
+      {% for c in past_classes %}{{ calc_card(c) }}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="cc-empty">No past classes found.</p>
+    {% endif %}
+  </section>
+
+</div>
 {% endblock %}

@@ -1,0 +1,641 @@
+{% extends 'base.html' %}
+{% block content %}
+
+{# === Title === #}
+{% include '_admin_tabs.html' %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Classes</h1>
+  <p class="va-admin-header__subtitle">Manage schedule, attendance and bookings.</p>
+</header>
+
+{# === ADD CLASS bar === #}
+<a class="va-add-class-bar" href="{{ url_for('admin_new_class') }}">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  Add class
+</a>
+
+{# === FILTER ROW (client-side only) === #}
+<div class="va-class-filters" id="va-class-filters">
+  <div class="va-class-filter va-class-filter--search">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="search" id="va-class-search" placeholder="Search">
+  </div>
+
+  <div class="va-class-filter va-class-filter--select">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <select id="va-class-week">
+      <option value="upcoming" selected>Upcoming</option>
+      <option value="all">All classes</option>
+      <option value="past">Past classes</option>
+    </select>
+  </div>
+
+  <div class="va-class-filter va-class-filter--select">
+    <span class="va-class-filter__dot" aria-hidden="true"></span>
+    <select id="va-class-status">
+      <option value="all">All status</option>
+      <option value="open">Open</option>
+      <option value="closed">Closed</option>
+    </select>
+  </div>
+</div>
+
+{# === UPCOMING CLASSES (list rows) === #}
+<section class="va-cl-list-section" id="va-upcoming-cards">
+  <header class="va-cl-list-header">
+    <span class="va-cl-list-header__title">Upcoming Classes</span>
+    <span class="va-cl-list-header__hint">{{ upcoming_classes|length }} class{{ '' if upcoming_classes|length == 1 else 'es' }}</span>
+  </header>
+
+  {% if upcoming_classes %}
+    <div class="va-class-cards">
+      {% for cls in upcoming_classes %}
+        {% set is_open = cls['enrollment_status'] == 'open' %}
+        <article class="va-class-card"
+            data-class-status="{{ cls['enrollment_status'] }}"
+            data-class-date="{{ cls['start_time'][:10] }}"
+            data-class-search="{{ (cls['title'] ~ ' ' ~ (cls['instructor'] or ''))|lower }}"
+            data-bucket="upcoming">
+          <header class="va-class-card__head">
+            <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in cls['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
+            <div class="va-class-card__title-block">
+              <h3 class="va-class-card__title">{{ cls['title'] }}</h3>
+              <p class="va-class-card__meta">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                {{ cls['formatted_time'] }}
+                {% if cls['instructor'] %} &middot; {{ cls['instructor'] }}{% endif %}
+              </p>
+            </div>
+            {% if is_open %}
+              <span class="va-admin-pill va-admin-pill--ok">Open</span>
+            {% else %}
+              <span class="va-admin-pill va-admin-pill--warn">Closed</span>
+            {% endif %}
+          </header>
+          <div class="va-class-card__stats">
+            <div><span class="va-class-card__stat-label">Capacity</span><span class="va-class-card__stat-value">{{ cls['capacity'] }}</span></div>
+            <div><span class="va-class-card__stat-label">Enrolled</span><span class="va-class-card__stat-value">{{ cls['enrolled_count'] }}</span></div>
+            <div><span class="va-class-card__stat-label">Waiting</span><span class="va-class-card__stat-value">{{ cls['waiting_count'] }}</span></div>
+          </div>
+          <div class="va-class-card__actions" style="grid-template-columns:1fr 1fr 1fr 1fr">
+            <a class="va-class-action" href="{{ url_for('admin_plan_class', class_id=cls['id']) }}">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Plan
+            </a>
+            <a href="{{ url_for('admin_attendance', class_id=cls['id']) }}" class="va-class-action">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+              Attendance
+            </a>
+            <a href="{{ url_for('admin_edit_class', class_id=cls['id']) }}" class="va-class-action">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              Edit
+            </a>
+            {% if session.get('role') == 'admin' %}
+            <form method="post" action="{{ url_for('admin_delete_class', class_id=cls['id']) }}" onsubmit="return confirm('Delete this class? All bookings will be lost.');" class="va-class-action-form">
+              <button type="submit" class="va-class-action va-class-action--del">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                Delete
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="va-cl-empty-banner">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <div>
+        <strong>No more classes after this.</strong>
+        <p>Add a new class to keep your schedule filled and your members moving.</p>
+      </div>
+    </div>
+  {% endif %}
+</section>
+
+<style>
+  /* ── Class list rows ── */
+  .va-cl-list-section {
+    background: var(--paper-light);
+    border: 1px solid rgba(24,24,22,0.1);
+    border-radius: 3px;
+    margin: var(--s4) 0;
+    overflow: hidden;
+  }
+  .va-cl-list-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 12px 16px 10px;
+    border-bottom: 2px dashed var(--soft-line);
+  }
+  .va-cl-list-header__title {
+    font-family: "Archivo Black","Anton",sans-serif;
+    font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
+  }
+  .va-cl-list-header__hint { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+
+  .va-cl-list { list-style: none; margin: 0; padding: 0; }
+  .va-cl-row {
+    display: grid;
+    grid-template-columns: 90px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-bottom: 1px dotted var(--soft-line);
+    cursor: default;
+  }
+  .va-cl-row:last-child { border-bottom: none; }
+  .va-cl-row:hover { background: var(--paper-dark); }
+
+  .va-cl-row__datetime { display: flex; flex-direction: column; gap: 1px; }
+  .va-cl-row__day { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; color: var(--muted-ink); }
+  .va-cl-row__time { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+
+  .va-cl-row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .va-cl-row__title { font-family: "IBM Plex Mono",monospace; font-size: 0.88rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .va-cl-row__instructor { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
+
+  .va-cl-row__level { display: none; }
+  .va-cl-row__spots { display: none; }
+
+  .va-cl-row__actions { display: flex; align-items: center; gap: 6px; }
+
+  /* ── Revenue widget ── */
+  .va-cl-row__widgets { display: flex; gap: 4px; align-items: center; }
+  .va-cl-widget { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 20px; border: 1px solid rgba(24,24,22,0.12); font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; white-space: nowrap; }
+  .va-cl-widget--money { background: #fff8e1; border-color: #f5d87a; color: #7a5800; }
+  .va-cl-widget--plan { background: rgba(77,95,47,0.1); border-color: var(--olive); color: var(--olive); text-decoration: none; }
+  .va-cl-row__btn {
+    background: none; border: 1px solid var(--soft-line);
+    border-radius: 2px; padding: 5px 7px;
+    color: var(--muted-ink); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none; transition: background 0.1s;
+  }
+  .va-cl-row__btn:hover { background: var(--paper-dark); color: var(--ink); }
+  .va-cl-row__btn--del { border-color: rgba(192,57,43,0.3); color: #c0392b; background: none; }
+  .va-cl-row__btn--del:hover { background: #fde8e8; border-color: #c0392b; }
+  .va-cl-row__chev { color: var(--muted-ink); flex: 0 0 auto; }
+
+  .va-cl-view-all {
+    padding: 10px 16px;
+    border-top: 1px dotted var(--soft-line);
+    text-align: center;
+  }
+  .va-cl-view-all a {
+    font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--olive); text-decoration: none;
+    text-decoration: underline;
+  }
+
+  .va-cl-empty-banner {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 18px 16px;
+    background: var(--sage-paper);
+  }
+  .va-cl-empty-banner svg { flex: 0 0 auto; margin-top: 2px; color: var(--olive); }
+  .va-cl-empty-banner strong { font-family: "IBM Plex Mono",monospace; font-size: 0.85rem; font-weight: 700; color: var(--ink); display: block; margin-bottom: 4px; }
+  .va-cl-empty-banner p { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0; line-height: 1.5; }
+
+  /* ── Piggy inline panel on past classes ── */
+  .va-class-action--money { background: #fff8e1; border: 1px solid #f5d87a; color: #7a5800; font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; border-radius: 4px; padding: 4px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .va-class-action--money:hover { background: #fdf3c0; }
+  .piggy-inline-panel { border-top: 1px dashed rgba(24,24,22,0.12); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: var(--paper); }
+  .piggy-inline-panel[hidden] { display: none !important; }
+  .piggy-inline-entries { display: flex; flex-direction: column; gap: 4px; }
+  .piggy-inline-entry { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; }
+  .piggy-inline-entry__name { font-weight: 700; color: var(--ink); flex: 1; min-width: 80px; }
+  .piggy-inline-entry__type { font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 10px; white-space: nowrap; }
+  .piggy-entry__type--membership { background: #fff8e1; color: #7a5800; }
+  .piggy-entry__type--class { background: rgba(77,95,47,0.1); color: var(--olive); }
+  .piggy-inline-entry__amount { color: var(--olive); font-weight: 700; white-space: nowrap; }
+  .piggy-inline-del { background: #fde8e8; border: none; color: #c0392b; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 0.65rem; display: inline-flex; align-items: center; justify-content: center; }
+  .piggy-inline-total { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); text-align: right; padding-top: 4px; border-top: 1px dotted rgba(24,24,22,0.1); }
+  .piggy-inline-total strong { color: var(--olive); }
+  .piggy-inline-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .piggy-input { font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 5px 8px; background: var(--paper-light); color: var(--ink); flex: 1; min-width: 120px; }
+  .piggy-input--sm { flex: 0 0 80px; min-width: 60px; }
+  .piggy-select { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 5px 7px; background: var(--paper-light); color: var(--ink); }
+  .piggy-btn--add { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; background: var(--olive); color: #fff; border: none; border-radius: 4px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+
+  .va-class-action--del { border-color: rgba(192,57,43,0.3) !important; color: #c0392b !important; }
+  .va-class-action--del:hover { background: #fde8e8 !important; border-color: #c0392b !important; }
+
+  .membership-assign-open-btn {
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+    min-height: 0;
+    white-space: nowrap;
+  }
+
+  .va-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 24, 22, 0.55);
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .va-modal-backdrop[hidden] { display: none !important; }
+  .va-modal-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--paper);
+    border: 1px solid rgba(24,24,22,0.14);
+    border-radius: 8px;
+    box-shadow: 0 12px 30px rgba(24, 24, 22, 0.24);
+  }
+  .va-modal-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px 10px;
+  }
+  .va-modal-card__header h4 {
+    margin: 0;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.9rem;
+  }
+  .va-modal-card__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 540px) {
+    .va-cl-row { grid-template-columns: 70px 1fr auto; }
+    .va-cl-row__level, .va-cl-row__spots { display: none; }
+  }
+</style>
+
+{# === PAST CLASSES === #}
+<section class="va-cl-list-section" id="va-past-section">
+  <header class="va-cl-list-header">
+    <span class="va-cl-list-header__title">Past Classes</span>
+    <span class="va-cl-list-header__hint">{{ past_classes|length }} class{{ '' if past_classes|length == 1 else 'es' }}</span>
+  </header>
+
+  {% if past_class_months %}
+    <div class="va-admin-month-filter">
+      <a href="{{ url_for('admin_classes') }}" class="va-admin-pill-link {% if selected_past_month == 'all' %}is-active{% endif %}">All</a>
+      {% for month in past_class_months %}
+        <a href="{{ url_for('admin_classes', past_month=month['key']) }}" class="va-admin-pill-link {% if selected_past_month == month['key'] %}is-active{% endif %}">{{ month['label'] }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="va-class-cards va-class-cards--past">
+    {% for class_item in past_classes %}
+      {% set piggy_total = piggy_totals_by_class.get(class_item['id'], 0) %}
+      {% set piggy_entries = piggy_entries_by_class.get(class_item['id'], []) %}
+      {% set past_enrs = enrollments_by_past_class.get(class_item['id'], []) %}
+        <article id="class-{{ class_item['id'] }}" class="va-class-card va-class-card--past" data-bucket="past">
+          <header class="va-class-card__head">
+            <span class="va-admin-dot va-admin-dot--{{ 'open' if 'open' in class_item['class_type']|lower else 'pole' }}" aria-hidden="true"></span>
+            <div class="va-class-card__title-block">
+              <h3 class="va-class-card__title">{{ class_item['title'] }}</h3>
+              <p class="va-class-card__meta">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                {{ class_item['formatted_time'] }}
+                {% if class_item['instructor'] %} &middot; {{ class_item['instructor'] }}{% endif %}
+              </p>
+            </div>
+            <span class="va-admin-pill va-admin-pill--muted">Past</span>
+          </header>
+          <div class="va-class-card__stats">
+            <div><span class="va-class-card__stat-label">Capacity</span><span class="va-class-card__stat-value">{{ class_item['capacity'] }}</span></div>
+            <div><span class="va-class-card__stat-label">Enrolled</span><span class="va-class-card__stat-value">{{ class_item['enrolled_count'] }}</span></div>
+            <div><span class="va-class-card__stat-label">Waiting</span><span class="va-class-card__stat-value">{{ class_item['waiting_count'] }}</span></div>
+          </div>
+          <div class="va-class-card__actions">
+            <a class="va-class-action" href="{{ url_for('admin_attendance', class_id=class_item['id']) }}">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+              Attendance
+            </a>
+            <button type="button" class="va-class-action membership-assign-open-btn"
+                    data-modal-id="membership-assign-modal-{{ class_item['id'] }}">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6"/><path d="M23 11h-6"/></svg>
+              Assign Membership
+            </button>
+            <button type="button" class="va-class-action va-class-action--money piggy-toggle-btn"
+                    data-class-id="{{ class_item['id'] }}"
+                    aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+              {{ piggy_total|int }} RON
+            </button>
+          </div>
+
+          {# Inline piggy bank panel #}
+          <div class="piggy-inline-panel" id="piggy-panel-{{ class_item['id'] }}" hidden>
+            <div class="piggy-inline-entries" id="piggy-entries-{{ class_item['id'] }}">
+              {% if piggy_entries %}
+              {% for entry in piggy_entries %}
+              <div class="piggy-inline-entry" id="piggy-entry-row-{{ entry['id'] }}">
+                <span class="piggy-inline-entry__name">{{ entry['participant_label'] }}</span>
+                <span class="piggy-inline-entry__type piggy-entry__type--{{ entry['entry_type'] }}">{{ 'Membership' if entry['entry_type'] == 'membership' else 'Class' }}</span>
+                <span class="piggy-inline-entry__amount">{{ entry['amount_ron']|int }} RON</span>
+                <button type="button" class="piggy-inline-del" onclick="piggyDelete({{ entry['id'] }}, '{{ class_item['id'] }}', '{{ class_item['start_time'][:7] }}')">✕</button>
+              </div>
+              {% endfor %}
+              {% endif %}
+            </div>
+            <div class="piggy-inline-total" id="piggy-total-{{ class_item['id'] }}">Total: <strong>{{ piggy_total|int }} RON</strong></div>
+
+            <form class="piggy-inline-form" data-piggy-add-form data-class-id="{{ class_item['id'] }}" data-month="{{ class_item['start_time'][:7] }}" onsubmit="piggyAdd(event, this)">
+              <input type="hidden" name="entry_type" id="piggy-entry-type-{{ class_item['id'] }}" value="class">
+
+              <select name="participant_label" required class="piggy-select piggy-select--name" style="flex:1;min-width:130px">
+                <option value="" disabled selected>Name…</option>
+                {% for enr in past_enrs %}
+                <option value="{{ enr['participant_name'] }}">{{ enr['participant_name'] }}</option>
+                {% endfor %}
+              </select>
+
+              <select class="piggy-select piggy-select--plan" style="flex:1;min-width:140px"
+                      data-entry-type-target="piggy-entry-type-{{ class_item['id'] }}"
+                      data-amount-target="piggy-amount-{{ class_item['id'] }}"
+                      onchange="piggyPlanChange(this)">
+                <option value="" data-option-id="" data-amount="" data-type="class">Plan / type…</option>
+                <option value="Single class" data-option-id="" data-amount="" data-type="class">Single class (manual RON)</option>
+                {% for po in price_options %}
+                {% set allowed_ids = allowed_price_option_ids_by_class_id.get(class_item['id'], []) %}
+                {% if session.get('role') != 'instructor' or po['id'] in allowed_ids %}
+                {% set option_amount = po['price_per_class_ron'] if po['is_membership'] and po['price_per_class_ron'] is not none else po['amount_ron'] %}
+                <option value="{{ po['name'] }}" data-option-id="{{ po['id'] }}" data-amount="{{ option_amount }}" data-type="{% if po['is_membership'] %}membership{% else %}class{% endif %}">{{ po['name'] }} — {% if po['is_membership'] %}{{ '%.2f'|format(option_amount) }} RON/class{% else %}{{ po['amount_ron']|int }} RON{% endif %}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+
+              <input type="number" name="amount_ron" step="0.01" min="0" required
+                     id="piggy-amount-{{ class_item['id'] }}"
+                     class="piggy-input piggy-input--sm" placeholder="RON">
+              <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
+            </form>
+          </div>
+
+          {% set assign_candidates = membership_candidates_by_class_id.get(class_item['id'], []) %}
+          {% set assign_plans = membership_plan_options_by_class_id.get(class_item['id'], []) %}
+          <div id="membership-assign-modal-{{ class_item['id'] }}" class="va-modal-backdrop" hidden>
+            <div class="va-modal-card" role="dialog" aria-modal="true" aria-labelledby="membership-assign-title-{{ class_item['id'] }}">
+              <div class="va-modal-card__header">
+                <h4 id="membership-assign-title-{{ class_item['id'] }}">Assign membership</h4>
+                <button type="button" class="link-like membership-assign-close-btn" data-modal-id="membership-assign-modal-{{ class_item['id'] }}">Close</button>
+              </div>
+              <form method="post" action="{{ url_for('admin_assign_membership_from_class', class_id=class_item['id']) }}" class="stack" style="padding: 0 18px 18px;">
+                <input type="hidden" name="past_month" value="{{ selected_past_month }}">
+                <label>Member
+                  <select name="participant_email" required {% if not assign_candidates %}disabled{% endif %}>
+                    <option value="" disabled selected>{% if assign_candidates %}Select member{% else %}No eligible members{% endif %}</option>
+                    {% for cand in assign_candidates %}
+                    <option value="{{ cand['participant_email'] }}">{{ cand['full_name'] }} ({{ cand['participant_email'] }})</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label>Membership plan
+                  <select name="membership_option_id" required {% if not assign_plans %}disabled{% endif %}>
+                    <option value="" disabled selected>{% if assign_plans %}Select plan{% else %}No plans for this class type{% endif %}</option>
+                    {% for plan in assign_plans %}
+                    <option value="{{ plan['id'] }}">{{ plan['name'] }}{% if plan['price_per_class_ron'] is not none %} — {{ '%.2f'|format(plan['price_per_class_ron']) }} RON/class{% endif %}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+                <label>Membership start date
+                  <input type="date" name="start_date" value="{{ class_item['start_time'][:10] }}" required>
+                </label>
+                <label>Classes left (optional)
+                  <input type="number" min="0" name="classes_left" placeholder="Defaults to full membership classes">
+                </label>
+                <div class="va-modal-card__footer">
+                  <button type="button" class="button-secondary membership-assign-close-btn" data-modal-id="membership-assign-modal-{{ class_item['id'] }}">Cancel</button>
+                  <button type="submit" {% if not assign_candidates or not assign_plans %}disabled{% endif %}>Assign</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </article>
+    {% else %}
+      <p class="va-admin-card__empty">
+        {% if selected_past_month == 'all' %}
+          No past classes found.
+        {% else %}
+          No past classes found for {{ selected_past_month_label }}.
+        {% endif %}
+      </p>
+    {% endfor %}
+  </div>
+</section>
+
+<script>
+// Auto-populate RON amount and entry_type when a plan is selected
+function piggyPlanChange(sel) {
+  var amount = sel.options[sel.selectedIndex].getAttribute('data-amount');
+  var type   = sel.options[sel.selectedIndex].getAttribute('data-type') || 'class';
+  var amtId  = sel.getAttribute('data-amount-target');
+  var typeId = sel.getAttribute('data-entry-type-target');
+  var amtEl  = document.getElementById(amtId);
+  var typeEl = document.getElementById(typeId);
+  if (amtEl && amount !== null && amount !== '') amtEl.value = parseFloat(amount).toFixed(2);
+  if (typeEl) typeEl.value = type;
+}
+
+// AJAX add entry
+function piggyAdd(e, form) {
+  e.preventDefault();
+  var classId = form.getAttribute('data-class-id');
+  var month   = form.getAttribute('data-month');
+  var data = new FormData();
+  data.append('class_id', classId);
+  data.append('month', month);
+  data.append('participant_label', form.querySelector('[name=participant_label]').value);
+  data.append('amount_ron', form.querySelector('[name=amount_ron]').value);
+  data.append('entry_type', form.querySelector('[name=entry_type]').value);
+  var planSelect = form.querySelector('.piggy-select--plan');
+  data.append('plan_label', planSelect ? planSelect.value : '');
+  if (planSelect && planSelect.selectedIndex >= 0) {
+    var selectedPlanOption = planSelect.options[planSelect.selectedIndex];
+    data.append('plan_option_id', selectedPlanOption.getAttribute('data-option-id') || '');
+  } else {
+    data.append('plan_option_id', '');
+  }
+  data.append('redirect_to', 'ajax');
+  fetch('/admin/piggy-bank/entry/add', { method: 'POST', body: new URLSearchParams(data), credentials: 'same-origin' })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (!res.ok) { alert(res.error || 'Error'); return; }
+      // Append new row to entries list
+      var list = document.getElementById('piggy-entries-' + classId);
+      if (list) {
+        var row = document.createElement('div');
+        row.className = 'piggy-inline-entry';
+        row.id = 'piggy-entry-row-' + res.id;
+        var typeCls = res.entry_type === 'membership' ? 'piggy-entry__type--membership' : 'piggy-entry__type--class';
+        var typeLabel = res.entry_type === 'membership' ? 'Membership' : 'Class';
+        var amountLabel = Number(res.amount_ron || 0).toFixed(2);
+        row.innerHTML = '<span class="piggy-inline-entry__name">' + res.participant_label + '</span>' +
+          '<span class="piggy-inline-entry__type ' + typeCls + '">' + typeLabel + '</span>' +
+          '<span class="piggy-inline-entry__amount">' + amountLabel + ' RON</span>' +
+          '<button type="button" class="piggy-inline-del" onclick="piggyDelete(' + res.id + ',\'' + classId + '\',\'' + month + '\')">✕</button>';
+        list.appendChild(row);
+      }
+      // Update total
+      var totalEl = document.getElementById('piggy-total-' + classId);
+      if (totalEl) totalEl.innerHTML = 'Total: <strong>' + Math.round(res.new_total) + ' RON</strong>';
+      // Update money button label
+      var btn = document.querySelector('.piggy-toggle-btn[data-class-id="' + classId + '"]');
+      if (btn) {
+        var svg = btn.querySelector('svg');
+        btn.textContent = ' ' + Math.round(res.new_total) + ' RON';
+        if (svg) btn.insertBefore(svg, btn.firstChild);
+      }
+      // Reset form selects and amount
+      form.querySelector('[name=participant_label]').selectedIndex = 0;
+      form.querySelector('.piggy-select--plan').selectedIndex = 0;
+      form.querySelector('[name=amount_ron]').value = '';
+    })
+    .catch(function() { alert('Could not save entry.'); });
+}
+
+// AJAX delete entry
+function piggyDelete(entryId, classId, month) {
+  if (!confirm('Delete this entry?')) return;
+  var data = new URLSearchParams();
+  data.append('month', month);
+  data.append('redirect_to', 'ajax');
+  fetch('/admin/piggy-bank/entry/' + entryId + '/delete', { method: 'POST', body: data, credentials: 'same-origin' })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (!res.ok) { alert(res.error || 'Error'); return; }
+      var row = document.getElementById('piggy-entry-row-' + entryId);
+      if (row) row.remove();
+      var totalEl = document.getElementById('piggy-total-' + classId);
+      if (totalEl) totalEl.innerHTML = 'Total: <strong>' + Math.round(res.new_total) + ' RON</strong>';
+      var btn = document.querySelector('.piggy-toggle-btn[data-class-id="' + classId + '"]');
+      if (btn) {
+        var svg = btn.querySelector('svg');
+        btn.textContent = ' ' + Math.round(res.new_total) + ' RON';
+        if (svg) btn.insertBefore(svg, btn.firstChild);
+      }
+    })
+    .catch(function() { alert('Could not delete entry.'); });
+}
+
+(function () {
+  function openMembershipModal(modalId) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMembershipModal(modalId) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+    modal.hidden = true;
+    if (!document.querySelector('.va-modal-backdrop:not([hidden])')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  document.querySelectorAll('.membership-assign-open-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openMembershipModal(btn.getAttribute('data-modal-id'));
+    });
+  });
+
+  document.querySelectorAll('.membership-assign-close-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      closeMembershipModal(btn.getAttribute('data-modal-id'));
+    });
+  });
+
+  document.querySelectorAll('.va-modal-backdrop').forEach(function (modal) {
+    modal.addEventListener('click', function (event) {
+      if (event.target === modal) {
+        closeMembershipModal(modal.id);
+      }
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.va-modal-backdrop:not([hidden])').forEach(function (modal) {
+      closeMembershipModal(modal.id);
+    });
+  });
+
+  // Toggle expand/collapse for each class card
+  document.querySelectorAll('.piggy-toggle-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = btn.getAttribute('data-class-id');
+      var panel = document.getElementById('piggy-panel-' + id);
+      if (!panel) return;
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+  document.querySelectorAll('.va-class-card').forEach(function (card) {
+    var toggle = card.querySelector('.va-class-card__toggle');
+    var details = card.querySelector('.va-class-card__details');
+    if (!toggle || !details) return;
+    toggle.addEventListener('click', function () {
+      var open = card.classList.toggle('is-open');
+      details.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var svg = toggle.querySelector('svg');
+      if (svg) svg.style.transform = open ? 'rotate(180deg)' : '';
+    });
+  });
+
+  // ===== Client-side filters =====
+  var search = document.getElementById('va-class-search');
+  var weekSel = document.getElementById('va-class-week');
+  var statusSel = document.getElementById('va-class-status');
+
+  function startOfWeek(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var dow = (x.getDay() + 6) % 7; // Mon=0
+    x.setDate(x.getDate() - dow);
+    return x;
+  }
+  function fmtISO(d) { return d.toISOString().slice(0, 10); }
+  function dateInRange(iso, from, to) {
+    return iso >= from && iso < to;
+  }
+
+  function apply() {
+    var q = (search && search.value || '').toLowerCase().trim();
+    var wk = (weekSel && weekSel.value) || 'upcoming';
+    var st = (statusSel && statusSel.value) || 'all';
+
+    var upcomingSection = document.getElementById('va-upcoming-cards');
+    var pastSection = document.getElementById('va-past-section');
+    if (upcomingSection) upcomingSection.style.display = (wk === 'past') ? 'none' : '';
+    if (pastSection) pastSection.style.display = (wk === 'upcoming') ? 'none' : '';
+
+    document.querySelectorAll('#va-upcoming-cards .va-class-card').forEach(function (card) {
+      var s = card.getAttribute('data-class-search') || '';
+      var status = card.getAttribute('data-class-status') || '';
+      var show = true;
+      if (q && s.indexOf(q) === -1) show = false;
+      if (show && st !== 'all' && status !== st) show = false;
+      card.style.display = show ? '' : 'none';
+    });
+  }
+  [search, weekSel, statusSel].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', apply);
+  });
+  apply();
+})();
+</script>
+
+{% endblock %}

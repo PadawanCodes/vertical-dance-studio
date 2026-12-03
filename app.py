@@ -10809,7 +10809,7 @@ def admin_classes():
             allowed_price_option_ids_by_class_id[class_id] = allowed_ids
 
     return render_template(
-        "admin_classes.html",
+        "admin_classes_legacy.html" if session.get("role") == "instructor" else "admin_classes.html",
         upcoming_classes=upcoming_classes,
         past_classes=past_classes,
         past_class_months=past_class_months,
