@@ -1,145 +1,86 @@
 {% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico with context %}
+
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261208a">
+<div class="v2-page rq">
 
-{# === Title === #}
-{% include '_admin_tabs.html' %}
+  <a class="ad-back" href="{{ url_for('schedule') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Classes
+  </a>
+  <h1 class="rq-title">Open training</h1>
+  <p class="rq-intro">Members ask for a {{ open_training_duration_hours }}-hour slot. Approving creates a closed class in the schedule with the people they named.</p>
 
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    Requests
-  </h1>
-  <p class="va-admin-header__subtitle">Member requests waiting for your decision.</p>
-</header>
-
-{% macro render_request_row(req, show_actions=False) %}
-  <tr>
-    <td>{{ req['date_label'] }} · {{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</td>
-    <td>{{ req['requester_name'] or req['requester_email'] }}</td>
-    <td>
-      {% set names = [] %}
-      {% for p in req['participants'] %}
-        {% set _ = names.append(p['full_name'] or p['email']) %}
-      {% endfor %}
-      <strong>{{ req['requester_name'] or req['requester_email'] }}</strong>{% if names %}, {{ names|join(', ') }}{% endif %}
-      {% if req['guest_count'] %}<div class="muted" style="font-size:0.82rem;">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }} (not members): {{ req['guest_names'] }}</div>{% endif %}
-      {% if req['notes'] %}<div class="muted" style="font-size:0.82rem;">“{{ req['notes'] }}”</div>{% endif %}
-    </td>
-    {% if show_actions %}
-    <td>
-      <div class="va-admin-row-actions">
-        <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req['id']) }}" class="va-admin-action-form">
-          <button type="submit" class="va-admin-action">Approve</button>
+  {% macro request_card(req, state) %}
+    {% set who = req.requester_name or req.requester_email %}
+    {% set names = [] %}
+    {% for p in req.participants %}{% set _ = names.append(p.full_name or p.email) %}{% endfor %}
+    {% set people = 1 + req.participants|length + (req.guest_count or 0) %}
+    <li class="v2-panel rq-card rq-card--{{ state }}">
+      <div class="rq-card__body">
+        <p class="rq-card__top">
+          <span class="rq-when">{{ req.date_label }}</span>
+          {% if state == 'approved' %}<span class="rq-pill rq-pill--ok">Approved</span>
+          {% elif state == 'rejected' %}<span class="rq-pill rq-pill--no">Rejected</span>
+          {% else %}<span class="rq-pill">{{ people }} {{ 'person' if people == 1 else 'people' }}</span>{% endif %}
+        </p>
+        <p class="rq-time">{{ req.time_label }}{% if req.end_time_label %}&ndash;{{ req.end_time_label }}{% endif %}</p>
+        <h3 class="rq-who">{{ who }}</h3>
+        {% if names %}<p class="rq-line">With {{ names|join(', ') }}</p>{% endif %}
+        {% if req.guest_count %}<p class="rq-line">+ {{ req.guest_count }} {{ 'guest' if req.guest_count == 1 else 'guests' }} (not members){% if req.guest_names %}: {{ req.guest_names }}{% endif %}</p>{% endif %}
+        {% if req.notes %}<p class="rq-note">&ldquo;{{ req.notes }}&rdquo;</p>{% endif %}
+        {% if state == 'approved' and req.approved_class_id %}
+        <a class="rq-link" href="{{ url_for('admin_attendance', class_id=req.approved_class_id) }}" aria-label="View bookings for {{ who }}, {{ req.date_label }}">View bookings</a>
+        {% endif %}
+      </div>
+      {% if state == 'pending' %}
+      <div class="rq-card__acts">
+        <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req.id) }}" onsubmit="return confirm('Reject this request?');">
+          <button type="submit" class="rq-act rq-act--no" aria-label="Reject request from {{ who }}, {{ req.date_label }} {{ req.time_label }}">Reject</button>
         </form>
-        <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Reject this request?');">
-          <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
+        <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req.id) }}">
+          <button type="submit" class="rq-act rq-act--yes" aria-label="Approve request from {{ who }}, {{ req.date_label }} {{ req.time_label }}">Approve</button>
         </form>
       </div>
-    </td>
-    {% else %}
-    <td>
-      {% if req['status'] == 'approved' %}
-        <span class="va-admin-pill va-admin-pill--ok">Approved</span>
-      {% elif req['status'] == 'rejected' %}
-        <span class="va-admin-pill va-admin-pill--muted">Rejected</span>
-      {% else %}
-        <span class="va-admin-pill va-admin-pill--warn">Pending</span>
       {% endif %}
-    </td>
+    </li>
+  {% endmacro %}
+
+  {# ─── PENDING ─── #}
+  <section aria-labelledby="rq-pending-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-pending-h">Waiting for you{% if pending_open_training %} <span class="rq-count">{{ pending_open_training|length }}</span>{% endif %}</h2>
+    {% if pending_open_training %}
+    <ul class="rq-list">
+      {% for req in pending_open_training %}{{ request_card(req, 'pending') }}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="rq-empty">No pending requests right now.</p>
     {% endif %}
-  </tr>
-{% endmacro %}
+  </section>
 
-{# === PENDING === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Open training · pending</h2>
-    <span class="va-admin-pill va-admin-pill--warn">{{ pending_open_training|length }}</span>
-  </header>
-  <p class="va-admin-card__empty" style="margin:0 0 8px;">Each open training is {{ open_training_duration_hours }} hours. Approving creates a closed class in the schedule with the requested participants.</p>
-  {% if pending_open_training %}
-    <div class="va-admin-table-wrap">
-      <table class="va-admin-table">
-        <thead>
-          <tr>
-            <th>When</th>
-            <th>Requester</th>
-            <th>Participants</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for req in pending_open_training %}
-            {{ render_request_row(req, show_actions=True) }}
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="va-admin-card__empty">No pending requests right now.</p>
+  {# ─── HISTORY ─── #}
+  {% if approved_open_training or rejected_open_training %}
+  <section class="rq-history" aria-labelledby="rq-history-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-history-h">History</h2>
+    {% if approved_open_training %}
+    <details class="rq-fold">
+      <summary><span>Approved</span><span class="rq-fold__n">{{ approved_open_training|length }}</span>{{ ico('chevron', 'rq-fold__chev') }}</summary>
+      <ul class="rq-list">
+        {% for req in approved_open_training|reverse %}{{ request_card(req, 'approved') }}{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+    {% if rejected_open_training %}
+    <details class="rq-fold">
+      <summary><span>Rejected</span><span class="rq-fold__n">{{ rejected_open_training|length }}</span>{{ ico('chevron', 'rq-fold__chev') }}</summary>
+      <ul class="rq-list">
+        {% for req in rejected_open_training|reverse %}{{ request_card(req, 'rejected') }}{% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  </section>
   {% endif %}
-</section>
 
-{# === APPROVED === #}
-{% if approved_open_training %}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Open training · approved</h2>
-    <span class="va-admin-pill va-admin-pill--ok">{{ approved_open_training|length }}</span>
-  </header>
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>When</th>
-          <th>Requester</th>
-          <th>Participants</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for req in approved_open_training %}
-          {{ render_request_row(req) }}
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-{% endif %}
-
-{# === REJECTED === #}
-{% if rejected_open_training %}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Open training · rejected</h2>
-    <span class="va-admin-pill va-admin-pill--muted">{{ rejected_open_training|length }}</span>
-  </header>
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>When</th>
-          <th>Requester</th>
-          <th>Participants</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for req in rejected_open_training %}
-          {{ render_request_row(req) }}
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
-{% endif %}
-
+</div>
 {% endblock %}
