@@ -1,6 +1,8 @@
-{# Opt-in notifications card. Set push_admin=true before including for the admin wording. #}
+{# Opt-in notifications card. Set push_admin=true before including for the admin wording, push_v2=true for the v2 admin markup. #}
 {% set push_admin = push_admin|default(false) %}
-<section class="va-admin-card" id="va-push-card" data-vapid-key="{{ push_public_key }}" hidden>
+{% set push_v2 = push_v2|default(false) %}
+<section class="{{ 'st-pushwrap' if push_v2 else 'va-admin-card' }}" id="va-push-card" data-vapid-key="{{ push_public_key }}" hidden>
+  {% if not push_v2 %}
   <style>
     .va-push__status { margin: 0 0 0.75rem; font-size: 0.92rem; line-height: 1.45; }
     .va-push__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-top: 1px solid rgba(0,0,0,0.08); }
@@ -16,33 +18,38 @@
     </span>
     <h2 class="va-admin-card__title">{{ 'Notifications' if push_admin else 'Alerts on this device' }}</h2>
   </header>
+  {% else %}
+  <h2 class="v2-eyebrow v2-section-label" id="nt-device-h">This device</h2>
+  <div class="v2-panel st-push">
+  {% endif %}
 
-  <p class="va-push__status" id="va-push-status" role="status"></p>
+  <p class="{{ 'st-push__status' if push_v2 else 'va-push__status' }}" id="va-push-status" role="status"></p>
 
   <div id="va-push-prefs" hidden>
     {% if push_admin %}
-    <label class="va-push__row">
+    <label class="{{ 'st-pref' if push_v2 else 'va-push__row' }}">
       <div><strong>Requests and drop-outs</strong><span>New open training requests and members dropping out of classes.</span></div>
       <input type="checkbox" id="va-push-requests" {% if push_preferences['requests'] %}checked{% endif %}>
     </label>
     {% else %}
-    <label class="va-push__row">
+    <label class="{{ 'st-pref' if push_v2 else 'va-push__row' }}">
       <div><strong>My requests and bookings</strong><span>When an open training request is decided, or you are added to one.</span></div>
       <input type="checkbox" id="va-push-requests" {% if push_preferences['requests'] %}checked{% endif %}>
     </label>
-    <label class="va-push__row">
+    <label class="{{ 'st-pref' if push_v2 else 'va-push__row' }}">
       <div><strong>Spots opening up</strong><span>When a class you asked to hear about opens, or you move off a waiting list.</span></div>
       <input type="checkbox" id="va-push-spots" {% if push_preferences['spots'] %}checked{% endif %}>
     </label>
     {% endif %}
   </div>
 
-  <div class="va-push__actions">
-    <button type="button" class="va-btn va-btn--olive" id="va-push-enable" hidden>{{ 'Turn on notifications' if push_admin else 'Allow alerts on this device' }}</button>
-    <button type="button" class="va-btn va-btn--ghost-olive" id="va-push-test" hidden>Send a test</button>
-    <button type="button" class="va-btn va-btn--ghost-olive" id="va-push-disable" hidden>Turn off on this device</button>
+  <div class="{{ 'st-push__actions' if push_v2 else 'va-push__actions' }}">
+    <button type="button" class="{{ 'v2-btn v2-btn--orange' if push_v2 else 'va-btn va-btn--olive' }}" id="va-push-enable" hidden>{{ 'Turn on notifications' if push_admin else 'Allow alerts on this device' }}</button>
+    <button type="button" class="{{ 'v2-btn v2-btn--ghost' if push_v2 else 'va-btn va-btn--ghost-olive' }}" id="va-push-test" hidden>Send a test</button>
+    <button type="button" class="{{ 'v2-btn v2-btn--ghost' if push_v2 else 'va-btn va-btn--ghost-olive' }}" id="va-push-disable" hidden>Turn off on this device</button>
   </div>
-  <p class="va-push__msg" id="va-push-msg" aria-live="polite"></p>
+  <p class="{{ 'st-push__msg' if push_v2 else 'va-push__msg' }}" id="va-push-msg" aria-live="polite"></p>
+  {% if push_v2 %}</div>{% endif %}
 </section>
 
 <script>

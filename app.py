@@ -4510,11 +4510,14 @@ ADMIN_ENDPOINT_SECTION = {
 def _admin_nav_context():
     """Build the admin nav (with URLs) and the active section/item for the current request."""
     endpoint = request.endpoint or ""
+    current_tab = request.args.get("tab", "")
     if endpoint == "admin_settings":
-        section = "business" if request.args.get("tab") == "reports" else "studio"
+        # Reports is what any other (or missing) tab shows.
+        if current_tab not in {"bingo", "promo", "terms", "ux", "notifications"}:
+            current_tab = "reports"
+        section = "business" if current_tab == "reports" else "studio"
     else:
         section = ADMIN_ENDPOINT_SECTION.get(endpoint, "")
-    current_tab = request.args.get("tab", "")
     nav = []
     for sec in ADMIN_NAV:
         items = []
@@ -7432,6 +7435,20 @@ def admin_business():
     )
 
 
+def _terms_view(db):
+    terms = {}
+    for kind, meta in TERMS_KINDS.items():
+        row = db.execute("SELECT label, text, updated_at FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
+        terms[kind] = {
+            "label": row["label"] if row else meta["label"],
+            "text": row["text"] if row else TERMS_TEXT.get(kind, ""),
+            "updated_at": row["updated_at"][:10] if row and row["updated_at"] else "never",
+            "description": meta["description"],
+            "column": meta["column"],
+        }
+    return terms
+
+
 @app.get("/admin/settings")
 @admin_required
 def admin_settings():
@@ -7471,57 +7488,49 @@ def admin_settings():
             promo_cards=promo_cards,
         )
 
-    # ── Reports data ──
+    # Terms, User experience and Notifications also have their own full pages.
+    if tab == "terms":
+        terms = _terms_view(db)
+        members = db.execute(
+            "SELECT id, full_name, email, class_terms_accepted_at, pt_terms_accepted_at FROM users WHERE role='user' ORDER BY full_name COLLATE NOCASE, email"
+        ).fetchall()
+        accepted = {kind: sum(1 for m in members if m[data["column"]]) for kind, data in terms.items()}
+        return render_template(
+            "admin_terms.html",
+            active_admin_tab="terms",
+            terms=terms,
+            members=members,
+            accepted=accepted,
+        )
+    if tab == "ux":
+        field_config = get_user_experience_fields(db)
+        return render_template(
+            "admin_user_experience.html",
+            active_admin_tab="ux",
+            basic_fields=field_config.get("basic", []),
+            oracol_fields=field_config.get("oracol", []),
+        )
+    if tab == "notifications":
+        return render_template(
+            "admin_notifications.html",
+            active_admin_tab="notifications",
+            push_enabled=push_is_configured(),
+            push_public_key=push_vapid_public_key(),
+            push_preferences=get_push_preferences(db, session.get("admin_user_id")),
+            student_notifications_on=student_notifications_enabled(),
+        )
+
+    # Anything else shows Reports (the only legacy tab left).
     reports = _reports_overview(db)
-    total_classes_held = reports["total_classes_held"]
-    total_attendances = reports["total_attendances"]
-    total_unique_attendees = reports["total_unique_attendees"]
-    total_moves_achieved = reports["total_moves_achieved"]
-    revenue_by_month_plan = reports["revenue_by_month_plan"]
-    revenue_months = reports["revenue_months"]
-
-    # ── T&Cs data ──
-    terms = {}
-    for kind, meta in TERMS_KINDS.items():
-        row = db.execute("SELECT label, text, updated_at FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
-        terms[kind] = {
-            "label": row["label"] if row else meta["label"],
-            "text": row["text"] if row else TERMS_TEXT.get(kind, ""),
-            "updated_at": row["updated_at"][:10] if row and row["updated_at"] else "never",
-            "description": meta["description"],
-            "column": meta["column"],
-        }
-    members_terms = db.execute(
-        "SELECT id, full_name, email, class_terms_accepted_at, pt_terms_accepted_at FROM users WHERE role='user' ORDER BY full_name COLLATE NOCASE, email"
-    ).fetchall()
-
-    # ── User experience data ──
-    field_config = get_user_experience_fields(db)
-
     return render_template(
         "admin_settings.html",
         active_admin_tab="settings",
-        active_tab=tab,
-        # notifications (admin only)
-        push_enabled=push_is_configured(),
-        push_public_key=push_vapid_public_key(),
-        push_preferences=get_push_preferences(db, session.get("admin_user_id")),
-        student_notifications_on=student_notifications_enabled(),
-        # reports
-        total_classes_held=total_classes_held,
-        total_attendances=total_attendances,
-        total_unique_attendees=total_unique_attendees,
-        total_moves_achieved=total_moves_achieved,
-        revenue_by_month_plan=revenue_by_month_plan,
-        revenue_months=revenue_months,
-        # terms
-        terms=terms,
-        members=members_terms,
-        # user experience
-        basic_fields=field_config.get("basic", []),
-        oracol_fields=field_config.get("oracol", []),
-        basic_builtin_keys=get_builtin_user_experience_keys("basic"),
-        oracol_builtin_keys=get_builtin_user_experience_keys("oracol"),
+        total_classes_held=reports["total_classes_held"],
+        total_attendances=reports["total_attendances"],
+        total_unique_attendees=reports["total_unique_attendees"],
+        total_moves_achieved=reports["total_moves_achieved"],
+        revenue_by_month_plan=reports["revenue_by_month_plan"],
+        revenue_months=reports["revenue_months"],
     )
 
 
@@ -7533,7 +7542,7 @@ def admin_terms():
         kind = request.form.get("kind", "").strip().lower()
         if kind not in TERMS_KINDS:
             flash("Unknown terms type.", "error")
-            return redirect(url_for("admin_terms"))
+            return redirect(url_for("admin_settings", tab="terms"))
         text = request.form.get("text", "").strip()
         label = request.form.get("label", "").strip() or TERMS_KINDS[kind]["label"]
         db.execute(
@@ -7543,25 +7552,7 @@ def admin_terms():
         )
         db.commit()
         flash(f"Terms updated: {label}", "success")
-        return redirect(url_for("admin_terms"))
-
-    terms = {}
-    for kind, meta in TERMS_KINDS.items():
-        row = db.execute("SELECT label, text, updated_at FROM studio_terms WHERE kind = ?", (kind,)).fetchone()
-        terms[kind] = {
-            "label": row["label"] if row else meta["label"],
-            "text": row["text"] if row else TERMS_TEXT.get(kind, ""),
-            "updated_at": row["updated_at"][:10] if row and row["updated_at"] else "never",
-            "description": meta["description"],
-            "column": meta["column"],
-        }
-
-    members = db.execute(
-        """SELECT id, full_name, email,
-                  class_terms_accepted_at, pt_terms_accepted_at
-           FROM users WHERE role = 'user'
-           ORDER BY full_name COLLATE NOCASE, email"""
-    ).fetchall()
+        return redirect(url_for("admin_settings", tab="terms"))
 
     return redirect(url_for("admin_settings", tab="terms"))
 

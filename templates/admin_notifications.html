@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminsettings.css') }}?v=20261211a">
+<div class="v2-page fm st" id="notifications-page">
+
+  <a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Studio
+  </a>
+  <h1 class="fm-title">Notifications</h1>
+  <p class="fm-intro">The emails and push alerts the studio sends.</p>
+
+  <section class="fm-block" aria-labelledby="nt-members-h">
+    <h2 class="v2-eyebrow v2-section-label" id="nt-members-h">Members</h2>
+    <div class="v2-panel st-status" id="member-notifications">
+      <span class="fm-pill{% if student_notifications_on %} fm-pill--ok{% endif %}">{{ 'On' if student_notifications_on else 'Off' }}</span>
+      <p>Emails and push to members are <strong>{{ 'on' if student_notifications_on else 'off' }}</strong>. Your own emails and push keep working either way.</p>
+      {% if not student_notifications_on %}
+      <p>To switch member notifications on, set the app setting <code>STUDENT_NOTIFICATIONS=on</code>.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="fm-block" aria-labelledby="nt-device-h">
+    {% if push_enabled %}
+    {% set push_admin = true %}
+    {% set push_v2 = true %}
+    {% include '_push_card.html' %}
+    {% else %}
+    <h2 class="v2-eyebrow v2-section-label" id="nt-device-h">This device</h2>
+    <div class="v2-panel st-status" id="push-not-configured">
+      <p>Push is not configured yet. Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code> to enable it.</p>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}
