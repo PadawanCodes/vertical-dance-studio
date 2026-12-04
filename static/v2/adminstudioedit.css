@@ -1,0 +1,93 @@
+/* Vertical 2.0 admin Studio editors: Studio info + announcements, Promo cards, Bingo.
+   Builds on adminforms.css (fm-*). Scoped to body.v2 .se. */
+
+body.v2 .se a:focus-visible, body.v2 .se button:focus-visible, body.v2 .se summary:focus-visible { outline: 3px solid var(--v2-orange); outline-offset: -3px; }
+body.v2 .se-form-pad { padding: 16px; }
+body.v2 .se-form-pad.fm-form { padding: 16px 16px 18px; }
+body.v2 .se .fm-fold--lead { margin: 0 0 24px; }
+body.v2 .se .fm-block { margin-bottom: 30px; }
+body.v2 .se .fm-title { overflow-wrap: anywhere; }
+
+/* Colour picker */
+body.v2 .se input[type="color"] {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 4px !important;
+  border: 1px solid var(--v2-hair) !important;
+  border-radius: 14px !important;
+  background: var(--v2-paper) !important;
+  cursor: pointer;
+}
+
+/* Status banner (bingo pool size) */
+body.v2 .se-pool { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; margin: 0 0 16px; }
+body.v2 .se-pool__big { font: 500 30px/1 var(--v2-font-mono); color: var(--v2-green-deep); }
+body.v2 .se-pool__cap { font: 400 14px/1.4 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .se-pool--short { box-shadow: inset 4px 0 0 var(--v2-orange); }
+
+/* Add form (always visible) */
+body.v2 .se-add { margin: 0 0 20px; }
+
+/* Bingo item rows: the summary shows the text, the fold edits or deletes it */
+body.v2 .se-item { padding: 0; overflow: hidden; min-width: 0; }
+body.v2 .se-item__sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  font: 400 15px/1.35 var(--v2-font-body);
+  color: var(--v2-ink);
+}
+body.v2 .se-item__sum:hover { background: var(--v2-sand); }
+body.v2 .se-item__num { flex: none; min-width: 26px; font: 500 12px/1 var(--v2-font-mono); letter-spacing: 0.04em; color: var(--v2-green); }
+body.v2 .se-item__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+body.v2 .se-item__body { border-top: 1px solid var(--v2-hair); }
+
+/* Member bingo card grid */
+body.v2 .se-prog { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; margin: 0 0 14px; }
+body.v2 .se-prog b { font: 500 24px/1 var(--v2-font-mono); color: var(--v2-green-deep); }
+body.v2 .se-prog span { font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .se-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.v2 .se-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 76px;
+  box-sizing: border-box;
+  padding: 10px 8px;
+  border: 1px solid var(--v2-hair);
+  border-radius: 16px;
+  background: var(--v2-paper);
+  font: 500 13px/1.25 var(--v2-font-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--v2-ink);
+}
+body.v2 .se-cell--on { background: var(--v2-green); border-color: var(--v2-green); color: var(--v2-cream); }
+body.v2 .se-cell svg { position: absolute; top: 6px; right: 6px; }
+
+/* Promo cards */
+body.v2 .se-card { box-shadow: inset 4px 0 0 var(--se-accent, var(--v2-green)); }
+body.v2 .se-card--off .fm-card__title { color: var(--v2-muted) !important; }
+body.v2 .se-tag { font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--v2-green-deep); overflow-wrap: anywhere; }
+body.v2 .se-cta { font: 500 12px/1.4 var(--v2-font-mono); letter-spacing: 0.03em; color: var(--v2-green); overflow-wrap: anywhere; }
+body.v2 .se-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+/* Announcements */
+body.v2 .se-post { white-space: pre-line; }
+body.v2 .se-post a { color: var(--v2-green-deep); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+body.v2 .se button.fm-act:disabled { opacity: 0.4; cursor: default; }
+
+@media (min-width: 480px) {
+  body.v2 .se-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.v2 .se-cell { font-size: 14px; }
+}
+@media (min-width: 900px) {
+  body.v2 .se-add { max-width: 720px; }
+  body.v2 .se-pool { max-width: 720px; }
+  body.v2 .se-grid { max-width: 760px; }
+}

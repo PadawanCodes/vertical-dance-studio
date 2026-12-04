@@ -2,7 +2,7 @@
 {%- set v2_member = session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') -%}
 {%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community'] -%}
 {#- Admins keep their own header, but the schedule page body uses the v2 tokens. -#}
-{%- set v2_admin_page = session.get('role') == 'admin' and request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people', 'admin_business', 'admin_piggy_bank', 'admin_studio_overview', 'admin_requests', 'admin_pole_dictionary', 'admin_class_planning', 'admin_classes', 'admin_class_catalog', 'admin_class_calculator', 'admin_class_overview', 'admin_users', 'admin_instructors', 'admin_team'] -%}
+{%- set v2_admin_page = session.get('role') == 'admin' and (request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people', 'admin_business', 'admin_piggy_bank', 'admin_studio_overview', 'admin_studio', 'admin_bingo_user', 'admin_requests', 'admin_pole_dictionary', 'admin_class_planning', 'admin_classes', 'admin_class_catalog', 'admin_class_calculator', 'admin_class_overview', 'admin_users', 'admin_instructors', 'admin_team'] or (request.endpoint == 'admin_settings' and request.args.get('tab') in ['bingo', 'promo'])) -%}
 {#- Admins get the v2 top bar and bottom tabs below 900px on every page; desktop keeps the legacy header. -#}
 {%- set v2_adminnav = session.get('role') == 'admin' -%}
 {%- set v2 = v2_member or v2_visitor or v2_admin_page -%}

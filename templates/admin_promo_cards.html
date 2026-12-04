@@ -1,118 +1,103 @@
 {% extends 'base.html' %}
+
 {% block content %}
-{% include '_admin_tabs.html' %}
-
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">Promo Cards</h1>
-  <p class="va-admin-header__subtitle">Manage the carousel cards shown on the home page hero.</p>
-</header>
-
-{# ── EXISTING CARDS ── #}
-<section class="va-admin-card" style="margin-bottom:14px">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Cards ({{ cards|length }})</h2>
-  </header>
-  {% if cards %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead><tr>
-        <th>Colour</th><th>Tag</th><th>Title</th><th>Body</th><th>CTA</th><th>Order</th><th>Active</th><th>Actions</th>
-      </tr></thead>
-      <tbody>
-        {% for card in cards %}
-        <tr>
-          <td><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:{{ card['accent_color'] }};border:1px solid rgba(0,0,0,0.15)"></span></td>
-          <td><span style="font-family:'IBM Plex Mono',monospace;font-size:0.65rem;font-weight:700;text-transform:uppercase;color:var(--muted-ink)">{{ card['tag'] }}</span></td>
-          <td style="font-weight:700">{{ card['title'] }}</td>
-          <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ card['body'] or '—' }}</td>
-          <td>{% if card['cta_label'] %}<a href="{{ card['cta_url'] or '#' }}" target="_blank" style="font-size:0.72rem;color:var(--olive)">{{ card['cta_label'] }}</a>{% else %}—{% endif %}</td>
-          <td>{{ card['sort_order'] }}</td>
-          <td>
-            <form method="post" style="display:inline">
-              <input type="hidden" name="action" value="toggle">
-              <input type="hidden" name="card_id" value="{{ card['id'] }}">
-              <button type="submit" class="va-admin-action">{{ '✓ On' if card['is_active'] else '✗ Off' }}</button>
-            </form>
-          </td>
-          <td class="va-admin-row-actions">
-            <form method="post" onsubmit="return confirm('Delete this card?')" style="display:inline">
-              <input type="hidden" name="action" value="delete">
-              <input type="hidden" name="card_id" value="{{ card['id'] }}">
-              <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+{% macro chev() %}<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>{% endmacro %}
+{% macro promo_fields(c) %}
+  <div class="fm-grid">
+    <label class="fm-field"><span>Tag</span>
+      <input type="text" name="tag" maxlength="20" value="{{ c['tag'] if c else 'CHECKOUT' }}">
+    </label>
+    <label class="fm-field"><span>Order <em>(lowest shows first)</em></span>
+      <input type="number" name="sort_order" min="0" step="1" inputmode="numeric" value="{{ c['sort_order'] if c else 0 }}">
+    </label>
   </div>
-  {% else %}
-  <p class="va-admin-card__empty">No promo cards yet. Add one below.</p>
-  {% endif %}
-</section>
-
-{# ── ADD CARD ── #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <h2 class="va-admin-card__title">Add card</h2>
-  </header>
-  <form method="post" class="va-promo-form">
-    <input type="hidden" name="action" value="add">
-    <div class="va-promo-form__grid">
-      <label class="va-modal-label">Tag (e.g. CHECKOUT)
-        <input type="text" name="tag" value="CHECKOUT" class="va-modal-input" maxlength="20">
-      </label>
-      <label class="va-modal-label">Accent colour
-        <input type="color" name="accent_color" value="#6b1f4a" style="width:60px;height:38px;border:1px solid rgba(24,24,22,0.2);border-radius:4px;padding:3px;cursor:pointer">
-      </label>
-      <label class="va-modal-label">Sort order
-        <input type="number" name="sort_order" value="0" min="0" class="va-modal-input" style="width:80px">
-      </label>
-      <label class="va-modal-label" style="align-items:center;flex-direction:row;gap:8px;padding-top:20px">
-        <input type="checkbox" name="is_active" checked> Active
-      </label>
-    </div>
-    <label class="va-modal-label" style="margin-top:10px">Title
-      <input type="text" name="title" required class="va-modal-input" placeholder="e.g. Community and celebrate your wins ✨">
+  <label class="fm-field"><span>Title</span>
+    <input type="text" name="title" required maxlength="120" value="{{ c['title'] if c else '' }}">
+  </label>
+  <label class="fm-field"><span>Body <em>(optional)</em></span>
+    <textarea name="body" rows="3">{{ (c['body'] or '') if c else '' }}</textarea>
+  </label>
+  <div class="fm-grid">
+    <label class="fm-field"><span>Button label <em>(optional)</em></span>
+      <input type="text" name="cta_label" value="{{ (c['cta_label'] or '') if c else '' }}">
     </label>
-    <label class="va-modal-label" style="margin-top:8px">Body text
-      <textarea name="body" class="va-modal-input" rows="2" placeholder="Short description (optional)"></textarea>
+    <label class="fm-field"><span>Button link <em>(optional)</em></span>
+      <input type="text" name="cta_url" placeholder="/memberships or https://…" value="{{ (c['cta_url'] or '') if c else '' }}">
     </label>
-    <div class="va-promo-form__grid" style="margin-top:8px">
-      <label class="va-modal-label">CTA button label
-        <input type="text" name="cta_label" class="va-modal-input" placeholder="e.g. Explore community →">
-      </label>
-      <label class="va-modal-label">CTA URL
-        <input type="text" name="cta_url" class="va-modal-input" placeholder="e.g. /community">
-      </label>
-    </div>
-    <button type="submit" class="va-admin-add-btn" style="margin-top:14px">+ Add card</button>
-  </form>
-</section>
+  </div>
+  <div class="fm-grid">
+    <label class="fm-field"><span>Colour <em>(marks the card in this list)</em></span>
+      <input type="color" name="accent_color" value="{{ c['accent'] if c else '#6b1f4a' }}">
+    </label>
+    <label class="fm-check"><input type="checkbox" name="is_active"{% if (not c) or c['is_active'] %} checked{% endif %}> Show on the student home page</label>
+  </div>
+{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudioedit.css') }}?v=20261210b">
+<div class="v2-page fm se" id="promo-page">
 
-<style>
-  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
-  h1,h2,h3 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing:-0.02em !important; }
-  .va-admin-header__title { font-family:"Archivo Black","Anton",sans-serif !important; font-size:clamp(1.6rem,5vw,2.4rem) !important; letter-spacing:-0.04em !important; text-transform:uppercase !important; line-height:1 !important; margin:0 0 6px !important; }
-  .va-admin-header__subtitle { font-family:"IBM Plex Mono",monospace !important; font-size:0.8rem !important; color:var(--muted-ink) !important; }
-  .va-admin-card { background:var(--paper-light) !important; border:1px solid rgba(24,24,22,0.1) !important; border-radius:8px !important; box-shadow:none !important; }
-  .va-admin-card__header { display:flex !important; align-items:center !important; gap:12px !important; margin-bottom:12px !important; }
-  .va-admin-card__title { font-family:"Archivo Black","Anton",sans-serif !important; text-transform:uppercase !important; letter-spacing:0.12em !important; font-size:0.78rem !important; color:var(--ink) !important; margin:0 !important; flex:1 !important; display:flex !important; align-items:center !important; gap:12px !important; }
-  .va-admin-card__title::after { content:'' !important; flex:1 !important; height:1px !important; background:rgba(24,24,22,0.15) !important; display:block !important; }
-  .va-admin-card__icon { width:32px !important; height:32px !important; border-radius:50% !important; display:flex !important; align-items:center !important; justify-content:center !important; flex:0 0 32px !important; }
-  .va-admin-card__icon--olive { background:var(--olive) !important; }
-  .va-admin-table { width:100%; border-collapse:collapse; }
-  .va-admin-table th { font-family:"IBM Plex Mono",monospace !important; font-size:0.62rem !important; font-weight:700 !important; text-transform:uppercase !important; letter-spacing:0.08em !important; color:var(--muted-ink) !important; padding:8px 10px !important; border-bottom:1px solid rgba(24,24,22,0.1) !important; text-align:left !important; }
-  .va-admin-table td { font-family:"IBM Plex Mono",monospace !important; font-size:0.78rem !important; color:var(--ink) !important; padding:10px !important; border-bottom:1px dotted rgba(24,24,22,0.08) !important; vertical-align:middle !important; }
-  .va-admin-action { font-family:"IBM Plex Mono",monospace !important; font-size:0.68rem !important; font-weight:700 !important; background:none !important; border:1px solid rgba(24,24,22,0.2) !important; border-radius:4px !important; padding:4px 10px !important; cursor:pointer !important; color:var(--ink) !important; }
-  .va-admin-action--danger { border-color:#c0392b !important; color:#c0392b !important; }
-  .va-modal-label { font-family:"IBM Plex Mono",monospace; font-size:0.68rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted-ink); display:flex; flex-direction:column; gap:5px; }
-  .va-modal-input { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; border:1px solid rgba(24,24,22,0.2); border-radius:4px; padding:8px 10px; background:var(--paper-light); color:var(--ink); width:100%; box-sizing:border-box; }
-  .va-promo-form__grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  @media (max-width:540px) { .va-promo-form__grid { grid-template-columns:1fr; } }
-  .va-btn--olive { background:var(--olive) !important; color:#fff !important; border:none !important; font-family:"IBM Plex Mono",monospace !important; font-size:0.72rem !important; font-weight:700 !important; border-radius:4px !important; padding:9px 18px !important; cursor:pointer !important; }
-</style>
+  <a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Studio
+  </a>
+  <h1 class="fm-title">Promo cards</h1>
+  <p class="fm-intro">Every live card appears, in this order, in the Featured section of the student home page.</p>
+
+  <details class="v2-panel fm-fold fm-fold--narrow fm-fold--lead" id="promo-add"{% if not promo_cards %} open{% endif %}>
+    <summary class="fm-fold__sum"><span>Add a promo card</span>{{ chev() }}</summary>
+    <form method="post" action="{{ url_for('admin_promo_cards') }}" class="fm-form">
+      <input type="hidden" name="action" value="add">
+      {{ promo_fields(none) }}
+      <button type="submit" class="v2-btn v2-btn--orange">Add card</button>
+    </form>
+  </details>
+
+  <section class="fm-block" aria-labelledby="pc-all-h">
+    <h2 class="v2-eyebrow v2-section-label" id="pc-all-h">Your cards <span class="fm-count">{{ promo_cards | length }}</span></h2>
+    {% if promo_cards %}
+    <ul class="fm-list" id="promo-list">
+      {% for c in promo_cards %}
+      <li class="v2-panel fm-card se-card{% if not c['is_active'] %} se-card--off{% endif %}" id="promo-card-{{ c['id'] }}" style="--se-accent: {{ c['accent'] }}">
+        <div class="fm-card__main">
+          <div class="fm-card__top">
+            <span class="se-tag">{{ c['tag'] }}</span>
+            <span class="se-pills">
+              <span class="fm-pill{% if c['is_active'] %} fm-pill--ok{% endif %}">{{ 'Live' if c['is_active'] else 'Off' }}</span>
+            </span>
+          </div>
+          <span class="fm-card__title">{{ c['title'] }}</span>
+          {% if c['body'] %}<p class="fm-card__text">{{ c['body'] }}</p>{% endif %}
+          {% if c['cta_label'] %}<span class="se-cta">Button: {{ c['cta_label'] }}{% if c['cta_url'] %} &rarr; {{ c['cta_url'] }}{% endif %}{% if not c['cta_ok'] %} (not shown to students: the link must start with / or https://){% endif %}</span>{% endif %}
+          <span class="fm-card__meta">Order {{ c['sort_order'] }}</span>
+        </div>
+        <div class="fm-acts">
+          <form method="post" action="{{ url_for('admin_promo_cards') }}">
+            <input type="hidden" name="action" value="toggle">
+            <input type="hidden" name="card_id" value="{{ c['id'] }}">
+            <button type="submit" class="fm-act">{{ 'Turn off' if c['is_active'] else 'Turn on' }}<span class="v2-sr">: {{ c['title'] }}</span></button>
+          </form>
+        </div>
+        <details class="fm-edit">
+          <summary class="fm-fold__sum"><span>Edit card<span class="v2-sr">: {{ c['title'] }}</span></span>{{ chev() }}</summary>
+          <form method="post" action="{{ url_for('admin_promo_cards') }}" class="fm-form">
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="card_id" value="{{ c['id'] }}">
+            {{ promo_fields(c) }}
+            <button type="submit" class="v2-btn v2-btn--orange">Save changes</button>
+          </form>
+        </details>
+        <form class="fm-del" method="post" action="{{ url_for('admin_promo_cards') }}" onsubmit="return confirm('Delete this promo card?')">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="card_id" value="{{ c['id'] }}">
+          <button type="submit" class="fm-del__btn">Delete card<span class="v2-sr">: {{ c['title'] }}</span></button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="fm-empty">No promo cards yet, so students see no Featured section. Add the first one above.</p>
+    {% endif %}
+  </section>
+
+</div>
 {% endblock %}

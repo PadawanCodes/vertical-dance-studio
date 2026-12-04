@@ -15,16 +15,14 @@
 {% endif %}
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">Settings</h1>
-  <p class="va-admin-header__subtitle">Reports, T&amp;Cs, promo cards and user experience configuration.</p>
+  <p class="va-admin-header__subtitle">Reports, T&amp;Cs and user experience configuration.</p>
 </header>
 
 {# ── Section tabs ── #}
 <div class="settings-tabs">
   <a href="{{ url_for('admin_settings', tab='reports') }}" class="settings-tab{% if active_tab == 'reports' %} is-active{% endif %}">Reports</a>
   <a href="{{ url_for('admin_settings', tab='terms') }}" class="settings-tab{% if active_tab == 'terms' %} is-active{% endif %}">T&amp;Cs</a>
-  <a href="{{ url_for('admin_settings', tab='promo') }}" class="settings-tab{% if active_tab == 'promo' %} is-active{% endif %}">Promo Cards</a>
   <a href="{{ url_for('admin_settings', tab='ux') }}" class="settings-tab{% if active_tab == 'ux' %} is-active{% endif %}">User Experience</a>
-  <a href="{{ url_for('admin_settings', tab='bingo') }}" class="settings-tab{% if active_tab == 'bingo' %} is-active{% endif %}">Bingo</a>
   <a href="{{ url_for('admin_settings', tab='notifications') }}" class="settings-tab{% if active_tab == 'notifications' %} is-active{% endif %}">Notifications</a>
 </div>
 
@@ -133,125 +131,6 @@
   </div>
 </section>
 {% endif %}
-
-{# ══════════════════ PROMO CARDS ══════════════════ #}
-{% elif active_tab == 'promo' %}
-
-<section class="va-admin-card" style="margin-bottom:14px">
-  <header class="va-admin-card__header">
-    <h2 class="va-admin-card__title">Current cards ({{ promo_cards|length }})</h2>
-  </header>
-  {% if promo_cards %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead><tr><th>Colour</th><th>Tag</th><th>Title</th><th>CTA</th><th>Order</th><th>Active</th><th>Actions</th></tr></thead>
-      <tbody>
-        {% for card in promo_cards %}
-        <tr>
-          <td><span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:{{ card['accent_color'] }};border:1px solid rgba(0,0,0,0.15)"></span></td>
-          <td style="font-size:0.65rem;text-transform:uppercase;font-weight:700;color:var(--muted-ink)">{{ card['tag'] }}</td>
-          <td style="font-weight:700">{{ card['title'] }}</td>
-          <td>{% if card['cta_label'] %}<a href="{{ card['cta_url'] or '#' }}" style="font-size:0.72rem;color:var(--olive)">{{ card['cta_label'] }}</a>{% else %}—{% endif %}</td>
-          <td>{{ card['sort_order'] }}</td>
-          <td>
-            <form method="post" action="{{ url_for('admin_promo_cards') }}" style="display:inline">
-              <input type="hidden" name="action" value="toggle">
-              <input type="hidden" name="card_id" value="{{ card['id'] }}">
-              <button type="submit" class="va-admin-action">{{ '✓ On' if card['is_active'] else '✗ Off' }}</button>
-            </form>
-          </td>
-          <td style="white-space:nowrap">
-            <button type="button" class="va-admin-action promo-edit-btn"
-              data-id="{{ card['id'] }}"
-              data-tag="{{ card['tag']|e }}"
-              data-title="{{ card['title']|e }}"
-              data-body="{{ (card['body'] or '')|e }}"
-              data-cta_label="{{ (card['cta_label'] or '')|e }}"
-              data-cta_url="{{ (card['cta_url'] or '')|e }}"
-              data-accent_color="{{ card['accent_color'] }}"
-              data-sort_order="{{ card['sort_order'] }}"
-              data-is_active="{{ 1 if card['is_active'] else 0 }}">Edit</button>
-            <form method="post" action="{{ url_for('admin_promo_cards') }}" onsubmit="return confirm('Delete?')" style="display:inline">
-              <input type="hidden" name="action" value="delete">
-              <input type="hidden" name="card_id" value="{{ card['id'] }}">
-              <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="va-admin-card__empty">No promo cards yet.</p>
-  {% endif %}
-</section>
-
-<section class="va-admin-card" id="promo-form-section">
-  <header class="va-admin-card__header"><h2 class="va-admin-card__title" id="promo-form-title">Add card</h2></header>
-  <form method="post" action="{{ url_for('admin_promo_cards') }}" id="promo-form">
-    <input type="hidden" name="action" id="promo-action" value="add">
-    <input type="hidden" name="card_id" id="promo-card-id" value="">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-      <label class="va-modal-label">Tag<input type="text" name="tag" id="promo-tag" value="CHECKOUT" class="va-modal-input" maxlength="20"></label>
-      <label class="va-modal-label">Accent colour<input type="color" name="accent_color" id="promo-accent" value="#6b1f4a" style="width:60px;height:38px;border:1px solid rgba(24,24,22,0.2);border-radius:4px;padding:3px;cursor:pointer"></label>
-      <label class="va-modal-label">Sort order<input type="number" name="sort_order" id="promo-sort" value="0" min="0" class="va-modal-input" style="width:80px"></label>
-      <label class="va-modal-label" style="flex-direction:row;align-items:center;gap:8px;padding-top:20px"><input type="checkbox" name="is_active" id="promo-active" checked> Active</label>
-    </div>
-    <label class="va-modal-label" style="margin-bottom:8px">Title<input type="text" name="title" id="promo-title" required class="va-modal-input"></label>
-    <label class="va-modal-label" style="margin-bottom:8px">Body<textarea name="body" id="promo-body" class="va-modal-input" rows="2"></textarea></label>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-      <label class="va-modal-label">CTA label<input type="text" name="cta_label" id="promo-cta-label" class="va-modal-input"></label>
-      <label class="va-modal-label">CTA URL<input type="text" name="cta_url" id="promo-cta-url" class="va-modal-input"></label>
-    </div>
-    <div style="display:flex;gap:8px;align-items:center">
-      <button type="submit" class="va-admin-add-btn" id="promo-submit-btn">+ Add card</button>
-      <button type="button" class="va-admin-action" id="promo-cancel-btn" style="display:none">Cancel edit</button>
-    </div>
-  </form>
-</section>
-
-<script>
-  (function () {
-    var form = document.getElementById('promo-form');
-    if (!form) return;
-    var titleEl = document.getElementById('promo-form-title');
-    var actionEl = document.getElementById('promo-action');
-    var cardIdEl = document.getElementById('promo-card-id');
-    var submitBtn = document.getElementById('promo-submit-btn');
-    var cancelBtn = document.getElementById('promo-cancel-btn');
-
-    function resetForm() {
-      actionEl.value = 'add';
-      cardIdEl.value = '';
-      titleEl.textContent = 'Add card';
-      submitBtn.textContent = '+ Add card';
-      cancelBtn.style.display = 'none';
-      form.reset();
-    }
-
-    document.querySelectorAll('.promo-edit-btn').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        actionEl.value = 'edit';
-        cardIdEl.value = btn.dataset.id;
-        document.getElementById('promo-tag').value = btn.dataset.tag || '';
-        document.getElementById('promo-accent').value = btn.dataset.accent_color || '#6b1f4a';
-        document.getElementById('promo-sort').value = btn.dataset.sort_order || '0';
-        document.getElementById('promo-active').checked = btn.dataset.is_active === '1';
-        document.getElementById('promo-title').value = btn.dataset.title || '';
-        document.getElementById('promo-body').value = btn.dataset.body || '';
-        document.getElementById('promo-cta-label').value = btn.dataset.cta_label || '';
-        document.getElementById('promo-cta-url').value = btn.dataset.cta_url || '';
-        titleEl.textContent = 'Edit card';
-        submitBtn.textContent = 'Save changes';
-        cancelBtn.style.display = 'inline-block';
-        document.getElementById('promo-form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
-
-    cancelBtn.addEventListener('click', resetForm);
-  })();
-</script>
 
 {# ══════════════════ NOTIFICATIONS ══════════════════ #}
 {% elif active_tab == 'notifications' %}
@@ -385,71 +264,6 @@ document.querySelectorAll('.delete-field-btn').forEach(function(btn) {
 });
 </script>
 
-{# ═══════════════════ BINGO ═══════════════════ #}
-{% if active_tab == 'bingo' %}
-
-<section class="va-admin-card" style="margin-bottom:14px">
-  <header class="va-admin-card__header">
-    <h2 class="va-admin-card__title">Bingo Items</h2>
-  </header>
-  {% if bingo_items %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead><tr><th>Item</th><th>Sort</th><th>Actions</th></tr></thead>
-      <tbody>
-        {% for item in bingo_items %}
-        <tr>
-          <td>{{ item['text'] }}</td>
-          <td>{{ item['sort_order'] }}</td>
-          <td class="va-admin-row-actions">
-            <form method="post" action="{{ url_for('admin_bingo_item_delete', item_id=item['id']) }}" onsubmit="return confirm('Delete this item?')" style="display:inline">
-              <input type="hidden" name="redirect_to" value="settings">
-              <button type="submit" class="va-admin-action va-admin-action--danger">Delete</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="va-admin-card__empty">No bingo items yet.</p>
-  {% endif %}
-
-  <form method="post" action="{{ url_for('admin_bingo_item_add') }}" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-    <input type="hidden" name="redirect_to" value="settings">
-    <input type="text" name="text" required placeholder="New bingo item..." class="plan-notes-textarea" style="flex:1;min-width:200px;resize:none;height:auto;padding:8px 10px">
-    <button type="submit" class="va-admin-add-btn">+ Add item</button>
-  </form>
-</section>
-
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <h2 class="va-admin-card__title">Member bingo cards</h2>
-  </header>
-  {% if bingo_users %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead><tr><th>Member</th><th>Has card</th><th>Completed</th><th>Actions</th></tr></thead>
-      <tbody>
-        {% for user in bingo_users %}
-        <tr>
-          <td>{{ user['full_name'] or user['email'] }}</td>
-          <td>{{ '✓' if user['has_card'] else '—' }}</td>
-          <td>{{ user['completed'] }}</td>
-          <td class="va-admin-row-actions">
-            <a href="{{ url_for('admin_bingo_user', user_id=user['id']) }}" class="va-admin-action">View card</a>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="va-admin-card__empty">No members yet.</p>
-  {% endif %}
-</section>
-
-{% endif %}
-
 {% endblock %}
+
+{

@@ -6754,8 +6754,6 @@ def admin_bingo_user(user_id):
     return render_template(
         "admin_bingo.html",
         active_admin_tab="bingo",
-        bingo_items=db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall(),
-        users=db.execute("SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name").fetchall(),
         viewing_user=user,
         user_card=card,
     )
@@ -7440,6 +7438,39 @@ def admin_settings():
     db = get_db()
     tab = request.args.get("tab", "reports")
 
+    # Bingo and Promo cards have their own full pages (no Settings header or tab bar).
+    if tab == "bingo":
+        bingo_items = db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall()
+        bingo_users = []
+        for u in db.execute("SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name").fetchall():
+            state = db.execute("SELECT COUNT(*) FROM user_bingo_state WHERE user_id=? AND is_completed=1", (u["id"],)).fetchone()[0]
+            checked = db.execute("SELECT COUNT(*) FROM user_bingo_checked WHERE user_id=?", (u["id"],)).fetchone()[0]
+            has_card = db.execute("SELECT COUNT(*) FROM user_bingo_cards WHERE user_id=?", (u["id"],)).fetchone()[0]
+            bingo_users.append(dict(u) | {"completed": max(state, checked), "has_card": has_card > 0})
+        return render_template(
+            "admin_bingo.html",
+            active_admin_tab="bingo",
+            bingo_items=bingo_items,
+            bingo_users=bingo_users,
+            bingo_size=BINGO_SIZE,
+            viewing_user=None,
+        )
+    if tab == "promo":
+        promo_cards = []
+        for row in db.execute("SELECT * FROM home_promo_cards ORDER BY sort_order ASC, id ASC").fetchall():
+            card = dict(row)
+            accent = (card.get("accent_color") or "").strip()
+            card["accent"] = accent if re.fullmatch(r"#[0-9a-fA-F]{6}", accent) else "#6b1f4a"
+            url = (card.get("cta_url") or "").strip()
+            # The student home only shows the button for these link forms.
+            card["cta_ok"] = (url.startswith("/") and not url.startswith("//")) or url.startswith(("https://", "http://"))
+            promo_cards.append(card)
+        return render_template(
+            "admin_promo_cards.html",
+            active_admin_tab="promo",
+            promo_cards=promo_cards,
+        )
+
     # ── Reports data ──
     reports = _reports_overview(db)
     total_classes_held = reports["total_classes_held"]
@@ -7464,20 +7495,8 @@ def admin_settings():
         "SELECT id, full_name, email, class_terms_accepted_at, pt_terms_accepted_at FROM users WHERE role='user' ORDER BY full_name COLLATE NOCASE, email"
     ).fetchall()
 
-    # ── Promo cards data ──
-    promo_cards = db.execute("SELECT * FROM home_promo_cards ORDER BY sort_order ASC, id ASC").fetchall()
-
     # ── User experience data ──
     field_config = get_user_experience_fields(db)
-
-    # ── Bingo data ──
-    bingo_items = db.execute("SELECT * FROM bingo_items ORDER BY sort_order, id").fetchall()
-    bingo_users = []
-    for u in db.execute("SELECT id, full_name, email FROM users WHERE role='user' ORDER BY full_name").fetchall():
-        state = db.execute("SELECT COUNT(*) FROM user_bingo_state WHERE user_id=? AND is_completed=1", (u["id"],)).fetchone()[0]
-        checked = db.execute("SELECT COUNT(*) FROM user_bingo_checked WHERE user_id=?", (u["id"],)).fetchone()[0]
-        has_card = db.execute("SELECT COUNT(*) FROM user_bingo_cards WHERE user_id=?", (u["id"],)).fetchone()[0]
-        bingo_users.append(dict(u) | {"completed": max(state, checked), "has_card": has_card > 0})
 
     return render_template(
         "admin_settings.html",
@@ -7498,16 +7517,11 @@ def admin_settings():
         # terms
         terms=terms,
         members=members_terms,
-        # promo cards
-        promo_cards=promo_cards,
         # user experience
         basic_fields=field_config.get("basic", []),
         oracol_fields=field_config.get("oracol", []),
         basic_builtin_keys=get_builtin_user_experience_keys("basic"),
         oracol_builtin_keys=get_builtin_user_experience_keys("oracol"),
-        # bingo
-        bingo_items=bingo_items,
-        bingo_users=bingo_users,
     )
 
 
@@ -7556,6 +7570,13 @@ def admin_terms():
 @admin_required
 def admin_promo_cards():
     db = get_db()
+
+    def sort_order_value():
+        try:
+            return int(request.form.get("sort_order", 0) or 0)
+        except ValueError:
+            return 0
+
     if request.method == "POST":
         action = request.form.get("action", "")
         if action == "add":
@@ -7567,7 +7588,7 @@ def admin_promo_cards():
                  request.form.get("cta_label","").strip() or None,
                  request.form.get("cta_url","").strip() or None,
                  request.form.get("accent_color","#6b1f4a").strip(),
-                 int(request.form.get("sort_order",0) or 0),
+                 sort_order_value(),
                  1 if request.form.get("is_active") else 0,
                  datetime.utcnow().isoformat())
             )
@@ -7583,7 +7604,7 @@ def admin_promo_cards():
                      request.form.get("cta_label", "").strip() or None,
                      request.form.get("cta_url", "").strip() or None,
                      request.form.get("accent_color", "#6b1f4a").strip(),
-                     int(request.form.get("sort_order", 0) or 0),
+                     sort_order_value(),
                      1 if request.form.get("is_active") else 0,
                      card_id)
                 )

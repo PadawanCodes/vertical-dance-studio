@@ -1,171 +1,118 @@
 {% extends 'base.html' %}
+
 {% block content %}
-{% include '_admin_tabs.html' %}
+{% macro chev() %}<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudioedit.css') }}?v=20261210b">
+<div class="v2-page fm se" id="bingo-page">
 
-<div class="bingo-admin">
+{% if viewing_user %}
+  {# ───────── One member's card ───────── #}
+  <a class="ad-back" href="{{ url_for('admin_settings', tab='bingo') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Bingo
+  </a>
+  <h1 class="fm-title">{{ viewing_user['full_name'] or viewing_user['email'] }}</h1>
+  <p class="fm-intro">{{ viewing_user['email'] }}</p>
 
-  {# ── LEFT: Item pool ── #}
-  <section class="bingo-pool card">
-    <div class="row-between" style="margin-bottom:14px">
-      <h2 style="margin:0">Bingo Items Pool</h2>
-      <span class="muted" style="font-size:0.85rem">{{ bingo_items|length }} item{{ '' if bingo_items|length==1 else 's' }}</span>
-    </div>
-    <p class="muted" style="margin:0 0 14px;font-size:0.85rem">Add as many items as you like. Each user gets 16 randomly chosen from this pool.</p>
+  {% if user_card %}
+  {% set done = user_card | selectattr('checked', 'equalto', 1) | list | length %}
+  <div class="v2-panel se-prog" id="bingo-progress">
+    <b>{{ done }} / {{ user_card | length }}</b>
+    <span>squares checked</span>
+  </div>
+  <ul class="se-grid" aria-label="Bingo card">
+    {% for cell in user_card %}
+    <li class="se-cell{% if cell['checked'] %} se-cell--on{% endif %}">
+      {% if cell['checked'] %}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>{% endif %}
+      <span>{{ cell['text'] }}<span class="v2-sr"> ({{ 'checked' if cell['checked'] else 'not checked' }})</span></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="fm-empty">There are no bingo items yet, so this member has no card. Add items to the pool first.</p>
+  {% endif %}
 
-    {# Add form #}
-    <form method="post" action="{{ url_for('admin_bingo_item_add') }}" class="bingo-add-form">
-      <input type="text" name="text" placeholder="New bingo item text…" maxlength="200" required autocomplete="off">
-      <button type="submit" class="va-admin-add-btn">+ Add</button>
-    </form>
+{% else %}
+  {# ───────── Item pool + member cards ───────── #}
+  <a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Studio
+  </a>
+  <h1 class="fm-title">Bingo</h1>
+  <p class="fm-intro">Each member's card gets up to {{ bingo_size }} items picked at random from this pool. Cards that already exist don't change when you add items.</p>
 
-    {# Item list #}
+  <div class="v2-panel se-pool{% if bingo_items|length < bingo_size %} se-pool--short{% endif %}" id="bingo-pool-status">
+    <span class="se-pool__big">{{ bingo_items | length }}</span>
+    <span class="se-pool__cap">{{ 'item' if bingo_items|length == 1 else 'items' }} in the pool{% if bingo_items|length < bingo_size %}. Add {{ bingo_size - bingo_items|length }} more so every card can fill all {{ bingo_size }} squares.{% endif %}</span>
+  </div>
+
+  <form method="post" action="{{ url_for('admin_bingo_item_add') }}" class="v2-panel fm-form se-form-pad se-add" id="bingo-add-form">
+    <label class="fm-field"><span>New bingo item</span>
+      <input type="text" name="text" maxlength="200" required autocomplete="off" placeholder="e.g. Hold a handstand for 3 seconds">
+    </label>
+    <button type="submit" class="v2-btn v2-btn--orange">Add item</button>
+  </form>
+
+  <section class="fm-block" aria-labelledby="bg-items-h">
+    <h2 class="v2-eyebrow v2-section-label" id="bg-items-h">Item pool <span class="fm-count">{{ bingo_items | length }}</span></h2>
     {% if bingo_items %}
-      <ul class="bingo-item-list">
-        {% for item in bingo_items %}
-          <li class="bingo-item-row" id="bingo-item-{{ item['id'] }}">
-            <span class="bingo-item-row__num">{{ loop.index }}</span>
-            <span class="bingo-item-row__text" id="bingo-item-text-{{ item['id'] }}">{{ item['text'] }}</span>
-            <div class="bingo-item-row__actions">
-              <button type="button" class="link-like" onclick="startEditBingo({{ item['id'] }}, {{ item['text']|tojson }})">Edit</button>
-              <form method="post" action="{{ url_for('admin_bingo_item_delete', item_id=item['id']) }}" onsubmit="return confirm('Delete this item? Users who have it on their card will lose it.');">
-                <button type="submit" class="link-like" style="color:var(--danger)">Delete</button>
-              </form>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
+    <ul class="fm-list" id="bingo-items">
+      {% for item in bingo_items %}
+      <li class="v2-panel se-item" id="bingo-item-{{ item['id'] }}">
+        <details>
+          <summary class="se-item__sum">
+            <span class="se-item__num">{{ loop.index }}</span>
+            <span class="se-item__text">{{ item['text'] }}</span>
+            {{ chev() }}
+          </summary>
+          <div class="se-item__body">
+            <form method="post" action="{{ url_for('admin_bingo_item_edit', item_id=item['id']) }}" class="fm-form">
+              <label class="fm-field"><span>Item text</span>
+                <input type="text" name="text" maxlength="200" required value="{{ item['text'] }}">
+              </label>
+              <button type="submit" class="v2-btn v2-btn--orange">Save item<span class="v2-sr"> {{ loop.index }}</span></button>
+            </form>
+            <form class="fm-del" method="post" action="{{ url_for('admin_bingo_item_delete', item_id=item['id']) }}" onsubmit="return confirm('Delete this item? Members who have it on their card will lose it.')">
+              <button type="submit" class="fm-del__btn">Delete item<span class="v2-sr"> {{ loop.index }}</span></button>
+            </form>
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
     {% else %}
-      <p class="muted" style="margin-top:12px;font-style:italic">No bingo items yet. Add some above.</p>
+    <p class="fm-empty">No bingo items yet. Add the first one above.</p>
     {% endif %}
   </section>
 
-  {# ── RIGHT: Users + card view ── #}
-  <section class="bingo-users card">
-    <h2 style="margin:0 0 14px">Members' Bingo Cards</h2>
-
-    {% if viewing_user %}
-      {# ── Viewing a specific user's card ── #}
-      <div class="row-between" style="margin-bottom:14px">
-        <div>
-          <strong>{{ viewing_user['full_name'] or viewing_user['email'] }}</strong>
-          <span class="muted" style="font-size:0.83rem;margin-left:6px">{{ viewing_user['email'] }}</span>
-        </div>
-        <a href="{{ url_for('admin_bingo') }}" class="button-secondary" style="font-size:0.82rem">← All members</a>
-      </div>
-
-      {% if user_card %}
-        <div class="bingo-grid-preview">
-          {% for cell in user_card %}
-            <div class="bingo-cell {% if cell['checked'] %}bingo-cell--checked{% endif %}">
-              <span class="bingo-cell__text">{{ cell['text'] }}</span>
-              {% if cell['checked'] %}
-                <svg class="bingo-cell__check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              {% endif %}
+  <section class="fm-block" aria-labelledby="bg-members-h">
+    <h2 class="v2-eyebrow v2-section-label" id="bg-members-h">Member cards <span class="fm-count">{{ bingo_users | length }}</span></h2>
+    {% if bingo_users %}
+    <ul class="fm-list" id="bingo-members">
+      {% for user in bingo_users %}
+      <li class="v2-panel fm-card">
+        <div class="fm-card__main">
+          <div class="fm-card__head">
+            <span class="fm-avatar" aria-hidden="true">{{ (user['full_name'] or user['email'] or '?')|trim|first|upper }}</span>
+            <div>
+              <span class="fm-card__title">{{ user['full_name'] or user['email'] }}</span>
+              {% if user['full_name'] %}<br><span class="fm-card__sub">{{ user['email'] }}</span>{% endif %}
             </div>
-          {% endfor %}
+            {% if user['has_card'] %}<span class="fm-pill fm-pill--ok">{{ user['completed'] }} checked</span>{% else %}<span class="fm-pill">No card yet</span>{% endif %}
+          </div>
         </div>
-        <p class="muted" style="font-size:0.8rem;margin-top:10px">
-          {{ user_card|selectattr('checked','equalto',1)|list|length }} / {{ user_card|length }} checked
-        </p>
-      {% else %}
-        <p class="muted" style="font-style:italic">This user hasn't opened their bingo card yet (it will be auto-assigned on first visit).</p>
-      {% endif %}
-
+        <div class="fm-acts">
+          <a class="fm-act" href="{{ url_for('admin_bingo_user', user_id=user['id']) }}">View card<span class="v2-sr">: {{ user['full_name'] or user['email'] }}</span></a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
     {% else %}
-      {# ── User list ── #}
-      {% if users %}
-        <ul class="bingo-user-list">
-          {% for u in users %}
-            <li class="bingo-user-row">
-              <div>
-                <strong>{{ u['full_name'] or u['email'] }}</strong>
-                <span class="muted" style="font-size:0.8rem;margin-left:6px">{{ u['email'] }}</span>
-              </div>
-              <a href="{{ url_for('admin_bingo_user', user_id=u['id']) }}" class="button-secondary" style="font-size:0.8rem">View card</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="muted" style="font-style:italic">No members yet.</p>
-      {% endif %}
+    <p class="fm-empty">No members yet.</p>
     {% endif %}
   </section>
+{% endif %}
 
 </div>
-
-{# Inline edit form (hidden) #}
-<form id="bingo-edit-form" method="post" action="" style="display:none">
-  <input type="text" name="text" id="bingo-edit-input" maxlength="200" required>
-</form>
-
-<style>
-  .bingo-admin {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    padding: 0 0 32px;
-    align-items: start;
-  }
-  @media (max-width: 760px) { .bingo-admin { grid-template-columns: 1fr; } }
-
-  .bingo-pool, .bingo-users { height: fit-content; }
-
-  .bingo-add-form {
-    display: flex; gap: 8px; margin-bottom: 16px;
-  }
-  .bingo-add-form input { flex: 1; }
-
-  .bingo-item-list {
-    list-style: none; margin: 0; padding: 0;
-    display: flex; flex-direction: column; gap: 4px;
-    max-height: 480px; overflow-y: auto;
-  }
-  .bingo-item-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px; border-radius: 8px; background: #fbf7e8; border: 1px solid #ecdfb8;
-  }
-  .bingo-item-row__num { color: #b08300; font-size: 0.75rem; font-weight: 700; min-width: 22px; }
-  .bingo-item-row__text { flex: 1; font-size: 0.88rem; color: #1f1f1f; }
-  .bingo-item-row__actions { display: flex; gap: 8px; flex: 0 0 auto; }
-
-  .bingo-user-list {
-    list-style: none; margin: 0; padding: 0;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .bingo-user-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 12px; border-radius: 10px; background: #fbf7e8; border: 1px solid #ecdfb8;
-  }
-
-  /* 4×4 bingo grid preview */
-  .bingo-grid-preview {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-  }
-  .bingo-cell {
-    background: #fbf7e8; border: 1.5px solid #ecdfb8; border-radius: 8px;
-    padding: 8px 6px; min-height: 52px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 4px; text-align: center; position: relative;
-  }
-  .bingo-cell--checked {
-    background: #e6f0da; border-color: #4e7a2a;
-  }
-  .bingo-cell__text { font-size: 0.7rem; font-weight: 600; color: #1f1f1f; line-height: 1.25; }
-  .bingo-cell__check { color: #3a4d1a; }
-</style>
-
-<script>
-function startEditBingo(id, currentText) {
-  var form = document.getElementById('bingo-edit-form');
-  var input = document.getElementById('bingo-edit-input');
-  var newText = prompt('Edit bingo item:', currentText);
-  if (!newText || !newText.trim()) return;
-  input.value = newText.trim();
-  form.action = '/admin/bingo/items/' + id + '/edit';
-  form.style.display = 'none';
-  form.submit();
-}
-</script>
-
 {% endblock %}
