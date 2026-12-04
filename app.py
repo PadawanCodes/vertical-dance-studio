@@ -7183,6 +7183,11 @@ def admin_piggy_bank_add_entry():
     note = request.form.get("note", "").strip()
     month = request.form.get("month", "")
     is_ajax = request.form.get('redirect_to') == 'ajax'
+    entry_error_url = (
+        url_for("admin_piggy_bank", month=month) + (f"#class-{class_id}" if class_id else "")
+        if request.form.get('redirect_to') == 'piggy'
+        else url_for("admin_classes")
+    )
     if not class_id or not participant_label or amount_ron is None:
         if is_ajax:
             return jsonify({"ok": False, "error": "Missing required fields."}), 400
@@ -7205,7 +7210,7 @@ def admin_piggy_bank_add_entry():
             if is_ajax:
                 return jsonify({"ok": False, "error": "Please choose a valid membership plan."}), 400
             flash("Please choose a valid membership plan.", "error")
-            return redirect(url_for("admin_classes"))
+            return redirect(entry_error_url)
 
         plan_option = db.execute(
             """
@@ -7228,13 +7233,13 @@ def admin_piggy_bank_add_entry():
             if is_ajax:
                 return jsonify({"ok": False, "error": "Selected membership plan was not found."}), 400
             flash("Selected membership plan was not found.", "error")
-            return redirect(url_for("admin_classes"))
+            return redirect(entry_error_url)
 
         if not _price_option_matches_class_type(dict(plan_option), class_type_value):
             if is_ajax:
                 return jsonify({"ok": False, "error": "This membership is not allowed for this class type."}), 403
             flash("This membership is not allowed for this class type.", "error")
-            return redirect(url_for("admin_classes"))
+            return redirect(entry_error_url)
 
         per_class_amount = plan_option["price_per_class_ron"]
         if per_class_amount is None:
@@ -7245,7 +7250,7 @@ def admin_piggy_bank_add_entry():
             if is_ajax:
                 return jsonify({"ok": False, "error": "Membership plan is missing classes count for per-class pricing."}), 400
             flash("Membership plan is missing classes count for per-class pricing.", "error")
-            return redirect(url_for("admin_classes"))
+            return redirect(entry_error_url)
 
         amount_ron = float(per_class_amount)
         plan_label = plan_option["name"]

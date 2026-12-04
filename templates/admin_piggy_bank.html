@@ -1,420 +1,332 @@
 {% extends 'base.html' %}
+
 {% block content %}
-{% include '_admin_tabs.html' %}
+{% macro ron(x) %}{% set s = '%.2f'|format(x or 0) %}{{ s[:-3] if s.endswith('.00') else s }}{% endmacro %}
+{% macro chev() %}<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>{% endmacro %}
+{% macro adj_card(kind, title, items, total, month) %}
+  <section class="v2-panel pg-adj pg-adj--{{ kind }}" aria-labelledby="pg-{{ kind }}-h">
+    <div class="pg-adj__head">
+      <h3 class="pg-adj__title" id="pg-{{ kind }}-h">{{ title }}</h3>
+      <span class="pg-adj__total" id="piggy-{{ 'exp' if kind == 'expense' else 'inc' }}-total-{{ month }}">{{ '&minus;'|safe if kind == 'expense' else '+' }}{{ ron(total) }} RON</span>
+    </div>
+    <ul class="pg-adj__list" id="piggy-{{ 'exp' if kind == 'expense' else 'inc' }}-list-{{ month }}" data-kind="{{ kind }}">
+      {% for adj in items %}
+      <li class="pg-adj__item" id="piggy-adj-{{ adj['id'] }}">
+        <span class="pg-adj__copy">
+          <span class="pg-adj__label">{{ adj['label'] }}</span>
+          {% if adj['note'] %}<span class="pg-adj__note">{{ adj['note'] }}</span>{% endif %}
+        </span>
+        <span class="pg-adj__amt">{{ ron(adj['amount_ron']) }} RON</span>
+        <button type="button" class="pg-x" data-url="{{ url_for('admin_piggy_bank_delete_adjustment', adj_id=adj['id']) }}" aria-label="Delete {{ adj['label'] }}">&times;</button>
+      </li>
+      {% endfor %}
+      <li class="pg-none"{% if items %} hidden{% endif %}>None yet.</li>
+    </ul>
+    <form class="fm-form pg-adj-form" data-type="{{ kind }}" data-url="{{ url_for('admin_piggy_bank_add_adjustment') }}">
+      <label class="fm-field"><span>Description</span><input type="text" name="label" maxlength="120" required></label>
+      <div class="fm-grid">
+        <label class="fm-field"><span>Amount (RON)</span><input type="number" name="amount_ron" step="0.01" min="0" inputmode="decimal" required></label>
+        <label class="fm-field"><span>Note <em>(optional)</em></span><input type="text" name="note" maxlength="200"></label>
+      </div>
+      <p class="pg-err" role="alert" hidden></p>
+      <button type="submit" class="v2-btn">Add {{ 'expense' if kind == 'expense' else 'income' }}</button>
+    </form>
+  </section>
+{% endmacro %}
 
-<a class="ad-back" href="{{ url_for('admin_business') }}">
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-  Business
-</a>
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">Piggy Bank 🐷</h1>
-  <p class="va-admin-header__subtitle">Revenue per class &amp; month</p>
-</header>
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminpiggy.css') }}?v=20261209a">
+<div class="v2-page fm pg">
 
-{# ── ALL-TIME + MONTH SUMMARY STRIP ── #}
-<div class="piggy-strip">
-  <div class="piggy-strip__total">
-    <div class="piggy-strip__label">All time (net)</div>
-    <div class="piggy-strip__val">{{ total_all_time|int }} RON</div>
-  </div>
-  {% for month_key, month_label in months_labeled %}
-  <a href="{{ url_for('admin_piggy_bank', month=month_key) }}" class="piggy-strip__month{% if month_key == selected_month %} is-active{% endif %}">
-    <div class="piggy-strip__label">{{ month_label }}</div>
-    <div class="piggy-strip__val">{{ net_by_month.get(month_key, 0)|int }} RON</div>
+  <a class="ad-back" href="{{ url_for('admin_business') }}">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    Business
   </a>
-  {% endfor %}
-</div>
+  <h1 class="fm-title">Piggy Bank</h1>
+  <p class="fm-intro">Revenue per class and month, minus expenses, plus other income.</p>
 
-{# ── ADJUSTMENTS: EXPENSES + OTHER INCOME ── #}
-{% if selected_month %}
-{% set month_adjs = adjustments_by_month.get(selected_month, []) %}
-{% set month_expenses = month_adjs | selectattr('adj_type','equalto','expense') | list %}
-{% set month_incomes  = month_adjs | selectattr('adj_type','equalto','income')  | list %}
-{% set class_rev = revenue_by_month.get(selected_month, 0) %}
-{% set total_expenses = month_expenses | sum(attribute='amount_ron') %}
-{% set total_incomes  = month_incomes  | sum(attribute='amount_ron') %}
-
-<div class="piggy-adj-row" id="piggy-adj-row-{{ selected_month }}">
-
-  {# EXPENSES #}
-  <div class="piggy-adj-card piggy-adj-card--expense">
-    <div class="piggy-adj-card__head">
-      <span class="piggy-adj-card__icon">📉</span>
-      <span class="piggy-adj-card__title">Expenses</span>
-      <span class="piggy-adj-card__total" id="piggy-exp-total-{{ selected_month }}">−{{ total_expenses|int }} RON</span>
-    </div>
-    <div class="piggy-adj-list" id="piggy-exp-list-{{ selected_month }}">
-      {% for adj in month_expenses %}
-      <div class="piggy-adj-item" id="piggy-adj-{{ adj['id'] }}">
-        <span class="piggy-adj-item__label">{{ adj['label'] }}</span>
-        {% if adj['note'] %}<span class="piggy-adj-item__note">{{ adj['note'] }}</span>{% endif %}
-        <span class="piggy-adj-item__amount">{{ adj['amount_ron']|int }} RON</span>
-        <button type="button" class="piggy-inline-del" onclick="piggyAdjDelete({{ adj['id'] }}, '{{ selected_month }}')">✕</button>
-      </div>
-      {% endfor %}
-    </div>
-    <form class="piggy-adj-form" onsubmit="piggyAdjAdd(event,this,'expense','{{ selected_month }}')">
-      <input type="text" name="label" required class="piggy-input" placeholder="Description" style="flex:2">
-      <input type="number" name="amount_ron" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON">
-      <input type="text" name="note" class="piggy-input" placeholder="Note (optional)" style="flex:1">
-      <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
-    </form>
+  <div class="pg-hero">
+    <p class="pg-hero__label">All time (net)</p>
+    <p class="pg-hero__num"><span id="pg-total" data-value="{{ total_all_time or 0 }}">{{ ron(total_all_time) }}</span> <small>RON</small></p>
   </div>
 
-  {# OTHER INCOME #}
-  <div class="piggy-adj-card piggy-adj-card--income">
-    <div class="piggy-adj-card__head">
-      <span class="piggy-adj-card__icon">💰</span>
-      <span class="piggy-adj-card__title">Other income</span>
-      <span class="piggy-adj-card__total" id="piggy-inc-total-{{ selected_month }}">+{{ total_incomes|int }} RON</span>
-    </div>
-    <div class="piggy-adj-list" id="piggy-inc-list-{{ selected_month }}">
-      {% for adj in month_incomes %}
-      <div class="piggy-adj-item" id="piggy-adj-{{ adj['id'] }}">
-        <span class="piggy-adj-item__label">{{ adj['label'] }}</span>
-        {% if adj['note'] %}<span class="piggy-adj-item__note">{{ adj['note'] }}</span>{% endif %}
-        <span class="piggy-adj-item__amount">{{ adj['amount_ron']|int }} RON</span>
-        <button type="button" class="piggy-inline-del" onclick="piggyAdjDelete({{ adj['id'] }}, '{{ selected_month }}')">✕</button>
-      </div>
-      {% endfor %}
-    </div>
-    <form class="piggy-adj-form" onsubmit="piggyAdjAdd(event,this,'income','{{ selected_month }}')">
-      <input type="text" name="label" required class="piggy-input" placeholder="Description" style="flex:2">
-      <input type="number" name="amount_ron" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON">
-      <input type="text" name="note" class="piggy-input" placeholder="Note (optional)" style="flex:1">
-      <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
-    </form>
-  </div>
-
-</div>
-
-{# NET SUMMARY BAR #}
-<div class="piggy-net-bar" id="piggy-net-bar-{{ selected_month }}">
-  <span class="piggy-net-bar__item">Class revenue: <strong>{{ class_rev|int }} RON</strong></span>
-  <span class="piggy-net-bar__sep">−</span>
-  <span class="piggy-net-bar__item">Expenses: <strong>{{ total_expenses|int }} RON</strong></span>
-  <span class="piggy-net-bar__sep">+</span>
-  <span class="piggy-net-bar__item">Other income: <strong>{{ total_incomes|int }} RON</strong></span>
-  <span class="piggy-net-bar__sep">=</span>
-  <span class="piggy-net-bar__net">Net: <strong id="piggy-net-val-{{ selected_month }}">{{ net_by_month.get(selected_month, 0)|int }} RON</strong></span>
-</div>
-{% endif %}
-
-{# ── CLASSES FOR SELECTED MONTH ── #}
-{% set month_classes = classes_by_month.get(selected_month, []) %}
-{% if month_classes %}
-  {% for cls in month_classes %}
-  {% set cls_entries = entries_by_class.get(cls['id'], []) %}
-  {% set cls_enrs = enrollments_by_class.get(cls['id'], []) %}
-  {% set cls_total = revenue_by_class.get(cls['id'], 0) %}
-  <details class="va-admin-card piggy-class" id="class-{{ cls['id'] }}" {% if loop.first %}open{% endif %}>
-    <summary class="piggy-class__summary">
-      <div class="piggy-class__info">
-        <span class="piggy-class__title">{{ cls['title'] }}</span>
-        <span class="piggy-class__date">{{ cls['start_time'][:16].replace('T',' ') }}</span>
-        {% if cls['instructor'] %}<span class="piggy-class__instructor">{{ cls['instructor'] }}</span>{% endif %}
-        <span class="piggy-class__type">{{ cls['class_type'] }}</span>
-      </div>
-      <div class="piggy-class__right">
-        <span class="piggy-class__enr-count">{{ cls_enrs|selectattr('status','eq','enrolled')|list|length }} enrolled</span>
-        <span class="piggy-class__total{% if cls_total > 0 %} piggy-class__total--has{% endif %}">{{ cls_total|int }} RON</span>
-        <span class="piggy-chevron" aria-hidden="true">&#8964;</span>
-      </div>
-    </summary>
-
-    <div class="piggy-class__body">
-
-      {# Enrolled participants (quick reference) #}
-      {% set enrolled = cls_enrs|selectattr('status','eq','enrolled')|list %}
-      {% if enrolled %}
-      <div class="piggy-section">
-        <div class="piggy-section__label">Attendance</div>
-        <div class="piggy-attendees">
-          {% for enr in enrolled %}
-          <span class="piggy-attendee">{{ enr['participant_name'] }}</span>
-          {% endfor %}
-        </div>
-      </div>
-      {% endif %}
-
-      {# Existing revenue entries #}
-      {% if cls_entries %}
-      <div class="piggy-section">
-        <div class="piggy-section__label">Revenue entries</div>
-        <div class="piggy-entries">
-          {% for entry in cls_entries %}
-          <div class="piggy-entry" id="entry-{{ entry['id'] }}">
-            <div class="piggy-entry__row">
-              <span class="piggy-entry__name">{{ entry['participant_label'] }}</span>
-              <span class="piggy-entry__type piggy-entry__type--{{ entry['entry_type'] }}">{{ 'Membership' if entry['entry_type'] == 'membership' else 'Class' }}</span>
-              <span class="piggy-entry__amount">{{ entry['amount_ron']|int }} RON</span>
-              {% if entry['note'] %}<span class="piggy-entry__note">{{ entry['note'] }}</span>{% endif %}
-              <div class="piggy-entry__actions">
-                <button type="button" class="piggy-btn piggy-btn--ghost" onclick="piggyToggleEdit({{ entry['id'] }})">Edit</button>
-                <form method="post" action="{{ url_for('admin_piggy_bank_delete_entry', entry_id=entry['id']) }}" style="display:inline" onsubmit="return confirm('Delete this entry?')">
-                  <input type="hidden" name="month" value="{{ selected_month }}">
-                  <button type="submit" class="piggy-btn piggy-btn--del">✕</button>
-                </form>
-              </div>
-            </div>
-            <form method="post" action="{{ url_for('admin_piggy_bank_update_entry', entry_id=entry['id']) }}"
-                  class="piggy-edit-form" id="edit-form-{{ entry['id'] }}" hidden>
-              <input type="hidden" name="month" value="{{ selected_month }}">
-              <input type="text" name="participant_label" value="{{ entry['participant_label'] }}" required class="piggy-input" placeholder="Name">
-              <input type="number" name="amount_ron" value="{{ entry['amount_ron'] }}" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON">
-              <select name="entry_type" class="piggy-select">
-                <option value="class" {% if entry['entry_type'] == 'class' %}selected{% endif %}>Class</option>
-                <option value="membership" {% if entry['entry_type'] == 'membership' %}selected{% endif %}>Membership</option>
-              </select>
-              <input type="text" name="note" value="{{ entry['note'] or '' }}" class="piggy-input" placeholder="Note (optional)">
-              <div class="piggy-edit-actions">
-                <button type="submit" class="piggy-btn piggy-btn--save">Save</button>
-                <button type="button" class="piggy-btn piggy-btn--ghost" onclick="piggyToggleEdit({{ entry['id'] }})">Cancel</button>
-              </div>
-            </form>
-          </div>
-          {% endfor %}
-          <div class="piggy-class-subtotal">Class total: <strong>{{ cls_total|int }} RON</strong></div>
-        </div>
-      </div>
-      {% endif %}
-
-      {# Add new entry form #}
-      <div class="piggy-section">
-        <div class="piggy-section__label">Add entry</div>
-        <form method="post" action="{{ url_for('admin_piggy_bank_add_entry') }}" class="piggy-add-form">
-          <input type="hidden" name="class_id" value="{{ cls['id'] }}">
-          <input type="hidden" name="month" value="{{ selected_month }}">
-          <input type="text" name="participant_label" required class="piggy-input" placeholder="Participant name"
-                 list="attendees-{{ cls['id'] }}">
-          <datalist id="attendees-{{ cls['id'] }}">
-            {% for enr in cls_enrs %}<option value="{{ enr['participant_name'] }}">{% endfor %}
-          </datalist>
-          <select name="entry_type" class="piggy-select piggy-option-select" data-amount-target="piggy-amount-{{ cls['id'] }}">
-            <option value="class" data-amount="">Single class — ?</option>
-            {% for po in price_options %}
-              {% if not po['is_membership'] %}
-              <option value="class" data-amount="{{ po['amount_ron'] }}">{{ po['name'] }} — {{ po['amount_ron']|int }} RON</option>
-              {% endif %}
-            {% endfor %}
-            {% for po in price_options %}
-              {% if po['is_membership'] %}
-              <option value="membership" data-amount="{{ po['amount_ron'] }}">{{ po['name'] }} (membership) — {{ po['amount_ron']|int }} RON</option>
-              {% endif %}
-            {% endfor %}
-          </select>
-          <input type="number" name="amount_ron" step="0.01" min="0" required class="piggy-input piggy-input--sm" placeholder="RON" id="piggy-amount-{{ cls['id'] }}">
-          <input type="text" name="note" class="piggy-input" placeholder="Note (optional)">
-          <button type="submit" class="piggy-btn piggy-btn--add">+ Add</button>
-        </form>
-      </div>
-
-    </div>
-  </details>
-  {% endfor %}
-{% else %}
-  {% if selected_month %}
-  <p class="va-admin-card__empty" style="padding:24px 0">No classes in this month.</p>
-  {% else %}
-  <p class="va-admin-card__empty" style="padding:24px 0">No classes found.</p>
+  {% if months_labeled %}
+  <nav class="pg-months" id="pg-months" aria-label="Month">
+    {% for month_key, month_label in months_labeled %}
+    <a href="{{ url_for('admin_piggy_bank', month=month_key) }}" class="pg-month"{% if month_key == selected_month %} aria-current="page"{% endif %}>
+      <span class="pg-month__label">{{ month_label }}</span>
+      <span class="pg-month__net">{{ ron(net_by_month.get(month_key, 0)) }} RON</span>
+    </a>
+    {% endfor %}
+  </nav>
   {% endif %}
-{% endif %}
 
-<style>
-  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
-  h1,h2,h3 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing:-0.02em !important; }
-  .va-admin-header__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing:-0.04em !important; text-transform:uppercase !important; line-height:1 !important; margin:0 0 6px !important; }
-  .va-admin-header__subtitle { font-family:"IBM Plex Mono",monospace !important; font-size:0.8rem !important; color:var(--muted-ink) !important; }
+  {% if selected_month %}
+  {% set ns = namespace(label=selected_month) %}
+  {% for month_key, month_label in months_labeled %}{% if month_key == selected_month %}{% set ns.label = month_label %}{% endif %}{% endfor %}
+  {% set month_adjs = adjustments_by_month.get(selected_month, []) %}
+  {% set month_expenses = month_adjs | selectattr('adj_type','equalto','expense') | list %}
+  {% set month_incomes = month_adjs | selectattr('adj_type','equalto','income') | list %}
+  {% set class_rev = revenue_by_month.get(selected_month, 0) %}
+  {% set total_expenses = month_expenses | sum(attribute='amount_ron') %}
+  {% set total_incomes = month_incomes | sum(attribute='amount_ron') %}
 
-  /* Summary strip */
-  .piggy-strip { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px; scrollbar-width:thin; }
-  .piggy-strip__total, .piggy-strip__month { flex:0 0 auto; background:var(--paper-light); border:1px solid rgba(24,24,22,0.1); border-radius:8px; padding:10px 16px; min-width:110px; text-decoration:none; }
-  .piggy-strip__total { border-color:var(--olive); background:rgba(77,95,47,0.06); }
-  .piggy-strip__month.is-active { border-color:var(--olive); background:rgba(77,95,47,0.08); }
-  .piggy-strip__label { font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted-ink); margin-bottom:4px; }
-  .piggy-strip__val { font-family:"Archivo Black","Anton",sans-serif; font-size:1.1rem; letter-spacing:-0.03em; color:var(--ink); }
+  <section class="pg-month-sec" id="pg-month" data-del-base="{{ url_for('admin_piggy_bank_delete_adjustment', adj_id=0).rsplit('0/delete', 1)[0] }}" data-month="{{ selected_month }}" data-net="{{ net_by_month.get(selected_month, 0) }}" aria-labelledby="pg-month-h">
+    <h2 class="v2-eyebrow v2-section-label" id="pg-month-h">{{ ns.label }}</h2>
 
-  /* Filter pills */
-  .plib-filter { display:flex; flex-wrap:wrap; gap:6px; }
-  .plib-filter__btn { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; background:none; border:1px solid rgba(24,24,22,0.18); border-radius:20px; padding:5px 12px; cursor:pointer; color:var(--muted-ink); text-decoration:none; display:inline-block; transition:all 0.12s; }
-  .plib-filter__btn.active, .plib-filter__btn:hover { background:var(--olive); color:var(--paper-light); border-color:var(--olive); }
+    <div class="v2-panel pg-eq" id="piggy-net-bar-{{ selected_month }}" aria-live="polite">
+      <dl>
+        <div><dt>Class revenue</dt><dd id="pg-rev">{{ ron(class_rev) }} RON</dd></div>
+        <div><dt>Expenses</dt><dd id="pg-exp">&minus;{{ ron(total_expenses) }} RON</dd></div>
+        <div><dt>Other income</dt><dd id="pg-inc">+{{ ron(total_incomes) }} RON</dd></div>
+        <div class="pg-eq__net"><dt>Net</dt><dd id="piggy-net-val-{{ selected_month }}">{{ ron(net_by_month.get(selected_month, 0)) }} RON</dd></div>
+      </dl>
+    </div>
 
-  /* Class cards */
-  .piggy-class { border:1px solid rgba(24,24,22,0.1) !important; border-radius:8px !important; background:var(--paper-light) !important; margin-bottom:10px; overflow:hidden; }
-  .piggy-class__summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; cursor:pointer; list-style:none; user-select:none; }
-  .piggy-class__summary::-webkit-details-marker { display:none; }
-  .piggy-class[open] .piggy-chevron { transform:rotate(180deg); }
-  .piggy-class__info { display:flex; flex-wrap:wrap; align-items:center; gap:8px; flex:1; min-width:0; }
-  .piggy-class__title { font-family:"Archivo Black","Anton",sans-serif; text-transform:uppercase; letter-spacing:-0.02em; font-size:0.9rem; color:var(--ink); }
-  .piggy-class__date, .piggy-class__instructor, .piggy-class__type { font-family:"IBM Plex Mono",monospace; font-size:0.68rem; color:var(--muted-ink); }
-  .piggy-class__right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
-  .piggy-class__enr-count { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; color:var(--muted-ink); }
-  .piggy-class__total { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; font-weight:700; color:var(--muted-ink); white-space:nowrap; }
-  .piggy-class__total--has { color:var(--olive); }
-  .piggy-chevron { font-size:1rem; color:var(--muted-ink); transition:transform 0.18s; display:inline-block; line-height:1; }
-  .piggy-class__body { padding:0 16px 16px; border-top:1px solid rgba(24,24,22,0.08); display:flex; flex-direction:column; gap:14px; padding-top:14px; }
+    <div class="pg-adjs">
+      {{ adj_card('expense', 'Expenses', month_expenses, total_expenses, selected_month) }}
+      {{ adj_card('income', 'Other income', month_incomes, total_incomes, selected_month) }}
+    </div>
+  </section>
+  {% endif %}
 
-  /* Sections */
-  .piggy-section { display:flex; flex-direction:column; gap:6px; }
-  .piggy-section__label { font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted-ink); }
+  {# ── Classes of the selected month ── #}
+  {% set month_classes = classes_by_month.get(selected_month, []) %}
+  <section class="fm-block" aria-labelledby="pg-classes-h">
+    <h2 class="v2-eyebrow v2-section-label" id="pg-classes-h">Classes{% if month_classes %} <span class="fm-count">{{ month_classes|length }}</span>{% endif %}</h2>
+    {% if month_classes %}
+    <div class="pg-classes">
+      {% for cls in month_classes %}
+      {% set cls_entries = entries_by_class.get(cls['id'], []) %}
+      {% set cls_enrs = enrollments_by_class.get(cls['id'], []) %}
+      {% set cls_total = revenue_by_class.get(cls['id'], 0) %}
+      {% set enrolled = cls_enrs|selectattr('status','eq','enrolled')|list %}
+      <details class="v2-panel fm-fold pg-class" id="class-{{ cls['id'] }}"{% if loop.first %} open{% endif %}>
+        <summary class="pg-class__sum">
+          <span class="pg-class__main">
+            <span class="pg-class__title">{{ cls['title'] }}</span>
+            <span class="pg-class__meta">{{ cls['start_time'][:16].replace('T', ' ') }}{% if cls['instructor'] %} &middot; {{ cls['instructor'] }}{% endif %}{% if cls['class_type'] %} &middot; {{ cls['class_type'] }}{% endif %}</span>
+            <span class="pg-class__meta">{{ enrolled|length }} enrolled</span>
+          </span>
+          <span class="pg-class__right">
+            <span class="pg-class__total{% if cls_total > 0 %} pg-class__total--has{% endif %}">{{ ron(cls_total) }} RON</span>
+            {{ chev() }}
+          </span>
+        </summary>
 
-  /* Attendees */
-  .piggy-attendees { display:flex; flex-wrap:wrap; gap:5px; }
-  .piggy-attendee { font-family:"IBM Plex Mono",monospace; font-size:0.7rem; background:var(--paper-dark); border-radius:10px; padding:2px 8px; color:var(--ink); }
+        <div class="pg-class__body">
+          {% if enrolled %}
+          <div class="pg-sec">
+            <p class="pg-label">Attendance</p>
+            <div class="fm-tags">{% for enr in enrolled %}<span class="fm-tag">{{ enr['participant_name'] }}</span>{% endfor %}</div>
+          </div>
+          {% endif %}
 
-  /* Entries */
-  .piggy-entries { display:flex; flex-direction:column; gap:6px; }
-  .piggy-entry { background:var(--paper-dark); border-radius:6px; overflow:hidden; }
-  .piggy-entry__row { display:flex; align-items:center; gap:8px; padding:8px 10px; flex-wrap:wrap; }
-  .piggy-entry__name { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; color:var(--ink); flex:1; min-width:80px; }
-  .piggy-entry__type { font-family:"IBM Plex Mono",monospace; font-size:0.6rem; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
-  .piggy-entry__type--membership { background:#fff8e1; color:#7a5800; }
-  .piggy-entry__type--class { background:rgba(77,95,47,0.1); color:var(--olive); }
-  .piggy-entry__amount { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; font-weight:700; color:var(--olive); white-space:nowrap; }
-  .piggy-entry__note { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; color:var(--muted-ink); font-style:italic; flex:1; }
-  .piggy-entry__actions { display:flex; gap:4px; margin-left:auto; }
-  .piggy-class-subtotal { font-family:"IBM Plex Mono",monospace; font-size:0.75rem; color:var(--muted-ink); text-align:right; padding-top:4px; border-top:1px dotted rgba(24,24,22,0.1); }
-  .piggy-class-subtotal strong { color:var(--olive); }
+          {% if cls_entries %}
+          <div class="pg-sec">
+            <p class="pg-label">Revenue entries</p>
+            <ul class="pg-entries">
+              {% for entry in cls_entries %}
+              <li class="pg-entry" id="entry-{{ entry['id'] }}">
+                <div class="pg-entry__row">
+                  <span class="pg-entry__name">{{ entry['participant_label'] }}</span>
+                  <span class="fm-pill{% if entry['entry_type'] == 'membership' %} fm-pill--hot{% endif %}">{{ 'Membership' if entry['entry_type'] == 'membership' else 'Class' }}</span>
+                  <span class="pg-entry__amt">{{ ron(entry['amount_ron']) }} RON</span>
+                </div>
+                {% if entry['note'] %}<p class="pg-entry__note">{{ entry['note'] }}</p>{% endif %}
+                <details class="pg-edit">
+                  <summary class="pg-edit__sum"><span>Edit or delete</span>{{ chev() }}</summary>
+                  <form method="post" action="{{ url_for('admin_piggy_bank_update_entry', entry_id=entry['id']) }}" class="fm-form" id="edit-form-{{ entry['id'] }}">
+                    <input type="hidden" name="month" value="{{ selected_month }}">
+                    <label class="fm-field"><span>Name</span><input type="text" name="participant_label" value="{{ entry['participant_label'] }}" maxlength="120" required></label>
+                    <div class="fm-grid">
+                      <label class="fm-field"><span>Amount (RON)</span><input type="number" name="amount_ron" value="{{ entry['amount_ron'] }}" step="0.01" min="0" inputmode="decimal" required></label>
+                      <label class="fm-field"><span>Type</span>
+                        <select name="entry_type">
+                          <option value="class"{% if entry['entry_type'] != 'membership' %} selected{% endif %}>Class</option>
+                          <option value="membership"{% if entry['entry_type'] == 'membership' %} selected{% endif %}>Membership</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label class="fm-field"><span>Note <em>(optional)</em></span><input type="text" name="note" value="{{ entry['note'] or '' }}" maxlength="200"></label>
+                    <button type="submit" class="v2-btn v2-btn--orange">Save entry</button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin_piggy_bank_delete_entry', entry_id=entry['id']) }}" class="fm-del" onsubmit="return confirm('Delete this entry?')">
+                    <input type="hidden" name="month" value="{{ selected_month }}">
+                    <button type="submit" class="fm-del__btn">Delete entry</button>
+                  </form>
+                </details>
+              </li>
+              {% endfor %}
+            </ul>
+            <p class="pg-subtotal">Class total <strong>{{ ron(cls_total) }} RON</strong></p>
+          </div>
+          {% endif %}
 
-  /* Edit form */
-  .piggy-edit-form { display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; border-top:1px solid rgba(24,24,22,0.1); background:var(--paper-light); }
-  .piggy-edit-form[hidden] { display:none; }
-  .piggy-edit-actions { display:flex; gap:6px; width:100%; }
+          <details class="pg-add">
+            <summary class="pg-add__sum"><span>Add entry</span>{{ chev() }}</summary>
+            <form method="post" action="{{ url_for('admin_piggy_bank_add_entry') }}" class="fm-form pg-entry-form">
+              <input type="hidden" name="class_id" value="{{ cls['id'] }}">
+              <input type="hidden" name="month" value="{{ selected_month }}">
+              <input type="hidden" name="redirect_to" value="piggy">
+              <input type="hidden" name="entry_type" value="class">
+              <label class="fm-field"><span>Participant</span>
+                <input type="text" name="participant_label" maxlength="120" required list="attendees-{{ cls['id'] }}">
+              </label>
+              <datalist id="attendees-{{ cls['id'] }}">
+                {% for enr in cls_enrs %}<option value="{{ enr['participant_name'] }}">{% endfor %}
+              </datalist>
+              <label class="fm-field"><span>Plan</span>
+                <select name="plan_option_id" class="pg-plan">
+                  <option value="" data-type="class" data-amount="">Single class</option>
+                  {% for po in price_options if not po['is_membership'] %}
+                  <option value="{{ po['id'] }}" data-type="class" data-amount="{{ po['amount_ron'] }}">{{ po['name'] }} &mdash; {{ ron(po['amount_ron']) }} RON</option>
+                  {% endfor %}
+                  {% for po in price_options if po['is_membership'] %}
+                  <option value="{{ po['id'] }}" data-type="membership" data-amount="{{ po['price_per_class_ron'] if po['price_per_class_ron'] is not none else '' }}">{{ po['name'] }} (membership){% if po['price_per_class_ron'] is not none %} &mdash; {{ ron(po['price_per_class_ron']) }} RON/class{% endif %}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <div class="fm-grid">
+                <label class="fm-field"><span>Amount (RON)</span><input type="number" name="amount_ron" step="0.01" min="0" inputmode="decimal" required id="piggy-amount-{{ cls['id'] }}"></label>
+                <label class="fm-field"><span>Note <em>(optional)</em></span><input type="text" name="note" maxlength="200"></label>
+              </div>
+              <button type="submit" class="v2-btn">Add entry</button>
+            </form>
+          </details>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+    {% elif selected_month %}
+    <p class="fm-empty">No classes in this month.</p>
+    {% else %}
+    <p class="fm-empty">No classes found.</p>
+    {% endif %}
+  </section>
 
-  /* Add form */
-  .piggy-add-form { display:flex; flex-wrap:wrap; gap:6px; }
-
-  /* Inputs */
-  .piggy-input { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; border:1px solid rgba(24,24,22,0.2); border-radius:4px; padding:7px 10px; background:var(--paper-light); color:var(--ink); flex:1; min-width:140px; }
-  .piggy-input--sm { flex:0 0 90px; min-width:70px; }
-  .piggy-select { font-family:"IBM Plex Mono",monospace; font-size:0.75rem; border:1px solid rgba(24,24,22,0.2); border-radius:4px; padding:7px 8px; background:var(--paper-light); color:var(--ink); flex:0 0 auto; }
-
-  /* Buttons */
-  .piggy-btn { font-family:"IBM Plex Mono",monospace; font-size:0.68rem; font-weight:700; border-radius:4px; padding:6px 12px; cursor:pointer; border:1px solid rgba(24,24,22,0.2); background:none; color:var(--ink); white-space:nowrap; text-decoration:none; }
-  .piggy-btn--add { background:var(--olive); color:#fff; border-color:var(--olive); }
-  .piggy-btn--save { background:rgba(77,95,47,0.1); color:var(--olive); border-color:var(--olive); }
-  .piggy-btn--del { background:#fde8e8; color:#c0392b; border-color:#f0bbd4; }
-  .piggy-btn--ghost { background:none; color:var(--muted-ink); }
-  .piggy-btn:hover { opacity:0.85; }
-
-  /* ── Adjustments ── */
-  .piggy-adj-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
-  @media (max-width:640px) { .piggy-adj-row { grid-template-columns:1fr; } }
-  .piggy-adj-card { background:var(--paper-light); border:1px solid rgba(24,24,22,0.1); border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; }
-  .piggy-adj-card--expense { border-left:3px solid #c0392b; }
-  .piggy-adj-card--income  { border-left:3px solid var(--olive); }
-  .piggy-adj-card__head { display:flex; align-items:center; gap:8px; }
-  .piggy-adj-card__icon { font-size:1.1rem; }
-  .piggy-adj-card__title { font-family:"Archivo Black","Anton",sans-serif; font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink); flex:1; }
-  .piggy-adj-card__total { font-family:"IBM Plex Mono",monospace; font-size:0.82rem; font-weight:700; white-space:nowrap; }
-  .piggy-adj-card--expense .piggy-adj-card__total { color:#c0392b; }
-  .piggy-adj-card--income  .piggy-adj-card__total { color:var(--olive); }
-  .piggy-adj-list { display:flex; flex-direction:column; gap:4px; }
-  .piggy-adj-item { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--paper-dark); border-radius:5px; padding:6px 8px; }
-  .piggy-adj-item__label { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; color:var(--ink); flex:1; min-width:80px; }
-  .piggy-adj-item__note { font-family:"IBM Plex Mono",monospace; font-size:0.65rem; color:var(--muted-ink); font-style:italic; }
-  .piggy-adj-item__amount { font-family:"IBM Plex Mono",monospace; font-size:0.78rem; font-weight:700; white-space:nowrap; }
-  .piggy-adj-card--expense .piggy-adj-item__amount { color:#c0392b; }
-  .piggy-adj-card--income  .piggy-adj-item__amount { color:var(--olive); }
-  .piggy-adj-form { display:flex; flex-wrap:wrap; gap:6px; padding-top:4px; border-top:1px dashed rgba(24,24,22,0.1); }
-  /* ── Net summary bar ── */
-  .piggy-net-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--paper-light); border:1px solid rgba(24,24,22,0.12); border-radius:8px; padding:10px 14px; margin-bottom:14px; font-family:"IBM Plex Mono",monospace; font-size:0.75rem; color:var(--muted-ink); }
-  .piggy-net-bar__sep { color:var(--muted-ink); font-weight:700; }
-  .piggy-net-bar__net { margin-left:auto; font-size:0.88rem; color:var(--ink); }
-  .piggy-net-bar__net strong { color:var(--olive); font-size:1rem; }
-
-  @media (max-width: 640px) {
-    .piggy-strip { gap:6px; }
-    .piggy-strip__total, .piggy-strip__month { min-width:90px; padding:8px 12px; }
-    .piggy-class__summary { flex-direction:column; align-items:flex-start; gap:6px; }
-    .piggy-class__right { width:100%; justify-content:space-between; }
-  }
-</style>
+</div>
 
 <script>
-function piggyToggleEdit(id) {
-  var form = document.getElementById('edit-form-' + id);
-  if (!form) return;
-  form.hidden = !form.hidden;
-}
+(function () {
+  var MINUS = '\u2212';
+  function ron(n) { var s = Number(n || 0).toFixed(2); return s.slice(-3) === '.00' ? s.slice(0, -3) : s; }
+  function $(id) { return document.getElementById(id); }
 
-function piggyAdjAdd(e, form, adjType, month) {
-  e.preventDefault();
-  var data = new URLSearchParams();
-  data.append('month', month);
-  data.append('adj_type', adjType);
-  data.append('label', form.querySelector('[name=label]').value);
-  data.append('amount_ron', form.querySelector('[name=amount_ron]').value);
-  data.append('note', form.querySelector('[name=note]') ? form.querySelector('[name=note]').value : '');
-  fetch('/admin/piggy-bank/adjustment/add', { method:'POST', body:data, credentials:'same-origin' })
-    .then(function(r){ return r.json(); })
-    .then(function(res){
-      if (!res.ok) { alert(res.error || 'Error'); return; }
-      var listId = adjType === 'expense' ? 'piggy-exp-list-' + month : 'piggy-inc-list-' + month;
-      var list = document.getElementById(listId);
-      if (list) {
-        var row = document.createElement('div');
-        row.className = 'piggy-adj-item';
-        row.id = 'piggy-adj-' + res.id;
-        row.innerHTML = '<span class="piggy-adj-item__label">' + res.label + '</span>' +
-          (res.note ? '<span class="piggy-adj-item__note">' + res.note + '</span>' : '') +
-          '<span class="piggy-adj-item__amount">' + Math.round(res.amount_ron) + ' RON</span>' +
-          '<button type="button" class="piggy-inline-del" onclick="piggyAdjDelete(' + res.id + ',\'' + month + '\')">✕</button>';
-        list.appendChild(row);
-      }
-      _piggyRefreshTotals(month, res.net, res.expenses, res.incomes);
-      form.reset();
-    })
-    .catch(function(){ alert('Could not save.'); });
-}
+  // Month chips: bring the active month into view inside the strip only.
+  var strip = $('pg-months');
+  var cur = strip && strip.querySelector('[aria-current]');
+  if (cur) strip.scrollLeft = cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2;
 
-function piggyAdjDelete(adjId, month) {
-  if (!confirm('Delete this entry?')) return;
-  var data = new URLSearchParams();
-  fetch('/admin/piggy-bank/adjustment/' + adjId + '/delete', { method:'POST', body:data, credentials:'same-origin' })
-    .then(function(r){ return r.json(); })
-    .then(function(res){
-      if (!res.ok) { alert('Error'); return; }
-      var row = document.getElementById('piggy-adj-' + adjId);
-      if (row) row.remove();
-      _piggyRefreshTotals(month, res.net, res.expenses, res.incomes);
-    })
-    .catch(function(){ alert('Could not delete.'); });
-}
-
-function _piggyRefreshTotals(month, net, expenses, incomes) {
-  var netEl = document.getElementById('piggy-net-val-' + month);
-  if (netEl) netEl.textContent = Math.round(net) + ' RON';
-  var expEl = document.getElementById('piggy-exp-total-' + month);
-  if (expEl && expenses !== undefined) expEl.textContent = '\u2212' + Math.round(expenses) + ' RON';
-  var incEl = document.getElementById('piggy-inc-total-' + month);
-  if (incEl && incomes !== undefined) incEl.textContent = '+' + Math.round(incomes) + ' RON';
-  document.querySelectorAll('.piggy-strip__month').forEach(function(a){
-    if (a.href && a.href.indexOf('month=' + month) !== -1) {
-      var val = a.querySelector('.piggy-strip__val');
-      if (val) val.textContent = Math.round(net) + ' RON';
-    }
+  // Plan picker fills the amount and the entry type.
+  document.querySelectorAll('.pg-plan').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      var o = sel.options[sel.selectedIndex];
+      sel.form.elements.entry_type.value = o.getAttribute('data-type') || 'class';
+      var a = o.getAttribute('data-amount');
+      if (a) sel.form.elements.amount_ron.value = parseFloat(a).toFixed(2);
+    });
   });
-}
-// Auto-populate RON amount from dropdown selection
-document.querySelectorAll('.piggy-option-select').forEach(function(sel) {
-  sel.addEventListener('change', function() {
-    var opt = sel.options[sel.selectedIndex];
-    var amount = opt.getAttribute('data-amount');
-    var targetId = sel.getAttribute('data-amount-target');
-    var input = document.getElementById(targetId);
-    if (input && amount) {
-      input.value = parseFloat(amount).toFixed(2);
-    }
-  });
-});
-// Open class card if URL hash matches
-(function() {
+
+  // Open the class named in the URL hash.
   var hash = window.location.hash;
-  if (hash && hash.startsWith('#class-')) {
-    var el = document.querySelector(hash);
-    if (el) { el.open = true; el.scrollIntoView({behavior:'smooth', block:'start'}); }
+  if (hash && hash.indexOf('#class-') === 0) {
+    var el = document.getElementById(hash.slice(1));
+    if (el) { el.open = true; el.scrollIntoView({ block: 'start' }); }
   }
+
+  // Expenses and other income (JSON endpoints).
+  var sec = $('pg-month');
+  if (!sec) return;
+  var month = sec.getAttribute('data-month');
+  var delBase = sec.getAttribute('data-del-base');
+
+  function syncEmpty(list) {
+    var none = list.querySelector('.pg-none');
+    if (none) none.hidden = list.querySelectorAll('.pg-adj__item').length > 0;
+  }
+  function refresh(res) {
+    var prev = parseFloat(sec.getAttribute('data-net')) || 0;
+    var total = $('pg-total');
+    var value = (parseFloat(total.getAttribute('data-value')) || 0) + (res.net - prev);
+    total.setAttribute('data-value', value);
+    total.textContent = ron(value);
+    sec.setAttribute('data-net', res.net);
+    $('pg-exp').textContent = MINUS + ron(res.expenses) + ' RON';
+    $('pg-inc').textContent = '+' + ron(res.incomes) + ' RON';
+    $('piggy-net-val-' + month).textContent = ron(res.net) + ' RON';
+    $('piggy-exp-total-' + month).textContent = MINUS + ron(res.expenses) + ' RON';
+    $('piggy-inc-total-' + month).textContent = '+' + ron(res.incomes) + ' RON';
+    var chip = document.querySelector('.pg-month[aria-current] .pg-month__net');
+    if (chip) chip.textContent = ron(res.net) + ' RON';
+  }
+  function post(url, body) {
+    return fetch(url, { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); });
+  }
+  function row(res) {
+    var li = document.createElement('li');
+    li.className = 'pg-adj__item';
+    li.id = 'piggy-adj-' + res.id;
+    var copy = document.createElement('span');
+    copy.className = 'pg-adj__copy';
+    var label = document.createElement('span');
+    label.className = 'pg-adj__label';
+    label.textContent = res.label;
+    copy.appendChild(label);
+    if (res.note) {
+      var note = document.createElement('span');
+      note.className = 'pg-adj__note';
+      note.textContent = res.note;
+      copy.appendChild(note);
+    }
+    var amt = document.createElement('span');
+    amt.className = 'pg-adj__amt';
+    amt.textContent = ron(res.amount_ron) + ' RON';
+    var x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'pg-x';
+    x.setAttribute('data-url', delBase + res.id + '/delete');
+    x.setAttribute('aria-label', 'Delete ' + res.label);
+    x.innerHTML = '&times;';
+    li.appendChild(copy); li.appendChild(amt); li.appendChild(x);
+    return li;
+  }
+
+  document.querySelectorAll('.pg-adj-form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = form.querySelector('.pg-err');
+      err.hidden = true;
+      var data = new URLSearchParams();
+      data.append('month', month);
+      data.append('adj_type', form.getAttribute('data-type'));
+      data.append('label', form.elements.label.value);
+      data.append('amount_ron', form.elements.amount_ron.value);
+      data.append('note', form.elements.note.value);
+      post(form.getAttribute('data-url'), data).then(function (res) {
+        if (!res.ok) { err.textContent = res.error || 'Could not save.'; err.hidden = false; return; }
+        var list = document.getElementById('piggy-' + (res.adj_type === 'expense' ? 'exp' : 'inc') + '-list-' + month);
+        list.insertBefore(row(res), list.querySelector('.pg-none'));
+        syncEmpty(list);
+        refresh(res);
+        form.reset();
+      }).catch(function () { err.textContent = 'Could not save. Check your connection and try again.'; err.hidden = false; });
+    });
+  });
+
+  sec.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pg-x');
+    if (!btn || !confirm('Delete this entry?')) return;
+    var li = btn.closest('.pg-adj__item');
+    var list = li.parentNode;
+    post(btn.getAttribute('data-url'), new URLSearchParams()).then(function (res) {
+      if (!res.ok) { window.alert('Could not delete.'); return; }
+      li.remove();
+      syncEmpty(list);
+      refresh(res);
+    }).catch(function () { window.alert('Could not delete.'); });
+  });
 })();
 </script>
 {% endblock %}

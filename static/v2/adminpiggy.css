@@ -1,0 +1,97 @@
+/* Vertical 2.0 admin Piggy Bank (/admin/piggy-bank). Builds on adminforms.css (fm-*).
+   Scoped to body.v2 .pg. Order: all-time net, month chips, month maths, expenses / other income, classes. */
+
+body.v2 .pg a:focus-visible, body.v2 .pg button:focus-visible, body.v2 .pg summary:focus-visible { outline: 3px solid var(--v2-orange); outline-offset: -3px; }
+
+/* All-time hero */
+body.v2 .pg-hero { padding: 18px 18px 16px; border-radius: 22px; background: var(--v2-green); color: var(--v2-cream); }
+body.v2 .pg-hero p { margin: 0; }
+body.v2 .pg-hero__label { font: 500 11px/1 var(--v2-font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: rgba(244, 240, 230, 0.82); }
+body.v2 .pg-hero__num { margin-top: 8px !important; font-family: var(--v2-font-display); font-style: italic; font-weight: 500; font-size: clamp(44px, 13vw, 60px); line-height: 1; overflow-wrap: anywhere; }
+body.v2 .pg-hero__num small { font: 500 14px/1 var(--v2-font-mono); letter-spacing: 0.08em; font-style: normal; }
+
+/* Month chips (scroll inside the strip, never the page) */
+body.v2 .pg-months { display: flex; gap: 8px; margin: 14px 0 0; padding: 2px 0 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+body.v2 .pg a.pg-month {
+  flex: 0 0 auto; min-width: 116px; min-height: 56px; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 8px 14px; border-radius: 16px; border: 1px solid var(--v2-hair);
+  background: var(--v2-paper); color: var(--v2-ink) !important; text-decoration: none;
+}
+body.v2 .pg a.pg-month[aria-current] { background: var(--v2-green); border-color: var(--v2-green); color: var(--v2-cream) !important; }
+body.v2 .pg-month__label { font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; white-space: nowrap; }
+body.v2 .pg-month__net { font: 500 15px/1.1 var(--v2-font-mono); white-space: nowrap; }
+
+/* Month maths */
+body.v2 .pg-month-sec { margin: 22px 0 28px; }
+body.v2 .pg .v2-section-label { margin-top: 0; }
+body.v2 .pg-eq dl { margin: 0; display: grid; gap: 8px; }
+body.v2 .pg-eq dl > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+body.v2 .pg-eq dt { font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .pg-eq dd { margin: 0; font: 500 15px/1.3 var(--v2-font-mono); white-space: nowrap; }
+body.v2 .pg-eq__net { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--v2-hair); }
+body.v2 .pg-eq__net dt { font-weight: 700; color: var(--v2-ink); }
+body.v2 .pg-eq__net dd { font-size: 18px; font-weight: 700; color: var(--v2-green-deep); }
+
+/* Expenses / other income */
+body.v2 .pg-adjs { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+body.v2 .pg-adj { padding: 0; min-width: 0; overflow: hidden; }
+body.v2 .pg-adj--expense { box-shadow: inset 4px 0 0 var(--v2-red); }
+body.v2 .pg-adj--income { box-shadow: inset 4px 0 0 var(--v2-green); }
+body.v2 .pg-adj__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; padding: 14px 16px 6px; }
+body.v2 .pg-adj__title { margin: 0; font: 700 17px/1.2 var(--v2-font-body) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--v2-ink) !important; }
+body.v2 .pg-adj__total { font: 500 15px/1.2 var(--v2-font-mono); white-space: nowrap; }
+body.v2 .pg-adj--expense .pg-adj__total, body.v2 .pg-adj--expense .pg-adj__amt { color: var(--v2-red); }
+body.v2 .pg-adj--income .pg-adj__total, body.v2 .pg-adj--income .pg-adj__amt { color: var(--v2-green-deep); }
+body.v2 .pg-adj__list { list-style: none; margin: 0; padding: 0 16px 6px; display: grid; gap: 2px; }
+body.v2 .pg-adj__item { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--v2-hair); }
+body.v2 .pg-adj__copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+body.v2 .pg-adj__label { font: 700 14px/1.3 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .pg-adj__note { font: 400 12px/1.3 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .pg-adj__amt { flex: none; font: 500 14px/1.2 var(--v2-font-mono); white-space: nowrap; }
+body.v2 .pg-none { padding: 10px 0; font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-muted); list-style: none; }
+body.v2 .pg .pg-x {
+  flex: none; width: 44px; height: 44px; padding: 0 !important; border: 0 !important; border-radius: 999px !important;
+  background: transparent !important; color: var(--v2-red) !important; font: 400 24px/1 var(--v2-font-body) !important; cursor: pointer;
+}
+body.v2 .pg .pg-x:hover, body.v2 .pg .pg-x:focus-visible { background: var(--v2-sand) !important; }
+body.v2 .pg-adj-form { border-top: 1px solid var(--v2-hair); padding-top: 14px; }
+body.v2 .pg-err { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--v2-sand); color: var(--v2-red); font: 500 14px/1.3 var(--v2-font-body); }
+
+/* Classes */
+body.v2 .pg-classes { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+body.v2 .pg-class { margin: 0; }
+body.v2 .pg-class__sum { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; min-height: 60px; box-sizing: border-box; padding: 12px 16px; }
+body.v2 .pg-class__sum:hover { background: var(--v2-sand); }
+body.v2 .pg-class__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.v2 .pg-class__title { font: 700 16px/1.25 var(--v2-font-body); color: var(--v2-ink); overflow-wrap: anywhere; }
+body.v2 .pg-class__meta { font: 500 12px/1.4 var(--v2-font-mono); letter-spacing: 0.03em; color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .pg-class__right { display: flex; align-items: center; gap: 8px; color: var(--v2-green-deep); }
+body.v2 .pg-class__total { font: 500 14px/1.2 var(--v2-font-mono); color: var(--v2-muted); white-space: nowrap; }
+body.v2 .pg-class__total--has { color: var(--v2-green-deep); font-weight: 700; }
+body.v2 .pg-class__body { display: grid; gap: 16px; padding: 14px 16px 16px; border-top: 1px solid var(--v2-hair); }
+body.v2 .pg-sec { display: grid; gap: 8px; }
+body.v2 .pg-label { margin: 0; font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--v2-muted); }
+
+/* Entries */
+body.v2 .pg-entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+body.v2 .pg-entry { border-radius: 14px; background: var(--v2-sand); overflow: hidden; }
+body.v2 .pg-entry__row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 12px 4px; }
+body.v2 .pg-entry__name { flex: 1 1 120px; min-width: 0; font: 700 14px/1.3 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .pg-entry__amt { font: 500 14px/1.2 var(--v2-font-mono); color: var(--v2-green-deep); white-space: nowrap; }
+body.v2 .pg-entry__note { margin: 0; padding: 0 12px 6px; font: 400 13px/1.35 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .pg-edit, body.v2 .pg-add { border-top: 1px solid var(--v2-hair); background: var(--v2-paper); }
+body.v2 .pg-edit__sum, body.v2 .pg-add__sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 0 16px; font: 700 14px/1.2 var(--v2-font-body); color: var(--v2-green-deep); }
+body.v2 .pg-edit__sum:hover, body.v2 .pg-add__sum:hover { background: var(--v2-sand); }
+body.v2 .pg-add { border: 1px solid var(--v2-hair); border-radius: 16px; overflow: hidden; }
+body.v2 .pg-edit .fm-form, body.v2 .pg-add .fm-form { padding: 6px 16px 16px; }
+body.v2 .pg-subtotal { margin: 0; text-align: right; font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .pg-subtotal strong { font: 700 14px/1.3 var(--v2-font-mono); color: var(--v2-green-deep); }
+
+@media (min-width: 900px) {
+  body.v2 .v2-page.pg { max-width: 1080px; padding: 0 32px; }
+  body.v2 .pg-adjs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  body.v2 .pg-months { flex-wrap: wrap; overflow: visible; }
+  body.v2 .pg-classes { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  body.v2 .pg-eq { max-width: 520px; }
+}
