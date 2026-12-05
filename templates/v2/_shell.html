@@ -30,6 +30,7 @@
 
 {% include 'v2/_icons.html' %}
 
+{% if _ep not in ['login', 'user_register', 'forgot_password', 'reset_password'] %}
 <nav class="v2-tabbar" aria-label="Primary">
   <ul class="v2-tabbar__list">
     <li><a class="v2-tab" href="{{ url_for('studio_page') }}" {% if _active == 'studio' %}aria-current="page"{% endif %}>
@@ -53,3 +54,4 @@
     {% endif %}
   </ul>
 </nav>
+{% endif %}

@@ -2,7 +2,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminsettings.css') }}?v=20261211a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminsettings.css') }}?v=20261211b">
 <div class="v2-page fm st" id="notifications-page">
 
   <a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
@@ -10,16 +10,18 @@
     Studio
   </a>
   <h1 class="fm-title">Notifications</h1>
-  <p class="fm-intro">The emails and push alerts the studio sends.</p>
+  <p class="fm-intro">Settings, what you receive, and what the studio sends to members.</p>
 
   <section class="fm-block" aria-labelledby="nt-members-h">
-    <h2 class="v2-eyebrow v2-section-label" id="nt-members-h">Members</h2>
+    <h2 class="v2-eyebrow v2-section-label" id="nt-members-h">Settings: member notifications</h2>
     <div class="v2-panel st-status" id="member-notifications">
       <span class="fm-pill{% if student_notifications_on %} fm-pill--ok{% endif %}">{{ 'On' if student_notifications_on else 'Off' }}</span>
       <p>Emails and push to members are <strong>{{ 'on' if student_notifications_on else 'off' }}</strong>. Your own emails and push keep working either way.</p>
-      {% if not student_notifications_on %}
-      <p>To switch member notifications on, set the app setting <code>STUDENT_NOTIFICATIONS=on</code>.</p>
-      {% endif %}
+      <p class="st-intro-sm">Members also need to have turned notifications on in their own account.</p>
+      <form method="post" action="{{ url_for('admin_member_notifications_switch') }}">
+        <input type="hidden" name="state" value="{{ 'off' if student_notifications_on else 'on' }}">
+        <button type="submit" class="v2-btn {{ 'v2-btn--ghost' if student_notifications_on else 'v2-btn--orange' }}">{{ 'Turn member notifications off' if student_notifications_on else 'Turn member notifications on' }}</button>
+      </form>
     </div>
   </section>
 
@@ -34,6 +36,44 @@
       <p>Push is not configured yet. Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code> to enable it.</p>
     </div>
     {% endif %}
+  </section>
+
+  {% macro log_list(rows, empty_text, who_label) %}
+  {% if rows %}
+  <ul class="v2-panel st-log">
+    {% for n in rows %}
+    <li class="st-log__item">
+      <div class="st-log__top">
+        <strong class="st-log__title">{{ n['title'] }}</strong>
+        <span class="st-log__when">{{ n['created_at'][:16]|replace('T', ' ') }}</span>
+      </div>
+      {% if n['body'] %}<p class="st-log__body">{{ n['body'] }}</p>{% endif %}
+      <div class="st-log__meta">
+        <span class="fm-pill">{{ 'Push' if n['channel'] == 'push' else 'Email' }}</span>
+        {% if n['status'] == 'failed' %}<span class="fm-pill st-log__bad">Failed to send</span>
+        {% elif n['status'] == 'not_configured' %}<span class="fm-pill st-log__bad">Not sent: email not set up</span>{% endif %}
+        {% if who_label and (n['recipient_name'] or n['recipient_email']) %}
+        <span class="st-log__who">{{ who_label }} {{ n['recipient_name'] or n['recipient_email'] }}</span>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="v2-panel st-status"><p>{{ empty_text }}</p></div>
+  {% endif %}
+  {% endmacro %}
+
+  <section class="fm-block" aria-labelledby="nt-admin-log-h" id="admin-notification-log">
+    <h2 class="v2-eyebrow v2-section-label" id="nt-admin-log-h">Received by you</h2>
+    <p class="st-intro-sm">Emails and push alerts the studio sent to you. Latest 50.</p>
+    {{ log_list(admin_log, 'Nothing yet. New requests and drop-outs will show up here.', '') }}
+  </section>
+
+  <section class="fm-block" aria-labelledby="nt-member-log-h" id="member-notification-log">
+    <h2 class="v2-eyebrow v2-section-label" id="nt-member-log-h">Sent to members</h2>
+    <p class="st-intro-sm">Emails and push alerts the studio sent to members. Latest 50.</p>
+    {{ log_list(member_log, 'Nothing sent to members yet.', 'To') }}
   </section>
 
 </div>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makeover v2: Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mockup.css">
+<script>var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;</script>
+</head>
+<body>
+<header class="top"><div class="wrap top__in">
+  <a class="brand" href="#">vertical<small>arts</small></a>
+  <nav class="nav"><a href="home.html">Home</a><a href="schedule.html">Schedule</a><a href="#">Memberships</a><a class="on" href="dashboard.html">Me</a></nav>
+  <span class="avatar">TM</span>
+</div></header>
+
+<main class="wrap">
+  <section style="padding-top:36px">
+    <span class="kicker">Tuesday, 1 December</span>
+    <h1 class="display" style="font-size:clamp(3rem,15vw,8rem);margin-top:16px">Hey Test,<i style="display:block">ready to climb?</i></h1>
+  </section>
+
+  <div class="note"><span><b>Tip</b>Turn on notifications to hear when a spot opens up.</span><a class="link" href="#" style="white-space:nowrap">Turn on</a></div>
+
+  <div class="tiles" style="margin-top:22px">
+    <a class="tile tile--green tile--wide" href="schedule.html">
+      <div>
+        <span class="kicker">Next class</span>
+        <h3>Pole Beginners</h3>
+        <div class="chips"><span class="chip">Thu, 3 Dec</span><span class="chip">18:30 &ndash; 20:00</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+
+  <div class="sh"><span>01 &mdash; Membership</span><a href="#">Plans</a></div>
+  <section class="membership">
+    <div>
+      <div class="big">7<small>classes left</small></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Plan</dt><dd>Open training &middot; 10 classes</dd></div>
+      <div><dt>Used</dt><dd>3 of 10</dd></div>
+      <div><dt>Expires</dt><dd>31 Jan 2027</dd></div>
+    </dl>
+  </section>
+
+  <div class="sh"><span>02 &mdash; Coming up</span><a href="schedule.html">Schedule</a></div>
+  <div class="rows">
+    <article class="row">
+      <div class="row__t">11:00<small>Today</small></div>
+      <div>
+        <h3 class="row__title">Open Training</h3>
+        <p class="row__meta">Studio A &middot; with Test Member Two</p>
+      </div>
+      <div class="row__side"><span class="state state--wait">Awaiting approval</span><a class="act act--danger" href="#">Cancel</a></div>
+    </article>
+    <article class="row">
+      <div class="row__t">18:30<small>Thu 3</small></div>
+      <div>
+        <h3 class="row__title">Pole Beginners</h3>
+        <p class="row__meta">with Ana &middot; Studio A</p>
+      </div>
+      <div class="row__side"><span class="state">Confirmed</span><a class="act act--danger" href="#">Cancel</a></div>
+    </article>
+  </div>
+
+  <div class="sh"><span>03 &mdash; Progress</span><a href="#">All stats</a></div>
+  <div class="tiles">
+    <div class="tile tile--green mini"><span class="kicker">Streak</span><b>4 wks</b></div>
+    <div class="tile tile--yellow mini"><span class="kicker">Moves</span><b>23</b></div>
+    <div class="tile tile--sand mini"><span class="kicker">Bingo</span><b>9/25</b></div>
+    <div class="tile tile--orange mini"><span class="kicker">Classes</span><b>41</b></div>
+  </div>
+  <div class="tiles" style="grid-template-columns:1fr 1fr">
+    <a class="tile tile--orange" href="#">
+      <div><span class="kicker">Featured move</span><h3>Brass Monkey</h3></div>
+      <span class="go"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <div class="tile tile--sand tile--center">
+      <span class="kicker">Your journey</span>
+      <div class="ring"><i>72%</i></div>
+      <p style="margin:0">Towards your next goal</p>
+    </div>
+  </div>
+  <footer class="f"><span>&copy; Vertical Arts</span><span>Cluj-Napoca &middot; verticalarts.ro</span></footer>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="home.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a>
+  <a href="schedule.html"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Schedule</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Plans</a>
+  <a class="on" href="dashboard.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</a>
+</nav>
+</body>
+</html>

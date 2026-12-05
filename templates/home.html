@@ -2,7 +2,7 @@
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261203b">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/home.css') }}?v=20261203a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/home.css') }}?v=20261212b">
 {% set role = session.get('role') %}
 {% set is_visitor = not role %}
 {% set is_member = role in ['user', 'instructor'] %}
@@ -19,19 +19,7 @@
   </a>
   {% endif %}
 
-  {{ hero("Let's get vertical", 'All levels welcome.') }}
-
-  {# ─── VISITORS: join the club ──────────────────── #}
-  {% if is_visitor %}
-  <section class="st-join" aria-labelledby="hm-join-h">
-    <span class="st-join__title" id="hm-join-h">Join the club</span>
-    <span class="st-join__text">Pole classes, open training and a strong community.</span>
-    <span class="st-join__btns">
-      <a class="v2-btn v2-btn--orange" href="{{ url_for('user_register') }}">Create account</a>
-      <a class="v2-btn st-btn--light" href="{{ url_for('login') }}">Log in</a>
-    </span>
-  </section>
-  {% endif %}
+  {{ hero("Let's get vertical.", 'Pole & movement studio · Cluj-Napoca', lead=['Come for the movement.', 'Stay for the people.']) }}
 
   {# ─── MEMBERS: your next class ─────────────────── #}
   {% if my_next %}
@@ -46,11 +34,14 @@
   {% endif %}
 
   <p class="hm-cta">
-    <a class="v2-btn v2-btn--orange" href="{{ url_for('schedule') }}">Book a class</a>
+    <a class="v2-btn v2-btn--orange" href="{{ url_for('schedule') }}">{{ 'Explore our classes' if is_visitor else 'Book a class' }} {{ ico('arrow-ne') }}</a>
   </p>
 
   {# ─── COMING UP ────────────────────────────────── #}
-  <h2 class="v2-eyebrow st-label">Coming up</h2>
+  <div class="hm-head">
+    <h2 class="hm-h2">Coming up.</h2>
+    <a class="hm-head__link" href="{{ url_for('schedule') }}">Full schedule {{ ico('arrow-ne') }}</a>
+  </div>
   {% if coming_up %}
   <ul class="hm-list">
     {% for c in coming_up %}
@@ -70,14 +61,13 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="hm-more"><a class="v2-btn v2-btn--ghost" href="{{ url_for('schedule') }}">See the full schedule</a></p>
   {% else %}
-  <p class="hm-empty">No classes on the calendar yet. Check back soon.</p>
+  <p class="hm-empty">{{ ico('book') }}<span>A little downtime. New classes coming soon.</span></p>
   {% endif %}
 
   {# ─── EVENTS ───────────────────────────────────── #}
   {% if home_events %}
-  <h2 class="v2-eyebrow st-label">Upcoming events</h2>
+  <div class="hm-head"><h2 class="hm-h2">Upcoming events.</h2></div>
   <ul class="hm-list">
     {% for c in home_events %}
     <li>
@@ -100,7 +90,7 @@
 
   {# ─── FEATURED (admin-managed promo cards) ─────── #}
   {% if promo_cards %}
-  <h2 class="v2-eyebrow st-label">Featured</h2>
+  <div class="hm-head"><h2 class="hm-h2">Featured.</h2></div>
   <ul class="st-promos" aria-label="Featured from the studio" tabindex="0">
     {% for card in promo_cards %}
     {% set url = (card['cta_url'] or '').strip() %}
@@ -115,34 +105,27 @@
   </ul>
   {% endif %}
 
-  {# ─── PLANS (visitors see them here; members open the Plans page) ─── #}
-  <h2 class="v2-eyebrow st-label" id="plans">Vertical Plans</h2>
-  {% if is_visitor or not is_member %}
-    {% if all_plans %}
-    <ul class="st-plans" aria-labelledby="plans">
-      {% for opt in all_plans %}
-      <li class="v2-panel st-plan">
-        <span>
-          <span class="st-plan__name">{{ opt['name'] }}</span>
-          <span class="st-plan__meta">{{ opt['classes_count'] }} class{% if opt['classes_count'] != 1 %}es{% endif %}{% if opt['availability_window'] %} &middot; valid for {{ opt['availability_window'] }}{% endif %}</span>
-        </span>
-        <span class="st-plan__price">{{ opt['amount_ron'] }} RON</span>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="hm-empty">Plans coming soon.</p>
-    {% endif %}
-  {% else %}
-  <a class="v2-link v2-panel v2-row" href="{{ url_for('memberships_page') }}">
-    {{ ico('ticket') }}
-    <span class="v2-row__copy">
-      <span class="v2-row__title">Vertical Plans</span>
-      <span class="v2-row__sub">Memberships and drop-ins</span>
-    </span>
-    {{ ico('chevron', 'v2-row__chev') }}
-  </a>
-  {% endif %}
+  {# ─── FIND YOUR KIND OF MOVEMENT ───────────────── #}
+  <section class="v2-panel v2-panel--green hm-kind" aria-labelledby="hm-kind-h">
+    <svg class="hm-kind__art" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+      <circle cx="118" cy="96" r="46" fill="#fff" fill-opacity=".08"/>
+      <circle cx="104" cy="52" r="22" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+      <path d="M138 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" fill-opacity=".22"/>
+    </svg>
+    <h2 class="hm-kind__title" id="hm-kind-h">Find your kind of movement.</h2>
+    <p class="hm-kind__sub">All levels. All bodies. Always welcome.</p>
+  </section>
+
+  {# ─── MAKE IT A HABIT ──────────────────────────── #}
+  <section class="v2-panel hm-habit" aria-labelledby="hm-habit-h">
+    <svg class="hm-habit__art" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+      <circle cx="122" cy="92" r="40" fill="#c9b98f" fill-opacity=".55"/>
+      <path d="M128 18l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#e8611a"/>
+    </svg>
+    <h2 class="hm-habit__title" id="hm-habit-h">Make it a habit.</h2>
+    <p class="hm-habit__text">Find a membership that moves with you.</p>
+    <a class="hm-habit__link" href="{{ url_for('memberships_page') }}">Explore our plans {{ ico('arrow-ne') }}</a>
+  </section>
 
   {# ─── FOOTER ───────────────────────────────────── #}
   <footer class="st-foot">

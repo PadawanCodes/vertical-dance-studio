@@ -1,0 +1,62 @@
+/* Vertical 2.0 sign-in page. Scoped to body.v2 .au */
+
+/* No bottom tab bar on the auth pages, so no space reserved for it. */
+body.v2.v2-notabs:not(.va-admin-shell) > main.container { padding-bottom: 40px; }
+
+body.v2 .au { max-width: 440px; margin: 0 auto; padding: 8px 0 0; }
+body.v2 .au-eyebrow { margin: 8px 0 6px; }
+body.v2 .au-title {
+  margin: 0;
+  padding: 0 0 8px;
+  font-family: var(--v2-font-display) !important;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(38px, 11vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--v2-ink);
+}
+body.v2 .au-intro { margin: 0 0 20px; font: 400 15px/1.45 var(--v2-font-body); color: var(--v2-muted); }
+
+body.v2 .au-form { display: grid; gap: 16px; padding: 18px 16px 20px; }
+body.v2 .au-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+body.v2 .au-field > span {
+  font: 500 11px/1.2 var(--v2-font-mono) !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase !important;
+  color: var(--v2-muted) !important;
+}
+body.v2 .au input[type="text"],
+body.v2 .au input[type="email"],
+body.v2 .au input[type="password"] {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--v2-hair) !important;
+  border-radius: 14px !important;
+  background: var(--v2-paper) !important;
+  color: var(--v2-ink) !important;
+  font: 400 16px/1.2 var(--v2-font-body) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+body.v2 .au input:focus-visible { outline: 3px solid var(--v2-orange); outline-offset: 1px; }
+
+body.v2 .au-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -8px 0 -4px;
+  font: 500 14px/1.2 var(--v2-font-body);
+  color: var(--v2-green-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body.v2 .au-submit { width: 100%; min-height: 52px; font-size: 16px; }
+
+body.v2 .au-alt { display: grid; gap: 10px; justify-items: center; margin: 22px 0 0; text-align: center; }
+body.v2 .au-alt span { font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .au-alt .v2-btn { width: 100%; min-height: 52px; }

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makeover mockup: Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mockup.css">
+<script>var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t;</script>
+</head>
+<body>
+<header class="top"><div class="wrap top__in">
+  <a class="brand" href="#">vertical<small>arts</small></a>
+  <nav class="nav"><a href="home.html">Home</a><a href="schedule.html">Schedule</a><a href="#">Memberships</a><a class="on" href="dashboard.html">Me</a></nav>
+  <span class="avatar">TM</span>
+</div></header>
+
+<main class="wrap">
+  <div class="greet" style="margin-top:22px">
+    <span class="eyebrow">Tuesday, 1 December</span>
+    <h1>Hey Test, <em>ready to climb?</em></h1>
+  </div>
+
+  <div class="split" style="margin-top:20px">
+    <div>
+      <section class="member">
+        <span class="eyebrow">Open training membership</span>
+        <div class="member__big">7<small>classes left</small></div>
+        <div class="dots"><s></s><s></s><s></s><s></s><s></s><s></s><s></s><s class="off"></s><s class="off"></s><s class="off"></s></div>
+        <div style="display:flex;justify-content:space-between;font-size:.74rem;font-weight:700"><span>Expires 31 Jan 2027</span><span>10-class pack</span></div>
+      </section>
+
+      <section class="sec">
+        <div class="sec__head"><h2>My next classes</h2><a href="schedule.html">All</a></div>
+        <div class="classes">
+          <article class="class class--booked">
+            <div class="class__time"><b>11:00</b><span>Today</span></div>
+            <div class="class__body">
+              <h3 class="class__title">Open Training</h3>
+              <p class="class__meta">Studio A &middot; with Test Member Two</p>
+              <div class="class__foot"><span class="pill pill--warn">Awaiting approval</span></div>
+            </div>
+          </article>
+          <article class="class">
+            <div class="class__time"><b>18:30</b><span>Thu 3</span></div>
+            <div class="class__body">
+              <h3 class="class__title">Pole Beginners</h3>
+              <p class="class__meta">with Ana &middot; Studio A</p>
+              <div class="class__foot"><span class="pill pill--ok">Confirmed</span><a class="btn btn--sm" href="#">Cancel</a></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <div class="nudge" style="margin-top:0">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg></span>
+        <div><b>Turn on notifications</b><span class="muted" style="font-size:.72rem">Get told when a spot opens up.</span></div>
+        <a class="btn btn--sm btn--accent" href="#" style="margin-left:auto">Turn on</a>
+      </div>
+
+      <section class="sec">
+        <div class="sec__head"><h2>Progress</h2></div>
+        <div class="grid2" style="grid-template-columns:1fr 1fr">
+          <div class="tile"><span class="eyebrow">Streak</span><h3 style="font-size:2rem">4 wks</h3></div>
+          <div class="tile"><span class="eyebrow">Moves</span><h3 style="font-size:2rem">23</h3></div>
+          <div class="tile"><span class="eyebrow">Bingo</span><h3 style="font-size:2rem">9/25</h3></div>
+          <div class="tile"><span class="eyebrow">Classes</span><h3 style="font-size:2rem">41</h3></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<nav class="tabbar" aria-label="Main">
+  <a href="home.html"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></span>Home</a>
+  <a href="schedule.html"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Schedule</a>
+  <a href="#"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span>Plans</a>
+  <a class="on" href="dashboard.html"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Me</a>
+</nav>
+</body>
+</html>

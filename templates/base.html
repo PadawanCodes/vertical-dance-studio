@@ -1,6 +1,6 @@
 {#- Vertical 2.0 shell: members outside /admin/, and visitors on the Studio/Book pages. -#}
 {%- set v2_member = session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') -%}
-{%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community'] -%}
+{%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community', 'login', 'user_register', 'forgot_password', 'reset_password'] -%}
 {#- Admins keep their own header, but the schedule page body uses the v2 tokens. -#}
 {%- set v2_admin_page = session.get('role') == 'admin' and (request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people', 'admin_business', 'admin_piggy_bank', 'admin_studio_overview', 'admin_studio', 'admin_bingo_user', 'admin_requests', 'admin_pole_dictionary', 'admin_class_planning', 'admin_classes', 'admin_class_catalog', 'admin_class_calculator', 'admin_class_overview', 'admin_users', 'admin_instructors', 'admin_team'] or (request.endpoint == 'admin_settings' and request.args.get('tab') in ['bingo', 'promo', 'terms', 'ux', 'notifications'])) -%}
 {#- Admins get the v2 top bar and bottom tabs below 900px on every page; desktop keeps the legacy header. -#}
@@ -28,7 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@1,400;1,500;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/tokens.css') }}?v=20261203b">
   <link rel="stylesheet" href="{{ url_for('static', filename='v2/components.css') }}?v=20261203b">
-  <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261202a">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261212a">
   {% if v2_adminnav %}<link rel="stylesheet" href="{{ url_for('static', filename='v2/admin.css') }}?v=20261207b">{% endif %}
   {% endif %}
 
@@ -39,7 +39,7 @@
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 </head>
-<body class="{% if v2 %}v2 {% endif %}{% if v2_adminnav %}v2-adminnav {% endif %}{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
+<body class="{% if v2 %}v2 {% endif %}{% if v2_adminnav %}v2-adminnav {% endif %}{% if request.endpoint in ['login', 'user_register', 'forgot_password', 'reset_password'] %}v2-notabs {% endif %}{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
 {% if v2_adminnav %}
   {% include 'v2/_admin_shell.html' %}
 {% elif session.get('role') == 'admin' or (session.get('role') == 'instructor' and request.path.startswith('/admin/')) %}

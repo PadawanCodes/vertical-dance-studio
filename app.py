@@ -16,7 +16,7 @@ try:
 except ImportError:
     ZoneInfo = None
 
-from flask import Flask, abort, flash, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, abort, flash, g, has_app_context, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -417,6 +417,23 @@ def init_db():
             requests INTEGER NOT NULL DEFAULT 1,
             spots INTEGER NOT NULL DEFAULT 1,
             FOREIGN KEY (user_id) REFERENCES users(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS app_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS notification_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            direction TEXT NOT NULL,
+            channel TEXT NOT NULL,
+            recipient_name TEXT,
+            recipient_email TEXT,
+            title TEXT NOT NULL,
+            body TEXT,
+            status TEXT NOT NULL DEFAULT 'sent'
         );
 
         CREATE TABLE IF NOT EXISTS announcements (
@@ -1646,6 +1663,54 @@ def get_valid_class_level(value):
     return CLASS_LEVEL_OPTIONS[-1]
 
 
+def log_notification(direction, channel, title, body, recipient_name="", recipient_email="", status="sent"):
+    """Record one notification for the admin Notifications page. direction: 'admin' (received) or 'member' (sent)."""
+    if not has_app_context():
+        return
+    try:
+        db = get_db()
+        db.execute(
+            """
+            INSERT INTO notification_log (created_at, direction, channel, recipient_name, recipient_email, title, body, status)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                get_current_time().isoformat(timespec="seconds"),
+                direction,
+                channel,
+                (recipient_name or "")[:120],
+                (recipient_email or "")[:200],
+                (title or "")[:200],
+                (body or "")[:1000],
+                status,
+            ),
+        )
+        db.commit()
+    except sqlite3.Error:
+        pass
+
+
+def _log_email(message, status):
+    try:
+        to_email = (message["To"] or "").strip()
+        db = get_db() if has_app_context() else None
+        if db is None:
+            return
+        person = db.execute(
+            "SELECT full_name, role FROM users WHERE lower(email) = ? ORDER BY id LIMIT 1", (to_email.lower(),)
+        ).fetchone()
+        admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+        is_admin = (person is not None and person["role"] == "admin") or (admin_email and to_email.lower() == admin_email)
+        part = message.get_body(preferencelist=("plain",))
+        body = part.get_content() if part is not None else ""
+        log_notification(
+            "admin" if is_admin else "member", "email", message["Subject"] or "(no subject)", body,
+            person["full_name"] if person else "", to_email, status,
+        )
+    except Exception:
+        pass
+
+
 def _smtp_send(message):
     """Send an EmailMessage using configured SMTP settings. Returns silently on failure."""
     smtp_host = os.getenv("SMTP_HOST", "").strip()
@@ -1654,6 +1719,7 @@ def _smtp_send(message):
     smtp_password = os.getenv("SMTP_PASSWORD", "").strip()
     smtp_from = os.getenv("SMTP_FROM", smtp_user).strip()
     if not smtp_host or not smtp_from:
+        _log_email(message, "not_configured")
         return
     try:
         smtp_port = int(smtp_port_raw)
@@ -1669,7 +1735,9 @@ def _smtp_send(message):
                 server.login(smtp_user, smtp_password)
             server.send_message(message)
     except Exception:
-        pass
+        _log_email(message, "failed")
+        return
+    _log_email(message, "sent")
 
 
 SPOTS_NOTIFY_COOLDOWN_MINUTES = 120
@@ -1722,10 +1790,18 @@ def send_spots_left_email(name, email, class_item, spots_left):
 
 
 def student_notifications_enabled():
-    """Member-facing notifications (emails and push) are OFF unless STUDENT_NOTIFICATIONS=on.
+    """Member-facing notifications (emails and push) are OFF unless switched on.
 
+    The switch on the admin Notifications page wins; until it has been used, STUDENT_NOTIFICATIONS=on decides.
     The admin account is never affected: its own emails and push keep working.
     """
+    if has_app_context():
+        try:
+            row = get_db().execute("SELECT value FROM app_settings WHERE key = 'member_notifications'").fetchone()
+            if row:
+                return row["value"] == "on"
+        except sqlite3.Error:
+            pass
     return os.getenv("STUDENT_NOTIFICATIONS", "off").strip().lower() in {"1", "true", "yes", "on"}
 
 
@@ -1942,7 +2018,9 @@ def send_push(db, user_id, category, title, body, url="/user/account", tag=None,
     if not push_is_configured() or not user_id:
         return None
     try:
-        role_row = db.execute("SELECT role, notifications_opt_in FROM users WHERE id = ?", (user_id,)).fetchone()
+        role_row = db.execute(
+            "SELECT role, notifications_opt_in, full_name, email FROM users WHERE id = ?", (user_id,)
+        ).fetchone()
         if not role_row:
             return None
         if role_row["role"] != "admin":
@@ -1962,6 +2040,10 @@ def send_push(db, user_id, category, title, body, url="/user/account", tag=None,
         payload = json.dumps({"title": title, "body": body, "url": url, "tag": tag or f"{category}-{uuid.uuid4().hex[:8]}"})
         worker = threading.Thread(target=_deliver_push, args=([dict(s) for s in subscriptions], payload), daemon=True)
         worker.start()
+        log_notification(
+            "admin" if role_row["role"] == "admin" else "member", "push", title, body,
+            role_row["full_name"], role_row["email"],
+        )
         return worker
     except Exception:
         return None
@@ -2172,8 +2254,10 @@ def send_class_open_notification_email(recipient_name, recipient_email, class_it
                 server.login(smtp_user, smtp_password)
             server.send_message(message)
     except Exception:
+        _log_email(message, "failed")
         return False, "SMTP send failed"
 
+    _log_email(message, "sent")
     return True, "sent"
 
 
@@ -7511,6 +7595,12 @@ def admin_settings():
             oracol_fields=field_config.get("oracol", []),
         )
     if tab == "notifications":
+        admin_log = db.execute(
+            "SELECT * FROM notification_log WHERE direction = 'admin' ORDER BY id DESC LIMIT 50"
+        ).fetchall()
+        member_log = db.execute(
+            "SELECT * FROM notification_log WHERE direction = 'member' ORDER BY id DESC LIMIT 50"
+        ).fetchall()
         return render_template(
             "admin_notifications.html",
             active_admin_tab="notifications",
@@ -7518,6 +7608,8 @@ def admin_settings():
             push_public_key=push_vapid_public_key(),
             push_preferences=get_push_preferences(db, session.get("admin_user_id")),
             student_notifications_on=student_notifications_enabled(),
+            admin_log=admin_log,
+            member_log=member_log,
         )
 
     # Anything else shows Reports (the only legacy tab left).
@@ -7532,6 +7624,21 @@ def admin_settings():
         revenue_by_month_plan=reports["revenue_by_month_plan"],
         revenue_months=reports["revenue_months"],
     )
+
+
+@app.post("/admin/notifications/member-switch")
+@admin_required
+def admin_member_notifications_switch():
+    turn_on = request.form.get("state") == "on"
+    db = get_db()
+    db.execute(
+        "INSERT INTO app_settings (key, value) VALUES ('member_notifications', ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        ("on" if turn_on else "off",),
+    )
+    db.commit()
+    flash("Member notifications are now on." if turn_on else "Member notifications are now off.", "success")
+    return redirect(url_for("admin_settings", tab="notifications") + "#member-notifications")
 
 
 @app.route("/admin/terms", methods=["GET", "POST"])

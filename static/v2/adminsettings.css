@@ -63,13 +63,26 @@ body.v2 .st-add { display: grid; gap: 10px; padding: 14px 16px 18px; }
 body.v2 .st-add .v2-btn { width: 100%; min-height: 48px; }
 body.v2 .st-save { width: 100%; min-height: 52px; margin-top: 6px; }
 
+/* Notification log */
+body.v2 .st-log { list-style: none; margin: 0; padding: 0; }
+body.v2 .st-log__item { display: grid; gap: 6px; padding: 14px 16px; border-bottom: 1px solid var(--v2-hair); }
+body.v2 .st-log__item:last-child { border-bottom: 0; }
+body.v2 .st-log__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+body.v2 .st-log__title { font: 700 15px/1.3 var(--v2-font-body); color: var(--v2-ink); overflow-wrap: anywhere; min-width: 0; }
+body.v2 .st-log__when { font: 500 12px/1.3 var(--v2-font-mono); letter-spacing: 0.03em; color: var(--v2-muted); }
+body.v2 .st-log__body { margin: 0; font: 400 14px/1.45 var(--v2-font-body); color: var(--v2-ink); overflow-wrap: anywhere; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+body.v2 .st-log__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+body.v2 .st-log__who { font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; min-width: 0; }
+body.v2 .st-log__bad { color: var(--v2-red); border-color: var(--v2-red); }
+body.v2 .st-intro-sm { margin-bottom: 10px; }
+
 @media (min-width: 640px) {
   body.v2 .st-push__actions { grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; }
   body.v2 .st-push__actions .v2-btn { width: auto; min-width: 200px; }
 }
 @media (min-width: 900px) {
   body.v2 .st-form, body.v2 .st-accept-list { max-width: 720px; }
-  body.v2 .st-sec, body.v2 .st-status, body.v2 .st-pushwrap .st-push { max-width: 720px; }
+  body.v2 .st-sec, body.v2 .st-status, body.v2 .st-log, body.v2 .st-pushwrap .st-push { max-width: 720px; }
   body.v2 .st-add .v2-btn, body.v2 .st-save { width: auto; min-width: 220px; justify-self: start; }
   body.v2 .st-save { display: block; }
 }
