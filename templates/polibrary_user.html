@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico, hero, explore_toggle, move_actions with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207g">
 {% set is_member = session.get('user_id') is not none %}
 {% set status_labels = {'wishlist': 'Wishlist', 'in_progress': 'In progress', 'achieved': 'Achieved', 'both_sides': 'Both sides'} %}
 
@@ -61,6 +61,15 @@
   <h2 class="v2-eyebrow ex-label">Moves</h2>
   <div class="ex-tools">
     <input id="move_search_input" type="search" placeholder="Search moves" aria-label="Search moves by name" autocomplete="off">
+    {% if is_member %}
+    <select id="move_progress_select" aria-label="Show moves by my progress">
+      <option value="all">All moves</option>
+      <option value="wishlist">On my wishlist</option>
+      <option value="in_progress">In progress</option>
+      <option value="achieved">Achieved</option>
+      <option value="none">Not started</option>
+    </select>
+    {% endif %}
     <select id="move_sort_select" aria-label="Sort moves">
       <option value="name_asc">Name A to Z</option>
       <option value="name_desc">Name Z to A</option>
@@ -103,7 +112,7 @@
     {% else %}
     <p class="plib-empty">No moves in this category yet.</p>
     {% endfor %}
-    <p class="plib-empty no-moves-match" hidden>No moves match your search.</p>
+    <p class="plib-empty no-moves-match" hidden>No moves match your search or filter.</p>
   </div>
   {% endfor %}
 
@@ -360,16 +369,24 @@ var PLIB_SHARED_PHOTOS = {{ shared_photos_map | tojson }};
   var panels = document.querySelectorAll('.plib-move-list');
   var searchInput = document.getElementById('move_search_input');
   var sortSelect = document.getElementById('move_sort_select');
+  var progressSelect = document.getElementById('move_progress_select');
   var RANK = { achieved: 3, in_progress: 2, wishlist: 1, both_sides: 1, none: 0 };
 
   function applyFilter() {
     var q = (searchInput.value || '').trim().toLowerCase();
     var sort = sortSelect.value;
+    var progress = progressSelect ? progressSelect.value : 'all';
+    function matchesProgress(r) {
+      if (progress === 'all') return true;
+      var st = r.getAttribute('data-current-status') || 'none';
+      if (progress === 'achieved') return st === 'achieved' || st === 'both_sides';
+      return st === progress;
+    }
     panels.forEach(function (panel) {
       if (panel.hidden) return;
       var rows = Array.prototype.slice.call(panel.querySelectorAll('[data-move-row="1"]'));
       var noMatch = panel.querySelector('.no-moves-match');
-      var visible = rows.filter(function (r) { return !q || r.getAttribute('data-move-name').indexOf(q) !== -1; });
+      var visible = rows.filter(function (r) { return (!q || r.getAttribute('data-move-name').indexOf(q) !== -1) && matchesProgress(r); });
       visible.sort(function (a, b) {
         var na = a.getAttribute('data-move-name'), nb = b.getAttribute('data-move-name');
         if (sort === 'name_desc') return nb.localeCompare(na);
@@ -394,6 +411,7 @@ var PLIB_SHARED_PHOTOS = {{ shared_photos_map | tojson }};
   });
   searchInput.addEventListener('input', applyFilter);
   sortSelect.addEventListener('change', applyFilter);
+  if (progressSelect) progressSelect.addEventListener('change', applyFilter);
   applyFilter();
 })();
 </script>
