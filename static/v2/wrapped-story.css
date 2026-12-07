@@ -1,0 +1,357 @@
+/* Vertical Wrapped story viewer. Mobile-first, full-screen, one card at a time.
+   Uses v2 tokens and fonts only. Each card sets --wr-bg / --wr-fg inline; the viewer reads them. */
+
+body.wr-story-open { overflow: hidden; }
+
+body.v2 .wr-story {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--v2-green-deep);
+  color: var(--wr-ui, var(--v2-cream));
+  font-family: var(--v2-font-body);
+  overflow: hidden;
+}
+
+/* ---------- Stage and cards ---------- */
+body.v2 .wr-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.v2 .wr-card {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--wr-bg);
+  color: var(--wr-fg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6%);
+  transition: opacity 0.32s ease, transform 0.32s ease, visibility 0s linear 0.32s;
+}
+body.v2 .wr-card.is-before { transform: translateX(-6%); }
+body.v2 .wr-card.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.32s ease, transform 0.32s ease, visibility 0s;
+}
+
+body.v2 .wr-card__art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(100%, 420px);
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+body.v2 .wr-card.is-active .wr-card__art { animation: wr-art-in 0.7s ease both; }
+@keyframes wr-art-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+body.v2 .wr-card__body {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  min-height: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 150px) 24px calc(env(safe-area-inset-bottom, 0px) + 112px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+@media (max-height: 680px) {
+  body.v2 .wr-card__body { padding-top: calc(env(safe-area-inset-top, 0px) + 84px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 100px); }
+  body.v2 .wr-bignum { font-size: clamp(80px, 28vw, 130px); }
+  body.v2 .wr-stats { margin-top: 20px; padding-top: 14px; }
+  body.v2 .wr-card__art { width: min(56%, 220px); }
+}
+
+/* ---------- Card typography (editorial fonts from the v2 tokens) ---------- */
+body.v2 .wr-eyebrow {
+  margin: 0;
+  font: 500 11px/1.3 var(--v2-font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body.v2 .wr-title {
+  margin: 12px 0 0;
+  font-family: var(--v2-font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(44px, 14vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: inherit;
+}
+body.v2 .wr-title--sm { font-size: clamp(30px, 9vw, 44px); line-height: 1.05; }
+body.v2 .wr-bignum {
+  margin: 14px 0 0;
+  font-family: var(--v2-font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(110px, 38vw, 190px);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+body.v2 .wr-chip {
+  display: inline-block;
+  align-self: flex-start;
+  margin: 18px 0 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--v2-orange);
+  color: var(--v2-ink);
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+body.v2 .wr-lede {
+  margin: 16px 0 0;
+  max-width: 34ch;
+  font: 400 17px/1.45 var(--v2-font-body);
+}
+body.v2 .wr-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr));
+  gap: 16px 12px;
+  margin: 28px 0 0;
+  padding: 18px 0 0;
+  border-top: 1.5px solid currentColor;
+}
+body.v2 .wr-stats > div { display: flex; flex-direction: column-reverse; gap: 4px; min-width: 0; }
+body.v2 .wr-stats dt {
+  font: 500 11px/1.3 var(--v2-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+body.v2 .wr-stats dd {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(24px, 8vw, 30px);
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+
+/* ---------- Chrome: progress, close, navigation ---------- */
+body.v2 .wr-story__top,
+body.v2 .wr-story__nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: var(--wr-ui, var(--v2-cream));
+}
+body.v2 .wr-story__top { top: 0; padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 0; }
+body.v2 .wr-story__nav { bottom: 0; padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 20px); }
+body.v2 .wr-story__inner { max-width: 560px; margin: 0 auto; position: relative; }
+body.v2 .wr-preview-tag {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  z-index: 1;
+  max-width: calc(100% - 64px);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--v2-ink);
+  color: var(--v2-cream);
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.v2 .wr-story__inner--nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+body.v2 .wr-progress { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+body.v2 .wr-seg { position: relative; flex: 1; height: 4px; border-radius: 999px; overflow: hidden; }
+body.v2 .wr-seg::before,
+body.v2 .wr-seg::after { content: ""; position: absolute; inset: 0; background: currentColor; }
+body.v2 .wr-seg::before { opacity: 0.3; }
+body.v2 .wr-seg::after { transform: scaleX(0); transform-origin: left; transition: transform 0.32s ease; }
+body.v2 .wr-seg.is-done::after,
+body.v2 .wr-seg.is-current::after { transform: scaleX(1); }
+
+body.v2 .wr-icon-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.v2 .wr-icon-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; box-shadow: none; }
+body.v2 .wr-icon-btn:disabled { opacity: 0.35; cursor: default; }
+body.v2 .wr-close { display: flex; margin: 10px 0 0 auto; }
+
+body.v2 .wr-count {
+  font: 500 12px/1 var(--v2-font-mono);
+  letter-spacing: 0.1em;
+}
+
+body.v2 .wr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Card compositions ---------- */
+/* Time well spent: number and unit on one baseline */
+body.v2 .wr-bignum--unit { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
+body.v2 .wr-bignum__unit { font-size: clamp(32px, 10vw, 54px); line-height: 1; letter-spacing: 0; }
+
+/* Vertical Vibe: collectible reveal card */
+body.v2 .wr-vibe__tile {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 112px;
+  height: 112px;
+  margin: 18px 0 4px;
+  padding: 10px;
+  background: var(--v2-paper);
+  border: 2px solid var(--v2-ink);
+  border-radius: 22px;
+  box-shadow: 5px 5px 0 var(--wr-fg);
+  transform: rotate(-4deg);
+}
+body.v2 .wr-vibe__tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 48%, transparent 58%);
+  pointer-events: none;
+}
+body.v2 .wr-vibe__tile svg { display: block; width: 100%; height: 100%; }
+body.v2 .wr-vibe__name { margin-top: 14px; }
+body.v2 .wr-vibe__tagline { margin-top: 10px; font-weight: 500; }
+body.v2 .wr-vibe__basis { margin: 10px 0 0; max-width: 34ch; font: 400 14px/1.45 var(--v2-font-body); opacity: 0.85; }
+body.v2 .wr-vibe__chip { background: var(--wr-fg); color: var(--wr-bg); }
+@media (max-height: 680px) {
+  body.v2 .wr-vibe__tile { width: 84px; height: 84px; padding: 8px; margin-top: 12px; }
+  body.v2 .wr-vibe__chip { margin-top: 14px; }
+}
+
+/* Share card: the 9:16 preview is the export canvas, scaled to fit between the progress bar and the nav */
+body.v2 .wr-card[data-story-card="summary"] .wr-card__body {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 72px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  justify-content: center;
+}
+body.v2 .wr-sum { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+body.v2 .wr-sum__canvas {
+  display: block;
+  width: min(100%, 315px, calc((100vh - 300px) * 0.5625));
+  width: min(100%, 315px, calc((100dvh - 300px) * 0.5625));
+  min-width: 150px;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  background: var(--v2-paper);
+}
+body.v2 .wr-sum__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+body.v2 .wr-sum__note { min-height: 1.4em; margin: 0; font: 400 13px/1.4 var(--v2-font-body); text-align: center; opacity: 0.85; }
+body.v2 .wr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 500 12px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.v2 .wr-btn[hidden] { display: none; }
+body.v2 .wr-btn--primary { background: var(--v2-orange-on-dark); border-color: var(--v2-orange-on-dark); color: var(--v2-ink); }
+body.v2 .wr-btn:disabled { opacity: 0.5; cursor: default; }
+body.v2 .wr-btn:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; box-shadow: none; }
+
+/* Favourite flavour and peak era: the headline is a word */
+body.v2 .wr-title--word { font-size: clamp(40px, 13vw, 72px); overflow-wrap: anywhere; hyphens: auto; }
+body.v2 .wr-title--month { font-size: clamp(48px, 17vw, 92px); }
+
+body.v2 .wr-flav { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; }
+body.v2 .wr-flav li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  font: 500 12px/1.3 var(--v2-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+body.v2 .wr-flav__name { overflow-wrap: anywhere; }
+body.v2 .wr-flav__bar { grid-column: 1 / -1; height: 8px; border-radius: 999px; background: rgba(24, 24, 22, 0.14); overflow: hidden; }
+body.v2 .wr-flav__bar::before { content: ""; display: block; width: var(--w); height: 100%; background: currentColor; }
+
+/* Peak era: monthly bar chart, one column per month of the recap (up to 12; --p is 0 to 100 and scales the bar height) */
+body.v2 .wr-months {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: 8px;
+  margin: 26px 0 0;
+  padding: 0;
+}
+body.v2 .wr-months li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+body.v2 .wr-months__bar { display: block; width: 100%; height: calc(var(--p) * 0.9px); min-height: 4px; border-radius: 6px 6px 0 0; background: currentColor; opacity: 0.3; }
+body.v2 .wr-months li.is-peak .wr-months__bar { opacity: 1; }
+body.v2 .wr-months--dense { gap: 3px; }
+body.v2 .wr-months--dense .wr-months__n,
+body.v2 .wr-months--dense .wr-months__lbl { font-size: 9px; letter-spacing: 0; }
+body.v2 .wr-months__n,
+body.v2 .wr-months__lbl { font: 500 11px/1 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; min-height: 11px; }
+
+/* Consistency: a chain of rings, one per week */
+body.v2 .wr-chain { display: flex; flex-wrap: wrap; align-items: center; row-gap: 8px; margin: 26px 0 0; padding-right: 9px; }
+body.v2 .wr-chain__ring { box-sizing: border-box; width: 30px; height: 30px; margin-right: -9px; border: 3px solid currentColor; border-radius: 50%; }
+body.v2 .wr-chain__more { margin-left: 20px; font: 500 12px/1 var(--v2-font-mono); letter-spacing: 0.08em; }
+
+/* ---------- Reduced motion: no sliding, scaling or fading ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body.v2 .wr-card,
+  body.v2 .wr-card.is-active,
+  body.v2 .wr-seg::after { transition: none; }
+  body.v2 .wr-card,
+  body.v2 .wr-card.is-before { transform: none; }
+  body.v2 .wr-card.is-active .wr-card__art { animation: none; }
+}

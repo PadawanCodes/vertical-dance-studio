@@ -81,10 +81,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
 <div class="v2-page fm">
 
-  <a class="ad-back" href="{{ url_for('schedule') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    Classes
-  </a>
   <h1 class="fm-title">Types &amp; events</h1>
   <p class="fm-intro">The class types you teach, and one-off events.</p>
 
@@ -166,7 +162,6 @@
           </form>
         </details>
         <div class="fm-acts">
-          <a class="fm-act" href="{{ url_for('admin_class_calculator_detail', class_id=ev['id']) }}">Full breakdown</a>
           <form method="post" action="{{ url_for('admin_delete_class', class_id=ev['id']) }}" onsubmit="return confirm('Delete this event?')">
             <button type="submit" class="fm-act fm-act--del">Delete</button>
           </form>
@@ -193,7 +188,6 @@
           <span class="fm-card__meta">{{ ev['enrolled_count'] or 0 }}/{{ ev['capacity'] }} attended · revenue {{ class_totals_by_id.get(ev['id'], 0)|int }} RON</span>
         </div>
         <div class="fm-acts">
-          <a class="fm-act" href="{{ url_for('admin_class_calculator_detail', class_id=ev['id']) }}">Full breakdown</a>
           <form method="post" action="{{ url_for('admin_delete_class', class_id=ev['id']) }}" onsubmit="return confirm('Delete this event?')">
             <button type="submit" class="fm-act fm-act--del">Delete</button>
           </form>

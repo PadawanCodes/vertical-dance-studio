@@ -5,7 +5,27 @@
 {% set nxt = dashboard_next_class %}
 <div class="v2-page">
 
-  {{ hero('You', 'Your Vertical journey.', url_for('user_account', tab='myinfo'), 'Profile and settings') }}
+  {{ hero('You', 'Your Vertical journey.', art='you') }}
+
+  {# Seasonal Vertical Wrapped banner. Server-side flag (VERTICAL_WRAPPED), off by default. #}
+  {% if wrapped_banner_enabled %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/wrapped.css') }}?v=20261213a">
+  <a class="wr-banner" href="{{ url_for('wrapped') }}">
+    <svg class="wr-banner__art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+      <circle cx="210" cy="150" r="78" fill="#4d5f2f"/>
+      <circle cx="232" cy="176" r="46" fill="#2f3b1c" opacity=".55"/>
+      <path d="M6 196C40 70 150 22 238 40" fill="none" stroke="#e8611a" stroke-width="1.6"/>
+      <path d="M92 30c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" fill="#e8611a" transform="translate(-6 -6) scale(1.15)"/>
+    </svg>
+    <span class="wr-banner__copy">
+      <span class="wr-banner__eyebrow">A little something for you</span>
+      <span class="wr-banner__title">Your Vertical Wrapped.</span>
+      <span class="wr-banner__edition">The {{ wrapped_edition }} edition</span>
+      <span class="wr-banner__sub">Every spin, every little win. Your year in movement.</span>
+      <span class="wr-banner__cta">Unwrap your year {{ ico('arrow') }}</span>
+    </span>
+  </a>
+  {% endif %}
 
   <div class="v2-stack">
 
@@ -73,15 +93,7 @@
       </span>
       {{ ico('chevron', 'v2-row__chev') }}
     </a>
-    <a class="v2-link v2-panel v2-row" href="{{ url_for('user_account', tab='info', info_view='oracol') }}">
-      {{ ico('spark') }}
-      <span class="v2-row__copy">
-        <span class="v2-row__title">My Oracol</span>
-        <span class="v2-row__sub">{{ dashboard_oracol.answered }} answer{{ '' if dashboard_oracol.answered == 1 else 's' }}{% if dashboard_oracol.pending %} &middot; {{ dashboard_oracol.pending }} pending{% endif %}</span>
-      </span>
-      {{ ico('chevron', 'v2-row__chev') }}
-    </a>
-    <a class="v2-link v2-panel v2-row" href="{{ url_for('user_account', tab='bingo') }}">
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('user_bingo') }}">
       {{ ico('grid') }}
       <span class="v2-row__copy">
         <span class="v2-row__title">Vertical Bingo</span>
@@ -89,6 +101,23 @@
       </span>
       {{ ico('chevron', 'v2-row__chev') }}
     </a>
+    {% if session.get('role') == 'instructor' %}
+    <a class="v2-link v2-panel v2-row" href="{{ url_for('instructor_hub') }}">
+      {{ ico('hub') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">Instructor hub</span>
+        <span class="v2-row__sub">Manage your classes and attendance</span>
+      </span>
+      {{ ico('chevron', 'v2-row__chev') }}
+    </a>
+    {% endif %}
+    <div class="v2-panel v2-row v2-row--soon" aria-disabled="true">
+      {{ ico('spark') }}
+      <span class="v2-row__copy">
+        <span class="v2-row__title">My Oracol</span>
+        <span class="v2-row__sub">Coming soon</span>
+      </span>
+    </div>
   </div>
 
   <h2 class="v2-eyebrow v2-section-label">Account</h2>
@@ -101,16 +130,6 @@
       </span>
       {{ ico('chevron', 'v2-row__chev') }}
     </a>
-    {% if session.get('role') == 'instructor' %}
-    <a class="v2-link v2-panel v2-row" href="{{ url_for('admin_classes') }}">
-      {{ ico('hub') }}
-      <span class="v2-row__copy">
-        <span class="v2-row__title">Instructor hub</span>
-        <span class="v2-row__sub">Manage your classes and attendance</span>
-      </span>
-      {{ ico('chevron', 'v2-row__chev') }}
-    </a>
-    {% endif %}
   </div>
 
   <a class="v2-btn v2-btn--ghost v2-logout" href="{{ url_for('logout') }}">{{ ico('logout') }}Log out</a>

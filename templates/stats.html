@@ -1,51 +1,13 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import subhead with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261203a">
-
-{%- macro leaderboard(key, title, subtitle, rows, unit, unit_one) -%}
-<section class="cm-section" aria-labelledby="lb-{{ key }}">
-  <h2 class="cm-h2" id="lb-{{ key }}">{{ title }}</h2>
-  <p class="cm-sub">{{ subtitle }}</p>
-  {% if rows %}
-  <ol class="cm-lb v2-panel">
-    {% for row in rows %}
-    <li class="cm-lb__item">
-      <span class="cm-lb__rank">{{ loop.index }}</span>
-      <span class="cm-lb__name">{{ row.name or 'Member' }}</span>
-      <span class="cm-lb__val">{{ row.count }} {{ unit_one if row.count == 1 else unit }}</span>
-    </li>
-    {% endfor %}
-  </ol>
-  {% else %}
-  <p class="cm-empty">No data yet.</p>
-  {% endif %}
-</section>
-{%- endmacro -%}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261207f">
 
 <div class="v2-page cm">
 
   {{ subhead('Leaderboards', 'The studio in numbers', url_for('community'), 'Community') }}
 
-  {{ leaderboard('attendees', 'Top attendees', 'Most past classes attended', top_attendees, 'classes', 'class') }}
-  {{ leaderboard('early', 'Early birds', 'Most often in the first 3 to book', early_birds, 'times', 'time') }}
-  {{ leaderboard('workers', 'Hard workers', 'Most moves currently in progress', hard_workers, 'moves', 'move') }}
-  {{ leaderboard('waiting', 'Waiting list warriors', 'Most times on the waiting list', waiting_list_warriors, 'times', 'time') }}
-
-  {% if popular_moves_30d %}
-  <section class="cm-section" aria-labelledby="lb-trending">
-    <h2 class="cm-h2" id="lb-trending">Trending moves</h2>
-    <p class="cm-sub">Practised in class over the last 30 days</p>
-    <div class="cm-trend">
-      {% for row in popular_moves_30d %}
-      <div class="cm-trend__item">
-        <span class="cm-trend__name">{{ row.name }}</span>
-        <span class="cm-trend__count">{{ row.count }} time{{ '' if row.count == 1 else 's' }}</span>
-      </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
+  {% include '_leaderboards.html' %}
 
 </div>
 {% endblock %}

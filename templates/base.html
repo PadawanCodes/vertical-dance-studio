@@ -1,8 +1,8 @@
 {#- Vertical 2.0 shell: members outside /admin/, and visitors on the Studio/Book pages. -#}
 {%- set v2_member = session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') -%}
-{%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community', 'login', 'user_register', 'forgot_password', 'reset_password'] -%}
+{%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community', 'memberships_page', 'book_studio', 'login', 'user_register', 'forgot_password', 'reset_password'] -%}
 {#- Admins keep their own header, but the schedule page body uses the v2 tokens. -#}
-{%- set v2_admin_page = session.get('role') == 'admin' and (request.endpoint in ['schedule', 'home', 'studio_page', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people', 'admin_business', 'admin_piggy_bank', 'admin_studio_overview', 'admin_studio', 'admin_bingo_user', 'admin_requests', 'admin_pole_dictionary', 'admin_class_planning', 'admin_classes', 'admin_class_catalog', 'admin_class_calculator', 'admin_class_overview', 'admin_users', 'admin_instructors', 'admin_team'] or (request.endpoint == 'admin_settings' and request.args.get('tab') in ['bingo', 'promo', 'terms', 'ux', 'notifications'])) -%}
+{%- set v2_admin_page = session.get('role') == 'admin' and (request.endpoint in ['schedule', 'home', 'studio_page', 'book_studio', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people', 'admin_business', 'admin_piggy_bank', 'admin_studio_overview', 'admin_wrapped_preview', 'admin_studio', 'admin_bingo_user', 'admin_requests', 'admin_requests_past', 'admin_pole_dictionary', 'admin_class_planning', 'admin_plan_class', 'admin_attendance', 'admin_classes', 'admin_class_catalog', 'admin_class_calculator', 'admin_class_overview', 'admin_users', 'admin_instructors', 'admin_team', 'memberships_page'] or (request.endpoint == 'admin_settings' and request.args.get('tab') in ['bingo', 'promo', 'terms', 'ux', 'notifications'])) -%}
 {#- Admins get the v2 top bar and bottom tabs below 900px on every page; desktop keeps the legacy header. -#}
 {%- set v2_adminnav = session.get('role') == 'admin' -%}
 {%- set v2 = v2_member or v2_visitor or v2_admin_page -%}
@@ -25,11 +25,12 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=20260701">
   <link rel="stylesheet" href="{{ url_for('static', filename='cosmic-kit.css') }}?v=20260701">
   {% if v2 or v2_adminnav %}
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@1,400;1,500;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='v2/tokens.css') }}?v=20261203b">
-  <link rel="stylesheet" href="{{ url_for('static', filename='v2/components.css') }}?v=20261203b">
-  <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261212a">
-  {% if v2_adminnav %}<link rel="stylesheet" href="{{ url_for('static', filename='v2/admin.css') }}?v=20261207b">{% endif %}
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@1,400;1,500;1,700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/tokens.css') }}?v=20261207a">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/components.css') }}?v=20261207f">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/blocks.css') }}?v=20261207p">
+  <link rel="stylesheet" href="{{ url_for('static', filename='v2/type.css') }}?v=20261207f">
+  {% if v2_adminnav %}<link rel="stylesheet" href="{{ url_for('static', filename='v2/admin.css') }}?v=20261207c">{% endif %}
   {% endif %}
 
   <meta name="theme-color" content="#4e5d30">

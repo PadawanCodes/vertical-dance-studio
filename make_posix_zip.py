@@ -5,7 +5,7 @@ zip_path = os.path.join(root, "app-posix.zip")
 items = [
     "app.py","requirements.txt","Procfile","README.md",
     "static/styles.css","static/cosmic-kit.css","static/logo.svg","static/vertical-only.svg","static/studio.jpeg","static/studio_layout.jpeg",
-    "templates/_admin_tabs.html","templates/_user_tabs.html","templates/_polibrary_section.html",
+    "templates/_admin_tabs.html","templates/_user_tabs.html",
     "templates/base.html",
     "templates/about_us.html","templates/account.html","templates/coming_soon.html",
     "templates/bingo.html",

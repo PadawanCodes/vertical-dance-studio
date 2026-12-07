@@ -1,0 +1,15 @@
+{# Reusable story-viewer macros.
+
+   story_card(name, label, bg, fg, art)
+     name   short id (data-story-card)
+     label  accessible name for the card
+     bg/fg  any CSS colour, e.g. 'var(--v2-orange)'
+     art    inline SVG markup for a 240 x 200 viewBox (decorative); build it with {% set art %}...{% endset %}
+   The card content is the {% call %} body.
+#}
+{% macro story_card(name, label, bg, fg, art='') -%}
+<section class="wr-card" data-story-card="{{ name }}" role="group" aria-roledescription="slide" aria-label="{{ label }}" style="--wr-bg: {{ bg }}; --wr-fg: {{ fg }};">
+  <svg class="wr-card__art" viewBox="0 0 240 200" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">{{ art }}</svg>
+  <div class="wr-card__body">{{ caller() }}</div>
+</section>
+{%- endmacro %}

@@ -1,12 +1,14 @@
 {# Vertical 2.0 shell: top bar + bottom tab bar. Included from base.html for members and visitors. Admins use v2/_admin_shell.html. #}
 {% set _ep = request.endpoint %}
 {% set _is_member = session.get('role') in ['user', 'instructor'] %}
+{% set _member_name = session.get('user_name') or 'Me' %}
+{% set _member_email = session.get('user_email') or '' %}
 {% if _ep in ['home'] %}{% set _active = '' %}
-{% elif _ep in ['studio_page', 'about_us', 'classes_events', 'memberships_page'] %}{% set _active = 'studio' %}
+{% elif _ep in ['studio_page', 'about_us', 'classes_events', 'memberships_page', 'book_studio'] %}{% set _active = 'studio' %}
 {% elif _ep in ['schedule'] %}{% set _active = 'book' %}
 {% elif _ep in ['polibrary', 'my_diary', 'user_bingo'] %}{% set _active = 'explore' %}
 {% elif _ep in ['community', 'user_stats'] %}{% set _active = 'community' %}
-{% elif _ep in ['user_account', 'account_preview'] %}{% set _active = 'you' %}
+{% elif _ep in ['user_account', 'account_preview', 'instructor_hub'] %}{% set _active = 'you' %}
 {% else %}{% set _active = '' %}{% endif %}
 
 <header class="v2-top" role="banner">
@@ -16,10 +18,25 @@
     </a>
     <div class="v2-top__actions">
       {% if _is_member %}
-        <a class="v2-iconbtn" href="{{ url_for('user_account', tab='myinfo', _anchor='va-notify-card') }}" aria-label="Notifications{% if notify_needs_setup %} (not set up){% endif %}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-bell"/></svg>
+        <a class="v2-iconbtn" href="{{ url_for('user_account', tab='myinfo', open='notify') if notify_needs_setup else url_for('user_account', tab='myinfo') }}" aria-label="Profile and settings{% if notify_needs_setup %} (notifications not set up){% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-gear"/></svg>
           {% if notify_needs_setup %}<span class="v2-iconbtn__dot" aria-hidden="true"></span>{% endif %}
         </a>
+        <div class="v2-menu" data-v2-menu>
+          <button type="button" class="v2-avatar" aria-haspopup="true" aria-expanded="false" aria-controls="v2-menu-panel" aria-label="Account menu for {{ _member_name }}">
+            <span aria-hidden="true">{{ _member_name[:1]|upper }}</span>
+          </button>
+          <div class="v2-menu__panel" id="v2-menu-panel" hidden>
+            <div class="v2-menu__who">
+              <strong>{{ _member_name }}</strong>
+              {% if _member_email %}<span>{{ _member_email }}</span>{% endif %}
+            </div>
+            <a class="v2-menu__item" href="{{ url_for('logout') }}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-logout"/></svg>
+              Log out
+            </a>
+          </div>
+        </div>
       {% else %}
         <a class="v2-pillbtn" href="{{ url_for('login') }}">Log in</a>
         <a class="v2-pillbtn v2-pillbtn--solid" href="{{ url_for('user_register') }}">Join</a>
@@ -28,9 +45,89 @@
   </div>
 </header>
 
+{% if _is_member %}
+<script>
+(function () {
+  var wrap = document.querySelector('[data-v2-menu]');
+  if (!wrap) return;
+  var btn = wrap.querySelector('.v2-avatar');
+  var panel = wrap.querySelector('.v2-menu__panel');
+  function setOpen(open, refocus) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      var first = panel.querySelector('a');
+      if (first) first.focus();
+    } else if (refocus) {
+      btn.focus();
+    }
+  }
+  btn.addEventListener('click', function () { setOpen(panel.hidden, false); });
+  document.addEventListener('click', function (e) {
+    if (!panel.hidden && !wrap.contains(e.target)) setOpen(false, false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) setOpen(false, true);
+  });
+})();
+</script>
+{% endif %}
+
 {% include 'v2/_icons.html' %}
 
 {% if _ep not in ['login', 'user_register', 'forgot_password', 'reset_password'] %}
+{# Desktop sidebar (>=900px): every section is open, with its pages listed underneath, like the admin sidebar.
+   On phones the floating tab bar below is used instead. #}
+{% set _tab = request.args.get('tab', '') %}
+{% set _open_training_url = url_for('schedule', open_training=1, back=url_for('home')) if _is_member else url_for('login', next=url_for('schedule', open_training=1, back=url_for('home'))) %}
+{% set _side = [
+  {'key': 'studio', 'label': 'Studio', 'href': url_for('studio_page'), 'items': [
+    {'label': 'Classes & events', 'href': url_for('classes_events'), 'on': _ep == 'classes_events'},
+    {'label': 'Vertical plans', 'href': url_for('memberships_page'), 'on': _ep == 'memberships_page'},
+    {'label': 'About us', 'href': url_for('about_us'), 'on': _ep == 'about_us'},
+  ]},
+  {'key': 'book', 'label': 'Book', 'href': url_for('schedule'), 'items': [
+    {'label': 'Schedule', 'href': url_for('schedule'), 'on': _ep == 'schedule' and not request.args.get('open_training')},
+    {'label': 'Open training', 'href': _open_training_url, 'on': _ep == 'schedule' and request.args.get('open_training')},
+  ]},
+] %}
+{% if _is_member %}{% set _side = _side + [
+  {'key': 'explore', 'label': 'Explore', 'href': url_for('polibrary'), 'items': [
+    {'label': 'Polibrary', 'href': url_for('polibrary'), 'on': _ep == 'polibrary'},
+    {'label': 'Bingo', 'href': url_for('user_bingo'), 'on': _ep == 'user_bingo'},
+  ]},
+] %}{% endif %}
+{% set _side = _side + [{'key': 'community', 'label': 'Community', 'href': url_for('community'), 'items': []}] %}
+{% if _is_member %}{% set _side = _side + [
+  {'key': 'you', 'label': 'You', 'href': url_for('user_account'), 'items': [
+    {'label': 'My classes', 'href': url_for('user_account', tab='classes'), 'on': _ep == 'user_account' and _tab == 'classes'},
+    {'label': 'Membership', 'href': url_for('user_account', tab='membership'), 'on': _ep == 'user_account' and _tab == 'membership'},
+    {'label': 'Pole diary', 'href': url_for('user_account', tab='dictionary'), 'on': _ep == 'user_account' and _tab == 'dictionary'},
+    {'label': 'Profile & settings', 'href': url_for('user_account', tab='myinfo'), 'on': _ep == 'user_account' and _tab == 'myinfo'},
+  ] + ([{'label': 'Instructor hub', 'href': url_for('instructor_hub'), 'on': _ep == 'instructor_hub'}] if session.get('role') == 'instructor' else [])},
+] %}{% endif %}
+<nav class="v2-side" aria-label="Primary">
+  <a class="v2-side__brand" href="{{ url_for('home') }}" aria-label="Vertical Arts, Home">
+    <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts">
+  </a>
+  {% for sec in _side %}
+  {% set _sec_on = _active == sec.key %}
+  <div class="v2-side__group">
+    <a class="v2-side__head{% if _sec_on %} is-active{% endif %}" href="{{ sec.href }}" {% if _sec_on and not sec['items'] %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-{{ sec.key }}"/></svg>
+      {{ sec.label }}
+    </a>
+    {% if sec['items'] %}
+    <ul class="v2-side__sub">
+      {% for it in sec['items'] %}
+      <li><a class="v2-side__link{% if it.on %} is-active{% endif %}" href="{{ it.href }}" {% if it.on %}aria-current="page"{% endif %}>{{ it.label }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+</nav>
+
 <nav class="v2-tabbar" aria-label="Primary">
   <ul class="v2-tabbar__list">
     <li><a class="v2-tab" href="{{ url_for('studio_page') }}" {% if _active == 'studio' %}aria-current="page"{% endif %}>

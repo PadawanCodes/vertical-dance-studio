@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+{# preview: set only by the admin preview route ({'label': ...}); it swaps the close link and shows a tag. #}
+{% set close_url = close_href|default(url_for('user_account')) %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/wrapped-story.css') }}?v=20261215c">
+<div class="wr-story" data-story data-close-href="{{ close_url }}" role="dialog" aria-modal="true" aria-label="{{ 'Admin preview of Vertical Wrapped' if preview else 'Your Vertical Wrapped' }}">
+
+  <div class="wr-story__top">
+    <div class="wr-story__inner">
+      {% if preview %}<p class="wr-preview-tag" data-wrapped-preview>Preview &middot; {{ preview.label }}</p>{% endif %}
+      <ol class="wr-progress" data-story-progress aria-hidden="true"></ol>
+      <a class="wr-icon-btn wr-close" data-story-close href="{{ close_url }}" aria-label="{{ 'Close preview and go back to Studio' if preview else 'Close and go back to You' }}">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="wr-stage" data-story-stage>
+    {# Cards, in order. Each partial defines its own background colour and decorative SVG. #}
+    {% include 'wrapped/_card_intro.html' %}
+    {% include 'wrapped/_card_attendance.html' %}
+    {% include 'wrapped/_card_hours.html' %}
+    {% include 'wrapped/_card_flavour.html' %}
+    {% include 'wrapped/_card_peak.html' %}
+    {% include 'wrapped/_card_streak.html' %}
+    {% include 'wrapped/_card_polibrary.html' %}
+    {% include 'wrapped/_card_wishlist.html' %}
+    {% include 'wrapped/_card_bingo.html' %}
+    {% include 'wrapped/_card_vibe.html' %}
+    {% include 'wrapped/_card_summary.html' %}
+  </div>
+
+  <div class="wr-story__nav">
+    <div class="wr-story__inner wr-story__inner--nav">
+      <button type="button" class="wr-icon-btn" data-story-prev aria-label="Previous card">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <span class="wr-count" data-story-count aria-hidden="true"></span>
+      <button type="button" class="wr-icon-btn" data-story-next aria-label="Next card">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="wr-sr" data-story-status role="status" aria-live="polite"></p>
+</div>
+<script src="{{ url_for('static', filename='v2/wrapped-story.js') }}?v=20261213b" defer></script>
+<script src="{{ url_for('static', filename='v2/wrapped-share.js') }}?v=20261214a" defer></script>
+{% endblock %}

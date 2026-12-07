@@ -1,0 +1,71 @@
+/* Vertical 2.0, Vertical Plans (/memberships). Builds on studio.css (st-label) and blocks.css. Scoped to body.v2 .pl. */
+
+body.v2 .pl .pl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+body.v2 .pl .pl-list > li { min-width: 0; }
+
+/* ---------- Plan card ---------- */
+body.v2 .pl-card { padding: 0; overflow: hidden; min-width: 0; }
+body.v2 .pl-card__main { display: grid; gap: 12px; padding: 16px; min-width: 0; }
+body.v2 .pl-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+body.v2 .pl-card__who { min-width: 0; flex: 1; }
+body.v2 .pl-card__name {
+  margin: 0;
+  font: italic 500 24px/1.1 var(--v2-font-display) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--v2-ink) !important;
+  overflow-wrap: anywhere;
+}
+body.v2 .pl-card__label { margin: 6px 0 0; font: 400 14px/1.35 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .pl-card__price { flex: none; margin: 0; display: flex; align-items: baseline; gap: 4px; color: var(--v2-green-deep); }
+body.v2 .pl-card__price b { font: 500 28px/1 var(--v2-font-mono); letter-spacing: -0.02em; }
+body.v2 .pl-card__price span { font: 500 11px/1 var(--v2-font-mono); letter-spacing: 0.1em; color: var(--v2-muted); }
+
+body.v2 .pl-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+body.v2 .pl-facts li {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--v2-sand);
+  color: var(--v2-ink);
+  font: 500 12px/1.2 var(--v2-font-body);
+}
+body.v2 .pl-facts li.pl-facts__admin { background: var(--v2-green); color: var(--v2-cream); }
+
+body.v2 .pl-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+body.v2 .pl-tags li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--v2-hair);
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v2-green-deep);
+}
+
+body.v2 .pl-empty { margin: 8px 0 0; padding: 18px 16px; border-radius: 16px; background: var(--v2-sand); font: 400 14px/1.4 var(--v2-font-body); }
+
+/* ---------- Closing card ---------- */
+body.v2 .pl-cta { position: relative; overflow: hidden; margin: 28px 0 0; padding: 22px 18px; display: grid; gap: 10px; justify-items: start; min-height: 170px; }
+body.v2 .pl-cta__art { position: absolute; right: 0; bottom: 0; width: 160px; height: 120px; pointer-events: none; }
+body.v2 .pl-cta__title { position: relative; margin: 0; max-width: 78%; font: italic 500 26px/1.1 var(--v2-font-display); color: #fff; }
+body.v2 .pl-cta__text { position: relative; margin: 0; max-width: 72%; font: 400 14px/1.4 var(--v2-font-body); color: rgba(244, 240, 230, 0.88); }
+body.v2 .pl-cta .v2-btn { position: relative; gap: 8px; }
+body.v2 .pl-cta .v2-btn svg { width: 18px; height: 18px; }
+
+/* ---------- Admin ---------- */
+body.v2 .pl-stats { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+body.v2 .pl-stats li { display: grid; gap: 6px; padding: 14px 12px; min-width: 0; }
+body.v2 .pl-stats b { font: italic 500 30px/1 var(--v2-font-display); color: var(--v2-green-deep); }
+body.v2 .pl-stats span { font: 500 10px/1.3 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .pl-add { margin: 0; display: flex; }
+body.v2 .pl-add .v2-btn { flex: 1; gap: 8px; }
+body.v2 .pl-add .v2-btn svg { width: 18px; height: 18px; }
+body.v2 .pl .fm-acts form { display: block; }
+
+@media (min-width: 900px) {
+  body.v2 .v2-page.pl { max-width: 720px; }
+  body.v2 .v2-page.pl.fm { max-width: 720px; padding: 0 var(--v2-pad); }
+}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico, subhead with context %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/classes.css') }}?v=20261212b">
+{% set role = session.get('role') %}
+
+<div class="v2-page ce">
+
+  {{ subhead('Classes & Events', 'Class types and upcoming events', url_for('studio_page'), 'Studio') }}
+
+  {# ─── OPEN TRAINING ────────────────────────────── #}
+  {% if role == 'user' %}
+  <a class="v2-link v2-panel ce-ot" href="{{ url_for('schedule') }}#open-training">
+    <span class="ce-ot__copy">
+      <span class="v2-eyebrow">Open training</span>
+      <span class="ce-ot__text">Can't make a scheduled class? Request a private slot.</span>
+    </span>
+    <span class="v2-go" aria-hidden="true">{{ ico('arrow') }}</span>
+  </a>
+  {% else %}
+  <div class="v2-panel ce-ot">
+    <span class="ce-ot__copy">
+      <span class="v2-eyebrow">Open training</span>
+      <span class="ce-ot__text">Members can request a private slot when they can't make a scheduled class.</span>
+    </span>
+  </div>
+  {% endif %}
+
+  {# ─── UPCOMING EVENTS ──────────────────────────── #}
+  <section class="ce-section" aria-labelledby="ce-upcoming">
+    <div class="ce-head">
+      <h2 class="v2-eyebrow v2-section-label" id="ce-upcoming">Upcoming events</h2>
+      <span class="ce-count">{{ upcoming|length }}</span>
+    </div>
+
+    {% if upcoming %}
+    <div class="ce-stack">
+      {% for ev in upcoming %}
+      {% set spots = [0, ev['capacity'] - (ev['enrolled_count'] or 0)] | max %}
+      <article class="v2-panel ce-event" id="ev-{{ ev['id'] }}">
+        <span class="ce-event__meta">{{ ev['date_label'] }} &middot; {{ ev['time_label'] }}</span>
+        <h3 class="ce-event__title">{{ ev['title'] }}</h3>
+        {% if ev['instructor'] and ev['instructor'] != 'Staff' %}<span class="ce-event__who">with {{ ev['instructor'] }}</span>{% endif %}
+        {% if ev['description'] %}<p class="ce-event__text">{{ ev['description'] }}</p>{% endif %}
+        <div class="ce-chips">
+          <span class="ce-pill{% if spots <= 0 %} ce-pill--full{% endif %}">{% if spots <= 0 %}Full{% else %}{{ spots }} of {{ ev['capacity'] }} spots left{% endif %}</span>
+          {% if ev['duration_minutes'] %}<span class="ce-pill ce-pill--soft">{{ ev['duration_minutes'] }} min</span>{% endif %}
+          {% if ev['event_fee'] %}<span class="ce-pill ce-pill--soft">{{ ev['event_fee'] | int }} RON</span>{% endif %}
+        </div>
+        {% if role in ['user', 'instructor'] %}
+        <div class="ce-join">
+          {% if ev['id'] in enrolled_event_ids %}
+            <span class="ce-going">{{ ico('check') }} You're going</span>
+          {% elif spots <= 0 %}
+            <span class="ce-full">Event full</span>
+          {% else %}
+            <form method="post" action="{{ url_for('join_class', class_id=ev['id']) }}">
+              <input type="hidden" name="next" value="{{ url_for('classes_events') }}">
+              <button type="submit" class="v2-btn v2-btn--orange ce-join__btn">Join event{% if ev['event_fee'] %} &middot; {{ ev['event_fee'] | int }} RON{% endif %}</button>
+            </form>
+          {% endif %}
+        </div>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="v2-panel ce-empty">No upcoming events right now.</p>
+    {% endif %}
+  </section>
+
+  {# ─── CLASS TYPES ──────────────────────────────── #}
+  <section class="ce-section" aria-labelledby="ce-types">
+    <div class="ce-head">
+      <h2 class="v2-eyebrow v2-section-label" id="ce-types">Class types</h2>
+      <span class="ce-count">{{ class_types|length }}</span>
+    </div>
+
+    {% if class_types %}
+    <div class="ce-stack ce-stack--tight">
+      {% for ct in class_types %}
+      <details class="v2-panel ce-type" id="ct-{{ ct['id'] }}">
+        <summary class="ce-type__sum">
+          <span class="ce-type__name">{{ ct['name'] }}</span>
+          <span class="ce-pill{% if ct['is_popular'] %} ce-pill--hot{% else %} ce-pill--soft{% endif %}">{{ 'Popular' if ct['is_popular'] else ('Event' if ct['is_event']|default(0) else ct['level']) }}</span>
+          <span class="ce-type__chev" aria-hidden="true">{{ ico('chevron') }}</span>
+        </summary>
+        <div class="ce-type__body">
+          {% if ct['description'] %}<p class="ce-type__text">{{ ct['description'] }}</p>{% endif %}
+          <dl class="ce-facts">
+            <div><dt>Duration</dt><dd>{{ ct['duration_minutes'] }} min</dd></div>
+            <div><dt>Level</dt><dd>{{ ct['level'] }}</dd></div>
+            <div><dt>Class size</dt><dd>Max {{ ct['capacity'] }}</dd></div>
+          </dl>
+          {% if ct['slots'] %}<p class="ce-line"><span>Schedule</span>{{ ct['slots'] }}</p>{% endif %}
+          {% if ct['instructors'] %}<p class="ce-line"><span>Instructor(s)</span>{{ ct['instructors'] }}</p>{% endif %}
+          {% if ct['note'] %}<p class="ce-line"><span>Note</span>{{ ct['note'] }}</p>{% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="v2-panel ce-empty">No class types yet.</p>
+    {% endif %}
+  </section>
+
+  {# ─── PAST EVENTS ──────────────────────────────── #}
+  {% if past_events %}
+  <section class="ce-section" aria-labelledby="ce-past">
+    <div class="ce-head">
+      <h2 class="v2-eyebrow v2-section-label" id="ce-past">Past events</h2>
+      <span class="ce-count">{{ past_events|length }}</span>
+    </div>
+    <ul class="v2-panel ce-past">
+      {% for ev in past_events %}
+      <li id="pev-{{ ev['id'] }}">
+        <span class="ce-past__title">{{ ev['title'] }}</span>
+        <span class="ce-past__meta">{{ ev['date_label'] }}{% if ev['instructor'] and ev['instructor'] != 'Staff' %} &middot; {{ ev['instructor'] }}{% endif %} &middot; {{ ev['enrolled_count'] or 0 }}/{{ ev['capacity'] }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}

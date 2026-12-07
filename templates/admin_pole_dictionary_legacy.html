@@ -4,56 +4,12 @@
 {# === Title === #}
 {% include '_admin_tabs.html' %}
 
-{% if session.get('role') == 'admin' %}
-<a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
-  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-  Studio
-</a>
-{% endif %}
 <header class="va-admin-header">
   <h1 class="va-admin-header__title">
-    Pole Dictionary
+    Polibrary
   </h1>
   <p class="va-admin-header__subtitle">Moves, combos, transitions and choreography catalog.</p>
 </header>
-
-{# === PENDING PHOTO PROPOSALS === #}
-{% if pending_proposals %}
-<section class="va-admin-card" style="margin-bottom:14px;border-color:#f5d87a;background:#fffdf5;">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Photo proposals</h2>
-    <span class="va-admin-pill va-admin-pill--warn">{{ pending_proposals|length }} pending</span>
-  </header>
-  <div class="proposal-grid">
-    {% for p in pending_proposals %}
-    <div class="proposal-card">
-      {% if p['image_path'] %}
-      {% set img_path = p['image_path'].replace('\\', '/').strip('/') %}
-      <img src="{{ url_for('pole_move_media', path=img_path) }}" alt="Proposal for {{ p['move_name'] }}" class="proposal-card__img">
-      {% else %}
-      <div class="proposal-card__no-img">No image</div>
-      {% endif %}
-      <div class="proposal-card__info">
-        <div class="proposal-card__move">{{ p['move_name'] }} <span class="proposal-card__cat">{{ p['move_category'] }}</span></div>
-        <div class="proposal-card__submitter">By {{ p['submitter_name'] or p['submitter_email'] or 'Unknown' }}</div>
-        {% if p['note'] %}<div class="proposal-card__note">"{{ p['note'] }}"</div>{% endif %}
-        <div class="proposal-card__actions">
-          <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=p['id']) }}" style="display:inline">
-            <button type="submit" class="va-admin-action">✓ Approve</button>
-          </form>
-          <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=p['id']) }}" style="display:inline" onsubmit="return confirm('Reject this photo?')">
-            <button type="submit" class="va-admin-action va-admin-action--danger">✕ Reject</button>
-          </form>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
 
 {# === CATEGORY FILTER === #}
 <div class="plib-filter" style="margin-bottom:14px">
@@ -111,7 +67,7 @@
               <td>
                 <div class="va-pole-meta-stack">
                   <span>{{ move['like_count'] }} likes</span>
-                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                  <span>{{ (move['member_photos'] or [])|length }} shared photos</span>
                 </div>
               </td>
               <td class="va-admin-row-actions">
@@ -256,7 +212,7 @@
               <td>
                 <div class="va-pole-meta-stack">
                   <span>{{ move['like_count'] }} likes</span>
-                  <span>{{ move['proposal_counts']['pending'] }} pending proposals</span>
+                  <span>{{ (move['member_photos'] or [])|length }} shared photos</span>
                 </div>
               </td>
               <td class="va-admin-row-actions">
@@ -408,7 +364,7 @@
       <header class="va-pole-media-editor__header">
         <div>
           <h3>Photo for {{ edit_move['name'] }}</h3>
-          <p>Upload an official image or review member proposals.</p>
+          <p>Upload an official image or pick one of the photos members shared.</p>
         </div>
         <a class="va-admin-action" href="{{ url_for('admin_pole_dictionary', category=active_dictionary_tab) }}">Close</a>
       </header>
@@ -452,41 +408,36 @@
         </article>
 
         <article class="va-pole-media-card">
-          <h4>Photo proposals</h4>
-          <p class="va-section-sub">Approve one proposal to make it the live image.</p>
+          <h4>Member photos</h4>
+          <p class="va-section-sub">Photos members chose to share. Make one official, unshare it, or remove it.</p>
           <div class="va-pole-proposals-list">
-            {% for proposal in edit_move.get('photo_proposals', []) %}
+            {% for photo in edit_move.get('member_photos', []) %}
               <div class="va-pole-proposal-card">
-                {% if proposal['image_url'] %}
-                  <img src="{{ proposal['image_url'] }}" alt="Proposal for {{ edit_move['name'] }}" class="va-pole-proposal-thumb">
+                {% if photo['image_url'] %}
+                  <img src="{{ photo['image_url'] }}" alt="Member photo of {{ edit_move['name'] }}" class="va-pole-proposal-thumb">
                 {% endif %}
                 <div class="va-pole-proposal-card__body">
                   <div class="va-pole-proposal-card__meta">
-                    <strong>{{ proposal['proposer_name'] or proposal['proposer_email'] or 'Member' }}</strong>
-                    <span class="va-admin-pill {% if proposal['status'] == 'approved' %}va-admin-pill--ok{% elif proposal['status'] == 'rejected' %}va-admin-pill--muted{% else %}va-admin-pill--warn{% endif %}">{{ proposal['status']|capitalize }}</span>
+                    <strong>{{ photo['proposer_name'] or photo['proposer_email'] or 'Member' }}</strong>
                   </div>
-                  {% if proposal['note'] %}
-                    <p>{{ proposal['note'] }}</p>
-                  {% endif %}
-                  {% if proposal['reviewed_by_name'] %}
-                    <small class="muted">Reviewed by {{ proposal['reviewed_by_name'] }}</small>
+                  {% if photo['note'] %}
+                    <p>{{ photo['note'] }}</p>
                   {% endif %}
                   <div class="va-admin-row-actions">
-                    {% if proposal['status'] != 'approved' %}
-                      <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=proposal['id']) }}" class="va-admin-action-form">
-                        <button type="submit" class="va-admin-action">Approve & publish</button>
-                      </form>
-                    {% endif %}
-                    {% if proposal['status'] == 'pending' %}
-                      <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=proposal['id']) }}" class="va-admin-action-form">
-                        <button type="submit" class="va-admin-action va-admin-action--danger">Reject</button>
-                      </form>
-                    {% endif %}
+                    <form method="post" action="{{ url_for('admin_make_move_photo_official', photo_id=photo['id']) }}" class="va-admin-action-form">
+                      <button type="submit" class="va-admin-action">Make official</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin_unshare_move_photo', photo_id=photo['id']) }}" class="va-admin-action-form">
+                      <button type="submit" class="va-admin-action">Unshare</button>
+                    </form>
+                    <form method="post" action="{{ url_for('admin_remove_move_photo', photo_id=photo['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Remove this photo for good?')">
+                      <button type="submit" class="va-admin-action va-admin-action--danger">Remove</button>
+                    </form>
                   </div>
                 </div>
               </div>
             {% else %}
-              <div class="va-pole-media-empty">No proposals yet for this move.</div>
+              <div class="va-pole-media-empty">No member has shared a photo of this move yet.</div>
             {% endfor %}
           </div>
         </article>
@@ -688,17 +639,6 @@
   @media (min-width: 480px) { .plib-filter .plib-filter__btn { width: auto; padding-left: 12px; padding-right: 12px; letter-spacing: 0.08em; } }
   .plib-filter__btn { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; background: none; border: 1px solid rgba(24,24,22,0.18); border-radius: 20px; padding: 5px 12px; cursor: pointer; color: var(--muted-ink); text-decoration: none; display: inline-block; transition: all 0.12s; }
   .plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
-  /* Photo proposals */
-  .proposal-grid { display: flex; flex-direction: column; gap: 10px; }
-  .proposal-card { display: flex; gap: 12px; align-items: flex-start; background: var(--paper-light); border: 1px solid rgba(24,24,22,0.1); border-radius: 8px; padding: 10px; }
-  .proposal-card__img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; flex: 0 0 90px; border: 1px solid rgba(24,24,22,0.1); }
-  .proposal-card__no-img { width: 90px; height: 90px; background: var(--paper-dark); border-radius: 6px; flex: 0 0 90px; display: flex; align-items: center; justify-content: center; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; color: var(--muted-ink); }
-  .proposal-card__info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-  .proposal-card__move { font-family: "IBM Plex Mono",monospace; font-size: 0.85rem; font-weight: 700; color: var(--ink); }
-  .proposal-card__cat { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-ink); margin-left: 6px; }
-  .proposal-card__submitter { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--muted-ink); }
-  .proposal-card__note { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; color: var(--ink); font-style: italic; }
-  .proposal-card__actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .va-admin-pill--warn { display: inline-block; background: #fff8e1; color: #7a5800; font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
 
   /* ── Grid focus picker ── */

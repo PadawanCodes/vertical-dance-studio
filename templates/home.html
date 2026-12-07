@@ -1,8 +1,8 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261203b">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/home.css') }}?v=20261212b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261207b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/home.css') }}?v=20261212k">
 {% set role = session.get('role') %}
 {% set is_visitor = not role %}
 {% set is_member = role in ['user', 'instructor'] %}
@@ -19,11 +19,11 @@
   </a>
   {% endif %}
 
-  {{ hero("Let's get vertical.", 'Pole & movement studio · Cluj-Napoca', lead=['Come for the movement.', 'Stay for the people.']) }}
+  {{ hero("Let's get vertical", 'Pole & movement studio · Cluj-Napoca', lead=['Come for the movement', 'Stay for the people'], art='home') }}
 
   {# ─── MEMBERS: your next class ─────────────────── #}
   {% if my_next %}
-  <a class="v2-link v2-panel hm-next" href="{{ my_next.url }}">
+  <a class="v2-link v2-panel hm-next" href="{{ url_for('user_account', tab='classes') }}">
     <span class="hm-next__copy">
       <span class="v2-eyebrow">{{ 'On the waitlist' if my_next.is_waitlist else 'Your next class' }}</span>
       <span class="hm-next__title">{{ my_next.title }}</span>
@@ -33,13 +33,14 @@
   </a>
   {% endif %}
 
-  <p class="hm-cta">
+  <p class="hm-cta{% if is_visitor %} hm-cta--wide{% endif %}">
     <a class="v2-btn v2-btn--orange" href="{{ url_for('schedule') }}">{{ 'Explore our classes' if is_visitor else 'Book a class' }} {{ ico('arrow-ne') }}</a>
+    <a class="v2-btn v2-btn--ghost" href="{{ url_for('schedule', open_training=1, back=url_for('home')) if is_member else url_for('login', next=url_for('schedule', open_training=1, back=url_for('home'))) }}">Open training {{ ico('arrow-ne') }}</a>
   </p>
 
   {# ─── COMING UP ────────────────────────────────── #}
   <div class="hm-head">
-    <h2 class="hm-h2">Coming up.</h2>
+    <h2 class="hm-h2">Coming up</h2>
     <a class="hm-head__link" href="{{ url_for('schedule') }}">Full schedule {{ ico('arrow-ne') }}</a>
   </div>
   {% if coming_up %}
@@ -67,11 +68,11 @@
 
   {# ─── EVENTS ───────────────────────────────────── #}
   {% if home_events %}
-  <div class="hm-head"><h2 class="hm-h2">Upcoming events.</h2></div>
+  <div class="hm-head"><h2 class="hm-h2">Upcoming events</h2></div>
   <ul class="hm-list">
     {% for c in home_events %}
     <li>
-      <a class="v2-link v2-panel hm-item" href="{{ c.url }}">
+      <a class="v2-link v2-panel hm-item" href="{{ url_for('classes_events') }}">
         <span class="hm-item__when">
           <span class="hm-item__day">{{ c.day_label }}</span>
           <span class="hm-item__time">{{ c.time_range }}</span>
@@ -90,7 +91,7 @@
 
   {# ─── FEATURED (admin-managed promo cards) ─────── #}
   {% if promo_cards %}
-  <div class="hm-head"><h2 class="hm-h2">Featured.</h2></div>
+  <div class="hm-head"><h2 class="hm-h2">Featured</h2></div>
   <ul class="st-promos" aria-label="Featured from the studio" tabindex="0">
     {% for card in promo_cards %}
     {% set url = (card['cta_url'] or '').strip() %}
@@ -112,8 +113,8 @@
       <circle cx="104" cy="52" r="22" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
       <path d="M138 30l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff" fill-opacity=".22"/>
     </svg>
-    <h2 class="hm-kind__title" id="hm-kind-h">Find your kind of movement.</h2>
-    <p class="hm-kind__sub">All levels. All bodies. Always welcome.</p>
+    <h2 class="hm-kind__title" id="hm-kind-h">Find your kind of movement</h2>
+    <p class="hm-kind__sub">All levels. All bodies. Always welcome</p>
   </section>
 
   {# ─── MAKE IT A HABIT ──────────────────────────── #}
@@ -122,7 +123,7 @@
       <circle cx="122" cy="92" r="40" fill="#c9b98f" fill-opacity=".55"/>
       <path d="M128 18l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#e8611a"/>
     </svg>
-    <h2 class="hm-habit__title" id="hm-habit-h">Make it a habit.</h2>
+    <h2 class="hm-habit__title" id="hm-habit-h">Make it a habit</h2>
     <p class="hm-habit__text">Find a membership that moves with you.</p>
     <a class="hm-habit__link" href="{{ url_for('memberships_page') }}">Explore our plans {{ ico('arrow-ne') }}</a>
   </section>

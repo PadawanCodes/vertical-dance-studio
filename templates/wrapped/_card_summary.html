@@ -1,0 +1,30 @@
+{% from 'wrapped/_story.html' import story_card %}
+{% from 'wrapped/_vibe_symbol.html' import vibe_symbol %}
+{% from 'wrapped/_vibe_theme.html' import palette %}
+{# Final card: a 9:16 summary for Instagram Stories, drawn to a canvas by static/v2/wrapped-share.js
+   (1080 x 1920 PNG). The JSON below is everything the image may show: the year, the Vertical Vibe
+   and a few counts. Never put names, email addresses, membership or payment details, or anything
+   about other students in it. #}
+{% set p = palette[vibe.key] %}
+{% set year = period_info.edition %}
+{% set share_data = {
+  'year': year,
+  'logo': url_for('static', filename='logo.svg'),
+  'theme': {'bg': p.bgc, 'fg': p.fgc, 'accent': p.accent},
+  'vibe': {'key': vibe.key, 'name': vibe.name, 'tagline': vibe.tagline, 'basis': vibe.basis},
+  'symbol': vibe_symbol(vibe.key, p.sym)|string|trim,
+  'highlights': summary
+} %}
+{% call story_card('summary', 'Share your Wrapped', 'var(--v2-green-deep)', 'var(--v2-cream)') %}
+  <div class="wr-sum" data-wrapped-share>
+    <p class="wr-eyebrow">Share your Wrapped</p>
+    <canvas class="wr-sum__canvas" width="1080" height="1920" role="img" data-share-canvas
+            aria-label="Your Vertical Wrapped {{ year }}: {{ vibe.name }}. {{ vibe.tagline }}"></canvas>
+    <div class="wr-sum__actions">
+      <button type="button" class="wr-btn wr-btn--primary" data-share-download disabled>Download my Wrapped</button>
+      <button type="button" class="wr-btn" data-share-native hidden>Share</button>
+    </div>
+    <p class="wr-sum__note" data-share-status role="status" aria-live="polite"></p>
+    <script type="application/json" data-share-data>{{ share_data|tojson }}</script>
+  </div>
+{% endcall %}

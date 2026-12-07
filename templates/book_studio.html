@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/bookstudio.css') }}?v=20261207b">
+
+<div class="v2-page fm bs">
+
+  <h1 class="fm-title">Book the studio</h1>
+
+  {% if sent %}
+  <section class="v2-panel bs-sent" role="status">
+    <h2 class="bs-sent__title">Thank you, we got it.</h2>
+    <p class="bs-sent__text">We'll get back to you by email soon.</p>
+    <a class="v2-btn" href="{{ url_for('home') }}">Back to home</a>
+  </section>
+  {% else %}
+  <p class="fm-intro">Birthdays, shoots, workshops or something else? Tell us what you have in mind and we'll get back to you.</p>
+
+  <form method="post" class="v2-panel fm-form bs-form" novalidate>
+    {% if errors.form %}<p class="bs-error" role="alert">{{ errors.form }}</p>{% endif %}
+
+    <label class="fm-field"><span>Your name</span>
+      <input type="text" name="name" value="{{ form.name }}" maxlength="120" autocomplete="name" required aria-invalid="{{ 'true' if errors.name else 'false' }}">
+      {% if errors.name %}<em class="bs-error">{{ errors.name }}</em>{% endif %}
+    </label>
+
+    <label class="fm-field"><span>Email</span>
+      <input type="email" name="email" value="{{ form.email }}" maxlength="200" autocomplete="email" required aria-invalid="{{ 'true' if errors.email else 'false' }}">
+      {% if errors.email %}<em class="bs-error">{{ errors.email }}</em>{% endif %}
+    </label>
+
+    <label class="fm-field"><span>Phone <em>(optional)</em></span>
+      <input type="text" inputmode="tel" name="phone" value="{{ form.phone }}" maxlength="40" autocomplete="tel">
+    </label>
+
+    <label class="fm-field"><span>What for</span>
+      <select name="purpose">
+        <option value="">Choose one</option>
+        {% for p in purposes %}<option value="{{ p }}"{% if form.purpose == p %} selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select>
+    </label>
+
+    <div class="bs-row">
+      <label class="fm-field"><span>Preferred date <em>(optional)</em></span>
+        <input type="date" name="preferred_date" value="{{ form.preferred_date }}" aria-invalid="{{ 'true' if errors.preferred_date else 'false' }}">
+        {% if errors.preferred_date %}<em class="bs-error">{{ errors.preferred_date }}</em>{% endif %}
+      </label>
+      <label class="fm-field"><span>People <em>(optional)</em></span>
+        <input type="number" name="people" value="{{ form.people }}" min="1" max="500" inputmode="numeric" aria-invalid="{{ 'true' if errors.people else 'false' }}">
+        {% if errors.people %}<em class="bs-error">{{ errors.people }}</em>{% endif %}
+      </label>
+    </div>
+
+    <label class="fm-field"><span>Tell us more</span>
+      <textarea name="message" rows="5" maxlength="2000" required aria-invalid="{{ 'true' if errors.message else 'false' }}">{{ form.message }}</textarea>
+      {% if errors.message %}<em class="bs-error">{{ errors.message }}</em>{% endif %}
+    </label>
+
+    <button type="submit" class="v2-btn v2-btn--orange">Send enquiry</button>
+  </form>
+  {% endif %}
+
+</div>
+{% endblock %}

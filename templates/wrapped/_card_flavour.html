@@ -1,0 +1,31 @@
+{% from 'wrapped/_story.html' import story_card %}
+{# Skipped until there are at least two sessions to compare. #}
+{% if stats.by_class_type and stats.total_sessions >= 2 %}
+{% set types = stats.by_class_type %}
+{% set top = types[0] %}
+{% set total = stats.total_sessions %}
+{% set flavour_art %}
+  <circle cx="190" cy="68" r="32" style="fill: var(--v2-green)"/>
+  <circle cx="190" cy="38" r="24" style="fill: var(--v2-paper)"/>
+  <circle cx="190" cy="12" r="6" style="fill: var(--v2-orange)"/>
+  <path d="M156 72h68l-34 70Z" style="fill: var(--v2-orange)"/>
+  <path d="M166 92l32 30M180 76l34 32M168 108l14 10" fill="none" style="stroke: var(--v2-ink); opacity: .35" stroke-width="2" stroke-linecap="round"/>
+  <path d="M6 196C40 90 120 40 150 40" fill="none" style="stroke: var(--v2-ink); opacity: .35" stroke-width="1.6"/>
+{% endset %}
+{% call story_card('flavour', 'Your favourite flavour', '#f6ebb0', 'var(--v2-ink)', flavour_art) %}
+  <p class="wr-eyebrow">Your favourite flavour</p>
+  <h2 class="wr-title wr-title--word">{{ top.class_type }}.</h2>
+  <p class="wr-lede">{{ top.sessions }} of your {{ total }} sessions{% if types|length > 1 %}, {{ (100 * top.sessions / total)|round|int }}% of the year{% endif %}.</p>
+  {% if types|length > 1 %}
+  <ol class="wr-flav">
+    {% for t in types[:4] %}
+    <li style="--w: {{ (100 * t.sessions / total)|round|int }}%">
+      <span class="wr-flav__name">{{ t.class_type }}</span>
+      <span class="wr-flav__n">{{ t.sessions }}</span>
+      <span class="wr-flav__bar" aria-hidden="true"></span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+{% endcall %}
+{% endif %}

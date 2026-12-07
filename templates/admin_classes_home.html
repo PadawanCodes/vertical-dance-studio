@@ -2,7 +2,7 @@
 {% from 'v2/_macros.html' import ico with context %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261204a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261205d">
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminclasses.css') }}?v=20261204a">
 <div class="v2-page bk cl">
 
@@ -121,11 +121,11 @@
           {{ ico('chevron', 'v2-row__chev') }}
         </a>
         {% endif %}
-        <a class="v2-link v2-panel v2-row cl-bookings" href="{{ url_for('admin_bookings') }}">
+        <a class="v2-link v2-panel v2-row cl-bookings" href="{{ url_for('admin_requests_past') }}">
           {{ ico('ticket') }}
           <span class="v2-row__copy">
-            <span class="v2-row__title">Bookings</span>
-            <span class="v2-row__sub">Who is booked into which class</span>
+            <span class="v2-row__title">Past requests</span>
+            <span class="v2-row__sub">Approved and rejected open training requests</span>
           </span>
           {{ ico('chevron', 'v2-row__chev') }}
         </a>

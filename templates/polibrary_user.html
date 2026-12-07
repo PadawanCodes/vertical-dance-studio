@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
-{% from 'v2/_macros.html' import ico, hero, explore_toggle with context %}
+{% from 'v2/_macros.html' import ico, hero, explore_toggle, move_actions with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261203b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
 {% set is_member = session.get('user_id') is not none %}
 {% set status_labels = {'wishlist': 'Wishlist', 'in_progress': 'In progress', 'achieved': 'Achieved', 'both_sides': 'Both sides'} %}
 
 <div class="v2-page ex">
 
-  {{ hero('Explore', 'Find your next move.') }}
+  {{ hero('Explore', 'Find your next move.', art='explore') }}
 
   {{ explore_toggle('polibrary') }}
 
@@ -77,11 +77,12 @@
     {% set img_pos = move['image_position'] or 'center' %}
     <div class="plib-move-row" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details', '') }}" data-move-desc="{{ move.get('description') or '' }}" data-move-official="{{ move['official_image_url'] or '' }}">
       <div class="plib-move-row__img">
-        {% if first_photo %}
+        {% if move['official_image_url'] %}
+          <img src="{{ move['official_image_url'] }}" alt="" loading="lazy" style="object-position: {{ img_pos }};">
+          {% if move['shared_photos'] %}<span class="plib-photo-count">{{ move['shared_photos']|length + 1 }} photos</span>{% endif %}
+        {% elif first_photo %}
           <img src="{{ first_photo['url'] }}" alt="" loading="lazy" style="object-position: {{ img_pos }};">
           {% if move['shared_photos']|length > 1 %}<span class="plib-photo-count">{{ move['shared_photos']|length }} photos</span>{% endif %}
-        {% elif move['official_image_url'] %}
-          <img src="{{ move['official_image_url'] }}" alt="" loading="lazy" style="object-position: {{ img_pos }};">
         {% else %}
           <span class="plib-move-row__no-img">No photo yet</span>
         {% endif %}
@@ -91,18 +92,13 @@
         {% if category['key'] == 'combos' and move.get('combo_details') %}<span class="plib-move-row__meta">{{ move['combo_details'] }}</span>{% endif %}
         {% if is_member %}<span class="plib-flag" data-flag-for="{{ move['id'] }}" data-flag="{{ current_status or 'none' }}"{% if current_status not in status_labels %} hidden{% endif %}>{{ status_labels.get(current_status, '') }}</span>{% endif %}
       </div>
+      {% if is_member %}
+        {{ move_actions(move, current_status) }}
+      {% else %}
       <div class="plib-move-row__actions">
-        {% if is_member %}
-        {% set vr = viewer_reaction_map.get(move['id']) %}
-        {% set rc = reaction_count_map.get(move['id'], {}) %}
-        <form method="post" action="{{ url_for('polibrary_react', move_id=move['id']) }}" class="plib-react-form" aria-label="React to {{ move['name'] }}">
-          <button type="submit" name="reaction" value="like" class="plib-react-btn{% if vr == 'like' %} active{% endif %}" aria-pressed="{{ 'true' if vr == 'like' else 'false' }}">Like{% if rc.get('like') %}<span class="plib-react-count">{{ rc['like'] }}</span>{% endif %}</button>
-          <button type="submit" name="reaction" value="love" class="plib-react-btn{% if vr == 'love' %} active{% endif %}" aria-pressed="{{ 'true' if vr == 'love' else 'false' }}">Love{% if rc.get('love') %}<span class="plib-react-count">{{ rc['love'] }}</span>{% endif %}</button>
-          <button type="submit" name="reaction" value="nope" class="plib-react-btn{% if vr == 'nope' %} active{% endif %}" aria-pressed="{{ 'true' if vr == 'nope' else 'false' }}">Nope{% if rc.get('nope') %}<span class="plib-react-count">{{ rc['nope'] }}</span>{% endif %}</button>
-        </form>
-        {% endif %}
         <button type="button" class="plib-open-move-btn" data-open-move="1" aria-label="Open {{ move['name'] }}">Open move</button>
       </div>
+      {% endif %}
     </div>
     {% else %}
     <p class="plib-empty">No moves in this category yet.</p>
@@ -134,89 +130,31 @@
 
       {% if is_member %}
       <div class="plib-modal-section">
-        <h3 class="plib-modal-section__title" id="ex-diary-h">Add to my diary</h3>
-        <div class="plib-diary-pills" id="plib-modal-status" role="group" aria-labelledby="ex-diary-h">
-          <button type="button" class="plib-diary-pill" data-status="wishlist" aria-pressed="false">Wishlist</button>
-          <button type="button" class="plib-diary-pill" data-status="in_progress" aria-pressed="false">In progress</button>
-          <button type="button" class="plib-diary-pill" data-status="achieved" aria-pressed="false">Achieved</button>
-          <button type="button" class="plib-diary-pill" data-status="both_sides" aria-pressed="false">Both sides</button>
-          <button type="button" class="plib-diary-pill" data-status="none" aria-pressed="false">Clear</button>
-        </div>
-      </div>
-
-      <div class="plib-modal-section">
-        <h3 class="plib-modal-section__title">Photos</h3>
-        <div class="plib-photos-duo">
-          <div class="plib-photo-card">
-            <span class="plib-photo-card__name">My photos <em>Private until you share</em></span>
-            <div id="plib-modal-private-body"></div>
-            <button type="button" class="plib-photo-card__btn" id="plib-modal-add-btn">Add a photo</button>
-          </div>
-          <div class="plib-photo-card">
-            <span class="plib-photo-card__name">Community photos <em>Shared in the Polibrary</em></span>
-            <div id="plib-modal-community-body"></div>
-            <button type="button" class="plib-photo-card__btn plib-photo-card__btn--share" id="plib-modal-share-btn">Share publicly</button>
-          </div>
-        </div>
+        <h3 class="plib-modal-section__title">Your photo</h3>
+        <p class="plib-photo-card__hint">Add your own photo of this move, and choose if you share it with everyone, from <a href="{{ url_for('user_account', tab='dictionary') }}">your Polibrary</a>.</p>
       </div>
       {% endif %}
     </div>
   </div>
 </div>
 
-{% if is_member %}
-{# ─── PHOTO SHEET ────────────────────────────────── #}
-<div id="ex-photo" class="ex-sheet ex-sheet--top" hidden>
-  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="ex-photo-title" tabindex="-1">
-    <div class="ex-sheet__head">
-      <h2 class="ex-sheet__title" id="ex-photo-title">Add a photo</h2>
-      <button type="button" class="ex-sheet__close" id="ex-photo-close" aria-label="Close">&times;</button>
-    </div>
-    <form id="ex-photo-form" method="post" enctype="multipart/form-data">
-      <input type="hidden" name="next" value="{{ url_for('polibrary') }}">
-      <p class="ex-note">Upload a photo of yourself doing this move. Only you can see it until you share it with the community.</p>
-      <label class="ex-field">
-        <span>Photo</span>
-        <input type="file" name="photo" accept="image/*" required>
-      </label>
-      <label class="ex-field">
-        <span>Note (optional)</span>
-        <textarea name="note" rows="2" maxlength="500" placeholder="For example: taken at class on Tuesday"></textarea>
-      </label>
-      <div class="ex-actions">
-        <button type="button" class="v2-btn v2-btn--ghost" id="ex-photo-cancel">Cancel</button>
-        <button type="submit" class="v2-btn">Add photo</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endif %}
-
 <div class="ex-toast" id="ex-toast" role="status" aria-live="polite"></div>
 
 <script>
 var PLIB_SHARED_PHOTOS = {{ shared_photos_map | tojson }};
-var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}) | tojson }};
 </script>
 <script>
 (function () {
   var SHARED = PLIB_SHARED_PHOTOS;
-  var USER = PLIB_USER_PHOTOS;
   var IS_MEMBER = {{ 'true' if is_member else 'false' }};
   var LABELS = { wishlist: 'Wishlist', in_progress: 'In progress', achieved: 'Achieved', both_sides: 'Both sides' };
   var XHR = { 'X-Requested-With': 'XMLHttpRequest' };
 
   var moveSheet = document.getElementById('ex-move');
-  var photoSheet = document.getElementById('ex-photo');
   var modalImg = document.getElementById('plib-modal-img');
   var modalNav = document.getElementById('plib-modal-nav');
   var modalDots = document.getElementById('plib-gallery-dots');
   var authorEl = document.getElementById('plib-slide-author');
-  var statusEl = document.getElementById('plib-modal-status');
-  var privateBody = document.getElementById('plib-modal-private-body');
-  var communityBody = document.getElementById('plib-modal-community-body');
-  var addBtn = document.getElementById('plib-modal-add-btn');
-  var shareBtn = document.getElementById('plib-modal-share-btn');
   var toastEl = document.getElementById('ex-toast');
   var inertEls = document.querySelectorAll('.v2-page, .v2-top, .v2-tabbar');
 
@@ -240,26 +178,20 @@ var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}
     });
   }
   function topSheet() {
-    if (photoSheet && !photoSheet.hidden) return photoSheet;
-    if (!moveSheet.hidden) return moveSheet;
-    return null;
+    return moveSheet.hidden ? null : moveSheet;
   }
 
   function openSheet(sheet, opener) {
     openers.push(opener || document.activeElement);
-    if (sheet === photoSheet) boxOf(moveSheet).setAttribute('inert', '');
-    else inertEls.forEach(function (el) { el.setAttribute('inert', ''); });
+    inertEls.forEach(function (el) { el.setAttribute('inert', ''); });
     sheet.hidden = false;
     document.body.style.overflow = 'hidden';
     boxOf(sheet).focus();
   }
   function closeSheet(sheet) {
     sheet.hidden = true;
-    if (sheet === photoSheet) boxOf(moveSheet).removeAttribute('inert');
-    else {
-      inertEls.forEach(function (el) { el.removeAttribute('inert'); });
-      document.body.style.overflow = '';
-    }
+    inertEls.forEach(function (el) { el.removeAttribute('inert'); });
+    document.body.style.overflow = '';
     var op = openers.pop();
     if (op && document.body.contains(op)) op.focus();
   }
@@ -276,20 +208,49 @@ var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}
     if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
-  [moveSheet, photoSheet].forEach(function (s) {
-    if (!s) return;
-    s.addEventListener('click', function (e) { if (e.target === s) closeSheet(s); });
-  });
+  moveSheet.addEventListener('click', function (e) { if (e.target === moveSheet) closeSheet(moveSheet); });
   document.getElementById('ex-move-close').addEventListener('click', function () { closeSheet(moveSheet); });
 
-  // ---- Status flags --------------------------------------------------
+  // ---- Status flags and the progress buttons on the cards -------------
   function updateFlags(moveId, status) {
     document.querySelectorAll('[data-flag-for="' + moveId + '"]').forEach(function (el) {
       el.setAttribute('data-flag', status);
       el.textContent = LABELS[status] || '';
       el.hidden = !LABELS[status];
     });
+    var row = document.querySelector('.plib-move-row[data-move-id="' + moveId + '"]');
+    if (!row) return;
+    row.setAttribute('data-current-status', status);
+    row.querySelectorAll('.plib-status .plib-pill[value]').forEach(function (b) {
+      var on = b.value === status || (b.value === 'achieved' && status === 'both_sides');
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
   }
+
+  document.querySelectorAll('.plib-status').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var submitter = e.submitter;
+      if (!submitter || submitter.name !== 'status') return;
+      var row = form.closest('.plib-move-row');
+      var moveId = row.getAttribute('data-move-id');
+      var buttons = form.querySelectorAll('button');
+      var fd = new FormData();
+      fd.append('status', submitter.value);
+      buttons.forEach(function (b) { b.disabled = true; });
+      fetch(form.action, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) throw 0;
+          var status = d.status || 'none';
+          updateFlags(moveId, status);
+          applyFilter();
+        })
+        .catch(function () { toast('Could not save your progress.'); })
+        .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
+    });
+  });
 
   // ---- Gallery -------------------------------------------------------
   function renderSlide(idx) {
@@ -320,112 +281,11 @@ var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}
     if (slides.length > 1) renderSlide((slideIdx + 1) % slides.length);
   });
 
-  // ---- Photos (members) ----------------------------------------------
-  function thumb(p, withBadge) {
-    var wrap = document.createElement('div');
-    wrap.className = 'plib-modal-thumb';
-    var img = document.createElement('img');
-    img.src = p.url; img.alt = '';
-    wrap.appendChild(img);
-    if (withBadge && p.shared) {
-      var badge = document.createElement('span');
-      badge.className = 'plib-modal-thumb__badge';
-      badge.textContent = 'shared';
-      wrap.appendChild(badge);
-    }
-    return wrap;
-  }
-  function hint(text) {
-    var p = document.createElement('p');
-    p.className = 'plib-photo-card__hint';
-    p.textContent = text;
-    return p;
-  }
-
-  function renderPhotos(moveId) {
-    if (!IS_MEMBER) return;
-    var own = USER[moveId] || [];
-    var shared = SHARED[moveId] || [];
-
-    privateBody.textContent = '';
-    if (own.length) {
-      var grid = document.createElement('div');
-      grid.className = 'plib-modal-thumbs';
-      own.forEach(function (p) {
-        var wrap = thumb(p, true);
-        var del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'plib-modal-thumb__del';
-        del.setAttribute('aria-label', 'Delete this photo');
-        del.addEventListener('click', function () {
-          if (!window.confirm('Delete this photo?')) return;
-          del.disabled = true;
-          fetch('/user/moves/photos/' + p.id + '/delete', { method: 'POST', headers: XHR })
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-              if (!d.ok) { del.disabled = false; toast('Could not delete the photo.'); return; }
-              USER[moveId] = (USER[moveId] || []).filter(function (x) { return x.id !== p.id; });
-              SHARED[moveId] = (SHARED[moveId] || []).filter(function (x) { return x.id !== p.id; });
-              renderPhotos(moveId);
-              refreshSlides(moveId);
-            })
-            .catch(function () { del.disabled = false; toast('Could not delete the photo.'); });
-        });
-        wrap.appendChild(del);
-        grid.appendChild(wrap);
-      });
-      privateBody.appendChild(grid);
-    } else {
-      privateBody.appendChild(hint('Only you can see your photos.'));
-    }
-
-    communityBody.textContent = '';
-    if (shared.length) {
-      var grid2 = document.createElement('div');
-      grid2.className = 'plib-modal-thumbs';
-      shared.forEach(function (p) { grid2.appendChild(thumb(p, false)); });
-      communityBody.appendChild(grid2);
-    } else {
-      communityBody.appendChild(hint('Nothing shared yet.'));
-    }
-
-    var unshared = own.filter(function (p) { return !p.shared; });
-    shareBtn.onclick = null;
-    if (!own.length) {
-      shareBtn.textContent = 'Add a photo first';
-      shareBtn.disabled = true;
-    } else if (!unshared.length) {
-      shareBtn.textContent = 'Shared';
-      shareBtn.disabled = true;
-    } else {
-      shareBtn.textContent = 'Share publicly';
-      shareBtn.disabled = false;
-      shareBtn.onclick = function () {
-        var p = unshared[0];
-        shareBtn.disabled = true;
-        fetch('/user/moves/photos/' + p.id + '/share-toggle', { method: 'POST', headers: XHR })
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (!d.ok) { shareBtn.disabled = false; toast('Could not share the photo.'); return; }
-            p.shared = d.shared;
-            if (d.shared) {
-              SHARED[moveId] = SHARED[moveId] || [];
-              SHARED[moveId].push({ id: p.id, url: p.url, author: '' });
-            }
-            renderPhotos(moveId);
-            refreshSlides(moveId);
-          })
-          .catch(function () { shareBtn.disabled = false; toast('Could not share the photo.'); });
-      };
-    }
-  }
-
   function buildSlides(moveId) {
-    var official = '';
     var row = document.querySelector('.plib-move-row[data-move-id="' + moveId + '"]');
-    if (row) official = row.getAttribute('data-move-official') || '';
+    var official = row ? row.getAttribute('data-move-official') || '' : '';
     var list = (SHARED[moveId] || []).slice();
-    if (!list.length && official) list = [{ url: official, author: '' }];
+    if (official) list.unshift({ url: official, author: '' });
     return list;
   }
   function refreshSlides(moveId) {
@@ -444,15 +304,6 @@ var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}
   }
 
   // ---- Move sheet -----------------------------------------------------
-  function setPills(status) {
-    if (!statusEl) return;
-    statusEl.querySelectorAll('.plib-diary-pill').forEach(function (b) {
-      var on = b.getAttribute('data-status') === status;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-  }
-
   function openMove(row, opener) {
     currentMoveId = parseInt(row.getAttribute('data-move-id'), 10);
     currentMoveName = row.getAttribute('data-move-fullname') || '';
@@ -466,10 +317,6 @@ var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}
     descEl.textContent = desc; descEl.hidden = !desc;
     slideIdx = 0;
     refreshSlides(currentMoveId);
-    if (IS_MEMBER) {
-      setPills(row.getAttribute('data-current-status') || 'none');
-      renderPhotos(currentMoveId);
-    }
     boxOf(moveSheet).scrollTop = 0;
     openSheet(moveSheet, opener);
   }
@@ -489,67 +336,24 @@ var PLIB_USER_PHOTOS = {{ (user_own_photos_map if session.get('user_id') else {}
     });
   }
 
-  if (statusEl) {
-    statusEl.addEventListener('click', function (e) {
-      var btn = e.target.closest('.plib-diary-pill');
-      if (!btn || currentMoveId === null) return;
-      var status = btn.getAttribute('data-status');
-      var moveId = currentMoveId;
-      var fd = new FormData();
-      fd.append('status', status);
-      fetch('/user/moves/' + moveId + '/status', { method: 'POST', headers: XHR, body: fd })
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (!d.ok) { toast('Could not save your progress.'); return; }
-          if (moveId === currentMoveId) setPills(status);
-          var row = document.querySelector('.plib-move-row[data-move-id="' + moveId + '"]');
-          if (row) row.setAttribute('data-current-status', status);
-          updateFlags(moveId, status);
-        })
-        .catch(function () { toast('Could not save your progress.'); });
-    });
-  }
-
-  // ---- Reactions ------------------------------------------------------
-  document.querySelectorAll('.plib-react-form').forEach(function (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var btn = e.submitter;
-      if (!btn) return;
-      var fd = new FormData();
-      fd.append('reaction', btn.value);
-      fetch(form.action, { method: 'POST', headers: XHR, body: fd })
+  // ---- Likes ----------------------------------------------------------
+  document.querySelectorAll('[data-move-like]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      fetch('/user/moves/' + btn.getAttribute('data-move-like') + '/like', { method: 'POST', headers: XHR })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (!data.ok) { toast('Could not save your reaction.'); return; }
-          form.querySelectorAll('.plib-react-btn').forEach(function (b) {
-            var on = b.value === data.active_reaction;
-            b.classList.toggle('active', on);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false');
-            var cnt = (data.counts && data.counts[b.value]) || 0;
-            var countEl = b.querySelector('.plib-react-count');
-            if (cnt > 0) {
-              if (!countEl) { countEl = document.createElement('span'); countEl.className = 'plib-react-count'; b.appendChild(countEl); }
-              countEl.textContent = cnt;
-            } else if (countEl) { countEl.remove(); }
-          });
+          if (!data.ok) { toast('Could not save your like.'); return; }
+          btn.classList.toggle('active', !!data.liked);
+          btn.setAttribute('aria-pressed', data.liked ? 'true' : 'false');
+          var countEl = btn.querySelector('.plib-react-count');
+          countEl.textContent = data.like_count;
+          countEl.hidden = !data.like_count;
         })
-        .catch(function () { toast('Could not save your reaction.'); });
+        .catch(function () { toast('Could not save your like.'); })
+        .then(function () { btn.disabled = false; });
     });
   });
-
-  // ---- Photo sheet ----------------------------------------------------
-  if (photoSheet) {
-    var photoForm = document.getElementById('ex-photo-form');
-    addBtn.addEventListener('click', function () {
-      photoForm.action = '/user/moves/' + currentMoveId + '/proposals';
-      document.getElementById('ex-photo-title').textContent = 'Add a photo: ' + currentMoveName;
-      photoForm.reset();
-      openSheet(photoSheet, addBtn);
-    });
-    document.getElementById('ex-photo-close').addEventListener('click', function () { closeSheet(photoSheet); });
-    document.getElementById('ex-photo-cancel').addEventListener('click', function () { closeSheet(photoSheet); });
-  }
 
   // ---- Categories, search and sort -----------------------------------
   var catBtns = document.querySelectorAll('.ex-cat');

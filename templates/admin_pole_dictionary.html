@@ -2,7 +2,7 @@
 {% from 'v2/_macros.html' import ico with context %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminpolibrary.css') }}?v=20261208a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminpolibrary.css') }}?v=20261208b">
 
 {# Combo builder form, used for both "Add" and "Edit". Moves are picked from a checklist; the order they are ticked in is the combo order. #}
 {% macro combo_form(uid, action, combo=None) %}
@@ -80,63 +80,10 @@
   </form>
 {% endmacro %}
 
-{# One member photo waiting for a decision. #}
-{% macro review_card(p) %}
-  {% set img_path = (p['image_path'] or '').replace('\\', '/').strip('/') %}
-  <li class="v2-panel pd-prop">
-    <div class="pd-prop__main">
-      {% if img_path %}
-      <a class="pd-prop__pic" href="{{ url_for('pole_move_media', path=img_path) }}" target="_blank" rel="noopener" aria-label="Open the photo for {{ p['move_name'] }} full size">
-        <img src="{{ url_for('pole_move_media', path=img_path) }}" alt="Proposed photo for {{ p['move_name'] }}" loading="lazy">
-      </a>
-      {% else %}
-      <span class="pd-prop__pic pd-prop__pic--none">No image</span>
-      {% endif %}
-      <div class="pd-prop__info">
-        <p class="pd-prop__move">{{ p['move_name'] }}</p>
-        <p class="pd-prop__cat">{{ category_labels.get(p['move_category'], p['move_category']) }}</p>
-        <p class="pd-prop__by">By {{ p['submitter_name'] or p['submitter_email'] or 'Unknown' }}</p>
-        {% if p['note'] %}<p class="pd-prop__note">&ldquo;{{ p['note'] }}&rdquo;</p>{% endif %}
-      </div>
-    </div>
-    <div class="pd-acts">
-      <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=p['id']) }}" onsubmit="return confirm('Reject this photo?');">
-        <button type="submit" class="pd-act pd-act--del" aria-label="Reject the photo for {{ p['move_name'] }}">Reject</button>
-      </form>
-      <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=p['id']) }}">
-        <button type="submit" class="pd-act pd-act--yes" aria-label="Approve the photo for {{ p['move_name'] }}">Approve</button>
-      </form>
-    </div>
-  </li>
-{% endmacro %}
-
 <div class="v2-page pd">
 
-  <a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    Studio
-  </a>
   <h1 class="pd-title">Polibrary</h1>
-  <p class="pd-intro">The moves, combos and transitions students see in Explore.</p>
-
-  {# ─── PHOTOS TO REVIEW ─── #}
-  {% if pending_proposals %}
-  <section class="pd-block" aria-labelledby="pd-review-h">
-    <h2 class="v2-eyebrow v2-section-label" id="pd-review-h">Photos to review <span class="pd-count">{{ pending_proposals|length }}</span></h2>
-    <p class="pd-note">Approving a photo makes it the official photo of that move and declines the other photos still waiting for it.</p>
-    <ul class="pd-list">
-      {% for p in pending_proposals[:3] %}{{ review_card(p) }}{% endfor %}
-    </ul>
-    {% if pending_proposals|length > 3 %}
-    <details class="pd-fold">
-      <summary><span>Show {{ pending_proposals|length - 3 }} more</span>{{ ico('chevron', 'pd-fold__chev') }}</summary>
-      <ul class="pd-list">
-        {% for p in pending_proposals[3:] %}{{ review_card(p) }}{% endfor %}
-      </ul>
-    </details>
-    {% endif %}
-  </section>
-  {% endif %}
+  <p class="pd-intro">The moves, combos and transitions students see in Explore. Photos members share show up here on each move.</p>
 
   {# ─── CATEGORIES ─── #}
   <nav class="pd-cats" aria-label="Categories">
@@ -193,38 +140,35 @@
 
       <div class="pd-editor__col">
         <h3 class="pd-h3">Member photos</h3>
-        <p class="pd-note">Approve one to make it the live photo.</p>
+        <p class="pd-note">Photos members chose to share. Make one the official photo, stop sharing it, or remove it.</p>
         <ul class="pd-list">
-          {% for proposal in edit_move.get('photo_proposals', []) %}
+          {% for photo in edit_move.get('member_photos', []) %}
           <li class="v2-panel pd-prop">
             <div class="pd-prop__main">
-              {% if proposal['image_url'] %}
-              <a class="pd-prop__pic" href="{{ proposal['image_url'] }}" target="_blank" rel="noopener" aria-label="Open this photo full size">
-                <img src="{{ proposal['image_url'] }}" alt="Photo proposed for {{ edit_move['name'] }}" loading="lazy">
+              {% if photo['image_url'] %}
+              <a class="pd-prop__pic" href="{{ photo['image_url'] }}" target="_blank" rel="noopener" aria-label="Open this photo full size">
+                <img src="{{ photo['image_url'] }}" alt="Photo of {{ edit_move['name'] }} shared by a member" loading="lazy">
               </a>
               {% endif %}
               <div class="pd-prop__info">
-                <p class="pd-prop__move">{{ proposal['proposer_name'] or proposal['proposer_email'] or 'Member' }}</p>
-                <p class="pd-prop__cat"><span class="pd-pill pd-pill--{{ proposal['status'] }}">{{ proposal['status']|capitalize }}</span></p>
-                {% if proposal['note'] %}<p class="pd-prop__note">&ldquo;{{ proposal['note'] }}&rdquo;</p>{% endif %}
-                {% if proposal['reviewed_by_name'] %}<p class="pd-prop__by">Reviewed by {{ proposal['reviewed_by_name'] }}</p>{% endif %}
+                <p class="pd-prop__move">{{ photo['proposer_name'] or photo['proposer_email'] or 'Member' }}</p>
+                {% if photo['note'] %}<p class="pd-prop__note">&ldquo;{{ photo['note'] }}&rdquo;</p>{% endif %}
               </div>
             </div>
-            {% if proposal['status'] != 'approved' %}
             <div class="pd-acts">
-              {% if proposal['status'] == 'pending' %}
-              <form method="post" action="{{ url_for('admin_reject_pole_move_photo_proposal', proposal_id=proposal['id']) }}">
-                <button type="submit" class="pd-act pd-act--del">Reject</button>
+              <form method="post" action="{{ url_for('admin_remove_move_photo', photo_id=photo['id']) }}" onsubmit="return confirm('Remove this photo for good? The member will lose it too.');">
+                <button type="submit" class="pd-act pd-act--del">Remove</button>
               </form>
-              {% endif %}
-              <form method="post" action="{{ url_for('admin_approve_pole_move_photo_proposal', proposal_id=proposal['id']) }}">
-                <button type="submit" class="pd-act pd-act--yes">Approve &amp; publish</button>
+              <form method="post" action="{{ url_for('admin_unshare_move_photo', photo_id=photo['id']) }}">
+                <button type="submit" class="pd-act">Unshare</button>
+              </form>
+              <form method="post" action="{{ url_for('admin_make_move_photo_official', photo_id=photo['id']) }}">
+                <button type="submit" class="pd-act pd-act--yes">Make official</button>
               </form>
             </div>
-            {% endif %}
           </li>
           {% else %}
-          <li class="pd-empty">No proposals yet for this move.</li>
+          <li class="pd-empty">No member has shared a photo of this move yet.</li>
           {% endfor %}
         </ul>
       </div>
@@ -278,7 +222,6 @@
         {% set photos = [] %}
         {% if move['official_image_url'] %}{% set _ = photos.append({'url': move['official_image_url'], 'label': 'Official', 'pos': move['image_position'] or 'center'}) %}{% endif %}
         {% for sp in (move['shared_photos'] or []) %}{% set _ = photos.append({'url': sp['url'], 'label': 'By ' ~ (sp['author'] or 'a member'), 'pos': 'center'}) %}{% endfor %}
-        {% set pending = move['proposal_counts']['pending'] %}
         {% set plain = active_dictionary_tab not in ['combos', 'transitions'] %}
         <li class="v2-panel pd-card" id="pd-card-{{ move['id'] }}" data-name="{{ move['name']|lower }}">
           {% if photos %}
@@ -314,7 +257,8 @@
             {% endif %}
             <p class="pd-card__meta">
               <span>{{ move['like_count'] }} {{ 'like' if move['like_count'] == 1 else 'likes' }}</span>
-              {% if pending %}<span class="pd-flag">{{ pending }} {{ 'photo' if pending == 1 else 'photos' }} to review</span>{% endif %}
+              {% set shared_n = (move['member_photos'] or [])|length %}
+              {% if shared_n %}<span>{{ shared_n }} shared {{ 'photo' if shared_n == 1 else 'photos' }}</span>{% endif %}
             </p>
           </div>
 

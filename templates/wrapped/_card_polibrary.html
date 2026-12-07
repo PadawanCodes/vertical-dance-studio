@@ -1,0 +1,27 @@
+{% from 'wrapped/_story.html' import story_card %}
+{# Pole Diary statuses are overwritten on every change, so the headline is current
+   progress and says so. "Marked since July" is the one period figure (the status was
+   last set within the window). Skipped until at least one move is achieved. #}
+{% set poli = stats.polibrary %}
+{% if poli.achieved_moves > 0 %}
+{% set n = poli.achieved_moves %}
+{% set polibrary_art %}
+  <circle cx="200" cy="100" r="56" fill="none" style="stroke: var(--v2-ink); opacity: .16" stroke-width="1.4"/>
+  <circle cx="200" cy="100" r="40" fill="none" style="stroke: var(--v2-green)" stroke-width="3"/>
+  <rect x="195.5" y="-4" width="9" height="212" rx="4.5" style="fill: var(--v2-ink)"/>
+  <path d="M92 30c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" style="fill: var(--v2-orange)" transform="translate(52 4) scale(1.1)"/>
+{% endset %}
+{% call story_card('polibrary', 'Look what you can do now', '#c8d8a6', 'var(--v2-ink)', polibrary_art) %}
+  <p class="wr-eyebrow">Look what you can do now</p>
+  <p class="wr-bignum">{{ n }}</p>
+  <h2 class="wr-title wr-title--sm">{{ 'move' if n == 1 else 'moves' }} in your Pole Diary.</h2>
+  <p class="wr-chip">Current progress</p>
+  <p class="wr-lede">Moves you have marked as achieved{% if poli.moves_in_library >= n %}, out of {{ poli.moves_in_library }} in the Polibrary{% endif %}.</p>
+  {% if poli.achieved_in_period or poli.both_sides_moves %}
+  <dl class="wr-stats">
+    {% if poli.achieved_in_period %}<div><dt>marked since July</dt><dd>{{ poli.achieved_in_period }}</dd></div>{% endif %}
+    {% if poli.both_sides_moves %}<div><dt>both sides</dt><dd>{{ poli.both_sides_moves }}</dd></div>{% endif %}
+  </dl>
+  {% endif %}
+{% endcall %}
+{% endif %}

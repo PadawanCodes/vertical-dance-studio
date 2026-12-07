@@ -1,0 +1,52 @@
+{# The unique symbol for each Vertical Vibe, drawn in a 100 x 100 box.
+   Pure shapes with explicit colours, so it also works as a standalone image (the share export rasterises it). #}
+{% macro vibe_symbol(key, sym, attrs='') -%}
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke="#181816" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" {{ attrs|safe }}>
+{% if key == 'spin_addict' %}
+  <path d="M50 50a4 4 0 0 1 8 0a12 12 0 0 1-24 0a20 20 0 0 1 40 0a28 28 0 0 1-56 0a36 36 0 0 1 72 0"/>
+  <circle cx="90" cy="50" r="6" fill="{{ sym }}"/>
+{% elif key == 'powerhouse' %}
+  <path d="M50 8L82 20V48C82 70 68 84 50 92C32 84 18 70 18 48V20Z" fill="{{ sym }}"/>
+  <path d="M50 26V74" stroke-width="7"/>
+  <circle cx="50" cy="24" r="6" fill="#fbf8f1"/>
+  <path d="M38 74H62"/>
+{% elif key == 'free_spirit' %}
+  <path d="M78 14C40 14 20 40 22 78C58 80 82 56 78 14Z" fill="{{ sym }}"/>
+  <path d="M22 78L66 30"/>
+  <path d="M36 62L52 62M46 50L62 48M30 72L40 72" stroke-width="3"/>
+{% elif key == 'collector' %}
+  <path d="M30 22H70L88 42L50 84L12 42Z" fill="{{ sym }}"/>
+  <path d="M12 42H88M40 42L50 84L60 42M30 22L40 42M70 22L60 42M40 42L50 22L60 42" stroke-width="3"/>
+{% elif key == 'dreamer' %}
+  <path d="M62 16A34 34 0 1 0 84 62A28 28 0 1 1 62 16Z" fill="{{ sym }}"/>
+  <path d="M26 18l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fbf8f1" stroke-width="3"/>
+  <path d="M78 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fbf8f1" stroke-width="2.5"/>
+{% elif key == 'completionist' %}
+  {% for r in range(3) %}{% for c in range(3) %}
+  {% if r == c %}
+  <rect x="{{ 14 + c * 26 }}" y="{{ 14 + r * 26 }}" width="22" height="22" rx="5" fill="{{ sym }}"/>
+  {% else %}
+  <rect x="{{ 14 + c * 26 }}" y="{{ 14 + r * 26 }}" width="22" height="22" rx="5" stroke-width="3"/>
+  {% endif %}
+  {% endfor %}{% endfor %}
+  <path d="M20 25l4 4 8-9M46 51l4 4 8-9M72 77l4 4 8-9" stroke="#fbf8f1" stroke-width="3.5"/>
+{% elif key == 'ritualist' %}
+  <circle cx="50" cy="50" r="34" stroke-width="2" stroke-dasharray="2 5"/>
+  <circle cx="50" cy="50" r="13" fill="{{ sym }}"/>
+  {% for pt in [(50,16),(76.6,28.8),(83.1,57.6),(64.7,80.6),(35.3,80.6),(16.9,57.6),(23.4,28.8)] %}
+  <circle cx="{{ pt[0] }}" cy="{{ pt[1] }}" r="6" fill="#181816"/>
+  {% endfor %}
+{% elif key == 'explorer' %}
+  <circle cx="50" cy="50" r="38"/>
+  <path d="M50 12V20M50 80V88M12 50H20M80 50H88" stroke-width="3"/>
+  <g transform="rotate(35 50 50)">
+    <path d="M50 22L61 50H39Z" fill="{{ sym }}"/>
+    <path d="M50 78L61 50H39Z" fill="#181816"/>
+  </g>
+  <circle cx="50" cy="50" r="4" fill="#fbf8f1" stroke-width="2.5"/>
+{% else %}
+  <path d="M50 12L59.4 39.1L88 39.6L65.2 56.9L73.5 84.4L50 68L26.5 84.4L34.8 56.9L12 39.6L40.6 39.1Z" fill="{{ sym }}"/>
+  <path d="M86 12v10M81 17h10" stroke-width="3"/>
+{% endif %}
+</svg>
+{%- endmacro %}

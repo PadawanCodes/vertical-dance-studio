@@ -1,0 +1,379 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include '_admin_tabs.html' %}
+
+<header class="va-admin-header">
+  <h1 class="va-admin-header__title">Plan Class</h1>
+  <p class="va-admin-header__subtitle">{{ class_item['title'] }} · {{ class_item['start_time'].replace('T', ' ')[:16] }} · {{ class_item['instructor'] or '—' }}</p>
+</header>
+
+<section class="va-admin-card" style="margin-bottom:14px;">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    </span>
+    <h2 class="va-admin-card__title">Class Notes</h2>
+    <a class="va-admin-card__link" href="{{ url_for('admin_classes') }}">← Back</a>
+  </header>
+  <form method="post" action="{{ url_for('update_class_planning_notes', class_id=class_item['id']) }}" class="plan-notes-form">
+    <textarea name="planning_notes" class="plan-notes-textarea" rows="3" placeholder="Add notes for this class...">{{ class_item['planning_notes'] if class_item['planning_notes'] else '' }}</textarea>
+    <button type="submit" class="plan-notes-save">Save notes</button>
+  </form>
+</section>
+
+{% if enrollments %}
+<div class="plan-cards">
+  {% for person in enrollments %}
+  {% set diary = person['pole_diary'] %}
+  {% set diary_total = diary['achieved']|length + diary['in_progress']|length + diary['wishlist']|length %}
+  <section class="va-admin-card plan-card planning-item-container">
+    <header class="plan-person-header">
+      <div class="plan-person-avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f5ede4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+      </div>
+      <div class="plan-person-info">
+        <div class="plan-person-name">{{ person['participant_name'] }}</div>
+        <div class="plan-person-sub">Pole diary &middot; {{ diary_total }} moves total</div>
+        <div class="plan-person-stats">
+          <span class="plan-stat plan-stat--done">&#10003; Achieved {{ diary['achieved']|length }}</span>
+          <span class="plan-stat plan-stat--prog">&#9651; In progress {{ diary['in_progress']|length }}</span>
+          <span class="plan-stat plan-stat--wish">&hearts; Wishlist {{ diary['wishlist']|length }}</span>
+        </div>
+      </div>
+      {% if person['status'] == 'enrolled' %}
+        <span class="va-admin-pill va-admin-pill--ok plan-person-badge">Enrolled</span>
+      {% else %}
+        <span class="va-admin-pill va-admin-pill--warn plan-person-badge">Waiting</span>
+      {% endif %}
+      <button type="button" class="plan-history-btn"
+              data-email="{{ person['participant_email']|e }}"
+              data-name="{{ person['participant_name']|e }}"
+              title="View note history">&#128203; History</button>
+    </header>
+    <div class="plan-card__body">
+
+      <div class="plan-section">
+        <div class="plan-section__label">Moves for this class</div>
+        <form method="post" action="{{ url_for('update_enrollment_moves', enrollment_id=person['id']) }}" class="planning-form plan-moves-form">
+          <input type="hidden" name="source" value="plan">
+          <details class="plan-picker">
+            <summary class="plan-picker__summary">
+              {% if person['assigned_moves_text'] %}Select / change moves{% else %}Choose moves{% endif %}
+            </summary>
+            <div class="plan-picker__panel">
+              <input type="text" class="moves-search-input plan-picker__search" placeholder="Search moves..." aria-label="Search moves">
+              <div class="moves-picker">
+                {% for category in pole_categories %}
+                  {% set category_moves = pole_moves_by_category.get(category['key'], []) %}
+                  {% if category_moves %}
+                  <div class="moves-group">
+                    <p class="moves-group-title">{{ category['label'] }}</p>
+                    {% for move in category_moves %}
+                      <label class="moves-item">
+                        <input type="checkbox" name="move_ids" value="{{ move['id'] }}" data-move-name="{{ move['name'] }}" {% if move['id'] in person['assigned_move_ids'] %}checked{% endif %}>
+                        <span>{{ move['name'] }}</span>
+                      </label>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </details>
+        </form>
+        <ul class="plan-todo-list todo-moves-list" data-enrollment-id="{{ person['id'] }}">
+          {% if person['assigned_moves_text'] %}
+            {% for move_name in person['assigned_moves_text'].split(', ') %}
+              <li>{{ move_name }}</li>
+            {% endfor %}
+          {% else %}
+            <li class="plan-todo-empty">No moves selected yet.</li>
+          {% endif %}
+        </ul>
+      </div>
+
+      {% if diary_total > 0 %}
+      <div class="plan-section">
+        <div class="plan-section__label">Pole diary ({{ diary_total }} moves)</div>
+        <div class="plan-diary">
+          {% if diary['in_progress'] %}
+          <details class="plan-diary-drop" open>
+            <summary class="plan-diary-drop__summary plan-diary-drop__summary--prog">
+              <span class="plan-diary-drop__label">&#9651; In progress ({{ diary['in_progress']|length }})</span>
+              <span class="plan-diary-drop__chevron">&#8964;</span>
+            </summary>
+            <div class="plan-diary-drop__body">
+              {% for m in diary['in_progress'] %}<span class="plan-diary__move">{{ m }}</span>{% endfor %}
+            </div>
+          </details>
+          {% endif %}
+          {% if diary['wishlist'] %}
+          <details class="plan-diary-drop">
+            <summary class="plan-diary-drop__summary plan-diary-drop__summary--wish">
+              <span class="plan-diary-drop__label">&hearts; Wishlist ({{ diary['wishlist']|length }})</span>
+              <span class="plan-diary-drop__chevron">&#8964;</span>
+            </summary>
+            <div class="plan-diary-drop__body">
+              {% for m in diary['wishlist'] %}<span class="plan-diary__move">{{ m }}</span>{% endfor %}
+            </div>
+          </details>
+          {% endif %}
+          {% if diary['achieved'] %}
+          <details class="plan-diary-drop">
+            <summary class="plan-diary-drop__summary plan-diary-drop__summary--done">
+              <span class="plan-diary-drop__label">&#10003; Achieved ({{ diary['achieved']|length }})</span>
+              <span class="plan-diary-drop__chevron">&#8964;</span>
+            </summary>
+            <div class="plan-diary-drop__body">
+              {% for m in diary['achieved'] %}<span class="plan-diary__move">{{ m }}</span>{% endfor %}
+            </div>
+          </details>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="plan-section">
+        <div class="plan-section__label">Admin notes</div>
+        <form method="post" action="{{ url_for('update_enrollment_admin_notes', enrollment_id=person['id']) }}" class="admin-notes-form" data-admin-notes-form>
+          <textarea name="admin_notes" class="plan-notes-textarea" rows="2" placeholder="Notes for this participant...">{{ person['admin_notes'] if person['admin_notes'] else '' }}</textarea>
+        </form>
+      </div>
+
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<p class="va-admin-card__empty" style="padding:20px 0;">No participants enrolled yet.</p>
+{% endif %}
+
+{# ── NOTE HISTORY MODAL ── #}
+<div id="plan-history-modal" class="plan-history-backdrop" hidden aria-modal="true" role="dialog">
+  <div class="plan-history-card">
+    <div class="plan-history-card__head">
+      <span class="plan-history-card__title" id="plan-history-title">Note history</span>
+      <button type="button" class="plan-history-close" id="plan-history-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="plan-history-card__body" id="plan-history-body">
+      <p class="plan-history-empty">Loading…</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ── Person card header ── */
+  .plan-person-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(24,24,22,0.1); }
+  .plan-person-avatar { width: 44px; height: 44px; border-radius: 50%; background: #6b1f4a; display: flex; align-items: center; justify-content: center; flex: 0 0 44px; }
+  .plan-person-info { flex: 1; min-width: 0; }
+  .plan-person-name { font-family: "Archivo Black","Anton",sans-serif; text-transform: uppercase; letter-spacing: -0.02em; font-size: 1rem; color: var(--ink); line-height: 1.1; margin-bottom: 3px; }
+  .plan-person-sub { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); margin-bottom: 7px; }
+  .plan-person-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan-stat { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; padding: 3px 9px; border-radius: 10px; }
+  .plan-stat--done { background: rgba(77,95,47,0.12); color: var(--olive); }
+  .plan-stat--prog { background: #fff8e1; color: #7a5800; }
+  .plan-stat--wish { background: #fde8f0; color: #9c2858; }
+  .plan-person-badge { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
+  /* ── Design system ── */
+  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
+  h1, h2, h3, h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
+  .va-admin-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; text-transform: uppercase !important; line-height: 1 !important; margin: 0 0 6px !important; }
+  .va-admin-header__subtitle { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; }
+  .va-admin-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
+  .va-admin-card__header { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: 12px !important; }
+  .va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; font-size: 0.78rem !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
+  .va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
+  .va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
+  .va-admin-card__icon--olive { background: var(--olive) !important; }
+  .va-admin-card__icon--plum { background: #6b1f4a !important; }
+  .va-admin-card__link { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--olive) !important; text-decoration: none !important; white-space: nowrap !important; }
+  .va-admin-pill--ok   { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+  .va-admin-pill--warn { background: #fff8e1 !important; color: #7a5800 !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
+
+  .plan-notes-form { display: flex; flex-direction: column; gap: 8px; }
+  .plan-notes-textarea { font-family: "IBM Plex Mono",monospace; font-size: 0.82rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 8px 10px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; resize: vertical; }
+  .plan-notes-save { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; font-weight: 700; background: var(--olive); color: var(--paper-light); border: none; border-radius: 4px; padding: 7px 14px; cursor: pointer; align-self: flex-start; }
+  .plan-cards { display: flex; flex-direction: column; gap: 14px; }
+  .plan-card__body { display: flex; flex-direction: column; gap: 14px; }
+  .plan-section { display: flex; flex-direction: column; gap: 6px; }
+  .plan-section__label { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
+  .plan-picker { border: 1px solid rgba(24,24,22,0.15); border-radius: 6px; }
+  .plan-picker__summary { font-family: "IBM Plex Mono",monospace; font-size: 0.76rem; font-weight: 700; padding: 8px 12px; cursor: pointer; color: var(--olive); list-style: none; }
+  .plan-picker__summary::-webkit-details-marker { display: none; }
+  .plan-picker__panel { padding: 10px 12px 12px; border-top: 1px solid rgba(24,24,22,0.1); max-height: 260px; overflow-y: auto; }
+  .plan-picker__search { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; border: 1px solid rgba(24,24,22,0.2); border-radius: 4px; padding: 6px 8px; background: var(--paper-light); color: var(--ink); width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+  .moves-group { margin-bottom: 8px; }
+  .moves-group-title { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); margin: 0 0 4px; }
+  .moves-item { display: flex; align-items: center; gap: 7px; font-family: "IBM Plex Mono",monospace; font-size: 0.75rem; color: var(--ink); padding: 3px 0; cursor: pointer; }
+  .moves-item input { accent-color: var(--olive); }
+  .plan-todo-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+  .plan-todo-list li { font-family: "IBM Plex Mono",monospace; font-size: 0.72rem; background: var(--paper-dark); border-radius: 10px; padding: 3px 10px; color: var(--ink); }
+  .plan-todo-empty { color: var(--muted-ink) !important; background: none !important; padding: 0 !important; }
+  /* ── Person card header ── */
+  .plan-person-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .plan-person-avatar { width: 44px; height: 44px; border-radius: 50%; background: #6b1f4a; display: flex; align-items: center; justify-content: center; flex: 0 0 44px; }
+  .plan-person-info { flex: 1; min-width: 0; }
+  .plan-person-name { font-family: "Archivo Black","Anton",sans-serif; text-transform: uppercase; letter-spacing: -0.02em; font-size: 1rem; color: var(--ink); line-height: 1.1; margin-bottom: 2px; }
+  .plan-person-sub { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); margin-bottom: 6px; }
+  .plan-person-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .plan-stat { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; padding: 3px 9px; border-radius: 10px; }
+  .plan-stat--done { background: rgba(77,95,47,0.12); color: var(--olive); }
+  .plan-stat--prog { background: #fff8e1; color: #7a5800; }
+  .plan-stat--wish { background: #fde8f0; color: #9c2858; }
+  .plan-person-badge { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
+  /* History button */
+  .plan-history-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; background: var(--paper-dark); border: 1px solid rgba(24,24,22,0.18); border-radius: 6px; padding: 4px 9px; cursor: pointer; color: var(--muted-ink); flex-shrink: 0; align-self: flex-start; }
+  .plan-history-btn:hover { background: #fff8e1; color: #7a5800; border-color: #f5d87a; }
+  /* History modal */
+  .plan-history-backdrop { position: fixed; inset: 0; background: rgba(24,24,22,0.55); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .plan-history-backdrop[hidden] { display: none !important; }
+  .plan-history-card { background: var(--paper-light); border-radius: 10px; width: 100%; max-width: 520px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(24,24,22,0.22); }
+  .plan-history-card__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid rgba(24,24,22,0.1); }
+  .plan-history-card__title { font-family: "Archivo Black","Anton",sans-serif; font-size: 0.9rem; text-transform: uppercase; letter-spacing: -0.02em; color: var(--ink); }
+  .plan-history-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--muted-ink); padding: 0 4px; line-height: 1; }
+  .plan-history-card__body { overflow-y: auto; padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .plan-history-empty { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--muted-ink); margin: 0; }
+  .plan-history-item { background: var(--paper-dark); border-radius: 6px; padding: 10px 12px; }
+  .plan-history-item__meta { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; color: var(--muted-ink); margin-bottom: 5px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .plan-history-item__class { font-weight: 700; color: var(--ink); }
+  .plan-history-item__note { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--ink); white-space: pre-wrap; margin: 0; }
+  .plan-history-item__moves { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+  .plan-history-move-pill { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; background: rgba(77,95,47,0.12); border-radius: 10px; padding: 2px 8px; color: #2e3a1c; }
+  /* ── Diary dropdowns ── */
+  .plan-diary { display: flex; flex-direction: column; gap: 5px; }
+  .plan-diary-drop { border: 1px solid rgba(24,24,22,0.1); border-radius: 7px; overflow: hidden; }
+  .plan-diary-drop__summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; cursor: pointer; list-style: none; user-select: none; }
+  .plan-diary-drop__summary::-webkit-details-marker { display: none; }
+  .plan-diary-drop__label { font-family: "IBM Plex Mono",monospace; font-size: 0.66rem; font-weight: 700; }
+  .plan-diary-drop__chevron { font-size: 1rem; line-height: 1; transition: transform 0.18s; display: inline-block; color: var(--muted-ink); }
+  .plan-diary-drop[open] .plan-diary-drop__chevron { transform: rotate(180deg); }
+  .plan-diary-drop__summary--prog { background: #fff8e1; color: #7a5800; }
+  .plan-diary-drop__summary--wish { background: #fde8f0; color: #9c2858; }
+  .plan-diary-drop__summary--done { background: rgba(77,95,47,0.12); color: var(--olive); }
+  .plan-diary-drop__body { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px; background: var(--paper-light); max-height: 180px; overflow-y: auto; }
+  .plan-diary__move { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; background: var(--paper-dark); border-radius: 10px; padding: 2px 8px; color: var(--ink); white-space: nowrap; }
+</style>
+
+<script>
+(function () {
+  document.querySelectorAll('.planning-form').forEach(function (form) {
+    var container = form.closest('.planning-item-container');
+    if (!container) return;
+    var todoList = container.querySelector('.todo-moves-list');
+    var checkboxes = form.querySelectorAll('input[type=checkbox][name=move_ids]');
+    var searchInput = form.querySelector('.moves-search-input');
+    var groups = form.querySelectorAll('.moves-group');
+    var summary = form.querySelector('.plan-picker__summary');
+    if (!todoList || !checkboxes.length) return;
+
+    var filter = function () {
+      if (!searchInput) return;
+      var q = searchInput.value.trim().toLowerCase();
+      groups.forEach(function (g) {
+        var vis = 0;
+        g.querySelectorAll('.moves-item').forEach(function (it) {
+          var show = !q || it.textContent.toLowerCase().indexOf(q) !== -1;
+          it.style.display = show ? '' : 'none';
+          if (show) vis++;
+        });
+        g.style.display = vis ? '' : 'none';
+      });
+    };
+
+    var refresh = function () {
+      var names = [];
+      checkboxes.forEach(function (cb) { if (cb.checked) names.push(cb.getAttribute('data-move-name') || 'Move'); });
+      todoList.innerHTML = '';
+      if (!names.length) {
+        if (summary) summary.textContent = 'Choose moves';
+        var li = document.createElement('li'); li.className = 'plan-todo-empty'; li.textContent = 'No moves selected yet.'; todoList.appendChild(li);
+        return;
+      }
+      names.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; todoList.appendChild(li); });
+      if (summary) summary.textContent = 'Selected (' + names.length + ')';
+    };
+
+    var lastSaved = Array.from(checkboxes).filter(function(c){return c.checked;}).map(function(c){return c.value;}).sort().join(',');
+    var timer = null;
+    var save = function () {
+      fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), credentials: 'same-origin' })
+        .then(function(r) { if (!r.ok) throw 0; lastSaved = Array.from(checkboxes).filter(function(c){return c.checked;}).map(function(c){return c.value;}).sort().join(','); })
+        .catch(function(){ alert('Could not save moves.'); });
+    };
+
+    checkboxes.forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        refresh();
+        var cur = Array.from(checkboxes).filter(function(c){return c.checked;}).map(function(c){return c.value;}).sort().join(',');
+        if (cur === lastSaved) return;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(save, 350);
+      });
+    });
+    if (searchInput) searchInput.addEventListener('input', filter);
+    filter(); refresh();
+  });
+
+  document.querySelectorAll('form[data-admin-notes-form]').forEach(function (form) {
+    var ta = form.querySelector('textarea[name=admin_notes]');
+    if (!ta) return;
+    var deb = null, last = ta.value || '';
+    var sub = function (force) {
+      var cur = ta.value || '';
+      if (!force && cur === last) return;
+      fetch(form.action, { method: 'POST', body: new URLSearchParams(new FormData(form)), credentials: 'same-origin' })
+        .then(function(r){ if (!r.ok) throw 0; last = cur; }).catch(function(){ alert('Could not save notes.'); });
+    };
+    ta.addEventListener('input', function(){ if(deb) clearTimeout(deb); deb = setTimeout(function(){ sub(false); }, 500); });
+    ta.addEventListener('blur', function(){ if(deb){ clearTimeout(deb); deb=null; } sub(true); });
+  });
+
+  // ===== Note History modal =====
+  var histModal = document.getElementById('plan-history-modal');
+  var histTitle = document.getElementById('plan-history-title');
+  var histBody  = document.getElementById('plan-history-body');
+  var histClose = document.getElementById('plan-history-close');
+
+  document.querySelectorAll('.plan-history-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var email = btn.getAttribute('data-email');
+      var name  = btn.getAttribute('data-name');
+      histTitle.textContent = name + ' \u2014 Note history';
+      histBody.innerHTML = '<p class="plan-history-empty">Loading\u2026</p>';
+      histModal.hidden = false;
+      fetch('/admin/api/user-note-history?email=' + encodeURIComponent(email), { credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(res) {
+          if (!res.notes || !res.notes.length) {
+            histBody.innerHTML = '<p class="plan-history-empty">No admin notes recorded for this participant yet.</p>';
+            return;
+          }
+          histBody.innerHTML = res.notes.map(function(n) {
+            var movesHtml = '';
+            if (n.assigned_moves) {
+              movesHtml = '<div class="plan-history-item__moves">' +
+                n.assigned_moves.split(', ').map(function(m){ return '<span class="plan-history-move-pill">' + m.replace(/</g,'&lt;') + '</span>'; }).join('') +
+                '</div>';
+            }
+            var notesHtml = n.admin_notes ? '<p class="plan-history-item__note">' + n.admin_notes.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</p>' : '';
+            return '<div class="plan-history-item">' +
+              '<div class="plan-history-item__meta">' +
+                '<span class="plan-history-item__class">' + n.class_title + '</span>' +
+                '<span>' + n.class_date + '</span>' +
+              '</div>' +
+              movesHtml + notesHtml +
+            '</div>';
+          }).join('');
+        })
+        .catch(function() {
+          histBody.innerHTML = '<p class="plan-history-empty">Could not load history.</p>';
+        });
+    });
+  });
+
+  if (histClose) histClose.addEventListener('click', function() { histModal.hidden = true; });
+  if (histModal) histModal.addEventListener('click', function(e) { if (e.target === histModal) histModal.hidden = true; });
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && histModal && !histModal.hidden) histModal.hidden = true; });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+/* Vertical 2.0 typography layer.
+   One place for the type system across the user and admin apps (every body.v2 page):
+   - Page titles ........ --v2-font-heading (Space Grotesk 700), tight tracking
+   - Section / card / modal titles, class and plan names ... Space Grotesk 500
+   - Big numbers ........ Space Grotesk
+   - Dates and times .... --v2-font-mono (DM Mono)
+   - Body and functional text stays DM Sans (set in the page styles)
+   - The italic serif (--v2-font-display) is kept only for promotional and inspirational blocks:
+     .hm-kind__title, .hm-habit__title, .st-promo__title, .sx-promo__title, .pl-cta__title,
+     .cm-join__title, .st-join__title, .bk-join__title and the Wrapped story (wrapped*.css).
+   Selectors start with "html body.v2" so they win over the page stylesheets, which load later. */
+
+/* Page titles */
+html body.v2 :is(
+  .v2-hero__title, .v2-subhead__title,
+  .ac-title, .bz-title, .cc-title, .ct-title, .cl-title, .fm-title,
+  .pl-title, .pp-title, .pd-title, .rq-title, .sx-title, .au-title
+) {
+  font-family: var(--v2-font-heading) !important;
+  font-style: normal !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+}
+/* Sized for Space Grotesk, which runs wider than the serif */
+html body.v2 :is(
+  .v2-subhead__title,
+  .ac-title, .bz-title, .cc-title, .ct-title, .cl-title, .fm-title,
+  .pl-title, .pp-title, .pd-title, .rq-title, .sx-title, .au-title
+) { font-size: clamp(32px, 9.5vw, 42px) !important; line-height: 1.05 !important; }
+html body.v2 .v2-page .v2-hero__title { font-size: clamp(34px, 11.5vw, 54px) !important; line-height: 1.02 !important; }
+
+/* Section, card, modal and item titles; class, plan and move names */
+html body.v2 :is(
+  .v2-h1, .v2-h2,
+  .hm-h2, .hm-next__title, .cm-h2, .ex-h2, .ex-trick__name, .ex-sheet__title, .plib-move-modal__name,
+  .st-modal__title, .st-event__title, .ce-event__title, .st-foot__brand, .bk-panel__title, .bk-sheet__title, .bk-ot__title, .ot-title,
+  .bz-card__name, .pl-card__name, .sx-student__title, .sx-tile__name, .sx-tile__feat, .sx-wr__h,
+  .v2-next--empty .v2-next__time,
+  .account-main .va-admin-card__title, .account-main h2, .account-main h3
+) {
+  font-family: var(--v2-font-heading) !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  line-height: 1.15 !important;
+}
+html body.v2 :is(
+  .hm-h2, .cm-h2, .ex-h2, .ex-sheet__title, .plib-move-modal__name, .st-modal__title, .st-event__title, .ce-event__title,
+  .bk-panel__title, .bk-sheet__title, .bk-ot__title, .ot-title, .bz-card__name, .pl-card__name, .ex-trick__name
+) { font-size: 24px !important; }
+html body.v2 :is(.hm-next__title, .st-foot__brand, .sx-tile__name, .sx-tile__feat, .sx-wr__h, .sx-student__title) { font-size: 22px !important; }
+
+/* Big numbers */
+html body.v2 :is(
+  .pl-tile__num, .pl-hl__val b, .pl-stats b, .cm-stat__num, .td-attn__num, .bz-hero__num, .pg-hero__num
+) {
+  font-family: var(--v2-font-heading) !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+}
+html body.v2 :is(.bz-hero__num, .pg-hero__num) { font-weight: 700 !important; font-size: clamp(38px, 11.5vw, 52px) !important; }
+
+/* Calendar dates and times use the monospace metadata face */
+html body.v2 :is(.hm-item__day, .cm-ev__day, .rq-time) {
+  font-family: var(--v2-font-mono) !important;
+  font-style: normal !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  line-height: 1.2 !important;
+}
+html body.v2 .hm-item__day { font-size: 13px !important; }
+html body.v2 .cm-ev__day { font-size: 22px !important; }
+html body.v2 .rq-time { font-size: 18px !important; }

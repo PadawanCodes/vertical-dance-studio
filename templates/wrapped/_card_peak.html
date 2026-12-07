@@ -1,0 +1,29 @@
+{% from 'wrapped/_story.html' import story_card %}
+{# Skipped unless the busiest month has at least two sessions. #}
+{% set peak = stats.most_active_month %}
+{% if peak and peak.sessions >= 2 and busiest_month_label %}
+{% set peak_art %}
+  <circle cx="56" cy="72" r="30" style="fill: var(--v2-cream)"/>
+  {% for i in range(12) %}
+  <line x1="56" y1="28" x2="56" y2="{{ 10 if i % 2 == 0 else 18 }}" transform="rotate({{ i * 30 }} 56 72)" style="stroke: var(--v2-ink)" stroke-width="3" stroke-linecap="round"/>
+  {% endfor %}
+  <circle cx="56" cy="72" r="12" style="fill: var(--v2-green-deep)"/>
+  <path d="M120 150C150 90 200 60 238 54" fill="none" style="stroke: var(--v2-ink); opacity: .4" stroke-width="1.6"/>
+{% endset %}
+{% call story_card('peak', 'Your peak era', 'var(--v2-orange)', 'var(--v2-ink)', peak_art) %}
+  <p class="wr-eyebrow">Your peak era</p>
+  <h2 class="wr-title wr-title--word wr-title--month">{{ busiest_month_label }}.</h2>
+  <p class="wr-lede">{{ peak.sessions }} sessions, your busiest month so far.</p>
+  <ul class="wr-months{% if period_info.months|length > 8 %} wr-months--dense{% endif %}" aria-hidden="true">
+    {% for m in period_info.months %}
+    {% set key = m.key %}
+    {% set n = stats.monthly_sessions.get(key, 0) %}
+    <li{% if key == peak.month %} class="is-peak"{% endif %} style="--p: {{ (100 * n / peak.sessions)|round|int }}">
+      <span class="wr-months__n">{{ n if n else '' }}</span>
+      <span class="wr-months__bar"></span>
+      <span class="wr-months__lbl">{{ m.abbr }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+{% endcall %}
+{% endif %}

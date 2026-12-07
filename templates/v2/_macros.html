@@ -4,33 +4,82 @@
 <svg class="v2-ico {{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#v2i-{{ name }}"/></svg>
 {%- endmacro %}
 
-{# Big editorial page header with the orange sparkle and green arc from the reference. #}
-{% macro hero(title, sub, action_href=None, action_label=None, action_icon='gear', lead=None) -%}
-<header class="v2-hero">
-  <svg class="v2-hero__art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
-    <circle cx="210" cy="150" r="78" fill="#4d5f2f"/>
-    <circle cx="232" cy="176" r="46" fill="#2f3b1c" opacity="0.55"/>
-    <path d="M6 196C40 70 150 22 238 40" fill="none" stroke="#e8611a" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M92 30c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" fill="#e8611a" transform="translate(-6 -6) scale(1.15)"/>
+{# Big editorial page header. Each page gets its own small illustration (art), placed beside the subtitle so it never overlaps the title. #}
+{% macro hero(title, sub, action_href=None, action_label=None, action_icon='gear', lead=None, art='studio') -%}
+{%- set star = 'M0-9c.8 6 3.5 8.2 9 9-5.5.8-8.2 3-9 9-.8-6-3.5-8.2-9-9 5.5-.8 8.2-3 9-9Z' -%}
+<header class="v2-hero{% if lead %} v2-hero--lead{% endif %}">
+  <h1 class="v2-hero__title">{{ title }}</h1>
+  <p class="v2-hero__sub">{{ sub }}</p>
+  {% if lead %}<p class="v2-hero__lead">{% for line in lead %}<span>{{ line }}</span>{% endfor %}</p>{% endif %}
+  {# Each viewBox is cropped to its drawing so the bottom edge of the art sits exactly on the bottom of the text. #}
+  {%- set art_box = {'book': '19 8 82 79', 'explore': '21 9 78 78', 'community': '16 14 88 76', 'you': '21 8 85 79', 'home': '21 11 78 76'}.get(art, '19 6 85 84') %}
+  <svg class="v2-hero__art" viewBox="{{ art_box }}" aria-hidden="true" focusable="false">
+    {% if art == 'book' %}
+    <rect x="20" y="16" width="80" height="70" rx="12" fill="#fbf8f1" stroke="#2f3b1c" stroke-width="2"/>
+    <path d="M20 30a12 12 0 0 1 12-12h56a12 12 0 0 1 12 12v10H20Z" fill="#4d5f2f"/>
+    <rect x="36" y="9" width="6" height="17" rx="3" fill="#2f3b1c"/>
+    <rect x="78" y="9" width="6" height="17" rx="3" fill="#2f3b1c"/>
+    <g fill="#d8cca8"><circle cx="36" cy="54" r="3"/><circle cx="52" cy="54" r="3"/><circle cx="68" cy="54" r="3"/><circle cx="84" cy="54" r="3"/><circle cx="36" cy="70" r="3"/><circle cx="68" cy="70" r="3"/><circle cx="84" cy="70" r="3"/></g>
+    <circle cx="52" cy="70" r="8" fill="#e8611a"/>
+    <path d="M47.5 70.2l3.2 3.2 5.6-6" fill="none" stroke="#fbf8f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    {% elif art == 'explore' %}
+    <circle cx="60" cy="48" r="38" fill="#e6dcc3"/>
+    <circle cx="60" cy="48" r="38" fill="none" stroke="#2f3b1c" stroke-width="2"/>
+    <g stroke="#2f3b1c" stroke-width="2" stroke-linecap="round"><path d="M60 14v6"/><path d="M60 76v6"/><path d="M26 48h6"/><path d="M88 48h6"/></g>
+    <g transform="rotate(38 60 48)"><path d="M60 22l9 26-9 26-9-26Z" fill="#fbf8f1" stroke="#2f3b1c" stroke-width="1.6" stroke-linejoin="round"/><path d="M60 22l9 26H51Z" fill="#e8611a"/></g>
+    <circle cx="60" cy="48" r="3.2" fill="#2f3b1c"/>
+    {% elif art == 'community' %}
+    <circle cx="42" cy="40" r="25" fill="#4d5f2f" opacity="0.92"/>
+    <circle cx="78" cy="40" r="25" fill="#e8611a" opacity="0.85"/>
+    <circle cx="60" cy="64" r="25" fill="#e6dcc3" opacity="0.92" stroke="#2f3b1c" stroke-width="1.6"/>
+    <path transform="translate(60 40) scale(0.9)" d="{{ star }}" fill="#fbf8f1"/>
+    {% elif art == 'you' %}
+    <defs><clipPath id="v2-hero-you"><circle cx="60" cy="48" r="38"/></clipPath></defs>
+    <circle cx="60" cy="48" r="38" fill="#e6dcc3"/>
+    <g clip-path="url(#v2-hero-you)"><circle cx="60" cy="38" r="13" fill="#4d5f2f"/><path d="M28 92c0-22 14-34 32-34s32 12 32 34Z" fill="#2f3b1c"/></g>
+    <circle cx="60" cy="48" r="38" fill="none" stroke="#2f3b1c" stroke-width="2"/>
+    <path transform="translate(96 18)" d="{{ star }}" fill="#e8611a"/>
+    {% elif art == 'home' %}
+    <rect x="22" y="52" width="20" height="34" rx="10" fill="#e6dcc3" stroke="#2f3b1c" stroke-width="1.6"/>
+    <rect x="50" y="32" width="20" height="54" rx="10" fill="#e8611a"/>
+    <rect x="78" y="12" width="20" height="74" rx="10" fill="#4d5f2f"/>
+    <path transform="translate(40 24) scale(0.9)" d="{{ star }}" fill="#e8611a"/>
+    {% else %}
+    <circle cx="60" cy="50" r="40" fill="#e6dcc3"/>
+    <ellipse cx="60" cy="84" rx="30" ry="5" fill="#2f3b1c" opacity="0.16"/>
+    <path d="M30 70C27 40 43 26 60 26" fill="none" stroke="#e8611a" stroke-width="2" stroke-linecap="round"/>
+    <rect x="57" y="8" width="6" height="74" rx="3" fill="#4d5f2f"/>
+    <ellipse cx="60" cy="9" rx="10" ry="3" fill="#2f3b1c"/>
+    <ellipse cx="60" cy="83" rx="17" ry="4" fill="#2f3b1c"/>
+    <path transform="translate(94 26)" d="{{ star }}" fill="#e8611a"/>
+    {% endif %}
   </svg>
-  <div class="v2-hero__copy">
-    <h1 class="v2-hero__title">{{ title }}</h1>
-    <p class="v2-hero__sub">{{ sub }}</p>
-    {% if lead %}<p class="v2-hero__lead">{% for line in lead %}<span>{{ line }}</span>{% endfor %}</p>{% endif %}
-  </div>
   {% if action_href %}
   <a class="v2-iconbtn v2-hero__action" href="{{ action_href }}" aria-label="{{ action_label }}">{{ ico(action_icon) }}</a>
   {% endif %}
 </header>
 {%- endmacro %}
 
-{# Compact header for sub-pages: back link + title. #}
+{# Compact header for sub-pages: title and subtitle. back_href and back_label are kept for existing callers but no longer shown. #}
 {% macro subhead(title, sub, back_href, back_label='You') -%}
 <header class="v2-subhead">
-  <a class="v2-subhead__back" href="{{ back_href }}">{{ ico('back') }}<span>{{ back_label }}</span></a>
   <h1 class="v2-subhead__title">{{ title }}</h1>
   {% if sub %}<p class="v2-subhead__sub">{{ sub }}</p>{% endif %}
 </header>
+{%- endmacro %}
+
+{# Progress buttons, like and open-move button shown on every move card (/polibrary and the You > Polibrary tab). #}
+{% macro move_actions(move, current_status) -%}
+<div class="plib-move-row__actions">
+  <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form plib-status" role="group" aria-label="Your progress on {{ move['name'] }}">
+    <button type="submit" name="status" value="wishlist" class="plib-pill{% if current_status == 'wishlist' %} is-active{% endif %}" aria-pressed="{{ 'true' if current_status == 'wishlist' else 'false' }}">Wishlist</button>
+    <button type="submit" name="status" value="in_progress" class="plib-pill{% if current_status == 'in_progress' %} is-active{% endif %}" aria-pressed="{{ 'true' if current_status == 'in_progress' else 'false' }}">In progress</button>
+    <button type="submit" name="status" value="achieved" class="plib-pill{% if current_status in ('achieved', 'both_sides') %} is-active{% endif %}" aria-pressed="{{ 'true' if current_status in ('achieved', 'both_sides') else 'false' }}">Achieved</button>
+    <button type="submit" name="status" value="none" class="plib-pill plib-pill--clear" aria-label="Clear my progress on {{ move['name'] }}">Clear</button>
+  </form>
+  <button type="button" class="plib-react-btn{% if move['viewer_has_liked'] %} active{% endif %}" data-move-like="{{ move['id'] }}" aria-pressed="{{ 'true' if move['viewer_has_liked'] else 'false' }}" aria-label="Like {{ move['name'] }}">Like<span class="plib-react-count"{% if not move['like_count'] %} hidden{% endif %}>{{ move['like_count'] }}</span></button>
+  <button type="button" class="plib-open-move-btn" data-open-move aria-label="Open {{ move['name'] }}">Open move</button>
+</div>
 {%- endmacro %}
 
 {# Explore tab: Polibrary | Bingo segmented switch. #}

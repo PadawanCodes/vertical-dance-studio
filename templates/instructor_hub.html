@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% from 'v2/_macros.html' import subhead, ico with context %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/instructorhub.css') }}?v=20261207d">
+
+<div class="v2-page ih">
+
+  {{ subhead('Instructor hub', 'Add classes, tell people about you, and see what your classes earned.', url_for('user_account')) }}
+
+  <p class="ih-add-wrap">
+    <button type="button" class="v2-btn v2-btn--orange ih-add" data-sheet-open="ih-sheet-add">{{ ico('plus') }}Add class</button>
+  </p>
+
+  {# ─── MY BIO ─────────────────────────────────── #}
+  <details class="v2-panel ih-fold" id="ih-bio"{% if request.args.get('open') == 'bio' %} open{% endif %}>
+    <summary class="ih-fold__sum">
+      <span class="ih-fold__copy">
+        <span class="ih-fold__title">My bio</span>
+        <span class="ih-fold__sub">Shown to members on the About page.</span>
+      </span>
+      <svg class="ih-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
+    <form method="post" action="{{ url_for('instructor_save_bio') }}" class="ih-fold__body">
+      <label class="ih-field">
+        <span>About you</span>
+        <textarea name="bio" rows="5" maxlength="2000" placeholder="Where you come from, how you got into pole, what you love about teaching.">{{ me['bio'] or '' }}</textarea>
+      </label>
+      <label class="ih-field">
+        <span>About your classes</span>
+        <input type="text" name="specialty" maxlength="200" value="{{ me['specialty'] or '' }}" placeholder="What members can expect, for example flow, spins and floorwork.">
+      </label>
+      <div class="ih-actions">
+        <button type="submit" class="v2-btn">Save bio</button>
+      </div>
+    </form>
+  </details>
+
+  {# ─── PAST CLASSES ───────────────────────────── #}
+  <section class="ih-section" aria-labelledby="ih-past-h">
+    <div class="ih-head">
+      <h2 class="ih-h2" id="ih-past-h">Past classes</h2>
+      {% if past_classes %}<span class="ih-total"><strong>{{ total_earned }} RON</strong> earned in total</span>{% endif %}
+    </div>
+    <p class="ih-sub">Who came and what each class earned.</p>
+    {% if past_classes %}
+    <ul class="hm-list ih-list">
+      {% for c in past_classes %}
+      <li>
+        <details class="v2-panel ih-class">
+          <summary class="ih-class__sum">
+            <span class="hm-item__when">
+              <span class="hm-item__day">{{ c.date_label }}</span>
+              <span class="hm-item__time">{{ c.time_range }}</span>
+            </span>
+            <span class="hm-item__body">
+              <span class="hm-item__title">{{ c.title }}</span>
+              <span class="hm-item__who">{{ c.attendees|length }} attended{% if c.class_type %} &middot; {{ c.class_type }}{% endif %}</span>
+            </span>
+            <span class="ih-money"><strong>{{ c.earned }} RON</strong><small>class earnings</small></span>
+            <svg class="ih-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <div class="ih-att">
+            <p class="ih-att__title">Attendance</p>
+            {% if c.attendees %}
+            <ol class="ih-att__list">
+              {% for name in c.attendees %}<li>{{ name }}</li>{% endfor %}
+            </ol>
+            {% else %}
+            <p class="ih-att__empty">Nobody was booked into this class.</p>
+            {% endif %}
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="ih-empty">No past classes yet. Classes you teach will show up here once they have happened.</p>
+    {% endif %}
+  </section>
+
+</div>
+
+{# ─── ADD CLASS SHEET ────────────────────────────── #}
+<div id="ih-sheet-add" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="ih-sheet-add-t" tabindex="-1">
+    <div class="ex-sheet__head">
+      <h2 class="ex-sheet__title" id="ih-sheet-add-t">Add a class</h2>
+      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
+    </div>
+    {% if not class_types %}
+    <p class="ih-sub">You don't have any class types yet. Ask the studio to assign them to you, then you can add classes here.</p>
+    <div class="ex-actions"><button type="button" class="v2-btn v2-btn--ghost" data-sheet-close>Close</button></div>
+    {% else %}
+    {% if add_error %}<p class="ih-error" role="alert">{{ add_error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('instructor_add_class') }}" id="ih-add-form">
+      <label class="ih-field">
+        <span>Class type</span>
+        <select name="class_type" id="ih-type" required>
+          {% for name in class_types %}
+          <option value="{{ name }}" {% if form.get('class_type') == name %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="ih-field">
+        <span>Title</span>
+        <input type="text" name="title" id="ih-title" maxlength="120" value="{{ form.get('title', '') }}" required>
+      </label>
+      <label class="ih-field">
+        <span>Level</span>
+        <select name="class_level">
+          {% for option in level_options %}
+          <option value="{{ option }}" {% if (form.get('class_level') or level_options[-1]) == option %}selected{% endif %}>{{ option|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="ih-field">
+        <span>Description <em>(optional)</em></span>
+        <textarea name="description" rows="3" maxlength="1000" placeholder="What will you work on?">{{ form.get('description', '') }}</textarea>
+      </label>
+      <label class="ih-field">
+        <span>Date and time</span>
+        <input type="datetime-local" name="start_time" value="{{ form.get('start_time', '') }}" required>
+      </label>
+      <div class="ih-two">
+        <label class="ih-field">
+          <span>Spots</span>
+          <input type="number" name="capacity" min="1" max="200" value="{{ form.get('capacity') or 12 }}" required>
+        </label>
+        <label class="ih-field">
+          <span>Length (min)</span>
+          <input type="number" name="duration_minutes" min="15" max="480" step="5" value="{{ form.get('duration_minutes') or 90 }}" required>
+        </label>
+      </div>
+      <label class="ih-field">
+        <span>Bookings</span>
+        <select name="enrollment_status" id="ih-enroll">
+          <option value="open" {% if form.get('enrollment_status', 'open') != 'closed' %}selected{% endif %}>Open now</option>
+          <option value="closed" {% if form.get('enrollment_status') == 'closed' %}selected{% endif %}>Closed until a time I pick</option>
+        </select>
+      </label>
+      <div class="ih-field ih-opens" id="ih-opens"{% if form.get('enrollment_status') != 'closed' %} hidden{% endif %}>
+        <label for="ih-opens-local"><span>Bookings open at <em>(your local time, leave empty to open it yourself later)</em></span></label>
+        <input type="datetime-local" id="ih-opens-local" name="opens_at_local" value="{{ form.get('opens_at_local', '') }}">
+        <input type="hidden" name="enrollment_opens_at" id="ih-opens-utc" value="{{ form.get('enrollment_opens_at', '') }}">
+      </div>
+      <p class="ih-note">You'll be listed as the instructor.</p>
+      <div class="ex-actions">
+        <button type="button" class="v2-btn v2-btn--ghost" data-sheet-close>Cancel</button>
+        <button type="submit" class="v2-btn">Add class</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function () {
+  var sheet = document.getElementById('ih-sheet-add');
+  var inertEls = document.querySelectorAll('.v2-page, .v2-top, .v2-tabbar, .v2-side');
+  var opener = null;
+  var isOpen = false;
+
+  function box() { return sheet.querySelector('.ex-sheet__box'); }
+  function focusables() {
+    return Array.prototype.slice.call(box().querySelectorAll('a[href], button:not([disabled]), input, select, textarea')).filter(function (el) {
+      return el.offsetParent !== null;
+    });
+  }
+  function openSheet(from) {
+    opener = from || null;
+    isOpen = true;
+    inertEls.forEach(function (el) { el.setAttribute('inert', ''); });
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    box().focus();
+  }
+  function closeSheet() {
+    if (!isOpen) return;
+    isOpen = false;
+    sheet.hidden = true;
+    inertEls.forEach(function (el) { el.removeAttribute('inert'); });
+    document.body.style.overflow = '';
+    if (opener && document.body.contains(opener)) opener.focus();
+  }
+
+  document.querySelectorAll('[data-sheet-open="ih-sheet-add"]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openSheet(btn); });
+  });
+  sheet.querySelectorAll('[data-sheet-close]').forEach(function (btn) { btn.addEventListener('click', closeSheet); });
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen) return;
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    var f = focusables();
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === box())) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // The title follows the chosen type until the instructor types their own.
+  var typeSel = document.getElementById('ih-type');
+  var titleInput = document.getElementById('ih-title');
+  if (typeSel && titleInput) {
+    var custom = (titleInput.value || '').trim().length > 0;
+    titleInput.addEventListener('input', function () { custom = true; });
+    typeSel.addEventListener('change', function () { if (!custom) titleInput.value = typeSel.value; });
+    if (!custom) titleInput.value = typeSel.value;
+  }
+
+  // Bookings: the "open at" time shows only while bookings are closed, and is sent to the server as UTC.
+  var enroll = document.getElementById('ih-enroll');
+  var opens = document.getElementById('ih-opens');
+  var opensLocal = document.getElementById('ih-opens-local');
+  var opensUtc = document.getElementById('ih-opens-utc');
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toUtc(localStr) {
+    if (!localStr) return '';
+    var d = new Date(localStr);
+    if (isNaN(d.getTime())) return '';
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
+  }
+  if (enroll && opens && opensLocal && opensUtc) {
+    enroll.addEventListener('change', function () { opens.hidden = enroll.value !== 'closed'; });
+    opensLocal.addEventListener('input', function () { opensUtc.value = toUtc(opensLocal.value); });
+    document.getElementById('ih-add-form').addEventListener('submit', function () {
+      opensUtc.value = enroll.value === 'closed' ? toUtc(opensLocal.value) : '';
+    });
+  }
+
+  {% if open_add %}openSheet(null);{% endif %}
+})();
+</script>
+{% endblock %}

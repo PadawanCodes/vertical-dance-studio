@@ -1,389 +1,183 @@
 {% extends 'base.html' %}
 {% block content %}
+{% set enrolled_n = enrollments|selectattr('status', 'equalto', 'enrolled')|list|length %}
+{% set waiting_n = enrollments|length - enrolled_n %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminattendance.css') }}?v=20261207a">
+<div class="v2-page fm at">
 
-{# === Title === #}
-<header class="va-admin-header">
-  <h1 class="va-admin-header__title">
-    Attendance
-  </h1>
-  <p class="va-admin-header__subtitle">{{ class_item['title'] }}</p>
-</header>
+  <h1 class="fm-title">Attendance</h1>
+  <p class="fm-intro">
+    {{ class_item['title'] }} · {{ class_item['start_time'].replace('T', ' ')[:16] }}{% if class_item['instructor'] and class_item['instructor'] != 'Staff' %} · with {{ class_item['instructor'] }}{% endif %}
+    · <b>{{ enrolled_n }}/{{ class_item['capacity'] }}</b> booked{% if waiting_n %} · {{ waiting_n }} waiting{% endif %}
+  </p>
 
-{# === Tab strip === #}
-{% include '_admin_tabs.html' %}
+  <div class="at-status">
+    <span class="fm-pill{% if not is_past_class %} fm-pill--ok{% endif %}">{{ 'Past class · read-only' if is_past_class else 'Upcoming' }}</span>
+    <span class="at-earned"><b>{{ class_total }} RON</b> collected</span>
+  </div>
 
-{# === CLASS INFO === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Class Details</h2>
-    <a class="va-admin-card__link" href="{{ url_for('admin_classes') }}">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-      Back to classes
-    </a>
-  </header>
+  {% if class_item['planning_notes'] %}
+  <section class="v2-panel fm-note" aria-label="Class notes">
+    <b>Class notes</b>
+    <span>{{ class_item['planning_notes'] }}</span>
+  </section>
+  {% endif %}
 
-  <dl class="va-admin-defs">
-    <div><dt>Title</dt><dd>{{ class_item['title'] }}</dd></div>
-    <div><dt>Instructor</dt><dd>{{ class_item['instructor'] }}</dd></div>
-    <div><dt>When</dt><dd>{{ class_item['start_time'].replace('T', ' ')[:16] }}</dd></div>
-    <div>
-      <dt>Status</dt>
-      <dd>
-        {% if is_past_class %}
-          <span class="va-admin-pill va-admin-pill--muted">Past class · read-only</span>
-        {% else %}
-          <span class="va-admin-pill va-admin-pill--ok">Upcoming</span>
-        {% endif %}
-      </dd>
-    </div>
-    <div class="va-admin-defs__full">
-      <dt>Class notes</dt>
-      <dd class="va-admin-defs__notes">{{ class_item['planning_notes'] if class_item['planning_notes'] else '—' }}</dd>
-    </div>
-  </dl>
-</section>
-
-{# === PARTICIPANTS === #}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 21c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="8" r="3"/><path d="M15 21c0-3.3 2.7-6 6-6"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Participants</h2>
-    {% if can_notify_spots %}
-      <form method="post" action="{{ url_for('admin_notify_class_availability', class_id=class_item['id']) }}" class="va-admin-action-form"
-            onsubmit="return confirm('Notify students that {{ spots_left }} spot{{ '' if spots_left == 1 else 's' }} {{ 'is' if spots_left == 1 else 'are' }} left?');">
-        <button type="submit" class="va-btn va-btn--ghost-olive va-admin-card__action" id="notify-availability"
-                {% if notify_cooldown_minutes %}disabled title="Already sent. You can send again in {{ notify_cooldown_minutes }} min."{% endif %}>
-          Notify students ({{ spots_left }} left)
-        </button>
-      </form>
+  {% if not is_past_class or can_notify_spots %}
+  <div class="fm-lead at-lead">
+    {% if not is_past_class %}
+    <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_plan_class', class_id=class_item['id']) }}">Plan this class</a>
     {% endif %}
     {% if not is_past_class %}
-      <button type="button" class="va-btn va-btn--olive va-admin-card__action" id="open-add-participant">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add participant
-      </button>
+    <button type="button" id="at-add-open" class="v2-btn v2-btn--orange">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add participant
+    </button>
     {% endif %}
-  </header>
-
-  {# Mobile view toggle #}
-  <div class="va-admin-view-toggle" role="tablist" aria-label="Attendance view">
-    <button type="button" class="va-view-btn" id="attendance-view-current-btn" role="tab" aria-selected="false" data-view="table">
-      Table
-    </button>
-    <button type="button" class="va-view-btn is-active" id="attendance-view-accordion-btn" role="tab" aria-selected="true" data-view="accordion">
-      Cards
-    </button>
+    {% if can_notify_spots %}
+    <form method="post" action="{{ url_for('admin_notify_class_availability', class_id=class_item['id']) }}"
+          onsubmit="return confirm('Notify students that {{ spots_left }} spot{{ '' if spots_left == 1 else 's' }} {{ 'is' if spots_left == 1 else 'are' }} left?');">
+      <button type="submit" class="v2-btn v2-btn--ghost" id="notify-availability"
+              {% if notify_cooldown_minutes %}disabled title="Already sent. You can send again in {{ notify_cooldown_minutes }} min."{% endif %}>
+        Notify students ({{ spots_left }} left)
+      </button>
+    </form>
+    {% endif %}
   </div>
+  {% endif %}
 
-  <div id="attendance-current-view" class="va-admin-table-wrap" hidden>
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Registered</th>
-          <th>Status</th>
-          <th>Membership</th>
-          <th>Moves</th>
-          <th>User notes</th>
-          <th>Admin notes</th>
-          {% if not is_past_class %}<th>Actions</th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for person in enrollments %}
-          <tr>
-            <td>{{ person['participant_name'] }}</td>
-            <td>{{ person['registered_at_label'] }}</td>
-            <td>
-              {% if person['status'] == 'enrolled' %}
-                <span class="va-admin-pill va-admin-pill--ok">Enrolled</span>
-              {% else %}
-                <span class="va-admin-pill va-admin-pill--warn">Waiting</span>
-              {% endif %}
-            </td>
-            <td>
-              {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
-              {% if mem %}
-                {{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} · last class{% endif %}
-              {% else %}
-                —
-              {% endif %}
-            </td>
-            <td>{{ person['assigned_moves_text'] if person['assigned_moves_text'] else '—' }}</td>
-            <td><span class="va-attendance-notes">{{ person['user_notes'] if person['user_notes'] else '—' }}</span></td>
-            <td><span class="va-attendance-notes">{{ person['admin_notes'] if person['admin_notes'] else '—' }}</span></td>
-            {% if not is_past_class %}
-              <td class="va-admin-row-actions">
-                {% if person['status'] == 'waiting' %}
-                  <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" class="va-admin-action-form">
-                    <button type="submit" class="va-admin-action">Promote</button>
-                  </form>
-                {% endif %}
-                <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Remove this participant from the attendance list?');">
-                  <button type="submit" class="va-admin-action va-admin-action--danger">Remove</button>
-                </form>
-              </td>
-            {% endif %}
-          </tr>
-        {% else %}
-          <tr><td colspan="{{ 8 if not is_past_class else 7 }}" class="va-admin-card__empty" style="text-align:center;">No participants yet.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <div id="attendance-accordion-view" class="va-attendance-cards">
+  <h2 class="v2-eyebrow v2-section-label">Participants <span class="fm-count">{{ enrollments|length }}</span></h2>
+  {% if enrollments %}
+  <ul class="fm-list">
     {% for person in enrollments %}
-      {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
-      <section class="va-admin-card va-attendance-rich-card">
-        <header class="plan-person-header">
-          <div class="plan-person-avatar" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f5ede4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+    {% set mem = membership_info_by_email.get((person['participant_email'] or '').lower()) %}
+    <li class="v2-panel fm-card{% if person['status'] != 'enrolled' %} fm-card--flag{% endif %}">
+      <div class="fm-card__main">
+        <div class="fm-card__head">
+          <span class="fm-avatar" aria-hidden="true">{{ (person['participant_name'] or '?')[:1]|upper }}</span>
+          <div>
+            <h3 class="fm-card__title">{{ person['participant_name'] }}</h3>
+            <span class="fm-card__sub">Registered {{ person['registered_at_label'] }}</span>
           </div>
-          <div class="plan-person-info">
-            <div class="plan-person-name">{{ person['participant_name'] }}</div>
-          </div>
-          {% if person['status'] == 'enrolled' %}
-            <span class="va-admin-pill va-admin-pill--ok plan-person-badge">Enrolled</span>
-          {% else %}
-            <span class="va-admin-pill va-admin-pill--warn plan-person-badge">Waiting</span>
-          {% endif %}
-        </header>
-
-        <div class="va-att-card-body">
-          <div class="va-att-meta">
-            <div class="va-att-meta__item"><span class="va-att-meta__label">Registered</span><span class="va-att-meta__val">{{ person['registered_at_label'] }}</span></div>
-            <div class="va-att-meta__item"><span class="va-att-meta__label">Membership</span><span class="va-att-meta__val">
-              {% if mem %}{{ mem['name'] }} &mdash; {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} · last class{% endif %}
-              {% else %}—{% endif %}
-            </span></div>
-          </div>
-
-          {% if person['assigned_moves_text'] %}
-          <div class="va-att-section">
-            <div class="va-att-section__label">Moves for this class</div>
-            <div class="va-att-moves">
-              {% for mv in person['assigned_moves_text'].split(', ') %}<span class="plan-diary__move">{{ mv }}</span>{% endfor %}
-            </div>
-          </div>
-          {% endif %}
-
-          <div class="va-att-meta">
-            <div class="va-att-meta__item"><span class="va-att-meta__label">User notes</span><span class="va-att-meta__val">{{ person['user_notes'] or '—' }}</span></div>
-            <div class="va-att-meta__item"><span class="va-att-meta__label">Admin notes</span><span class="va-att-meta__val">{{ person['admin_notes'] or '—' }}</span></div>
-          </div>
-
-          {% if not is_past_class %}
-          <div class="va-admin-row-actions">
-            {% if person['status'] == 'waiting' %}
-              <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}" class="va-admin-action-form">
-                <button type="submit" class="va-admin-action">Promote</button>
-              </form>
-            {% endif %}
-            <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" class="va-admin-action-form" onsubmit="return confirm('Remove this participant from the attendance list?');">
-              <button type="submit" class="va-admin-action va-admin-action--danger">Remove</button>
-            </form>
-          </div>
-          {% endif %}
+          <span class="fm-pill {{ 'fm-pill--ok' if person['status'] == 'enrolled' else 'fm-pill--hot' }}">{{ 'Enrolled' if person['status'] == 'enrolled' else 'Waiting' }}</span>
         </div>
-      </section>
-    {% else %}
-      <p class="va-admin-card__empty">No participants yet.</p>
-    {% endfor %}
-  </div>
-</section>
 
-{# === ADD PARTICIPANT MODAL === #}
-{% if not is_past_class %}
-  <div id="add-participant-modal" class="va-modal-backdrop" hidden>
-    <div class="va-modal-card">
-      <div class="va-modal-card__header">
-        <h3>Add participant</h3>
-        <button type="button" class="va-modal-close" id="close-add-participant" aria-label="Close">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <ul class="fm-rows">
+          <li><span>Membership</span><span>{% if mem %}{{ mem['name'] }} · {{ mem['classes_left'] }} left{% if mem['classes_left'] == 0 %} · last class{% endif %}{% else %}None{% endif %}</span></li>
+        </ul>
+
+        {% if person['assigned_moves_text'] %}
+        <div class="at-block">
+          <span class="at-label">Moves for this class</span>
+          <div class="fm-tags">{% for mv in person['assigned_moves_text'].split(', ') %}<span class="fm-tag">{{ mv }}</span>{% endfor %}</div>
+        </div>
+        {% endif %}
+
+        {% if person['user_notes'] or person['admin_notes'] %}
+        <div class="at-block">
+          {% if person['user_notes'] %}<p class="fm-card__text"><b>Member note</b> {{ person['user_notes'] }}</p>{% endif %}
+          {% if person['admin_notes'] %}<p class="fm-card__text"><b>Admin note</b> {{ person['admin_notes'] }}</p>{% endif %}
+        </div>
+        {% endif %}
       </div>
-      <form method="post" action="{{ url_for('admin_add_participant', class_id=class_item['id']) }}" class="va-add-form">
-        <fieldset class="va-add-form__choice">
-          <legend class="va-sr-only">Participant source</legend>
-          <label>
-            <input type="radio" name="add_mode" value="existing" checked>
-            <span>Choose existing user</span>
-          </label>
-          <label>
-            <input type="radio" name="add_mode" value="new">
-            <span>Add guest</span>
-          </label>
+
+      {% if not is_past_class %}
+      <div class="fm-acts">
+        {% if person['status'] == 'waiting' %}
+        <form method="post" action="{{ url_for('promote_waiting', enrollment_id=person['id']) }}">
+          <button type="submit" class="fm-act">Promote</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('delete_enrollment', enrollment_id=person['id']) }}" onsubmit="return confirm('Remove this participant from the attendance list?');">
+          <button type="submit" class="fm-act fm-act--del">Remove</button>
+        </form>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="fm-empty">No participants yet.</p>
+  {% endif %}
+
+  {% if not is_past_class %}
+  <div id="at-add-sheet" class="fm-sheet" hidden>
+    <div class="fm-sheet__card" role="dialog" aria-modal="true" aria-labelledby="at-add-title">
+      <div class="fm-sheet__head">
+        <h3 class="fm-sheet__title" id="at-add-title">Add participant</h3>
+        <button type="button" class="fm-sheet__x" data-close aria-label="Close">Close</button>
+      </div>
+      <form method="post" action="{{ url_for('admin_add_participant', class_id=class_item['id']) }}" class="fm-form">
+        <fieldset class="fm-checks at-modes">
+          <legend class="fm-label">Who is joining</legend>
+          <label class="fm-check"><input type="radio" name="add_mode" value="existing" checked> Choose a member</label>
+          <label class="fm-check"><input type="radio" name="add_mode" value="new"> Add a guest</label>
         </fieldset>
 
-        <div id="existing-user-block" class="va-modal-label">
-          Choose existing user
-          <select name="existing_user_id" id="existing-user-select" required>
-            <option value="" disabled selected>Select a user</option>
+        <label class="fm-field" id="at-existing">
+          <span>Member</span>
+          <select name="existing_user_id" id="at-existing-select" required>
+            <option value="" disabled selected>Select a member</option>
             {% for user in available_users %}
-              <option value="{{ user['id'] }}">{{ user['full_name'] }} — {{ 'active' if user['membership_status'] == 'active' else 'not active' }}</option>
+            <option value="{{ user['id'] }}">{{ user['full_name'] }} · {{ 'active' if user['membership_status'] == 'active' else 'not active' }}</option>
             {% else %}
-              <option value="" disabled>No available users (all already in class)</option>
+            <option value="" disabled>Everyone is already in this class</option>
             {% endfor %}
           </select>
-        </div>
+        </label>
 
-        <div id="new-participant-block" class="va-modal-label" hidden>
-          Guest name
-          <input type="text" name="participant_name" id="new-participant-name" placeholder="Guest name">
-        </div>
+        <label class="fm-field" id="at-guest" hidden>
+          <span>Guest name</span>
+          <input type="text" name="participant_name" id="at-guest-name" placeholder="Guest name" autocomplete="off">
+        </label>
 
-        <div class="va-modal-card__footer">
-          <button type="button" class="va-btn va-btn--ghost-olive" id="close-add-participant-bottom">Cancel</button>
-          <button type="submit" class="va-btn va-btn--olive">Add to class</button>
-        </div>
+        <button type="submit" class="v2-btn v2-btn--orange">Add to class</button>
       </form>
     </div>
   </div>
-{% endif %}
+  {% endif %}
+
+</div>
 
 <script>
 (function () {
-  // ===== Add participant modal =====
-  var openBtn  = document.getElementById('open-add-participant');
-  var closeBtn = document.getElementById('close-add-participant');
-  var cancelBtn = document.getElementById('close-add-participant-bottom');
-  var modal    = document.getElementById('add-participant-modal');
-  var addModeInputs = document.querySelectorAll('input[name="add_mode"]');
-  var existingBlock = document.getElementById('existing-user-block');
-  var newBlock = document.getElementById('new-participant-block');
-  var existingSel = document.getElementById('existing-user-select');
-  var newName = document.getElementById('new-participant-name');
+  var sheet = document.getElementById('at-add-sheet');
+  var openBtn = document.getElementById('at-add-open');
+  if (!sheet || !openBtn) return;
+  var modes = sheet.querySelectorAll('input[name="add_mode"]');
+  var existing = document.getElementById('at-existing');
+  var guest = document.getElementById('at-guest');
+  var select = document.getElementById('at-existing-select');
+  var guestName = document.getElementById('at-guest-name');
 
-  function syncAddMode() {
+  function syncMode() {
     var mode = 'existing';
-    addModeInputs.forEach(function (i) { if (i.checked) mode = i.value; });
-    if (!existingBlock || !newBlock || !existingSel || !newName) return;
-    if (mode === 'new') {
-      existingBlock.hidden = true;
-      newBlock.hidden = false;
-      existingSel.required = false;
-      newName.required = true;
-    } else {
-      existingBlock.hidden = false;
-      newBlock.hidden = true;
-      existingSel.required = true;
-      newName.required = false;
-    }
+    modes.forEach(function (m) { if (m.checked) mode = m.value; });
+    var isGuest = mode === 'new';
+    existing.hidden = isGuest;
+    guest.hidden = !isGuest;
+    select.required = !isGuest;
+    guestName.required = isGuest;
   }
-  function closeModal() { if (modal) modal.hidden = true; }
-
-  if (openBtn && modal) {
-    openBtn.addEventListener('click', function () { syncAddMode(); modal.hidden = false; });
+  function openSheet() {
+    syncMode();
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    sheet.querySelector('[data-close]').focus();
   }
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-  if (modal) {
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  function closeSheet() {
+    if (sheet.hidden) return;
+    sheet.hidden = true;
+    document.body.style.overflow = '';
+    openBtn.focus();
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
-  addModeInputs.forEach(function (i) { i.addEventListener('change', syncAddMode); });
-  syncAddMode();
-
-  // ===== Table / Cards view toggle =====
-  var tableBtn = document.getElementById('attendance-view-current-btn');
-  var cardsBtn = document.getElementById('attendance-view-accordion-btn');
-  var tableView = document.getElementById('attendance-current-view');
-  var cardsView = document.getElementById('attendance-accordion-view');
-  function setView(name) {
-    var isTable = name === 'table';
-    if (tableView) tableView.hidden = !isTable;
-    if (cardsView) cardsView.hidden = isTable;
-    if (tableBtn) { tableBtn.classList.toggle('is-active', isTable); tableBtn.setAttribute('aria-selected', isTable ? 'true' : 'false'); }
-    if (cardsBtn) { cardsBtn.classList.toggle('is-active', !isTable); cardsBtn.setAttribute('aria-selected', !isTable ? 'true' : 'false'); }
-  }
-  if (tableBtn) tableBtn.addEventListener('click', function () { setView('table'); });
-  if (cardsBtn) cardsBtn.addEventListener('click', function () { setView('accordion'); });
-  setView('accordion');
+  openBtn.addEventListener('click', openSheet);
+  modes.forEach(function (m) { m.addEventListener('change', syncMode); });
+  sheet.addEventListener('click', function (e) {
+    if (e.target === sheet || e.target.hasAttribute('data-close')) closeSheet();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 })();
 </script>
-
-<style>
-  /* ── Design system ── */
-  body { background: var(--paper) !important; font-family: "IBM Plex Mono",monospace !important; }
-  h1, h2, h3, h4 { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; }
-  .va-admin-header__title { font-family: "Archivo Black","Anton",Impact,sans-serif !important; font-size: clamp(1.6rem,5vw,2.4rem) !important; letter-spacing: -0.04em !important; text-transform: uppercase !important; line-height: 1 !important; margin: 0 0 6px !important; }
-  .va-admin-header__subtitle { font-family: "IBM Plex Mono",monospace !important; font-size: 0.8rem !important; color: var(--muted-ink) !important; }
-  .va-admin-card { background: var(--paper-light) !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; box-shadow: none !important; }
-  .va-admin-card__header { display: flex !important; align-items: center !important; gap: 12px !important; margin-bottom: 12px !important; }
-  .va-admin-card__title { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: 0.12em !important; font-size: 0.78rem !important; color: var(--ink) !important; margin: 0 !important; flex: 1 !important; display: flex !important; align-items: center !important; gap: 12px !important; }
-  .va-admin-card__title::after { content: '' !important; flex: 1 !important; height: 1px !important; background: rgba(24,24,22,0.15) !important; display: block !important; }
-  .va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
-  .va-admin-card__icon--olive { background: var(--olive) !important; }
-  .va-admin-card__icon--plum { background: #6b1f4a !important; }
-  .va-admin-card__link { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--olive) !important; text-decoration: none !important; display: flex !important; align-items: center !important; gap: 4px !important; white-space: nowrap !important; }
-  p, li, span, td, th, label, small, div { font-family: "IBM Plex Mono",monospace !important; }
-  .va-admin-defs { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
-  .va-admin-defs dt { font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.1em !important; color: var(--muted-ink) !important; }
-  .va-admin-defs dd { font-family: "IBM Plex Mono",monospace !important; font-size: 0.82rem !important; color: var(--ink) !important; font-weight: 700 !important; margin: 0 !important; }
-  .va-admin-pill--ok   { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
-  .va-admin-pill--warn { background: #fff8e1 !important; color: #7a5800 !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
-  .va-admin-pill--muted { background: var(--paper-dark) !important; color: var(--muted-ink) !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
-  /* Table */
-  .va-admin-table { width: 100%; border-collapse: collapse; }
-  .va-admin-table th { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; color: var(--muted-ink) !important; padding: 8px 10px !important; border-bottom: 1px solid rgba(24,24,22,0.1) !important; text-align: left !important; }
-  .va-admin-table td { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; color: var(--ink) !important; padding: 10px !important; border-bottom: 1px dotted rgba(24,24,22,0.08) !important; vertical-align: top !important; }
-  .va-admin-table tr:last-child td { border-bottom: none !important; }
-  /* Buttons */
-  .va-btn--olive { background: var(--olive) !important; color: var(--paper-light) !important; border: none !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; border-radius: 4px !important; padding: 7px 14px !important; cursor: pointer !important; display: inline-flex !important; align-items: center !important; gap: 6px !important; }
-  .va-admin-action { font-family: "IBM Plex Mono",monospace !important; font-size: 0.68rem !important; font-weight: 700 !important; background: none !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; padding: 4px 10px !important; cursor: pointer !important; color: var(--ink) !important; }
-  .va-admin-action--danger { border-color: #c0392b !important; color: #c0392b !important; }
-
-  /* ── Attendance cards — mobile-first — */
-  .va-attendance-cards { display: flex; flex-direction: column; gap: 14px; padding-top: 10px; }
-  .va-attendance-rich-card { padding: 14px !important; }
-  /* Person header (shared with plan page) */
-  .plan-person-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(24,24,22,0.1); }
-  .plan-person-avatar { width: 44px; height: 44px; border-radius: 50%; background: #6b1f4a; display: flex; align-items: center; justify-content: center; flex: 0 0 44px; }
-  .plan-person-info { flex: 1; min-width: 0; }
-  .plan-person-name { font-family: "Archivo Black","Anton",sans-serif !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; font-size: 1rem !important; color: var(--ink) !important; line-height: 1.1 !important; margin-bottom: 3px; }
-  .plan-person-sub { font-family: "IBM Plex Mono",monospace; font-size: 0.65rem; color: var(--muted-ink); margin-bottom: 7px; }
-  .plan-person-stats { display: flex; flex-wrap: wrap; gap: 6px; }
-  .plan-stat { font-family: "IBM Plex Mono",monospace; font-size: 0.62rem; font-weight: 700; padding: 3px 9px; border-radius: 10px; }
-  .plan-stat--done { background: rgba(77,95,47,0.12); color: var(--olive); }
-  .plan-stat--prog { background: #fff8e1; color: #7a5800; }
-  .plan-stat--wish { background: #fde8f0; color: #9c2858; }
-  .plan-person-badge { margin-left: auto; flex-shrink: 0; align-self: flex-start; }
-  /* Card body */
-  .va-att-card-body { display: flex; flex-direction: column; gap: 12px; }
-  .va-att-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .va-att-meta__item { display: flex; flex-direction: column; gap: 2px; }
-  .va-att-meta__label { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
-  .va-att-meta__val { font-family: "IBM Plex Mono",monospace; font-size: 0.78rem; color: var(--ink); }
-  .va-att-section { display: flex; flex-direction: column; gap: 5px; }
-  .va-att-section__label { font-family: "IBM Plex Mono",monospace; font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-ink); }
-  .va-att-moves { display: flex; flex-wrap: wrap; gap: 5px; }
-  /* Diary dropdowns */
-  .plan-diary { display: flex; flex-direction: column; gap: 5px; }
-  .plan-diary-drop { border: 1px solid rgba(24,24,22,0.1); border-radius: 7px; overflow: hidden; }
-  .plan-diary-drop__summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; cursor: pointer; list-style: none; user-select: none; }
-  .plan-diary-drop__summary::-webkit-details-marker { display: none; }
-  .plan-diary-drop__label { font-family: "IBM Plex Mono",monospace; font-size: 0.66rem; font-weight: 700; }
-  .plan-diary-drop__chevron { font-size: 1rem; line-height: 1; transition: transform 0.18s; display: inline-block; color: var(--muted-ink); }
-  .plan-diary-drop[open] .plan-diary-drop__chevron { transform: rotate(180deg); }
-  .plan-diary-drop__summary--prog { background: #fff8e1; color: #7a5800; }
-  .plan-diary-drop__summary--wish { background: #fde8f0; color: #9c2858; }
-  .plan-diary-drop__summary--done { background: rgba(77,95,47,0.12); color: var(--olive); }
-  .plan-diary-drop__body { display: flex; flex-wrap: wrap; gap: 5px; padding: 10px 12px; background: var(--paper-light); max-height: 180px; overflow-y: auto; }
-  .plan-diary__move { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; background: var(--paper-dark); border-radius: 10px; padding: 2px 8px; color: var(--ink); white-space: nowrap; }
-  .va-attendance-total { font-family: "Archivo Black","Anton",sans-serif; font-size: 1.1rem; letter-spacing: -0.03em; color: var(--olive); text-align: right; padding: 12px 0 0; border-top: 2px solid rgba(24,24,22,0.12); margin-top: 4px; }
-  .va-admin-view-toggle { display: flex; gap: 4px; margin-bottom: 10px; }
-  .va-view-btn { font-family: "IBM Plex Mono",monospace; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 12px; border-radius: 4px; border: 1px solid rgba(24,24,22,0.2); background: none; cursor: pointer; color: var(--muted-ink); }
-  .va-view-btn.is-active { background: var(--olive); color: var(--paper-light); border-color: var(--olive); }
-  .va-admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  /* On mobile, default to cards — JS handles the switch */
-  .va-admin-table-wrap { overflow-x: auto; }
-  [hidden] { display: none !important; }
-</style>
-
 {% endblock %}

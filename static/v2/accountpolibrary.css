@@ -1,0 +1,31 @@
+/* Account page, Polibrary tab: the member's own photos in the move sheet.
+   The cards, progress buttons, sheet and gallery come from explore.css. Scoped to body.v2 .ap / #ap-move. */
+
+body.v2 .ap-intro { margin: 0 0 14px; font: 400 14px/1.45 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .ap .ex-tools { margin: 18px 0 12px; }
+body.v2 .ap .plib-move-list { margin-top: 4px; }
+
+/* Own photos in the sheet */
+body.v2 .ap-own { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+body.v2 .ap-own:empty { display: none; }
+body.v2 .ap-own__item { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; background: var(--v2-paper); border: 1px solid var(--v2-hair); }
+body.v2 .ap-own__img { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; display: block; }
+body.v2 .ap-own__mid { min-width: 0; display: grid; gap: 4px; }
+body.v2 .ap-own__note { margin: 0; font: 400 13px/1.35 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .ap-own__del {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--v2-red);
+  font: 700 13px/1 var(--v2-font-body) !important;
+  text-transform: none !important;
+  cursor: pointer;
+}
+
+body.v2 .ap-check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; cursor: pointer; }
+body.v2 .ap-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--v2-green); }
+body.v2 .ap-check span { font: 400 14px/1.3 var(--v2-font-body) !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--v2-ink) !important; }
+
+body.v2 .ap-photo-form { display: grid; gap: 4px; padding: 14px; border-radius: 16px; background: var(--v2-paper); border: 1px solid var(--v2-hair); }
+body.v2 .ap-photo-form .v2-btn { min-height: 48px; margin-top: 6px; }

@@ -10,7 +10,7 @@
 {% elif active_user_tab == 'bingo' %}{% set sub_title = 'Vertical Bingo' %}{% set sub_text = 'Complete fun pole goals and track your progress.' %}
 {% elif active_user_tab == 'info' and info_view == 'oracol' %}{% set sub_title = 'My Oracol' %}{% set sub_text = 'The fun stuff: your pole personality.' %}
 {% elif active_user_tab == 'info' %}{% set sub_title = 'My info' %}{% set sub_text = 'The essentials your instructors need to know.' %}
-{% else %}{% set sub_title = 'My pole diary' %}{% set sub_text = 'Track your wishlist, progress, and achievements.' %}{% endif %}
+{% else %}{% set sub_title = 'Polibrary' %}{% set sub_text = 'Your wishlist, progress and photos, plus the whole move library.' %}{% endif %}
 {{ subhead(sub_title, sub_text, url_for('user_account')) }}
 {% else %}
 <h1 class="vp-header__title" style="margin-bottom:var(--s2)">My Account</h1>
@@ -174,7 +174,7 @@
           <span class="tab-underline"></span>
         </a>
         <a class="tab {% if active_user_tab == 'dictionary' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='dictionary') }}">
-          <span>My Pole Diary</span>
+          <span>Polibrary</span>
           <span class="tab-underline"></span>
         </a>
         <a class="tab {% if active_user_tab == 'classes' %}tab--active{% endif %}" href="{{ url_for('user_account', tab='classes') }}">
@@ -291,17 +291,26 @@
     </div>
   </div>
 
+  <div id="bingo-win-popup" class="bingo-popup-backdrop" hidden aria-modal="true" role="dialog" aria-labelledby="bingo-win-title">
+    <div class="bingo-popup">
+      <div class="bingo-popup__emoji" aria-hidden="true">🎉</div>
+      <h3 class="bingo-popup__label" id="bingo-win-title">CONGRATS!!</h3>
+      <p class="bingo-popup__text">You got a bingo! Redeem your prize at the studio.</p>
+      <button type="button" class="bingo-popup__btn" id="bingo-win-close">Yay!</button>
+    </div>
+  </div>
+
   <form method="post" action="{{ url_for('reset_user_bingo') }}" class="va-bingo-reset" id="bingo-reset-form">
     <div class="va-bingo-reset__text">
       <span class="va-bingo-reset__icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#9c2858" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.6-6.3"/><path d="M21 5v4h-4"/><path d="M21 12a9 9 0 0 1-15.6 6.3"/><path d="M3 19v-4h4"/></svg>
       </span>
       <div>
-        <strong>Reset your board anytime</strong>
-        <p>New goals, same fun. Keep challenging yourself!</p>
+        <strong>Reset your board</strong>
+        <p id="bingo-resets-left">{% if bingo_resets_left %}You have {{ bingo_resets_left }} reset{{ '' if bingo_resets_left == 1 else 's' }} left this month.{% else %}No resets left this month. They come back on the 1st.{% endif %}</p>
       </div>
     </div>
-    <button type="button" class="va-btn va-btn--ghost-olive" id="bingo-reset-btn">Reset board</button>
+    <button type="button" class="va-btn va-btn--ghost-olive" id="bingo-reset-btn" data-resets-left="{{ bingo_resets_left }}"{% if not bingo_resets_left %} disabled{% endif %}>Reset board</button>
   </form>
 </section>
 
@@ -326,6 +335,16 @@
     var popupBtn = document.getElementById('bingo-popup-btn');
     var popupForm = document.getElementById('bingo-popup-form');
     var activeCell = null;
+    var hadBingo = {{ 'true' if bingo_has_bingo else 'false' }};
+    var winPopup = document.getElementById('bingo-win-popup');
+    var winClose = document.getElementById('bingo-win-close');
+    function openWin() { if (winPopup) { winPopup.hidden = false; winClose.focus(); } }
+    function closeWin() { if (winPopup) { winPopup.hidden = true; } }
+    if (winPopup) {
+      winClose.addEventListener('click', closeWin);
+      winPopup.addEventListener('click', function (e) { if (e.target === winPopup) closeWin(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWin(); });
+    }
 
     function setRing(pct) {
       if (!ring) return;
@@ -387,6 +406,8 @@
             remainingEls.forEach(function (node) { node.textContent = data.remaining; });
             setRing(Math.round((data.completed * 100) / Math.max(total, 1)));
             if (rewardCard) {
+              if (data.has_bingo && !hadBingo) { openWin(); }
+              hadBingo = !!data.has_bingo;
               if (data.has_bingo) { rewardCard.setAttribute('data-active', ''); if (rewardLine) rewardLine.textContent = 'Bingo! You won a surprise reward \uD83C\uDF89'; }
               else { rewardCard.removeAttribute('data-active'); if (rewardLine) rewardLine.textContent = 'Complete 4 in a row, column or diagonal'; }
             }
@@ -403,7 +424,8 @@
     if (resetBtn && resetForm) {
       resetBtn.addEventListener('click', function () {
         // Show inline confirm inside the popup we already have
-        var confirmed = window.confirm('Reset your bingo board? This cannot be undone.');
+        var left = parseInt(resetBtn.getAttribute('data-resets-left'), 10) || 0;
+        var confirmed = window.confirm('Reset your bingo board? This cannot be undone. You will have ' + (left - 1) + ' reset' + (left - 1 === 1 ? '' : 's') + ' left this month.');
         if (confirmed) { resetForm.submit(); }
       });
     }
@@ -412,15 +434,16 @@
 {% endif %}
 
 {% if active_user_tab == 'myinfo' %}
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
+<details class="va-admin-card va-acc" id="va-personal"{% if request.args.get('open') == 'personal' %} open{% endif %}>
+  <summary class="va-admin-card__header va-acc__summary">
     <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
     </span>
     <h2 class="va-admin-card__title">Personal details</h2>
-  </header>
+    <svg class="va-acc__chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </summary>
 
-  <form method="post" action="{{ url_for('update_user_my_info') }}" class="va-user-form">
+  <form method="post" action="{{ url_for('update_user_my_info') }}" class="va-user-form va-pd">
     <div class="va-user-form__grid">
       <label class="va-user-form__field">
         <span>Nickname</span>
@@ -472,70 +495,202 @@
       <button type="submit" class="va-btn va-btn--olive">Save changes</button>
     </div>
   </form>
-</section>
+</details>
 
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
+<details class="va-admin-card va-acc" id="va-terms"{% if request.args.get('open') == 'terms' %} open{% endif %}>
+  <summary class="va-admin-card__header va-acc__summary">
     <span class="va-admin-card__icon va-admin-card__icon--plum" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
     </span>
     <h2 class="va-admin-card__title">Terms &amp; conditions</h2>
-  </header>
+    <svg class="va-acc__chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </summary>
 
-  <div class="va-terms-list">
-    {% for kind, item in terms_status.items() %}
-      <article class="va-terms-row">
-        <div class="va-terms-row__main">
-          <strong>{{ item['label'] }}</strong>
-          {% if item['is_accepted'] %}
-            <span class="va-admin-pill va-admin-pill--ok">Accepted {% if item['accepted_label'] %}· {{ item['accepted_label'] }}{% endif %}</span>
-          {% else %}
-            <span class="va-admin-pill va-admin-pill--warn">Action required</span>
-          {% endif %}
-          <p class="va-terms-row__desc">{{ item['description'] }}</p>
-        </div>
-        <button type="button" class="va-btn {% if item['is_accepted'] %}va-btn--ghost-olive{% else %}va-btn--olive{% endif %}" data-open-terms-modal="terms-modal-{{ kind }}">
-          {% if item['is_accepted'] %}Review{% else %}Read &amp; accept{% endif %}
-        </button>
-      </article>
-    {% endfor %}
+  {% for kind, item in terms_status.items() %}
+  <div class="va-notify__row va-terms__row">
+    <div class="va-notify__copy">
+      <strong>{{ item['label'] }}</strong>
+      <span>{{ item['description'] }}</span>
+      <span class="va-terms__state{% if item['is_accepted'] %} is-ok{% endif %}">{% if item['is_accepted'] %}Accepted{% if item['accepted_label'] %} &middot; {{ item['accepted_label'] }}{% endif %}{% else %}Action required{% endif %}</span>
+    </div>
+    <button type="button" class="va-terms__btn{% if not item['is_accepted'] %} is-primary{% endif %}" data-open-terms-modal="terms-modal-{{ kind }}">{% if item['is_accepted'] %}Review{% else %}Read &amp; accept{% endif %}</button>
   </div>
-</section>
+  {% endfor %}
+</details>
 
-{% if notifications_available %}
-<section class="va-admin-card" id="va-notify-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-    </span>
+{% set notify_summary = 'Device' if device_notifications_on else ('Email' if email_notifications_on else 'Off') %}
+<details class="va-admin-card va-acc" id="va-notify-card"{% if request.args.get('open') == 'notify' %} open{% endif %} data-vapid-key="{{ push_public_key }}" data-push-configured="{{ '1' if push_configured else '0' }}" data-studio-on="{{ '1' if notifications_available else '0' }}">
+  <summary class="va-admin-card__header va-acc__summary">
     <h2 class="va-admin-card__title">Notifications</h2>
-    {% if notifications_opted_in %}
-      <span class="va-admin-pill va-admin-pill--ok">On</span>
-    {% else %}
-      <span class="va-admin-pill va-admin-pill--muted">Off</span>
-    {% endif %}
-  </header>
-  <p style="margin:0 0 0.75rem;font-size:0.92rem;line-height:1.45">
-    {% if notifications_opted_in %}
-      You'll hear from us about your own bookings, open training requests and classes you asked about. Nothing else.
-    {% else %}
-      Off for now. Turn it on to get short updates about your own bookings, open training requests and classes you asked about. We won't send you anything until you do.
-    {% endif %}
-  </p>
-  <form method="post" action="{{ url_for('update_user_notifications') }}">
-    {% if notifications_opted_in %}
-      <button type="submit" class="va-btn va-btn--ghost-olive" id="va-notify-toggle">Turn off notifications</button>
-    {% else %}
-      <input type="hidden" name="notifications_opt_in" value="1">
-      <button type="submit" class="va-btn va-btn--olive" id="va-notify-toggle">Turn on notifications</button>
-    {% endif %}
-  </form>
-</section>
-{% endif %}
+    <span class="va-admin-pill {{ 'va-admin-pill--ok' if notify_summary != 'Off' else 'va-admin-pill--muted' }}" id="va-notify-pill">{{ notify_summary }}</span>
+    <svg class="va-acc__chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </summary>
 
-{% if push_enabled %}
-{% include '_push_card.html' %}
-{% endif %}
+  {% if not notifications_available %}
+  <p class="va-notify__note">The studio has paused notifications for now. Your choices are saved and will apply as soon as they are back on.</p>
+  {% endif %}
+
+  <div class="va-notify__row">
+    <div class="va-notify__copy">
+      <strong>Email notifications</strong>
+      <span>Short emails about your own bookings, open training requests and classes you asked about.</span>
+      <span class="va-notify__paused" id="va-email-paused"{% if not (device_notifications_on and email_notifications_on) %} hidden{% endif %}>On hold while device notifications are on.</span>
+    </div>
+    <form method="post" action="{{ url_for('update_user_notifications') }}">
+      <input type="hidden" name="notifications_opt_in" value="{{ '0' if email_notifications_on else '1' }}">
+      <button type="submit" class="va-switch" role="switch" aria-checked="{{ 'true' if email_notifications_on else 'false' }}" aria-label="Email notifications"><span class="va-switch__knob"></span></button>
+    </form>
+  </div>
+
+  <div class="va-notify__row">
+    <div class="va-notify__copy">
+      <strong>Device notifications</strong>
+      <span>Alerts on this phone or computer, for the same things. While they are on, we won't send you emails.</span>
+    </div>
+    <button type="button" class="va-switch" id="va-device-switch" role="switch" aria-checked="false" aria-label="Device notifications" disabled><span class="va-switch__knob"></span></button>
+  </div>
+  <p class="va-notify__status" id="va-device-status" role="status"></p>
+
+  <p class="va-notify__hint"><strong>Good to know:</strong> for device notifications to work, browser notifications need to be enabled on your device. Allow them when your browser asks, or turn them on for this site in your browser or phone settings.</p>
+
+  <div id="va-device-prefs" hidden>
+    <label class="va-notify__check">
+      <input type="checkbox" id="va-pref-requests" {% if push_preferences['requests'] %}checked{% endif %}>
+      <span><strong>My requests and bookings</strong><small>When an open training request is decided, or you are added to one.</small></span>
+    </label>
+    <label class="va-notify__check">
+      <input type="checkbox" id="va-pref-spots" {% if push_preferences['spots'] %}checked{% endif %}>
+      <span><strong>Spots opening up</strong><small>When a class you asked about opens, or you move off a waiting list.</small></span>
+    </label>
+    {% if notifications_available %}<button type="button" class="va-btn va-btn--ghost-olive" id="va-device-test">Send a test</button>{% endif %}
+  </div>
+  <p class="va-notify__status" id="va-device-msg" aria-live="polite"></p>
+</details>
+
+<script>
+  (function () {
+    var card = document.getElementById('va-notify-card');
+    var sw = document.getElementById('va-device-switch');
+    if (!card || !sw) return;
+    var statusEl = document.getElementById('va-device-status');
+    var msgEl = document.getElementById('va-device-msg');
+    var prefs = document.getElementById('va-device-prefs');
+    var pill = document.getElementById('va-notify-pill');
+    var paused = document.getElementById('va-email-paused');
+    var emailOn = {{ 'true' if email_notifications_on else 'false' }};
+    var configured = card.getAttribute('data-push-configured') === '1';
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+
+    function say(text) { msgEl.textContent = text || ''; }
+    function render(state) {
+      var on = state === 'on';
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+      sw.disabled = !(state === 'on' || state === 'off');
+      prefs.hidden = !on;
+      if (paused) paused.hidden = !(on && emailOn);
+      if (pill) {
+        pill.textContent = on ? 'Device' : (emailOn ? 'Email' : 'Off');
+        pill.classList.toggle('va-admin-pill--ok', on || emailOn);
+        pill.classList.toggle('va-admin-pill--muted', !(on || emailOn));
+      }
+      statusEl.textContent = {
+        'unavailable': 'Device notifications are not available yet.',
+        'unsupported': 'This browser does not support device notifications.',
+        'ios-install': 'On iPhone, device notifications only work from the installed app. Tap Share, then "Add to Home Screen", and open Vertical Arts from there.',
+        'blocked': 'Notifications are blocked for this site in your browser settings. Allow them there, then come back.',
+        'off': 'Off on this device.',
+        'on': 'On for this device. You will not get emails while this is on.'
+      }[state] || '';
+    }
+    function postJSON(url, body) {
+      return fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(body || {})
+      }).then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (d) { d.httpOk = r.ok; return d; }); });
+    }
+    function keyToBytes(b64) {
+      var pad = '='.repeat((4 - b64.length % 4) % 4);
+      var raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    if (!configured) { render('unavailable'); return; }
+    if (isIOS && !isStandalone) { render('ios-install'); return; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { render('unsupported'); return; }
+
+    function currentSub() {
+      return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); });
+    }
+    function refresh() {
+      if (Notification.permission === 'denied') { render('blocked'); return Promise.resolve(); }
+      return currentSub().then(function (sub) {
+        if (sub && Notification.permission === 'granted') {
+          postJSON('/push/subscribe', sub.toJSON());
+          render('on');
+        } else {
+          render('off');
+        }
+      }).catch(function () { render('unsupported'); });
+    }
+
+    function turnOn() {
+      Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { render(perm === 'denied' ? 'blocked' : 'off'); return; }
+        return navigator.serviceWorker.ready.then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (existing) {
+            return existing || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(card.getAttribute('data-vapid-key')) });
+          });
+        }).then(function (sub) {
+          return postJSON('/push/subscribe', sub.toJSON()).then(function (d) {
+            if (!d.ok) { say(d.message || 'Could not turn on device notifications.'); return sub.unsubscribe().then(function () { render('off'); }); }
+            render('on');
+          });
+        });
+      }).catch(function () { say('Could not turn on device notifications. Please try again.'); render('off'); })
+        .then(function () { sw.disabled = false; });
+    }
+    function turnOff() {
+      currentSub().then(function (sub) {
+        if (!sub) return;
+        return postJSON('/push/unsubscribe', { endpoint: sub.endpoint }).then(function () { return sub.unsubscribe(); });
+      }).then(function () { render('off'); }).catch(function () { say('Could not turn off device notifications.'); sw.disabled = false; });
+    }
+
+    sw.addEventListener('click', function () {
+      say('');
+      var on = sw.getAttribute('aria-checked') === 'true';
+      sw.disabled = true;
+      if (on) { turnOff(); } else { turnOn(); }
+    });
+
+    var testBtn = document.getElementById('va-device-test');
+    if (testBtn) {
+      testBtn.addEventListener('click', function () {
+        say('');
+        postJSON('/push/test').then(function (d) { say(d.ok ? 'Test sent. It should arrive in a moment.' : (d.message || 'Could not send a test.')); });
+      });
+    }
+
+    [['requests', 'va-pref-requests'], ['spots', 'va-pref-spots']].forEach(function (pair) {
+      var box = document.getElementById(pair[1]);
+      if (!box) return;
+      box.addEventListener('change', function () {
+        var body = {}; body[pair[0]] = box.checked;
+        postJSON('/push/preferences', body).then(function (d) {
+          if (!d.ok) { box.checked = !box.checked; say(d.message || 'Could not save.'); } else { say('Saved.'); }
+        });
+      });
+    });
+
+    refresh();
+  })();
+</script>
 
 {% for kind, item in terms_status.items() %}
   <div class="va-modal-backdrop va-terms-modal" id="terms-modal-{{ kind }}" hidden>
@@ -586,6 +741,16 @@
         if (event.target === modal) modal.hidden = true;
       });
     });
+    function openFromHash() {
+      var id = (window.location.hash || '').slice(1);
+      var target = id ? document.getElementById(id) : null;
+      if (target && target.tagName === 'DETAILS') {
+        target.open = true;
+        target.scrollIntoView({ block: 'start' });
+      }
+    }
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
         document.querySelectorAll('.va-terms-modal:not([hidden])').forEach(function (m) { m.hidden = true; });
@@ -682,437 +847,42 @@
   </ul>
 </section>
 
-<section class="va-admin-card">
-  <header class="va-admin-card__header">
-    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-    </span>
-    <h2 class="va-admin-card__title">Pole Dictionary</h2>
-  </header>
-  <p class="va-admin-card__empty" style="margin-bottom:12px;">Filter by difficulty and update move status for that category.</p>
-
-  <div class="plib-filter">
-    {% for category in pole_categories %}
-    <button type="button" class="plib-filter__btn difficulty-filter{% if loop.first %} active{% endif %}" data-category="{{ category['key'] }}">{{ category['label'] }}</button>
-    {% endfor %}
-  </div>
-
-  <div class="plib-search-row">
-    <input id="move_search_input" type="search" placeholder="Search move…" class="plib-search" aria-label="Search move by name">
-    <select id="move_sort_select" class="plib-sort" aria-label="Sort moves">
-      <option value="name_asc">Name A–Z</option>
-      <option value="name_desc">Name Z–A</option>
-      <option value="status">Status</option>
-    </select>
-  </div>
-
-  {% for category in pole_categories %}
-    {% set moves = pole_moves_by_category.get(category['key'], []) %}
-    <div class="difficulty-panel" data-category="{{ category['key'] }}" {% if not loop.first %}hidden{% endif %}>
-      <div class="va-user-move-grid">
-        {% for move in moves %}
-          {% set current_status = move_status_map.get(move['id']) %}
-          <article class="va-user-move-card" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}">
-            <div class="va-user-move-card__media">
-              {% set _own = move['user_own_photos'][0] if move['user_own_photos'] else none %}
-              {% if _own %}
-                <img src="{{ _own['url'] }}" alt="{{ move['name'] }}" class="va-user-move-thumb">
-                {% if move['user_own_photos']|length > 1 %}<span class="va-user-photo-count">{{ move['user_own_photos']|length }} 📷</span>{% endif %}
-              {% elif move['official_image_url'] %}
-                <img src="{{ move['official_image_url'] }}" alt="{{ move['name'] }}" class="va-user-move-thumb" style="object-position: {{ move['image_position'] or 'center' }};">
-              {% else %}
-                <div class="va-user-move-placeholder">No photo yet</div>
-              {% endif %}
-            </div>
-
-            <div class="va-user-move-card__body">
-              <div class="va-user-move-card__top">
-                <div>
-                  <h3 class="va-user-move-card__title">{{ move['name'] }}</h3>
-                  {% if category['key'] == 'combos' and move.get('combo_details') %}
-                    <p class="va-user-move-card__meta">{{ move['combo_details'] }}</p>
-                  {% endif %}
-                </div>
-              </div>
-
-              <div class="va-user-move-pills">
-                <div class="plib-btn-row">
-                  <button type="button" class="status-pill va-like-pill {% if move['viewer_has_liked'] %}is-liked{% endif %}" data-move-like="{{ move['id'] }}" aria-pressed="{{ 'true' if move['viewer_has_liked'] else 'false' }}" title="Like">&#128077; like <span class="va-user-like-count">{{ move['like_count'] }}</span></button>
-                  <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-inline-form">
-                    <button type="submit" name="status" value="in_progress" class="status-pill in_progress {% if current_status == 'in_progress' %}is-active{% endif %}">in progress</button>
-                  </form>
-                  <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-inline-form">
-                    <button type="submit" name="status" value="achieved" class="status-pill achieved {% if current_status == 'achieved' %}is-active{% endif %}">achieved</button>
-                  </form>
-                </div>
-                <form method="post" action="{{ url_for('update_user_move_status', move_id=move['id']) }}" class="move-status-form va-row-form">
-                  <button type="submit" name="status" value="both_sides" class="status-pill both_sides {% if current_status == 'both_sides' %}is-active{% endif %}">both sides</button>
-                  <button type="submit" name="status" value="wishlist" class="status-pill wishlist {% if current_status == 'wishlist' %}is-active{% endif %}">wishlist</button>
-                  <button type="submit" name="status" value="none" class="status-pill none {% if not current_status %}is-active{% endif %}">clear</button>
-                </form>
-              </div>
-
-              <button type="button" class="va-card-photo-btn va-proposal-open-button" data-proposal-move-id="{{ move['id'] }}" data-proposal-move-name="{{ move['name']|e }}">&#128247; propose a photo</button>
-            </div>
-          </article>
-        {% else %}
-          <div class="va-user-move-empty">No moves available in this category.</div>
-        {% endfor %}
-        <div class="va-user-move-empty no-moves-match" hidden>No moves match your filters.</div>
-      </div>
-    </div>
-  {% endfor %}
-</section>
-
-<div id="move-photo-proposal-modal" class="modal-backdrop" hidden>
-  <div class="modal-card modal-card--notes">
-    <div class="row-between">
-      <h3 id="move-photo-proposal-title">Propose a photo</h3>
-      <button type="button" class="link-like" id="move-photo-proposal-close">Close</button>
-    </div>
-    <form id="move-photo-proposal-form" method="post" enctype="multipart/form-data" class="stack" style="margin-top: 12px; gap: 10px;">
-      <label>
-        Photo
-        <input type="file" name="photo" accept="image/*" required>
-      </label>
-      <label>
-        Note for instructors
-        <textarea name="note" rows="3" maxlength="500" placeholder="Optional context about the photo."></textarea>
-      </label>
-      <label class="va-share-check">
-        <input type="checkbox" name="share_with_others" value="1">
-        <span>Share with others <em>(your photo will appear in the public polibrary for everyone. If unchecked, only you can see it.)</em></span>
-      </label>
-      <button type="submit" class="va-btn va-btn--olive">Send proposal</button>
-    </form>
-  </div>
-</div>
-
-<script>
-  (function () {
-    var buttons = document.querySelectorAll('.difficulty-filter');
-    var panels = document.querySelectorAll('.difficulty-panel');
-    var searchInput = document.getElementById('move_search_input');
-    var sortSelect = document.getElementById('move_sort_select');
-
-    if (!buttons.length || !panels.length) {
-      return;
-    }
-
-    var getStatusRank = function (statusValue) {
-      if (statusValue === 'wishlist') return 1;
-      if (statusValue === 'in_progress') return 2;
-      if (statusValue === 'achieved') return 3;
-      return 0;
-    };
-
-    var applyFiltersAndSort = function () {
-      var query = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
-      var sortMode = sortSelect ? sortSelect.value : 'name_asc';
-
-      panels.forEach(function (panel) {
-        var rows = Array.prototype.slice.call(panel.querySelectorAll('[data-move-row="1"]'));
-        var noMatchRow = panel.querySelector('.no-moves-match');
-        var grid = panel.querySelector('.va-user-move-grid');
-
-        var filteredRows = rows.filter(function (row) {
-          var moveCell = row;
-          var moveName = (moveCell ? moveCell.getAttribute('data-move-name') : '') || '';
-          return !query || moveName.indexOf(query) !== -1;
-        });
-
-        filteredRows.sort(function (rowA, rowB) {
-          var cellA = rowA;
-          var cellB = rowB;
-          var nameA = ((cellA && cellA.getAttribute('data-move-name')) || '').toLowerCase();
-          var nameB = ((cellB && cellB.getAttribute('data-move-name')) || '').toLowerCase();
-          var statusA = (cellA && cellA.getAttribute('data-current-status')) || 'none';
-          var statusB = (cellB && cellB.getAttribute('data-current-status')) || 'none';
-
-          if (sortMode === 'name_desc') {
-            return nameB.localeCompare(nameA);
-          }
-          if (sortMode === 'status') {
-            var rankDiff = getStatusRank(statusB) - getStatusRank(statusA);
-            if (rankDiff !== 0) {
-              return rankDiff;
-            }
-          }
-          return nameA.localeCompare(nameB);
-        });
-
-        rows.forEach(function (row) {
-          row.hidden = true;
-        });
-
-        filteredRows.forEach(function (row) {
-          row.hidden = false;
-          if (grid) {
-            grid.appendChild(row);
-          }
-        });
-
-        if (noMatchRow) {
-          noMatchRow.hidden = filteredRows.length !== 0;
-        }
-      });
-    };
-
-    var activateCategory = function (categoryKey) {
-      buttons.forEach(function (button) {
-        button.classList.toggle('active', button.getAttribute('data-category') === categoryKey);
-      });
-
-      panels.forEach(function (panel) {
-        panel.hidden = panel.getAttribute('data-category') !== categoryKey;
-      });
-
-      applyFiltersAndSort();
-    };
-
-    buttons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        activateCategory(button.getAttribute('data-category'));
-      });
-    });
-
-    if (searchInput) {
-      searchInput.addEventListener('input', applyFiltersAndSort);
-    }
-
-    if (sortSelect) {
-      sortSelect.addEventListener('change', applyFiltersAndSort);
-    }
-
-    var diaryLists = {
-      wishlist: document.querySelector('.diary-status-list[data-diary-status="wishlist"]'),
-      in_progress: document.querySelector('.diary-status-list[data-diary-status="in_progress"]'),
-      achieved: document.querySelector('.diary-status-list[data-diary-status="achieved"]')
-    };
-    var likeButtons = document.querySelectorAll('[data-move-like]');
-    var proposalButtons = document.querySelectorAll('.va-proposal-open-button');
-    var proposalModal = document.getElementById('move-photo-proposal-modal');
-    var proposalClose = document.getElementById('move-photo-proposal-close');
-    var proposalTitle = document.getElementById('move-photo-proposal-title');
-    var proposalForm = document.getElementById('move-photo-proposal-form');
-
-    var ensureDiaryEmptyState = function (list) {
-      if (!list) {
-        return;
-      }
-
-      var hasMoves = !!list.querySelector('li[data-move-id]');
-      var emptyItem = list.querySelector('li.muted');
-      if (!hasMoves && !emptyItem) {
-        emptyItem = document.createElement('li');
-        emptyItem.className = 'muted';
-        emptyItem.textContent = list.getAttribute('data-empty-text') || 'No moves yet.';
-        list.appendChild(emptyItem);
-      }
-
-      if (hasMoves && emptyItem) {
-        emptyItem.remove();
-      }
-    };
-
-    var syncDiaryLists = function (moveId, moveName, newStatus) {
-      if (!moveId || !moveName) {
-        return;
-      }
-
-      Object.keys(diaryLists).forEach(function (statusKey) {
-        var list = diaryLists[statusKey];
-        if (!list) {
-          return;
-        }
-
-        var existingItem = list.querySelector('li[data-move-id="' + moveId + '"]');
-        if (existingItem) {
-          existingItem.remove();
-        }
-      });
-
-      if (newStatus !== 'none' && diaryLists[newStatus]) {
-        var targetList = diaryLists[newStatus];
-        var item = document.createElement('li');
-        item.setAttribute('data-move-id', moveId);
-
-        var pill = document.createElement('span');
-        pill.className = 'status-pill ' + newStatus;
-        pill.textContent = moveName;
-
-        item.appendChild(pill);
-        targetList.appendChild(item);
-      }
-
-      Object.keys(diaryLists).forEach(function (statusKey) {
-        ensureDiaryEmptyState(diaryLists[statusKey]);
-      });
-    };
-
-    var statusForms = document.querySelectorAll('.move-status-form');
-    statusForms.forEach(function (form) {
-      form.addEventListener('submit', function (event) {
-        event.preventDefault();
-
-        var submitEvent = event;
-        var submitter = submitEvent.submitter || document.activeElement;
-        if (!submitter || !submitter.name || submitter.name !== 'status') {
-          return;
-        }
-
-        var formData = new FormData(form);
-        formData.set('status', submitter.value);
-
-        var buttons = form.querySelectorAll('button[type="submit"]');
-        buttons.forEach(function (button) {
-          button.disabled = true;
-        });
-
-        fetch(form.action, {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-          }
-        })
-          .then(function (response) {
-            return response.json().then(function (data) {
-              return { ok: response.ok, data: data };
-            });
-          })
-          .then(function (result) {
-            if (!result.ok || !result.data || !result.data.ok) {
-              throw new Error((result.data && result.data.message) || 'Could not update move status.');
-            }
-
-            var selectedStatus = result.data.status || 'none';
-            var row = form.closest('[data-move-row="1"]');
-            var moveCell = row;
-            var chip = row ? row.querySelector('.move-status-chip') : null;
-            var moveId = moveCell ? moveCell.getAttribute('data-move-id') : '';
-            var moveNameNode = moveCell ? moveCell.querySelector('.va-user-move-card__title') : null;
-            var moveName = moveNameNode ? moveNameNode.textContent.trim() : '';
-
-            if (moveCell) {
-              moveCell.setAttribute('data-current-status', selectedStatus);
-            }
-
-            if (chip) {
-              chip.className = 'move-status-chip ' + selectedStatus;
-              chip.textContent = (result.data.label || 'None');
-            }
-
-            buttons.forEach(function (button) {
-              var isActive = button.value === selectedStatus;
-              button.classList.toggle('is-active', isActive);
-            });
-
-            // Sync active state across all status pills in this card (they live in separate forms)
-            if (row) {
-              row.querySelectorAll('button.status-pill[name="status"]').forEach(function (button) {
-                button.classList.toggle('is-active', button.value === selectedStatus);
-              });
-            }
-
-            syncDiaryLists(moveId, moveName, selectedStatus);
-
-            applyFiltersAndSort();
-          })
-          .catch(function (error) {
-            alert(error.message || 'Could not update move status.');
-          })
-          .finally(function () {
-            buttons.forEach(function (button) {
-              button.disabled = false;
-            });
-          });
-      });
-    });
-
-    likeButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        var moveId = button.getAttribute('data-move-like');
-        if (!moveId) {
-          return;
-        }
-
-        button.disabled = true;
-        fetch('/user/moves/' + moveId + '/like', {
-          method: 'POST',
-          headers: {
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-          }
-        })
-          .then(function (response) {
-            return response.json().then(function (data) {
-              return { ok: response.ok, data: data };
-            });
-          })
-          .then(function (result) {
-            if (!result.ok || !result.data || !result.data.ok) {
-              throw new Error((result.data && result.data.message) || 'Could not update like.');
-            }
-
-            button.classList.toggle('is-liked', !!result.data.liked);
-            button.setAttribute('aria-pressed', result.data.liked ? 'true' : 'false');
-            var countNode = button.querySelector('.va-user-like-count');
-            if (countNode) {
-              countNode.textContent = result.data.like_count;
-            }
-          })
-          .catch(function (error) {
-            alert(error.message || 'Could not update like.');
-          })
-          .finally(function () {
-            button.disabled = false;
-          });
-      });
-    });
-
-    var closeProposalModal = function () {
-      if (proposalModal) {
-        proposalModal.hidden = true;
-      }
-      if (proposalForm) {
-        proposalForm.reset();
-      }
-    };
-
-    proposalButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        if (!proposalModal || !proposalForm || !proposalTitle) {
-          return;
-        }
-        var moveId = button.getAttribute('data-proposal-move-id');
-        var moveName = button.getAttribute('data-proposal-move-name') || 'this move';
-        proposalForm.action = '/user/moves/' + moveId + '/proposals';
-        proposalTitle.textContent = 'Propose a photo for ' + moveName;
-        proposalModal.hidden = false;
-      });
-    });
-
-    if (proposalClose) {
-      proposalClose.addEventListener('click', closeProposalModal);
-    }
-
-    if (proposalModal) {
-      proposalModal.addEventListener('click', function (event) {
-        if (event.target === proposalModal) {
-          closeProposalModal();
-        }
-      });
-    }
-
-    var activeButton = document.querySelector('.difficulty-filter.active');
-    activateCategory(activeButton ? activeButton.getAttribute('data-category') : buttons[0].getAttribute('data-category'));
-  })();
-</script>
+{% include '_account_polibrary.html' %}
 {% endif %}
 
 {% if active_user_tab == 'classes' %}
+{% macro enroll_card(item, mode) %}
+<li>
+  <div class="v2-panel hm-item tr-item">
+    <span class="hm-item__when">
+      <span class="hm-item__day">{{ item['short_date_label'] }}</span>
+      <span class="hm-item__time">{{ item['time_range'] }}</span>
+    </span>
+    <span class="hm-item__body">
+      <span class="hm-item__title">{{ item['title'] }}</span>
+      {% if item['instructor_label'] %}<span class="hm-item__who">with {{ item['instructor_label'] }}</span>{% endif %}
+      {% if mode == 'past' %}
+        {% if item['status'] == 'enrolled' %}<span class="st-pill st-pill--ok">Attended</span>{% else %}<span class="st-pill st-pill--muted">{{ item['status']|capitalize }}</span>{% endif %}
+      {% else %}
+        {% if item['status'] == 'enrolled' %}<span class="st-pill st-pill--ok">Booked</span>{% else %}<span class="st-pill st-pill--pending">{{ item['status']|capitalize }}</span>{% endif %}
+        {% if mode == 'class' and not item.get('can_drop') %}<span class="hm-item__who">Late drop: 1 class will still be consumed.</span>{% endif %}
+      {% endif %}
+    </span>
+    {% if mode != 'past' %}
+    <span class="tr-actions">
+      <button type="button" class="tr-btn attendance-open-button" data-enrollment-id="{{ item['id'] }}" data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'>Attendance</button>
+      {% if mode == 'class' %}
+      <button type="button" class="tr-btn notes-open-button" data-enrollment-id="{{ item['id'] }}" data-user-note='{{ (item.get("user_notes") or "") | forceescape }}' data-source="classes">Notes</button>
+      {% endif %}
+      <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('{{ 'Drop this class?' if mode == 'class' else 'Cancel your spot for this event?' }}');" class="tr-action-form">
+        <button type="submit" class="tr-btn tr-btn--danger">{{ 'Drop' if mode == 'class' else 'Cancel' }}</button>
+      </form>
+    </span>
+    {% endif %}
+  </div>
+</li>
+{% endmacro %}
+
 <section class="va-admin-card">
   <header class="va-admin-card__header">
     <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
@@ -1125,63 +895,9 @@
     </a>
   </header>
   {% if upcoming_enrollments %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>Class</th>
-          <th>When</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in upcoming_enrollments %}
-          <tr>
-            <td data-label="Class">
-              <span class="va-admin-dot va-admin-dot--pole" aria-hidden="true"></span>
-              {{ item['title'] }}
-            </td>
-            <td data-label="When">{{ item['formatted_time'] }}</td>
-            <td data-label="Status">
-              {% if item['status'] == 'enrolled' %}
-                <span class="va-admin-pill va-admin-pill--ok">Booked</span>
-              {% else %}
-                <span class="va-admin-pill va-admin-pill--warn">{{ item['status']|capitalize }}</span>
-              {% endif %}
-            </td>
-            <td data-label="Action">
-              <div class="va-admin-row-actions">
-                <button
-                  type="button"
-                  class="va-admin-action attendance-open-button"
-                  data-enrollment-id="{{ item['id'] }}"
-                  data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'
-                >
-                  Attendance
-                </button>
-                <button
-                  type="button"
-                  class="va-admin-action notes-open-button"
-                  data-enrollment-id="{{ item['id'] }}"
-                  data-user-note='{{ (item.get("user_notes") or "") | forceescape }}'
-                  data-source="classes"
-                >
-                  Notes
-                </button>
-                <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('Drop this class?');" class="va-admin-action-form">
-                  <button type="submit" class="va-admin-action va-admin-action--danger">Drop</button>
-                </form>
-              </div>
-              {% if not item.get('can_drop') %}
-                <small class="muted" style="display:block; margin-top:6px;">Late drop: 1 class will still be consumed.</small>
-              {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <ul class="hm-list tr-list">
+    {% for item in upcoming_enrollments %}{{ enroll_card(item, 'class') }}{% endfor %}
+  </ul>
   {% else %}
     <p class="va-admin-card__empty">No upcoming classes.</p>
   {% endif %}
@@ -1199,51 +915,9 @@
     </a>
   </header>
   {% if upcoming_events %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>Event</th>
-          <th>When</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in upcoming_events %}
-          <tr>
-            <td data-label="Event">
-              <span class="va-admin-dot va-admin-dot--plum" aria-hidden="true"></span>
-              {{ item['title'] }}
-            </td>
-            <td data-label="When">{{ item['formatted_time'] }}</td>
-            <td data-label="Status">
-              {% if item['status'] == 'enrolled' %}
-                <span class="va-admin-pill va-admin-pill--ok">Booked</span>
-              {% else %}
-                <span class="va-admin-pill va-admin-pill--warn">{{ item['status']|capitalize }}</span>
-              {% endif %}
-            </td>
-            <td data-label="Action">
-              <div class="va-admin-row-actions">
-                <button
-                  type="button"
-                  class="va-admin-action attendance-open-button"
-                  data-enrollment-id="{{ item['id'] }}"
-                  data-attendance='{{ item.get("attendance_list", []) | tojson | forceescape }}'
-                >
-                  Attendance
-                </button>
-                <form method="post" action="{{ url_for('drop_user_class', enrollment_id=item['id']) }}" onsubmit="return confirm('Cancel your spot for this event?');" class="va-admin-action-form">
-                  <button type="submit" class="va-admin-action va-admin-action--danger">Cancel</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <ul class="hm-list tr-list">
+    {% for item in upcoming_events %}{{ enroll_card(item, 'event') }}{% endfor %}
+  </ul>
   {% else %}
     <p class="va-admin-card__empty">No upcoming events. <a href="{{ url_for('classes_events') }}">Browse events →</a></p>
   {% endif %}
@@ -1261,43 +935,31 @@
     </a>
   </header>
   {% if training_requests %}
-    <div class="va-admin-table-wrap">
-      <table class="va-admin-table">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>When</th>
-            <th>Participants</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for req in training_requests %}
-            <tr>
-              <td data-label="Type">
-                <span class="va-admin-dot va-admin-dot--open" aria-hidden="true"></span>
-                Open training
-              </td>
-              <td data-label="When">{{ req['date_label'] }} · {{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</td>
-              <td data-label="Participants">
-                <strong>You</strong>{% for p in req['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}
-                {% if req['guest_count'] %}<div class="muted" style="font-size:0.82rem;">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }}: {{ req['guest_names'] }}</div>{% endif %}
-                {% if req['notes'] %}<div class="muted" style="font-size:0.82rem;">“{{ req['notes'] }}”</div>{% endif %}
-              </td>
-              <td data-label="Status">
-                {% if req['status'] == 'approved' %}
-                  <span class="va-admin-pill va-admin-pill--ok">Approved</span>
-                {% elif req['status'] == 'rejected' %}
-                  <span class="va-admin-pill va-admin-pill--muted">Rejected</span>
-                {% else %}
-                  <span class="va-admin-pill va-admin-pill--warn">Pending</span>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+    <ul class="hm-list tr-list">
+      {% for req in training_requests %}
+      <li>
+        <div class="v2-panel hm-item tr-item">
+          <span class="hm-item__when">
+            <span class="hm-item__day">{{ req['short_date_label'] }}</span>
+            <span class="hm-item__time">{{ req['time_label'] }}&ndash;{{ req['end_time_label'] }}</span>
+          </span>
+          <span class="hm-item__body">
+            <span class="hm-item__title">Open training</span>
+            <span class="hm-item__who">with <strong>You</strong>{% for p in req['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}</span>
+            {% if req['guest_count'] %}<span class="hm-item__who">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }}{% if req['guest_names'] %}: {{ req['guest_names'] }}{% endif %}</span>{% endif %}
+            {% if req['notes'] %}<span class="hm-item__who tr-note">&ldquo;{{ req['notes'] }}&rdquo;</span>{% endif %}
+            {% if req['status'] == 'approved' %}
+              <span class="st-pill st-pill--ok">Approved</span>
+            {% elif req['status'] == 'rejected' %}
+              <span class="st-pill st-pill--muted">Rejected</span>
+            {% else %}
+              <span class="st-pill st-pill--pending">Pending</span>
+            {% endif %}
+          </span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
   {% else %}
     <p class="va-admin-card__empty">No training requests yet. <a href="{{ url_for('schedule') }}">Request an open training slot →</a></p>
   {% endif %}
@@ -1311,32 +973,9 @@
     <h2 class="va-admin-card__title">Past Classes</h2>
   </header>
   {% if past_enrollments %}
-  <div class="va-admin-table-wrap">
-    <table class="va-admin-table">
-      <thead>
-        <tr>
-          <th>Class</th>
-          <th>When</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in past_enrollments %}
-          <tr>
-            <td data-label="Class">{{ item['title'] }}</td>
-            <td data-label="When">{{ item['formatted_time'] }}</td>
-            <td data-label="Status">
-              {% if item['status'] == 'enrolled' %}
-                <span class="va-admin-pill va-admin-pill--ok">Attended</span>
-              {% else %}
-                <span class="va-admin-pill va-admin-pill--muted">{{ item['status']|capitalize }}</span>
-              {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <ul class="hm-list tr-list">
+    {% for item in past_enrollments %}{{ enroll_card(item, 'past') }}{% endfor %}
+  </ul>
   {% else %}
     <p class="va-admin-card__empty">No past classes yet.</p>
   {% endif %}
@@ -1668,6 +1307,49 @@ p, li, span, small, .muted, label, td, th, a, button, input, select, textarea, d
 .va-admin-card__icon { width: 32px !important; height: 32px !important; border-radius: 50% !important; display: flex !important; align-items: center !important; justify-content: center !important; flex: 0 0 32px !important; }
 .va-admin-card__icon--olive { background: var(--olive) !important; }
 .va-admin-card__icon--plum { background: #6b1f4a !important; }
+/* Notification switches */
+.va-notify__row { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 16px !important; padding: 14px 0 !important; border-top: 1px solid rgba(24,24,22,0.12) !important; }
+.va-notify__copy { display: grid; gap: 4px; min-width: 0; }
+.va-notify__copy strong { font-family: "DM Sans", system-ui, sans-serif !important; font-size: 1rem !important; color: var(--ink); text-transform: none !important; letter-spacing: normal !important; }
+.va-notify__copy span, .va-notify__note, .va-notify__hint, .va-notify__status, .va-notify__check small { font-family: "DM Sans", system-ui, sans-serif !important; font-size: 0.85rem !important; line-height: 1.45 !important; color: var(--muted-ink) !important; }
+.va-notify__paused { color: #b8321f !important; }
+.va-notify__note { margin: 0 0 8px !important; padding: 10px 12px !important; border-radius: 12px !important; background: #f4ecd9 !important; }
+.va-notify__hint { margin: 4px 0 0 !important; padding: 12px 14px !important; border-radius: 12px !important; background: #efe9d8 !important; }
+.va-notify__status { margin: 8px 0 0 !important; min-height: 1.2em; }
+.va-notify__check { display: flex !important; gap: 12px !important; align-items: flex-start !important; padding: 12px 0 !important; border-top: 1px solid rgba(24,24,22,0.12) !important; }
+.va-notify__check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+.va-notify__check span { display: grid; gap: 2px; }
+.va-notify__check strong { font-family: "DM Sans", system-ui, sans-serif !important; font-size: 0.95rem !important; text-transform: none !important; letter-spacing: normal !important; }
+button.va-terms__btn { flex: none !important; min-height: 38px !important; padding: 0 16px !important; border-radius: 999px !important; border: 1.5px solid #4d5f2f !important; background: transparent !important; color: #4d5f2f !important; font-family: "DM Sans", system-ui, sans-serif !important; font-size: 0.85rem !important; font-weight: 500 !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: none !important; white-space: nowrap; cursor: pointer; }
+button.va-terms__btn.is-primary { background: #4d5f2f !important; color: #f4f0e6 !important; }
+.va-notify__copy span.va-terms__state { font-weight: 700; color: #b8321f !important; }
+.va-notify__copy span.va-terms__state.is-ok { color: #4d5f2f !important; }
+/* Personal details: same rows as notifications and terms (bold label, hairline between fields) */
+.va-pd { gap: 0 !important; }
+.va-pd .va-user-form__grid { display: block !important; }
+.va-pd .va-user-form__field { display: grid !important; gap: 8px !important; padding: 14px 0 !important; border-top: 1px solid rgba(24,24,22,0.12) !important; margin: 0 !important; }
+.va-pd .va-user-form__field > span { font-family: "DM Sans", system-ui, sans-serif !important; font-size: 1rem !important; font-weight: 700 !important; letter-spacing: normal !important; text-transform: none !important; color: var(--ink) !important; }
+.va-pd .va-user-form__field input, .va-pd .va-user-form__field select, .va-pd .va-user-form__field textarea { font-family: "DM Sans", system-ui, sans-serif !important; font-size: 0.95rem !important; width: 100% !important; box-sizing: border-box !important; }
+.va-pd .va-user-form__field input[readonly] { background: #efe9d8 !important; color: var(--muted-ink) !important; }
+.va-pd .va-user-form__actions { display: flex !important; justify-content: flex-end !important; padding-top: 14px !important; border-top: 1px solid rgba(24,24,22,0.12) !important; }
+.va-pd .va-user-form__actions button { min-height: 40px !important; padding: 0 22px !important; border-radius: 999px !important; border: 0 !important; background: #4d5f2f !important; color: #f4f0e6 !important; font-family: "DM Sans", system-ui, sans-serif !important; font-size: 0.9rem !important; font-weight: 500 !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: none !important; cursor: pointer; }
+#va-device-prefs { margin-top: 8px; }
+#va-device-prefs .va-btn { margin-top: 8px; }
+.va-switch { position: relative !important; flex: none !important; width: 50px !important; height: 30px !important; min-height: 30px !important; padding: 0 !important; border-radius: 999px !important; border: 0 !important; background: #cfc8b4 !important; cursor: pointer !important; transition: background 0.2s ease !important; box-shadow: none !important; }
+/* The page has global submit-button styles; these beat them for the switches. */
+button.va-switch[role="switch"], button.va-switch[role="switch"]:hover, button.va-switch[role="switch"]:active { width: 50px !important; height: 30px !important; min-height: 30px !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: #cfc8b4 !important; color: inherit !important; text-transform: none !important; letter-spacing: normal !important; box-shadow: none !important; }
+button.va-switch[role="switch"][aria-checked="true"], button.va-switch[role="switch"][aria-checked="true"]:hover { background: #4d5f2f !important; }
+.va-switch:disabled { opacity: 0.45 !important; cursor: not-allowed !important; }
+.va-switch__knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.2s ease; }
+.va-switch[aria-checked="true"] .va-switch__knob { transform: translateX(20px); }
+.va-switch:focus-visible { outline: 3px solid rgba(232,97,26,0.45) !important; outline-offset: 2px !important; }
+/* Collapsible profile sections */
+.va-acc > .va-acc__summary { cursor: pointer; list-style: none; user-select: none; }
+.va-acc > .va-acc__summary::-webkit-details-marker { display: none; }
+.va-acc:not([open]) > .va-acc__summary { margin-bottom: 0 !important; }
+.va-acc__chev { flex: 0 0 auto; color: var(--ink); transition: transform 0.2s ease; }
+.va-acc[open] > .va-acc__summary .va-acc__chev { transform: rotate(180deg); }
+.va-acc > .va-acc__summary:focus-visible { outline: 2px solid #e8611a; outline-offset: 4px; border-radius: 12px; }
 
 /* Inputs */
 input[type=text], input[type=email], input[type=password], input[type=date], input[type=number], textarea { font-family: "IBM Plex Mono",monospace !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; background: var(--paper-light) !important; color: var(--ink) !important; padding: 7px 10px !important; }
@@ -1685,12 +1367,6 @@ label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !i
 .status-pill.achieved, .move-status-chip.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
 .status-pill.none, .move-status-chip.none { background: var(--paper-dark) !important; color: var(--muted-ink) !important; }
 
-/* Move cards */
-.va-user-move-card { border: 1px solid rgba(24,24,22,0.08) !important; border-radius: 6px !important; background: var(--paper-light) !important; }
-.va-user-move-card__title { font-family: "IBM Plex Mono",monospace !important; font-weight: 700 !important; font-size: 0.85rem !important; color: var(--ink) !important; }
-.va-user-move-card__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; color: var(--muted-ink) !important; }
-.difficulty-filter { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; border-radius: 20px !important; }
-.difficulty-filter.active { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
 
 /* Membership */
 .va-user-membership-card { border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 8px !important; background: var(--paper-light) !important; }
@@ -1719,58 +1395,10 @@ label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !i
 .va-member-metric-list__fill { background: var(--olive) !important; height: 100% !important; border-radius: 10px !important; display: block !important; }
 .va-member-metric-list li strong { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; color: var(--muted-ink) !important; white-space: nowrap !important; }
 
-/* Dictionary toolbar — matches polibrary */
-.plib-filter { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; margin-bottom: 12px !important; }
-@media (min-width: 480px) { .plib-filter { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; justify-content: flex-start !important; } }
-.plib-filter__btn { font-family: "IBM Plex Mono",monospace !important; font-size: 0.65rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 0.08em !important; background: none !important; border: 1px solid rgba(24,24,22,0.18) !important; border-radius: 20px !important; padding: 5px 12px !important; cursor: pointer !important; color: var(--muted-ink) !important; transition: all 0.12s !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; width: 100% !important; }
-@media (min-width: 480px) { .plib-filter__btn { width: auto !important; flex: 1 1 auto !important; } }
-.plib-filter__btn.active, .plib-filter__btn:hover { background: var(--olive) !important; color: var(--paper-light) !important; border-color: var(--olive) !important; }
-.plib-search-row { display: flex !important; gap: 8px !important; margin-bottom: 10px !important; flex-wrap: wrap !important; }
-.plib-search { flex: 1 !important; min-width: 0 !important; }
-.plib-sort { font-family: "IBM Plex Mono",monospace !important; font-size: 0.75rem !important; padding: 7px 10px !important; border: 1px solid rgba(24,24,22,0.2) !important; border-radius: 4px !important; background: var(--paper-light) !important; color: var(--ink) !important; width: 100% !important; }
 
-/* Move cards grid — polibrary style */
-.va-user-move-grid { display: grid !important; grid-template-columns: 1fr !important; gap: 10px !important; }
-@media (min-width: 400px) { .va-user-move-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-@media (min-width: 540px) { .va-user-move-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)) !important; } }
-.va-user-move-card { display: flex !important; flex-direction: column !important; padding: 0 !important; border: 1px solid rgba(24,24,22,0.1) !important; border-radius: 16px !important; background: var(--paper-light) !important; overflow: hidden !important; box-shadow: none !important; }
-.va-user-move-card__media { width: 100% !important; aspect-ratio: 4/3 !important; height: auto !important; overflow: hidden !important; position: relative !important; }
-.va-user-move-thumb { width: 100% !important; height: 100% !important; object-fit: cover !important; display: block !important; border-radius: 0 !important; }
-.va-user-move-placeholder { width: 100% !important; height: 100% !important; background: var(--paper-dark) !important; display: flex !important; align-items: center !important; justify-content: center !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.6rem !important; color: var(--muted-ink) !important; }
-.va-user-move-card__body { padding: 8px !important; display: flex !important; flex-direction: column !important; gap: 4px !important; }
-.va-user-move-card__top { display: flex !important; justify-content: space-between !important; align-items: flex-start !important; gap: 4px !important; }
-.va-user-move-card__title { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 0.78rem !important; font-weight: 400 !important; color: var(--ink) !important; margin: 0 !important; text-transform: uppercase !important; letter-spacing: -0.01em !important; line-height: 1.15 !important; }
-.va-user-move-card__meta { font-family: "IBM Plex Mono",monospace !important; font-size: 0.62rem !important; color: var(--muted-ink) !important; }
-.move-status-chip { display: inline-block !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.58rem !important; font-weight: 700 !important; border-radius: 10px !important; padding: 2px 8px !important; }
-.move-status-chip.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
-.move-status-chip.in_progress { background: #fff8e1 !important; color: #7a5800 !important; }
-.move-status-chip.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
-.move-status-chip.none { display: none !important; }
 
-/* Status form — two rows of pills + like + propose photo */
-.va-user-move-pills { display: flex !important; flex-direction: column !important; gap: 3px !important; }
-.va-user-move-pills .plib-btn-row { display: flex !important; gap: 3px !important; width: 100% !important; }
-.va-inline-form { display: contents !important; }
-.va-row-form { display: flex !important; gap: 3px !important; width: 100% !important; }
-.va-user-move-pills .status-pill { flex: 1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important; width: auto !important; height: auto !important; border-radius: 10px !important; padding: 2px 5px !important; font-size: 0.52rem !important; font-weight: 700 !important; font-family: "IBM Plex Mono",monospace !important; border: none !important; cursor: pointer !important; text-transform: none !important; letter-spacing: 0 !important; white-space: nowrap !important; }
-.va-user-move-pills .status-pill.va-like-pill { background: #fff8e1 !important; color: #7a5800 !important; }
-.va-user-move-pills .status-pill.va-like-pill.is-liked { outline: 1.5px solid #c8960c !important; outline-offset: 1px !important; }
-.va-user-move-pills .status-pill.wishlist { background: #fde8f0 !important; color: #9c2858 !important; }
-.va-user-move-pills .status-pill.in_progress { background: #fff8e1 !important; color: #7a5800 !important; }
-.va-user-move-pills .status-pill.achieved { background: rgba(77,95,47,0.12) !important; color: var(--olive) !important; }
-.va-user-move-pills .status-pill.both_sides { background: rgba(24,24,22,0.08) !important; color: var(--muted-ink) !important; }
-.va-user-move-pills .status-pill.none { background: var(--paper-dark) !important; color: var(--muted-ink) !important; }
-.va-user-move-pills .status-pill.is-active { outline: 1.5px solid currentColor !important; outline-offset: 1px !important; }
 .va-user-like-count { display: inline-block !important; background: rgba(24,24,22,0.18) !important; color: var(--ink) !important; border-radius: 6px !important; padding: 0 3px !important; font-size: 0.5rem !important; font-weight: 700 !important; line-height: 1.6 !important; }
 
-/* Propose photo button on card */
-.va-card-photo-btn { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.52rem !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important; padding: 3px 10px !important; border-radius: 10px !important; border: 1px solid rgba(24,24,22,0.18) !important; background: none !important; color: var(--muted-ink) !important; cursor: pointer !important; white-space: nowrap !important; width: 100% !important; margin-top: 5px !important; }
-.va-card-photo-btn:hover { background: var(--paper-dark) !important; }
-.va-user-photo-count { position: absolute !important; bottom: 4px !important; right: 4px !important; background: rgba(24,24,22,0.72) !important; color: #fff !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.52rem !important; padding: 1px 5px !important; border-radius: 8px !important; pointer-events: none !important; }
-.va-share-check { display: flex !important; flex-direction: row !important; align-items: flex-start !important; gap: 8px !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; color: var(--ink) !important; }
-.va-share-check input[type=checkbox] { width: auto !important; margin-top: 2px !important; flex: 0 0 auto !important; }
-.va-share-check span { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; text-transform: none !important; letter-spacing: 0 !important; color: var(--ink) !important; }
-.va-share-check em { font-weight: 400 !important; font-style: italic !important; color: var(--muted-ink) !important; font-size: 0.66rem !important; }
 
 /* Oracol share toggle */
 .oracol-share-toggle { display: flex !important; align-items: center !important; gap: 6px !important; font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !important; font-weight: 700 !important; color: var(--muted-ink) !important; cursor: pointer !important; margin-left: auto !important; text-transform: none !important; letter-spacing: 0 !important; }
@@ -1847,6 +1475,8 @@ label { font-family: "IBM Plex Mono",monospace !important; font-size: 0.72rem !i
 .bingo-popup__label { font-family: "Archivo Black","Anton",sans-serif !important; font-size: 1.1rem !important; text-transform: uppercase !important; letter-spacing: -0.02em !important; color: var(--ink) !important; margin: 0 !important; line-height: 1.15 !important; }
 .bingo-popup__btn { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; font-weight: 700 !important; background: var(--olive) !important; color: var(--paper-light) !important; border: none !important; border-radius: 6px !important; padding: 10px 20px !important; cursor: pointer !important; width: 100% !important; margin-top: 4px !important; }
 .bingo-popup__btn--unmark { background: none !important; border: 1px solid rgba(24,24,22,0.2) !important; color: var(--muted-ink) !important; }
+.bingo-popup__emoji { font-size: 2.4rem !important; line-height: 1 !important; }
+.bingo-popup__text { font-family: "IBM Plex Mono",monospace !important; font-size: 0.78rem !important; color: var(--muted-ink) !important; margin: 0 !important; }
 </style>
 
 {% endblock %}

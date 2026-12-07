@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import hero, explore_toggle with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261203b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
 {% set total = card|length %}
 {% set checked_count = card|selectattr('checked', 'equalto', 1)|list|length %}
 
 <div class="v2-page ex">
 
-  {{ hero('Explore', 'Find your next move.') }}
+  {{ hero('Explore', 'Find your next move.', art='explore') }}
 
   {{ explore_toggle('bingo') }}
 
@@ -36,9 +36,27 @@
   <p class="ex-sub" style="text-align:center;padding:32px 8px">No bingo items have been set up yet. Check back soon.</p>
   {% endif %}
 
+  {% if card %}
+  <form method="post" action="{{ url_for('reset_user_bingo') }}" class="ex-reset" id="bingo-reset-form">
+    <input type="hidden" name="next" value="explore">
+    <button type="button" class="v2-btn v2-btn--ghost" id="bingo-reset-btn" data-resets-left="{{ resets_left }}"{% if not resets_left %} disabled{% endif %}>Reset board</button>
+    <p class="ex-sub" id="bingo-resets-left">{% if resets_left %}You have {{ resets_left }} reset{{ '' if resets_left == 1 else 's' }} left this month.{% else %}No resets left this month. They come back on the 1st.{% endif %}</p>
+    <p class="ex-sub">New goals, same fun. Resetting clears your ticks.</p>
+  </form>
+  {% endif %}
+
 </div>
 
 <div class="ex-toast" id="ex-toast" role="status" aria-live="polite"></div>
+
+<div class="ex-win" id="bingo-win" hidden>
+  <div class="ex-win__box" role="dialog" aria-modal="true" aria-labelledby="bingo-win-title" tabindex="-1">
+    <p class="ex-win__emoji" aria-hidden="true">🎉</p>
+    <h2 class="ex-win__title" id="bingo-win-title">CONGRATS!!</h2>
+    <p class="ex-win__text">You got a bingo! Redeem your prize at the studio.</p>
+    <button type="button" class="v2-btn" id="bingo-win-close">Yay!</button>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -48,6 +66,27 @@
   var doneEl = document.getElementById('bingo-done');
   var toastEl = document.getElementById('ex-toast');
   var toastTimer = null;
+  var hadBingo = {{ 'true' if has_bingo else 'false' }};
+  var winEl = document.getElementById('bingo-win');
+  var winClose = document.getElementById('bingo-win-close');
+  var winFrom = null;
+
+  function openWin() {
+    if (!winEl) return;
+    winFrom = document.activeElement;
+    winEl.hidden = false;
+    winEl.querySelector('.ex-win__box').focus();
+  }
+  function closeWin() {
+    if (!winEl || winEl.hidden) return;
+    winEl.hidden = true;
+    if (winFrom && winFrom.focus) winFrom.focus();
+  }
+  if (winEl) {
+    winClose.addEventListener('click', closeWin);
+    winEl.addEventListener('click', function (e) { if (e.target === winEl) closeWin(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWin(); });
+  }
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -62,6 +101,16 @@
     doneEl.hidden = checked !== total;
   }
 
+  var resetBtn = document.getElementById('bingo-reset-btn');
+  var resetForm = document.getElementById('bingo-reset-form');
+  if (resetBtn && resetForm) {
+    resetBtn.addEventListener('click', function () {
+      var left = parseInt(resetBtn.getAttribute('data-resets-left'), 10) || 0;
+      var msg = 'Reset your bingo board? This cannot be undone. You will have ' + (left - 1) + ' reset' + (left - 1 === 1 ? '' : 's') + ' left this month.';
+      if (window.confirm(msg)) { resetForm.submit(); }
+    });
+  }
+
   tiles.forEach(function (tile) {
     tile.addEventListener('click', function () {
       tile.disabled = true;
@@ -70,6 +119,8 @@
         .then(function (data) {
           tile.setAttribute('aria-pressed', data.checked ? 'true' : 'false');
           refresh();
+          if (data.has_bingo && !hadBingo) { openWin(); }
+          hadBingo = !!data.has_bingo;
         })
         .catch(function () { toast('Could not save that tick. Try again.'); })
         .then(function () { tile.disabled = false; tile.focus(); });

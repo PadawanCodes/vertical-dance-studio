@@ -137,10 +137,18 @@ body.v2 .bz-card__name {
   font-size: 26px; line-height: 1.05; text-transform: none; letter-spacing: 0;
   overflow-wrap: anywhere;
 }
+body.v2 .bz-card--member .bz-card__name { color: #fff !important; }
 body.v2 .bz-card__price { margin: 6px 0 0; font: 500 13px/1 var(--v2-font-mono); letter-spacing: 0.06em; }
 body.v2 .bz-card__price span { font: 500 34px/1 var(--v2-font-mono); letter-spacing: -0.02em; margin-right: 4px; }
 body.v2 .bz-card__desc { margin: 0; font: 400 14px/1.4 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
 body.v2 .bz-card--member .bz-card__desc { color: rgba(244, 240, 230, 0.86); }
+body.v2 .bz-card__types { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+body.v2 .bz-card__type { padding: 4px 10px; border-radius: 999px; background: var(--v2-sand); color: var(--v2-green-deep); font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+body.v2 .bz-card--member .bz-card__type { background: rgba(244, 240, 230, 0.16); color: var(--v2-cream); }
+body.v2 .bz-card__notype { margin: 8px 0 0; font: 500 12px/1.3 var(--v2-font-body); color: var(--v2-red); }
+body.v2 .bz-card--member .bz-card__notype { color: var(--v2-orange-on-dark); }
+body.v2 .bz-edit__types { border: 0; margin: 0; padding: 0; }
+body.v2 .bz-edit__types legend { padding: 0 0 4px; }
 body.v2 .bz-card__facts { margin: 4px 0 0; display: grid; gap: 6px; }
 body.v2 .bz-card__facts > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-top: 6px; border-top: 1px solid var(--v2-hair); }
 body.v2 .bz-card--member .bz-card__facts > div { border-top-color: rgba(244, 240, 230, 0.24); }
@@ -150,6 +158,14 @@ body.v2 .bz-card__facts dd { margin: 0; font: 500 14px/1.3 var(--v2-font-mono); 
 
 /* Inline editor (paper panel so it reads on dark membership cards too) */
 body.v2 .bz-edit { margin-top: 10px; border-radius: 16px; background: var(--v2-paper); color: var(--v2-ink); overflow: hidden; }
+body.v2 .bz-del { margin: 8px 0 0; }
+body.v2 .bz-del__btn {
+  width: 100%; min-height: 48px; padding: 0 16px; border-radius: 16px; cursor: pointer;
+  background: transparent !important; border: 1.5px solid var(--v2-red) !important; color: var(--v2-red) !important;
+  font: 500 14px/1 var(--v2-font-body) !important; letter-spacing: 0.02em; text-transform: none !important;
+}
+body.v2 .bz-card--member .bz-del__btn { border-color: rgba(244, 240, 230, 0.6) !important; color: var(--v2-cream) !important; }
+body.v2 .bz-del__btn:hover { background: rgba(176, 58, 46, 0.08) !important; }
 body.v2 .bz-edit__sum {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 48px; box-sizing: border-box; padding: 0 16px;

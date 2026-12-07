@@ -3,7 +3,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261209b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261209e">
 <div class="v2-page bz fm">
 
   <h1 class="bz-title">Business</h1>
@@ -71,6 +71,20 @@
         {% endfor %}
       </div>
 
+      <div class="v2-panel bz-rev bz-mem">
+        <p class="bz-rev__head"><span>Active memberships</span><span>Now</span></p>
+        {% if reports.memberships %}
+        <ul class="bz-rev__list">
+          {% for m in reports.memberships %}
+          <li><span class="bz-rev__plan">{{ m.name }}</span><span class="bz-rev__amt">{{ m.count }}</span></li>
+          {% endfor %}
+        </ul>
+        <p class="bz-rev__total"><span>Total</span><span>{{ reports.memberships_total }}</span></p>
+        {% else %}
+        <p class="bz-rev__none">No membership plans yet.</p>
+        {% endif %}
+      </div>
+
       <div class="v2-panel bz-rev">
         {% if reports.month %}
         <p class="bz-rev__head"><span>Revenue recorded</span><span>{{ reports.month_label }}</span></p>
@@ -107,6 +121,7 @@
           <div><dt>Per class</dt><dd>{{ '%.0f'|format(p.price_per_class_ron or 0) }} RON</dd></div>
           {% if p.availability_window %}<div><dt>Available for</dt><dd>{{ p.availability_window }}</dd></div>{% endif %}
         </dl>
+        {% if p.class_types %}<div class="bz-card__types">{% for t in p.class_types %}<span class="bz-card__type">{{ t }}</span>{% endfor %}</div>{% else %}<p class="bz-card__notype">No class type assigned</p>{% endif %}
         {% if p.active_count %}<span class="bz-card__active">{{ p.active_count }} active</span>{% endif %}
 
         <details class="bz-edit">
@@ -125,20 +140,26 @@
                 {% for a in availability_options %}<option value="{{ a }}"{% if p.availability_window == a %} selected{% endif %}>{{ a }}</option>{% endfor %}
               </select>
             </label>
+            <input type="hidden" name="categories_present" value="1">
+            <fieldset class="fm-checks bz-edit__types">
+              <legend class="fm-label">Class types <em>(choose at least one)</em></legend>
+              {% for name in plan_class_types %}
+              <label class="fm-check"><input type="checkbox" name="plan_categories" value="{{ name }}"{% if name in p.class_types %} checked{% endif %}> {{ name }}</label>
+              {% endfor %}
+            </fieldset>
             <button type="submit" class="v2-btn">Save plan</button>
           </form>
         </details>
+        <form class="bz-del" method="post" action="{{ url_for('delete_price_option', option_id=p.id) }}" data-name="{{ p.name }}" onsubmit="return confirm('Remove the plan ' + this.dataset.name + '?')">
+          <input type="hidden" name="next" value="{{ url_for('admin_business') }}#bz-plans">
+          <button type="submit" class="bz-del__btn">Remove plan</button>
+        </form>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="bz-empty">No plans yet. Add the first one in plan management.</p>
+    <p class="bz-empty">No plans yet.</p>
     {% endif %}
-
-    <div class="bz-actions bz-actions--plans">
-      <a class="v2-btn bz-actions__main" href="{{ url_for('admin_price_options') }}#plans">{{ ico('ticket') }}Add or remove plans</a>
-      <a class="v2-btn v2-btn--ghost" href="{{ url_for('memberships_page') }}">See student page</a>
-    </div>
   </section>
 
 </div>

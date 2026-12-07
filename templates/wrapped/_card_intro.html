@@ -1,0 +1,13 @@
+{% from 'wrapped/_story.html' import story_card %}
+{% set intro_art %}
+  <circle cx="210" cy="150" r="78" style="fill: var(--v2-green)"/>
+  <circle cx="232" cy="176" r="46" style="fill: var(--v2-ink); opacity: .35"/>
+  <path d="M6 196C40 70 150 22 238 40" fill="none" style="stroke: var(--v2-orange)" stroke-width="1.6"/>
+  <path d="M92 30c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" style="fill: var(--v2-orange)" transform="translate(-6 -6) scale(1.15)"/>
+{% endset %}
+{% call story_card('intro', 'Introduction', 'var(--v2-green-deep)', 'var(--v2-cream)', intro_art) %}
+  <p class="wr-eyebrow">A little something for you</p>
+  <h2 class="wr-title">Your Vertical Wrapped.</h2>
+  <p class="wr-chip">The {{ period_info.edition }} edition</p>
+  <p class="wr-lede">Every spin, every little win. Your year in movement.</p>
+{% endcall %}

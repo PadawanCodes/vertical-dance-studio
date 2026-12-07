@@ -1,0 +1,24 @@
+{% from 'wrapped/_story.html' import story_card %}
+{# A wishlist move that later becomes achieved is not recorded anywhere: the Pole Diary
+   keeps one overwritten status per move. The service therefore reports
+   achieved_from_wishlist as None, and this card stays skipped until a real,
+   recorded count exists. Nothing here is inferred from the current statuses. #}
+{% set made = stats.wishlist.achieved_from_wishlist %}
+{% if made and made > 0 %}
+{% set wishlist_art %}
+  <circle cx="180" cy="104" r="84" fill="none" style="stroke: var(--v2-ink); opacity: .16" stroke-width="1.4" stroke-dasharray="3 7" stroke-linecap="round"/>
+  <path d="M180 150C130 118 120 76 150 62c16-7 30 2 30 18 0-16 14-25 30-18 30 14 20 56-30 88Z" style="fill: var(--v2-red)"/>
+  <path d="M160 102l14 14 28-30" fill="none" style="stroke: var(--v2-paper)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+{% endset %}
+{% call story_card('wishlist', 'From wish to reality', '#f4c6cf', 'var(--v2-ink)', wishlist_art) %}
+  <p class="wr-eyebrow">From wish to reality</p>
+  <p class="wr-bignum">{{ made }}</p>
+  <h2 class="wr-title wr-title--sm">wishlist {{ 'move' if made == 1 else 'moves' }} achieved.</h2>
+  <p class="wr-lede">Moves you wished for, and then made your own.</p>
+  {% if stats.wishlist.on_wishlist_now %}
+  <dl class="wr-stats">
+    <div><dt>still on your wishlist</dt><dd>{{ stats.wishlist.on_wishlist_now }}</dd></div>
+  </dl>
+  {% endif %}
+{% endcall %}
+{% endif %}

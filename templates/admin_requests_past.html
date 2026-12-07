@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_request_card.html' import request_card with context %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261207a">
+<div class="v2-page rq">
+
+  <h1 class="rq-title">Past requests</h1>
+  <p class="rq-intro">Every open training request that has been approved or rejected, newest first.</p>
+
+  <section aria-labelledby="rq-past-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-past-h">All past requests{% if past_requests %} <span class="rq-count">{{ past_requests|length }}</span>{% endif %}</h2>
+    {% if past_requests %}
+    <ul class="rq-list">
+      {% for req in past_requests %}{{ request_card(req, req.status) }}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="rq-empty">No past requests yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

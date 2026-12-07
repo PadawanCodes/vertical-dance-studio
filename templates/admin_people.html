@@ -42,30 +42,6 @@
         </div>
       </section>
 
-      {# ─── MEMBER MOMENTS ─── #}
-      <section aria-labelledby="pl-moments">
-        <h2 class="v2-eyebrow v2-section-label" id="pl-moments">Coming up, next 14 days{% if milestones %} <span class="pl-count">{{ milestones|length }}</span>{% endif %}</h2>
-        {% if milestones %}
-        <ul class="pl-list">
-          {% for m in milestones[:8] %}
-          <li>
-            <a class="v2-link v2-panel v2-row pl-moment" href="{{ m.url }}">
-              <span class="v2-row__copy">
-                <span class="pl-kind pl-kind--{{ m.kind }}">{{ {'plan_end': 'Plan ending', 'low': 'Running low', 'anniversary': 'Anniversary'}[m.kind] }}</span>
-                <span class="v2-row__title">{{ m.name }}</span>
-                <span class="v2-row__sub">{{ m.text }}</span>
-              </span>
-              {{ ico('chevron', 'v2-row__chev') }}
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
-        {% if milestones|length > 8 %}<p class="pl-more">and {{ milestones|length - 8 }} more. Search a member to see their plan.</p>{% endif %}
-        {% else %}
-        <p class="pl-empty">No plans ending, running low or studio anniversaries in the next two weeks.</p>
-        {% endif %}
-      </section>
-
       {# ─── NEW MEMBERS ─── #}
       <section aria-labelledby="pl-new">
         <h2 class="v2-eyebrow v2-section-label" id="pl-new">New members</h2>
@@ -111,8 +87,7 @@
         <p class="pl-empty">No instructors yet. Promote a member from the Instructors page.</p>
         {% endif %}
         <div class="pl-dir">
-          <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_instructors') }}">Manage instructors</a>
-          <a class="v2-btn v2-btn--ghost" href="{{ url_for('admin_team') }}">Team page</a>
+          <a class="v2-btn pl-dir__main" href="{{ url_for('admin_instructors') }}">{{ ico('community') }}Team directory</a>
         </div>
       </section>
     </div>
@@ -128,8 +103,7 @@
         <p class="cm-sub">What members are sharing, as it happens.</p>
 
         <div class="cm-chips" role="group" aria-label="Filter the community pulse">
-          <button type="button" class="cm-chip" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="cm-chip" data-filter="celebrations" aria-pressed="false">Celebrations</button>
+          <button type="button" class="cm-chip" data-filter="celebrations" aria-pressed="true">Celebrations</button>
           <button type="button" class="cm-chip" data-filter="wins" aria-pressed="false">Wins</button>
           <button type="button" class="cm-chip" data-filter="events" aria-pressed="false">Events</button>
           <button type="button" class="cm-chip" data-filter="stats" aria-pressed="false">Stats</button>
@@ -160,18 +134,21 @@
         {% if upcoming_events %}
         <div class="pl-evs" data-group="events">
           <h3 class="pl-h3">Studio events</h3>
-          <ul class="cm-list">
-            {% for ev in upcoming_events %}
-            <li class="v2-panel cm-ev">
-              <div class="cm-ev__date" aria-hidden="true">
-                <span class="cm-ev__month">{{ ev['month_label'] }}</span>
-                <span class="cm-ev__day">{{ ev['day_label'] }}</span>
-                <span class="cm-ev__wd">{{ ev['weekday_label'] }}</span>
-              </div>
-              <div class="cm-ev__body">
-                <span class="cm-ev__title">{{ ev['title'] }}</span>
-                <span class="cm-ev__time">{{ ev['weekday_label']|title }} {{ ev['day_label'] }} {{ ev['month_label']|title }}, {{ ev['time_label'] }} <span class="v2-chip">{{ ev['class_type'] }}</span></span>
-              </div>
+          <ul class="hm-list">
+            {% for c in upcoming_events %}
+            <li>
+              <a class="v2-link v2-panel hm-item" href="{{ url_for('admin_class_overview') }}">
+                <span class="hm-item__when">
+                  <span class="hm-item__day">{{ c.day_label }}</span>
+                  <span class="hm-item__time">{{ c.time_range }}</span>
+                </span>
+                <span class="hm-item__body">
+                  <span class="hm-item__title">{{ c.title }}</span>
+                  {% if c.instructor %}<span class="hm-item__who">with {{ c.instructor }}</span>{% endif %}
+                  <span class="st-pill{% if c.is_full %} st-pill--full{% endif %}">{{ c.status }}</span>
+                </span>
+                <span class="v2-go" aria-hidden="true">{{ ico('arrow') }}</span>
+              </a>
             </li>
             {% endfor %}
           </ul>
@@ -237,6 +214,7 @@
   chips.forEach(function (chip) {
     chip.addEventListener('click', function () { applyFilter(chip.getAttribute('data-filter')); });
   });
+  applyFilter('celebrations');
 
   /* ---------- Like and clap ---------- */
   var toast = document.getElementById('pl-toast');

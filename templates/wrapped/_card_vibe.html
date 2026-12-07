@@ -1,0 +1,24 @@
+{% from 'wrapped/_story.html' import story_card %}
+{% from 'wrapped/_vibe_symbol.html' import vibe_symbol %}
+{% from 'wrapped/_vibe_theme.html' import palette %}
+{# The student's Vertical Vibe reveal. Always shown (Rising Star is the fallback).
+   `vibe` comes from wrapped_vibe.get_vibe: key, name, tagline, basis. Colours live in
+   _vibe_theme.html, symbols in _vibe_symbol.html, and the wording in wrapped_vibe.VIBE_CONTENT.
+   Shows no scores. #}
+{% set p = palette[vibe.key] %}
+{% set vibe_art %}
+  <circle cx="196" cy="70" r="52" fill="none" style="stroke: var(--wr-fg); opacity: .25" stroke-width="2"/>
+  <circle cx="196" cy="70" r="30" fill="none" style="stroke: var(--wr-fg); opacity: .25" stroke-width="2"/>
+  <path d="M120 34l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="{{ p.accent }}"/>
+  <path d="M214 140l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="{{ p.accent }}"/>
+  <circle cx="150" cy="120" r="5" fill="{{ p.accent }}"/>
+  <circle cx="226" cy="22" r="4" style="fill: var(--wr-fg)"/>
+{% endset %}
+{% call story_card('vibe', 'Your Vertical Vibe: ' ~ vibe.name, p.bg, p.fg, vibe_art) %}
+  <p class="wr-eyebrow">Your Vertical Vibe</p>
+  <div class="wr-vibe__tile">{{ vibe_symbol(vibe.key, p.sym) }}</div>
+  <h2 class="wr-title wr-title--sm wr-vibe__name">{{ vibe.name }}</h2>
+  <p class="wr-lede wr-vibe__tagline">{{ vibe.tagline }}</p>
+  <p class="wr-vibe__basis">{{ vibe.basis }}</p>
+  <p class="wr-chip wr-vibe__chip">One of nine Vertical vibes</p>
+{% endcall %}

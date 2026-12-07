@@ -6,7 +6,8 @@
 
 <div class="v2-page st">
 
-  {{ subhead('About Us', (studio['tagline'] if studio and studio['tagline'] else 'A cozy little studio in the heart of Cluj-Napoca.'), url_for('studio_page'), 'Studio') }}
+  {% set about_tagline = studio['tagline'] if studio and studio['tagline'] else 'A cozy little studio in the heart of Cluj-Napoca.' %}
+  {{ subhead('About Us', ('' if about_tagline.strip() == '#pdschedule' else about_tagline), url_for('studio_page'), 'Studio') }}
 
   {% if is_admin %}
   <button type="button" class="v2-btn v2-btn--ghost st-edit" id="open-about-edit" aria-haspopup="dialog">Edit page</button>

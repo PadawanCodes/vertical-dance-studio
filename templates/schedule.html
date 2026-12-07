@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261204a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/book.css') }}?v=20261205d">
 {% set is_member = session.get('role') in ['user', 'instructor'] %}
 {% set is_visitor = not session.get('role') %}
 {% set week_iso = week_start.isoformat() %}
 
 <div class="v2-page bk">
 
-  {{ hero('Book', 'Make time for movement.') }}
+  {{ hero('Book', 'Make time for movement.', art='book') }}
 
   {% if is_visitor %}
   <section class="bk-join" aria-labelledby="bk-join-h">
@@ -1330,13 +1330,22 @@
       var t = e.target;
       setTimeout(function () { if (t.scrollIntoView) t.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 280);
     });
+    // Came from the home page's "Open training" button: closing the form goes back there
+    var backParam = new URLSearchParams(window.location.search).get('back') || '';
+    var backTo = backParam.charAt(0) === '/' && backParam.charAt(1) !== '/' ? backParam : '';
+    function dismissSheet() {
+      if (!backTo) { closeSheet(); return; }
+      // Leave with the form still showing, so the schedule page never flashes through
+      if (document.referrer === window.location.origin + backTo && window.history.length > 1) window.history.back();
+      else window.location.replace(backTo);
+    }
     openBtn.addEventListener('click', openSheet);
-    $('close-ot-modal').addEventListener('click', closeSheet);
-    $('cancel-ot-modal').addEventListener('click', closeSheet);
-    modal.addEventListener('click', function (e) { if (e.target === modal) closeSheet(); });
+    $('close-ot-modal').addEventListener('click', dismissSheet);
+    $('cancel-ot-modal').addEventListener('click', dismissSheet);
+    modal.addEventListener('click', function (e) { if (e.target === modal) dismissSheet(); });
     document.addEventListener('keydown', function (e) {
       if (modal.hidden) return;
-      if (e.key === 'Escape') { e.preventDefault(); if (!cf.box.hidden) closeConfirm(); else closeSheet(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (!cf.box.hidden) closeConfirm(); else dismissSheet(); return; }
       if (e.key !== 'Tab') return;
       var scope = cf.box.hidden ? sheet : cf.box;
       var f = Array.prototype.slice.call(scope.querySelectorAll('a[href], summary, button, input:not([type=hidden]), textarea, [tabindex="0"]')).filter(function (n) {
@@ -1434,6 +1443,9 @@
     var firstDay = data.days.filter(function (d) { return d._free > 0; })[0];
     if (firstDay) selectDay(firstDay);
     else markInvalid('Nothing is free right now. Please check back soon.');
+
+    // Arriving from the home page's "Open training" button: show the request form straight away
+    if (new URLSearchParams(window.location.search).get('open_training') === '1') openBtn.click();
   })();
 </script>
 

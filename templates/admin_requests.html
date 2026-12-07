@@ -1,51 +1,13 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico with context %}
+{% from '_request_card.html' import request_card with context %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261208a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261207a">
 <div class="v2-page rq">
 
-  <a class="ad-back" href="{{ url_for('schedule') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    Classes
-  </a>
   <h1 class="rq-title">Open training</h1>
   <p class="rq-intro">Members ask for a {{ open_training_duration_hours }}-hour slot. Approving creates a closed class in the schedule with the people they named.</p>
-
-  {% macro request_card(req, state) %}
-    {% set who = req.requester_name or req.requester_email %}
-    {% set names = [] %}
-    {% for p in req.participants %}{% set _ = names.append(p.full_name or p.email) %}{% endfor %}
-    {% set people = 1 + req.participants|length + (req.guest_count or 0) %}
-    <li class="v2-panel rq-card rq-card--{{ state }}">
-      <div class="rq-card__body">
-        <p class="rq-card__top">
-          <span class="rq-when">{{ req.date_label }}</span>
-          {% if state == 'approved' %}<span class="rq-pill rq-pill--ok">Approved</span>
-          {% elif state == 'rejected' %}<span class="rq-pill rq-pill--no">Rejected</span>
-          {% else %}<span class="rq-pill">{{ people }} {{ 'person' if people == 1 else 'people' }}</span>{% endif %}
-        </p>
-        <p class="rq-time">{{ req.time_label }}{% if req.end_time_label %}&ndash;{{ req.end_time_label }}{% endif %}</p>
-        <h3 class="rq-who">{{ who }}</h3>
-        {% if names %}<p class="rq-line">With {{ names|join(', ') }}</p>{% endif %}
-        {% if req.guest_count %}<p class="rq-line">+ {{ req.guest_count }} {{ 'guest' if req.guest_count == 1 else 'guests' }} (not members){% if req.guest_names %}: {{ req.guest_names }}{% endif %}</p>{% endif %}
-        {% if req.notes %}<p class="rq-note">&ldquo;{{ req.notes }}&rdquo;</p>{% endif %}
-        {% if state == 'approved' and req.approved_class_id %}
-        <a class="rq-link" href="{{ url_for('admin_attendance', class_id=req.approved_class_id) }}" aria-label="View bookings for {{ who }}, {{ req.date_label }}">View bookings</a>
-        {% endif %}
-      </div>
-      {% if state == 'pending' %}
-      <div class="rq-card__acts">
-        <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req.id) }}" onsubmit="return confirm('Reject this request?');">
-          <button type="submit" class="rq-act rq-act--no" aria-label="Reject request from {{ who }}, {{ req.date_label }} {{ req.time_label }}">Reject</button>
-        </form>
-        <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req.id) }}">
-          <button type="submit" class="rq-act rq-act--yes" aria-label="Approve request from {{ who }}, {{ req.date_label }} {{ req.time_label }}">Approve</button>
-        </form>
-      </div>
-      {% endif %}
-    </li>
-  {% endmacro %}
 
   {# ─── PENDING ─── #}
   <section aria-labelledby="rq-pending-h">
@@ -58,6 +20,37 @@
     <p class="rq-empty">No pending requests right now.</p>
     {% endif %}
   </section>
+
+  {# ─── STUDIO ENQUIRIES ─── #}
+  {% if studio_enquiries %}
+  <section aria-labelledby="rq-studio-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-studio-h">Studio enquiries <span class="rq-count">{{ studio_enquiries|length }}</span></h2>
+    <ul class="rq-list">
+      {% for enq in studio_enquiries %}
+      <li class="v2-panel rq-card rq-card--pending">
+        <div class="rq-card__body">
+          <p class="rq-card__top">
+            <span class="rq-when">{{ enq.created_label }}</span>
+            {% if enq.purpose %}<span class="rq-pill">{{ enq.purpose }}</span>{% endif %}
+          </p>
+          <h3 class="rq-who">{{ enq.name }}</h3>
+          <p class="rq-line"><a class="rq-link" href="mailto:{{ enq.email }}">{{ enq.email }}</a></p>
+          {% if enq.phone %}<p class="rq-line"><a class="rq-link" href="tel:{{ enq.phone }}">{{ enq.phone }}</a></p>{% endif %}
+          {% if enq.preferred_date or enq.people %}
+          <p class="rq-line">{% if enq.preferred_date %}Preferred date: {{ enq.preferred_date }}{% endif %}{% if enq.preferred_date and enq.people %} &middot; {% endif %}{% if enq.people %}{{ enq.people }} {{ 'person' if enq.people == 1 else 'people' }}{% endif %}</p>
+          {% endif %}
+          <p class="rq-note">&ldquo;{{ enq.message }}&rdquo;</p>
+        </div>
+        <div class="rq-card__acts rq-card__acts--single">
+          <form method="post" action="{{ url_for('admin_studio_enquiry_handled', enquiry_id=enq.id) }}">
+            <button type="submit" class="rq-act rq-act--yes" aria-label="Mark the enquiry from {{ enq.name }} as handled">Mark as handled</button>
+          </form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 
   {# ─── HISTORY ─── #}
   {% if approved_open_training or rejected_open_training %}

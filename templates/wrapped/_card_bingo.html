@@ -1,0 +1,34 @@
+{% from 'wrapped/_story.html' import story_card %}
+{# Squares carry the time they were ticked, so the headline is "since <start of the recap>". Resetting
+   the board deletes its rows, so only the current board is counted, and the
+   "on your board now" figure is labelled as current. Skipped until a square has been
+   ticked in the recap period. #}
+{% set bingo = stats.bingo %}
+{% if bingo.squares_in_period > 0 %}
+{% set n = bingo.squares_in_period %}
+{% set lines = bingo.lines_in_period %}
+{% set bingo_art %}
+  {% for r in range(4) %}{% for c in range(4) %}
+  {% if r == c %}
+  <rect x="{{ 76 + c * 40 }}" y="{{ 10 + r * 40 }}" width="32" height="32" rx="8" style="fill: var(--v2-orange-on-dark)"/>
+  {% else %}
+  <rect x="{{ 77 + c * 40 }}" y="{{ 11 + r * 40 }}" width="30" height="30" rx="7" fill="none" style="stroke: var(--v2-cream); opacity: .35" stroke-width="2"/>
+  {% endif %}
+  {% endfor %}{% endfor %}
+{% endset %}
+{% call story_card('bingo', 'In your Bingo era', 'var(--v2-ink)', 'var(--v2-cream)', bingo_art) %}
+  <p class="wr-eyebrow">In your Bingo era</p>
+  <p class="wr-bignum">{{ n }}</p>
+  <h2 class="wr-title wr-title--sm">{{ 'square' if n == 1 else 'squares' }} ticked since {{ period_info.since }}.</h2>
+  {% if bingo.full_card_in_period %}<p class="wr-chip">Full card completed</p>{% endif %}
+  {% if lines %}
+  <p class="wr-lede">{{ lines }} {{ 'line' if lines == 1 else 'lines' }} completed: four in a row, a column or a diagonal.</p>
+  {% else %}
+  <p class="wr-lede">No full line yet. Four in a row, a column or a diagonal makes one.</p>
+  {% endif %}
+  <dl class="wr-stats">
+    <div><dt>{{ 'line' if lines == 1 else 'lines' }} since {{ period_info.since }}</dt><dd>{{ lines }}</dd></div>
+    <div><dt>on your board now</dt><dd>{{ bingo.squares_done }}/{{ bingo.board_size }}</dd></div>
+  </dl>
+{% endcall %}
+{% endif %}

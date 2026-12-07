@@ -5,10 +5,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
 <div class="v2-page fm">
 
-  <a class="ad-back" href="{{ url_for('admin_people') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    People
-  </a>
   <h1 class="fm-title">Instructors</h1>
   <p class="fm-intro">Choose which class types each instructor teaches.</p>
 
@@ -16,6 +12,7 @@
     <summary class="fm-fold__sum"><span>Add instructor</span>{{ chev() }}</summary>
     <form method="post" id="in-add-form" action="{{ url_for('admin_set_user_role', user_id=0) }}" data-tpl="{{ url_for('admin_set_user_role', user_id=0) }}" class="fm-form">
       <input type="hidden" name="role" value="instructor">
+      <input type="hidden" name="next" value="{{ url_for('admin_instructors') }}">
       <label class="fm-field"><span>Member to promote</span>
         <select id="in-add-member" required>
           <option value="">Choose a member…</option>
@@ -79,8 +76,25 @@
             <button type="submit" class="v2-btn v2-btn--orange">Save</button>
           </form>
         </details>
+        <details class="fm-edit">
+          <summary class="fm-fold__sum"><span>Edit profile</span>{{ chev() }}</summary>
+          <form method="post" action="{{ url_for('admin_edit_instructor', instructor_id=ins['id']) }}" class="fm-form">
+            <input type="hidden" name="next" value="{{ url_for('admin_instructors') }}">
+            <label class="fm-field"><span>Full name</span>
+              <input type="text" name="full_name" maxlength="120" required value="{{ ins['full_name'] }}">
+            </label>
+            <label class="fm-field"><span>Specialty</span>
+              <input type="text" name="specialty" maxlength="120" value="{{ ins['specialty'] or '' }}">
+            </label>
+            <label class="fm-field"><span>Bio</span>
+              <textarea name="bio" rows="3" maxlength="600">{{ ins['bio'] or '' }}</textarea>
+            </label>
+            <button type="submit" class="v2-btn v2-btn--orange">Save changes</button>
+          </form>
+        </details>
         <form class="fm-del" method="post" action="{{ url_for('admin_set_user_role', user_id=ins['id']) }}" data-name="{{ ins['full_name'] }}" onsubmit="return confirm('Remove instructor role from ' + this.dataset.name + '?')">
           <input type="hidden" name="role" value="user">
+          <input type="hidden" name="next" value="{{ url_for('admin_instructors') }}">
           <button type="submit" class="fm-del__btn">Remove instructor role</button>
         </form>
       </li>

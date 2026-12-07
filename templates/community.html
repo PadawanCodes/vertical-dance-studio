@@ -1,44 +1,12 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261203b">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261203a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/community.css') }}?v=20261207f">
+
 {% set can_post = viewer_is_user or viewer_is_admin %}
 
-<div class="v2-page ex cm">
-
-  {{ hero('Community', 'Connect, inspire, celebrate.') }}
-
-  <div class="cm-chips" role="group" aria-label="Filter the community feed">
-    <button type="button" class="cm-chip" data-filter="all" aria-pressed="true">All</button>
-    <button type="button" class="cm-chip" data-filter="celebrations" aria-pressed="false">Celebrations</button>
-    <button type="button" class="cm-chip" data-filter="wins" aria-pressed="false">Wins</button>
-    <button type="button" class="cm-chip" data-filter="events" aria-pressed="false">Events</button>
-    <button type="button" class="cm-chip" data-filter="stats" aria-pressed="false">Stats</button>
-  </div>
-
-  {# ─── ORACOL TEASER ──────────────────────────── #}
-  <div class="v2-panel cm-teaser" data-group="oracol">
-    {{ ico('spark') }}
-    <div class="cm-teaser__copy">
-      <h2 class="cm-teaser__title">Monthly Oracol, coming soon</h2>
-      <p class="cm-teaser__sub">Every month we will spotlight the studio's best answers. Fill in yours so you are ready.</p>
-    </div>
-    {% if viewer_is_user %}
-    <a class="cm-pill" href="{{ url_for('user_account', tab='info', info_view='oracol') }}">Fill mine</a>
-    {% endif %}
-  </div>
-
-  {# ─── CELEBRATIONS ───────────────────────────── #}
-  <section class="cm-section" data-group="celebrations" aria-labelledby="cm-h-celebrations">
-    <div class="cm-head">
-      <h2 class="cm-h2" id="cm-h-celebrations">Celebrations</h2>
-      {% if can_post %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-celebration">Share</button>{% endif %}
-    </div>
-    <p class="cm-sub">What are you celebrating today? Big or small, it all matters.</p>
-    {% if celebration_entries %}
-    <ul class="cm-list">
-      {% for entry in celebration_entries %}
+{% macro celebration_card(entry, can_post) %}
       <li class="v2-panel cm-card">
         <span class="cm-avatar" aria-hidden="true">{{ (entry['display_name'][:1] or '?')|upper }}</span>
         <div class="cm-card__head">
@@ -56,23 +24,9 @@
         <div class="cm-card__foot"><span class="v2-chip">{{ entry['like_count'] }} like{{ '' if entry['like_count'] == 1 else 's' }}</span></div>
         {% endif %}
       </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="cm-empty">No celebrations yet. Be the first.</p>
-    {% endif %}
-  </section>
+{% endmacro %}
 
-  {# ─── WINS OF THE WEEK ───────────────────────── #}
-  <section class="cm-section" data-group="wins" aria-labelledby="cm-h-wins">
-    <div class="cm-head">
-      <h2 class="cm-h2" id="cm-h-wins">Wins of the week</h2>
-      {% if can_post %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-win">Share</button>{% endif %}
-    </div>
-    <p class="cm-sub">Small steps count too.</p>
-    {% if wins_entries %}
-    <ul class="cm-list">
-      {% for win in wins_entries %}
+{% macro win_card(win, can_post) %}
       <li class="v2-panel cm-card">
         <span class="cm-avatar" aria-hidden="true">{{ (win['display_name'][:1] or '?')|upper }}</span>
         <div class="cm-card__head"><span class="cm-card__name">{{ win['display_name'] }}</span></div>
@@ -87,8 +41,62 @@
         <div class="cm-card__foot"><span class="v2-chip">{{ win['like_count'] }} clap{{ '' if win['like_count'] == 1 else 's' }}</span></div>
         {% endif %}
       </li>
-      {% endfor %}
+{% endmacro %}
+
+<div class="v2-page ex cm">
+
+  {{ hero('Community', 'Connect, inspire, celebrate.', art='community') }}
+
+  <div class="cm-chips" role="group" aria-label="Filter the community feed">
+    <button type="button" class="cm-chip" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="cm-chip" data-filter="celebrations" aria-pressed="false">Celebrations</button>
+    <button type="button" class="cm-chip" data-filter="wins" aria-pressed="false">Wins</button>
+    <button type="button" class="cm-chip" data-filter="events" aria-pressed="false">Events</button>
+    <button type="button" class="cm-chip" data-filter="stats" aria-pressed="false">Stats</button>
+  </div>
+
+  {# ─── ORACOL TEASER ──────────────────────────── #}
+  <div class="v2-panel cm-teaser" data-group="oracol">
+    {{ ico('spark') }}
+    <div class="cm-teaser__copy">
+      <h2 class="cm-teaser__title">Monthly Oracol, coming soon</h2>
+      <p class="cm-teaser__sub">Every month we will spotlight the studio's best answers. Fill in yours so you are ready.</p>
+    </div>
+  </div>
+
+  {# ─── CELEBRATIONS ───────────────────────────── #}
+  <section class="cm-section" data-group="celebrations" aria-labelledby="cm-h-celebrations">
+    <div class="cm-head">
+      <h2 class="cm-h2" id="cm-h-celebrations">Celebrations</h2>
+      {% if can_post %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-celebration">Share</button>{% endif %}
+    </div>
+    <p class="cm-sub">What are you celebrating today? Big or small, it all matters.</p>
+    {% if celebration_entries %}
+    <ul class="cm-list">
+      {% for entry in celebration_entries[:5] %}{{ celebration_card(entry, can_post) }}{% endfor %}
     </ul>
+    {% if celebration_entries|length > 5 %}
+    <p class="cm-more"><button type="button" class="v2-btn v2-btn--ghost" data-sheet-open="cm-sheet-all-celebrations">Show all</button></p>
+    {% endif %}
+    {% else %}
+    <p class="cm-empty">No celebrations yet. Be the first.</p>
+    {% endif %}
+  </section>
+
+  {# ─── WINS OF THE WEEK ───────────────────────── #}
+  <section class="cm-section" data-group="wins" aria-labelledby="cm-h-wins">
+    <div class="cm-head">
+      <h2 class="cm-h2" id="cm-h-wins">Wins of the week</h2>
+      {% if can_post %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-win">Share</button>{% endif %}
+    </div>
+    <p class="cm-sub">Small steps count too.</p>
+    {% if wins_entries %}
+    <ul class="cm-list">
+      {% for win in wins_entries[:5] %}{{ win_card(win, can_post) }}{% endfor %}
+    </ul>
+    {% if wins_entries|length > 5 %}
+    <p class="cm-more"><button type="button" class="v2-btn v2-btn--ghost" data-sheet-open="cm-sheet-all-wins">Show all</button></p>
+    {% endif %}
     {% else %}
     <p class="cm-empty">No wins shared this week yet.</p>
     {% endif %}
@@ -98,23 +106,24 @@
   <section class="cm-section" data-group="events" aria-labelledby="cm-h-events">
     <div class="cm-head">
       <h2 class="cm-h2" id="cm-h-events">Studio events</h2>
-      {% if viewer_is_user %}<button type="button" class="cm-pill" data-sheet-open="cm-sheet-event">Propose</button>{% endif %}
     </div>
     <p class="cm-sub">Coming up in the next 30 days.</p>
     {% if upcoming_events %}
-    <ul class="cm-list">
-      {% for ev in upcoming_events %}
-      <li class="v2-panel cm-ev">
-        <div class="cm-ev__date" aria-hidden="true">
-          <span class="cm-ev__month">{{ ev['month_label'] }}</span>
-          <span class="cm-ev__day">{{ ev['day_label'] }}</span>
-          <span class="cm-ev__wd">{{ ev['weekday_label'] }}</span>
-        </div>
-        <div class="cm-ev__body">
-          <span class="cm-ev__title">{{ ev['title'] }}</span>
-          <span class="cm-ev__meta">{{ ev['description'] or ev['class_type'] }}</span>
-          <span class="cm-ev__time">{{ ev['weekday_label']|title }} {{ ev['day_label'] }} {{ ev['month_label']|title }}, {{ ev['time_label'] }} <span class="v2-chip">{{ ev['class_type'] }}</span></span>
-        </div>
+    <ul class="hm-list">
+      {% for c in upcoming_events %}
+      <li>
+        <a class="v2-link v2-panel hm-item" href="{{ url_for('classes_events') }}">
+          <span class="hm-item__when">
+            <span class="hm-item__day">{{ c.day_label }}</span>
+            <span class="hm-item__time">{{ c.time_range }}</span>
+          </span>
+          <span class="hm-item__body">
+            <span class="hm-item__title">{{ c.title }}</span>
+            {% if c.instructor %}<span class="hm-item__who">with {{ c.instructor }}</span>{% endif %}
+            <span class="st-pill{% if c.is_full %} st-pill--full{% endif %}">{{ c.status }}</span>
+          </span>
+          <span class="v2-go" aria-hidden="true">{{ ico('arrow') }}</span>
+        </a>
       </li>
       {% endfor %}
     </ul>
@@ -137,12 +146,46 @@
         <div><span class="cm-stat__num">{{ studio_stats.moves_achieved }}</span><span class="cm-stat__label">Moves achieved</span></div>
       </div>
       {% if viewer_is_user %}
-      <p class="cm-stats-link"><a class="v2-btn" href="{{ url_for('user_stats') }}">See the leaderboards</a></p>
+      <p class="cm-stats-link" data-hide-in="stats"><button type="button" class="v2-btn" data-show-filter="stats">See the leaderboards</button></p>
       {% endif %}
     </div>
   </section>
 
+  {% if viewer_is_user %}
+  <div data-only="stats" hidden>
+    {% include '_leaderboards.html' %}
+  </div>
+  {% endif %}
+
 </div>
+
+{# ─── SHOW ALL SHEETS ────────────────────────────── #}
+{% if celebration_entries|length > 5 %}
+<div id="cm-sheet-all-celebrations" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-all-celebrations-t" tabindex="-1">
+    <div class="ex-sheet__head">
+      <h2 class="ex-sheet__title" id="cm-sheet-all-celebrations-t">All celebrations</h2>
+      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
+    </div>
+    <ul class="cm-list">
+      {% for entry in celebration_entries %}{{ celebration_card(entry, can_post) }}{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+{% if wins_entries|length > 5 %}
+<div id="cm-sheet-all-wins" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-all-wins-t" tabindex="-1">
+    <div class="ex-sheet__head">
+      <h2 class="ex-sheet__title" id="cm-sheet-all-wins-t">All wins of the week</h2>
+      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
+    </div>
+    <ul class="cm-list">
+      {% for win in wins_entries %}{{ win_card(win, can_post) }}{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
 
 {# ─── SHARE SHEETS ───────────────────────────────── #}
 {% if can_post %}
@@ -185,31 +228,6 @@
 </div>
 {% endif %}
 
-{% if viewer_is_user %}
-<div id="cm-sheet-event" class="ex-sheet" hidden>
-  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="cm-sheet-event-t" tabindex="-1">
-    <div class="ex-sheet__head">
-      <h2 class="ex-sheet__title" id="cm-sheet-event-t">Propose an event</h2>
-      <button type="button" class="ex-sheet__close" data-sheet-close aria-label="Close">&times;</button>
-    </div>
-    <form method="post" action="{{ url_for('post_community_event_suggestion') }}">
-      <label class="ex-field">
-        <span>Event name</span>
-        <input type="text" name="title" maxlength="120" placeholder="Floorwork workshop, social night" required>
-      </label>
-      <label class="ex-field">
-        <span>Description (optional)</span>
-        <textarea name="description" rows="3" maxlength="400" placeholder="Tell us more about your idea"></textarea>
-      </label>
-      <div class="ex-actions">
-        <button type="button" class="v2-btn v2-btn--ghost" data-sheet-close>Cancel</button>
-        <button type="submit" class="v2-btn">Send idea</button>
-      </div>
-    </form>
-  </div>
-</div>
-{% endif %}
-
 <div class="ex-toast" id="ex-toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -224,14 +242,23 @@
 
   // ---- Filter chips ---------------------------------------------------
   var chips = document.querySelectorAll('.cm-chip');
-  var groups = document.querySelectorAll('[data-group]');
+  var groups = document.querySelectorAll('[data-group], [data-only], [data-hide-in]');
+  function applyFilter(f) {
+    chips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-filter') === f ? 'true' : 'false'); });
+    groups.forEach(function (g) {
+      if (g.hasAttribute('data-only')) { g.hidden = g.getAttribute('data-only') !== f; return; }
+      if (g.getAttribute('data-hide-in') === f) { g.hidden = true; return; }
+      g.hidden = g.hasAttribute('data-group') && f !== 'all' && g.getAttribute('data-group') !== f;
+    });
+  }
   chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      var f = chip.getAttribute('data-filter');
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
-      groups.forEach(function (g) {
-        g.hidden = f !== 'all' && g.getAttribute('data-group') !== f;
-      });
+    chip.addEventListener('click', function () { applyFilter(chip.getAttribute('data-filter')); });
+  });
+  document.querySelectorAll('[data-show-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applyFilter(btn.getAttribute('data-show-filter'));
+      var chip = document.querySelector('.cm-chip[data-filter="' + btn.getAttribute('data-show-filter') + '"]');
+      if (chip) chip.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   });
 
@@ -243,11 +270,15 @@
         .then(function (r) {
           if (!r.ok) throw new Error();
           var on = btn.getAttribute('aria-pressed') !== 'true';
-          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-          var countEl = btn.querySelector('.cm-react__count');
-          var n = parseInt(countEl.textContent || '0', 10) || 0;
-          n = on ? n + 1 : Math.max(0, n - 1);
-          countEl.textContent = n > 0 ? String(n) : '';
+          var url = btn.getAttribute('data-react-url');
+          document.querySelectorAll('[data-react-url]').forEach(function (twin) {
+            if (twin.getAttribute('data-react-url') !== url) return;
+            twin.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var countEl = twin.querySelector('.cm-react__count');
+            var n = parseInt(countEl.textContent || '0', 10) || 0;
+            n = on ? n + 1 : Math.max(0, n - 1);
+            countEl.textContent = n > 0 ? String(n) : '';
+          });
         })
         .catch(function () { toast('Could not save that. Try again.'); })
         .then(function () { btn.disabled = false; btn.focus(); });

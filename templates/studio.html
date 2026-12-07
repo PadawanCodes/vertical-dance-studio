@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261203a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261207a">
 {% set role = session.get('role') %}
 {% set is_visitor = not role %}
 {% set plans_url = url_for('memberships_page') %}
 
 <div class="v2-page st">
 
-  {{ hero('Studio', 'Discover Vertical.') }}
+  {{ hero('Studio', 'Discover Vertical.', art='studio') }}
 
   {# ─── UPCOMING EVENT ───────────────────────────── #}
   {% if upcoming_event %}
@@ -44,7 +44,7 @@
       </span>
       {{ ico('chevron', 'v2-row__chev') }}
     </a>
-    <a class="v2-link v2-panel v2-row" href="{{ url_for('home', _anchor='plans') }}">
+    <a class="v2-link v2-panel v2-row" href="{{ plans_url }}">
       {{ ico('ticket') }}
       <span class="v2-row__copy">
         <span class="v2-row__title">Vertical Plans</span>

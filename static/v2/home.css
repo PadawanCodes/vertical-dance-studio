@@ -1,25 +1,25 @@
 /* Vertical 2.0, Home (the page the logo opens). Builds on studio.css (st-*) and blocks.css. Scoped to body.v2. */
 
-body.v2 .hm span.hm-next__title, body.v2 .hm span.hm-next__meta,
-body.v2 .hm span.hm-item__day, body.v2 .hm span.hm-item__time,
-body.v2 .hm span.hm-item__title, body.v2 .hm span.hm-item__who { display: block; }
+body.v2 .hm span.hm-next__title, body.v2 .hm span.hm-next__meta { display: block; }
 
 /* Hero title is longer than the other tabs, so size it down a little. */
 body.v2 .hm .v2-hero__title { font-size: clamp(40px, 13vw, 60px); overflow-wrap: anywhere; }
-body.v2 .hm .v2-hero__copy { max-width: none; }
 body.v2 .hm .v2-hero__title { max-width: 72%; }
 body.v2 .hm .v2-hero__sub { max-width: none; margin-top: 16px; font-size: 11px; letter-spacing: 0.06em; }
 
 /* ---------- Next class (members) ---------- */
-body.v2 .hm-next { display: flex; align-items: center; gap: 14px; padding: 18px 16px; margin: 0 0 4px; }
+body.v2 .hm-next { display: flex; align-items: center; gap: 14px; padding: 18px 16px; margin: 0 0 4px; background: var(--v2-green); border-color: transparent; color: var(--v2-cream); }
+body.v2 .hm-next .v2-eyebrow { color: rgba(244, 240, 230, 0.82); }
 body.v2 .hm-next__copy { flex: 1; min-width: 0; display: grid; gap: 6px; }
 body.v2 .hm-next__title { font: italic 500 26px/1.1 var(--v2-font-display); overflow-wrap: anywhere; }
-body.v2 .hm-next__meta { font: 500 12px/1.3 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v2-muted); }
+body.v2 .hm-next__meta { font: 500 12px/1.3 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(244, 240, 230, 0.82); }
 
-/* ---------- Book button ---------- */
-body.v2 .hm-cta { margin: 18px 0 0; display: flex; }
-body.v2 .hm-cta .v2-btn { min-width: 62%; justify-content: center; gap: 8px; font-size: 16px; }
-body.v2 .hm-cta .v2-btn svg { width: 18px; height: 18px; }
+/* ---------- Book buttons ---------- */
+/* Buttons share the row and size to their labels; on very narrow phones they stack instead of overflowing. */
+body.v2 .hm-cta { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+body.v2 .hm-cta .v2-btn { flex: 1 1 auto; min-width: 0; justify-content: center; gap: 6px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+body.v2 .hm-cta .v2-btn svg { width: 16px; height: 16px; flex: none; }
+body.v2 .hm-cta .v2-btn--ghost { border-width: 1.5px; }
 
 /* ---------- Section headings ---------- */
 body.v2 .hm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 8px; }
@@ -28,14 +28,6 @@ body.v2 .hm-head__link { display: inline-flex; align-items: center; gap: 4px; mi
 body.v2 .hm-head__link svg { width: 16px; height: 16px; }
 
 /* ---------- Class and event rows ---------- */
-body.v2 .hm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-body.v2 .hm-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
-body.v2 .hm-item__when { flex: none; width: 84px; display: grid; gap: 4px; }
-body.v2 .hm-item__day { font: italic 500 20px/1.1 var(--v2-font-display); overflow-wrap: anywhere; }
-body.v2 .hm-item__time { font: 500 11px/1.3 var(--v2-font-mono); letter-spacing: 0.04em; color: var(--v2-muted); }
-body.v2 .hm-item__body { flex: 1; min-width: 0; display: grid; gap: 4px; }
-body.v2 .hm-item__title { font: 700 15px/1.25 var(--v2-font-body); overflow-wrap: anywhere; }
-body.v2 .hm-item__who { font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
 body.v2 .hm-more { margin: 12px 0 0; display: flex; }
 body.v2 .hm-more .v2-btn { flex: 1; }
 body.v2 .hm-empty { margin: 0; padding: 18px 16px; border-radius: 16px; background: var(--v2-sand); font: 400 14px/1.4 var(--v2-font-body); display: flex; align-items: center; gap: 12px; }
@@ -55,6 +47,5 @@ body.v2 .hm-habit__link svg { width: 16px; height: 16px; }
 
 @media (max-width: 359px) {
   body.v2 .hm .v2-hero__sub { font-size: 9.5px; letter-spacing: 0.03em; }
-  body.v2 .hm-item { gap: 10px; padding: 12px; }
-  body.v2 .hm-item__when { width: 70px; }
 }
+

@@ -1,0 +1,448 @@
+{# Polibrary card on /user/account?tab=dictionary: same move cards as /polibrary, photos live in a sheet that opens per move. #}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/accountpolibrary.css') }}?v=20261207m">
+{% from 'v2/_macros.html' import move_actions with context %}
+{% set status_labels = {'wishlist': 'Wishlist', 'in_progress': 'In progress', 'achieved': 'Achieved', 'both_sides': 'Both sides'} %}
+
+<section class="va-admin-card ap" aria-labelledby="ap-h">
+  <header class="va-admin-card__header">
+    <span class="va-admin-card__icon va-admin-card__icon--olive" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e8b53b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    <h2 class="va-admin-card__title" id="ap-h">Polibrary</h2>
+  </header>
+  <p class="ap-intro">Set your progress on each move. Open a move to see its photos and add your own.</p>
+
+  <div class="ex-cats" role="group" aria-label="Move categories">
+    {% for category in pole_categories %}
+    {% set total = pole_moves_by_category.get(category['key'], [])|length %}
+    <button type="button" class="ex-cat" data-category="{{ category['key'] }}" aria-controls="ap-panel-{{ category['key'] }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+      <span class="ex-cat__name">{{ category['label'] }}</span>
+      <span class="ex-cat__meta">{{ total }} move{{ '' if total == 1 else 's' }}</span>
+    </button>
+    {% endfor %}
+  </div>
+
+  <div class="ex-tools ap-tools">
+    <input id="move_search_input" type="search" placeholder="Search moves" aria-label="Search moves by name" autocomplete="off">
+    <select id="move_sort_select" aria-label="Sort moves">
+      <option value="name_asc">Name A to Z</option>
+      <option value="name_desc">Name Z to A</option>
+      <option value="status">My progress</option>
+    </select>
+  </div>
+
+  {% for category in pole_categories %}
+  {% set moves = pole_moves_by_category.get(category['key'], []) %}
+  <div class="plib-move-list" id="ap-panel-{{ category['key'] }}" role="group" aria-label="{{ category['label'] }} moves" data-category="{{ category['key'] }}"{% if not loop.first %} hidden{% endif %}>
+    {% for move in moves %}
+    {% set current_status = move_status_map.get(move['id']) %}
+    {% set own = move['user_own_photos'] %}
+    {% set shared = move['shared_photos'] %}
+    {% set photo_url = move['official_image_url'] or (shared[0]['url'] if shared else (own[0]['url'] if own else none)) %}
+    {% set photo_total = (1 if move['official_image_url'] else 0) + shared|length %}
+    {% set img_pos = move['image_position'] or 'center' %}
+    <article class="plib-move-row" id="move-{{ move['id'] }}" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details', '') }}" data-move-desc="{{ move.get('description') or '' }}" data-move-official="{{ move['official_image_url'] or '' }}">
+      <div class="plib-move-row__img" data-open-move>
+        {% if photo_url %}
+          <img src="{{ photo_url }}" alt="" loading="lazy" style="object-position: {{ img_pos if move['official_image_url'] else 'center' }};">
+          {% if photo_total > 1 %}<span class="plib-photo-count">{{ photo_total }} photos</span>{% endif %}
+        {% else %}
+          <span class="plib-move-row__no-img">No photo yet</span>
+        {% endif %}
+      </div>
+      <div class="plib-move-row__body" data-open-move>
+        <span class="plib-move-row__name">{{ move['name'] }}</span>
+        {% if category['key'] == 'combos' and move.get('combo_details') %}<span class="plib-move-row__meta">{{ move['combo_details'] }}</span>{% endif %}
+        <span class="plib-flag" data-flag-for="{{ move['id'] }}" data-flag="{{ current_status or 'none' }}"{% if current_status not in status_labels %} hidden{% endif %}>{{ status_labels.get(current_status, '') }}</span>
+      </div>
+      {{ move_actions(move, current_status) }}
+    </article>
+    {% else %}
+    <p class="plib-empty">No moves in this category yet.</p>
+    {% endfor %}
+    <p class="plib-empty no-moves-match" hidden>No moves match your search.</p>
+  </div>
+  {% endfor %}
+</section>
+
+<div id="ap-move" class="ex-sheet" hidden>
+  <div class="ex-sheet__box" role="dialog" aria-modal="true" aria-labelledby="ap-move-name" tabindex="-1">
+    <button type="button" class="ex-sheet__close" id="ap-move-close" aria-label="Close">&times;</button>
+    <div class="plib-modal-gallery">
+      <div class="plib-modal-gallery__img" id="ap-img"></div>
+      <div class="plib-modal-gallery__nav" id="ap-nav" hidden>
+        <button type="button" class="plib-gallery-arrow" id="ap-prev" aria-label="Previous photo">&lsaquo;</button>
+        <div class="plib-gallery-dots" id="ap-dots"></div>
+        <button type="button" class="plib-gallery-arrow" id="ap-next" aria-label="Next photo">&rsaquo;</button>
+      </div>
+      <p class="plib-slide-author" id="ap-author"></p>
+    </div>
+    <div class="plib-move-modal__info">
+      <span class="v2-eyebrow" id="ap-cat"></span>
+      <h2 class="plib-move-modal__name" id="ap-move-name"></h2>
+      <p class="plib-move-modal__combo" id="ap-combo" hidden></p>
+      <p class="plib-move-modal__desc" id="ap-desc" hidden></p>
+
+      <div class="plib-modal-section">
+        <h3 class="plib-modal-section__title">Your photos</h3>
+        <p class="plib-modal-section__sub">Only you can see a photo until you share it with everyone.</p>
+        <ul class="ap-own" id="ap-own"></ul>
+        <form id="ap-photo-form" method="post" enctype="multipart/form-data" class="ap-photo-form">
+          <input type="hidden" name="next" value="">
+          <label class="ex-field">
+            <span>Photo</span>
+            <input type="file" name="photo" accept="image/*" required>
+          </label>
+          <label class="ex-field">
+            <span>Caption (optional)</span>
+            <textarea name="note" rows="2" maxlength="500" placeholder="For example: taken at class on Tuesday"></textarea>
+          </label>
+          <label class="ap-check">
+            <input type="checkbox" name="share_with_others" value="1">
+            <span>Share this with everyone?</span>
+          </label>
+          <button type="submit" class="v2-btn">Add photo</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ex-toast" id="ap-toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var SHARED = {{ shared_photos_map | tojson }};
+  var OWN = {{ own_photos_map | tojson }};
+  var LABELS = { wishlist: 'Wishlist', in_progress: 'In progress', achieved: 'Achieved', both_sides: 'Both sides' };
+  var RANK = { achieved: 3, both_sides: 3, in_progress: 2, wishlist: 1, none: 0 };
+  var XHR = { 'X-Requested-With': 'XMLHttpRequest' };
+
+  var sheet = document.getElementById('ap-move');
+  var box = sheet.querySelector('.ex-sheet__box');
+  var imgEl = document.getElementById('ap-img');
+  var navEl = document.getElementById('ap-nav');
+  var dotsEl = document.getElementById('ap-dots');
+  var authorEl = document.getElementById('ap-author');
+  var ownList = document.getElementById('ap-own');
+  var photoForm = document.getElementById('ap-photo-form');
+  var toastEl = document.getElementById('ap-toast');
+  var inertEls = document.querySelectorAll('.v2-page, .v2-top, .v2-tabbar');
+
+  var currentId = null;
+  var currentName = '';
+  var slides = [];
+  var slideIdx = 0;
+  var opener = null;
+  var toastTimer = null;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function toast(msg) {
+    toastEl.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.textContent = ''; }, 4500);
+  }
+  function rowOf(moveId) { return document.getElementById('move-' + moveId); }
+
+  // ---- Sheet ----------------------------------------------------------
+  function openSheet(from) {
+    opener = from || document.activeElement;
+    inertEls.forEach(function (e) { e.setAttribute('inert', ''); });
+    sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    box.scrollTop = 0;
+    box.focus();
+  }
+  function closeSheet() {
+    sheet.hidden = true;
+    inertEls.forEach(function (e) { e.removeAttribute('inert'); });
+    document.body.style.overflow = '';
+    if (opener && document.body.contains(opener)) opener.focus();
+  }
+  document.getElementById('ap-move-close').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) {
+    if (sheet.hidden) return;
+    if (e.key === 'Escape') { closeSheet(); return; }
+    if (e.key !== 'Tab') return;
+    var f = Array.prototype.slice.call(box.querySelectorAll('a[href], button:not([disabled]), input, select, textarea')).filter(function (x) { return x.offsetParent !== null; });
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  // ---- Gallery: official photo first, then what members shared ---------
+  function buildSlides(moveId) {
+    var row = rowOf(moveId);
+    var official = row ? row.getAttribute('data-move-official') || '' : '';
+    var list = (SHARED[moveId] || []).slice();
+    if (official) list.unshift({ url: official, author: '' });
+    return list;
+  }
+  function renderSlide(idx) {
+    slideIdx = idx;
+    imgEl.textContent = '';
+    if (!slides.length) {
+      imgEl.appendChild(el('span', 'plib-modal-no-img', 'No photo yet'));
+      authorEl.textContent = '';
+    } else {
+      var img = document.createElement('img');
+      img.src = slides[idx].url;
+      img.alt = currentName + ', photo ' + (idx + 1) + ' of ' + slides.length;
+      imgEl.appendChild(img);
+      authorEl.textContent = slides[idx].author ? 'Photo by ' + slides[idx].author : '';
+    }
+    Array.prototype.forEach.call(dotsEl.children, function (d, i) {
+      d.classList.toggle('is-active', i === idx);
+      d.setAttribute('aria-current', i === idx ? 'true' : 'false');
+    });
+  }
+  function refreshSlides() {
+    slides = buildSlides(currentId);
+    dotsEl.textContent = '';
+    slides.forEach(function (_, i) {
+      var dot = el('button', 'plib-gallery-dot');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', 'Show photo ' + (i + 1));
+      dot.addEventListener('click', function () { renderSlide(i); });
+      dotsEl.appendChild(dot);
+    });
+    navEl.hidden = slides.length <= 1;
+    renderSlide(Math.min(slideIdx, Math.max(slides.length - 1, 0)));
+  }
+  document.getElementById('ap-prev').addEventListener('click', function () {
+    if (slides.length > 1) renderSlide((slideIdx - 1 + slides.length) % slides.length);
+  });
+  document.getElementById('ap-next').addEventListener('click', function () {
+    if (slides.length > 1) renderSlide((slideIdx + 1) % slides.length);
+  });
+
+  // ---- The member's own photos ----------------------------------------
+  function renderOwn() {
+    var own = OWN[currentId] || [];
+    ownList.textContent = '';
+    own.forEach(function (p) {
+      var li = el('li', 'ap-own__item');
+      var img = document.createElement('img');
+      img.src = p.url; img.alt = ''; img.className = 'ap-own__img'; img.loading = 'lazy';
+      li.appendChild(img);
+
+      var mid = el('div', 'ap-own__mid');
+      if (p.note) mid.appendChild(el('p', 'ap-own__note', p.note));
+      var label = el('label', 'ap-check');
+      var checkbox = document.createElement('input');
+      checkbox.type = 'checkbox'; checkbox.checked = !!p.shared;
+      checkbox.addEventListener('change', function () { toggleShare(p, checkbox); });
+      label.appendChild(checkbox);
+      label.appendChild(el('span', null, 'Shared with everyone'));
+      mid.appendChild(label);
+      li.appendChild(mid);
+
+      var del = el('button', 'ap-own__del', 'Delete');
+      del.type = 'button';
+      del.addEventListener('click', function () { deletePhoto(p, del); });
+      li.appendChild(del);
+      ownList.appendChild(li);
+    });
+  }
+  function toggleShare(p, box) {
+    box.disabled = true;
+    fetch('/user/moves/photos/' + p.id + '/share-toggle', { method: 'POST', headers: XHR })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw 0;
+        p.shared = !!d.shared;
+        var id = currentId;
+        var list = (SHARED[id] || []).filter(function (x) { return x.id !== p.id; });
+        if (p.shared) list.push({ id: p.id, url: p.url, author: '' });
+        SHARED[id] = list;
+        refreshSlides();
+      })
+      .catch(function () { box.checked = !box.checked; toast('Could not change who can see this photo.'); })
+      .then(function () { box.disabled = false; });
+  }
+  function deletePhoto(p, btn) {
+    if (!window.confirm('Delete this photo?')) return;
+    btn.disabled = true;
+    fetch('/user/moves/photos/' + p.id + '/delete', { method: 'POST', headers: XHR })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) throw 0;
+        var id = currentId;
+        OWN[id] = (OWN[id] || []).filter(function (x) { return x.id !== p.id; });
+        SHARED[id] = (SHARED[id] || []).filter(function (x) { return x.id !== p.id; });
+        renderOwn();
+        refreshSlides();
+      })
+      .catch(function () { btn.disabled = false; toast('Could not delete the photo.'); });
+  }
+
+  function openMove(row, from) {
+    currentId = parseInt(row.getAttribute('data-move-id'), 10);
+    currentName = row.getAttribute('data-move-fullname') || '';
+    var combo = row.getAttribute('data-move-combo') || '';
+    var desc = row.getAttribute('data-move-desc') || '';
+    document.getElementById('ap-cat').textContent = row.getAttribute('data-move-category') || '';
+    document.getElementById('ap-move-name').textContent = currentName;
+    var comboEl = document.getElementById('ap-combo');
+    var descEl = document.getElementById('ap-desc');
+    comboEl.textContent = combo; comboEl.hidden = !combo;
+    descEl.textContent = desc; descEl.hidden = !desc;
+    photoForm.action = '/user/moves/' + currentId + '/photos';
+    // Come back to this same move after saving
+    photoForm.elements['next'].value = window.location.pathname + '?tab=dictionary#move-' + currentId;
+    photoForm.reset();
+    slideIdx = 0;
+    refreshSlides();
+    renderOwn();
+    openSheet(from);
+  }
+
+  document.querySelectorAll('.plib-move-row').forEach(function (row) {
+    var openBtn = row.querySelector('.plib-open-move-btn');
+    row.querySelectorAll('[data-open-move]').forEach(function (t) {
+      t.addEventListener('click', function () { openMove(row, openBtn); });
+    });
+  });
+
+  // ---- Progress buttons ------------------------------------------------
+  var diaryLists = {
+    wishlist: document.querySelector('.diary-status-list[data-diary-status="wishlist"]'),
+    in_progress: document.querySelector('.diary-status-list[data-diary-status="in_progress"]'),
+    achieved: document.querySelector('.diary-status-list[data-diary-status="achieved"]')
+  };
+  function ensureDiaryEmptyState(list) {
+    if (!list) return;
+    var hasMoves = !!list.querySelector('li[data-move-id]');
+    var emptyItem = list.querySelector('li.muted');
+    if (!hasMoves && !emptyItem) {
+      emptyItem = el('li', 'muted', list.getAttribute('data-empty-text') || 'No moves yet.');
+      list.appendChild(emptyItem);
+    }
+    if (hasMoves && emptyItem) emptyItem.remove();
+  }
+  function syncDiaryLists(moveId, moveName, status) {
+    Object.keys(diaryLists).forEach(function (key) {
+      var list = diaryLists[key];
+      var existing = list && list.querySelector('li[data-move-id="' + moveId + '"]');
+      if (existing) existing.remove();
+    });
+    // "Both sides" counts as achieved in the diary lists
+    var target = status === 'both_sides' ? 'achieved' : status;
+    if (diaryLists[target]) {
+      var item = el('li');
+      item.setAttribute('data-move-id', moveId);
+      item.appendChild(el('span', 'status-pill ' + target, moveName));
+      diaryLists[target].appendChild(item);
+    }
+    Object.keys(diaryLists).forEach(function (key) { ensureDiaryEmptyState(diaryLists[key]); });
+  }
+
+  document.querySelectorAll('.move-status-form').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var submitter = event.submitter;
+      if (!submitter || submitter.name !== 'status') return;
+      var fd = new FormData(form);
+      fd.set('status', submitter.value);
+      var buttons = form.querySelectorAll('button');
+      buttons.forEach(function (b) { b.disabled = true; });
+      fetch(form.action, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data || !res.data.ok) throw new Error((res.data && res.data.message) || 'Could not update move status.');
+          var status = res.data.status || 'none';
+          var row = form.closest('.plib-move-row');
+          row.setAttribute('data-current-status', status);
+          buttons.forEach(function (b) {
+            var on = b.value === status;
+            b.classList.toggle('is-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+          var flag = row.querySelector('.plib-flag');
+          flag.setAttribute('data-flag', status);
+          flag.textContent = LABELS[status] || '';
+          flag.hidden = !LABELS[status];
+          syncDiaryLists(row.getAttribute('data-move-id'), row.getAttribute('data-move-fullname'), status);
+          applyFilter();
+        })
+        .catch(function (err) { toast(err.message || 'Could not update move status.'); })
+        .then(function () { buttons.forEach(function (b) { b.disabled = false; }); });
+    });
+  });
+
+  // ---- Likes -----------------------------------------------------------
+  document.querySelectorAll('[data-move-like]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      fetch('/user/moves/' + btn.getAttribute('data-move-like') + '/like', { method: 'POST', headers: XHR })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) throw 0;
+          btn.classList.toggle('active', !!d.liked);
+          btn.setAttribute('aria-pressed', d.liked ? 'true' : 'false');
+          var count = btn.querySelector('.plib-react-count');
+          count.textContent = d.like_count;
+          count.hidden = !d.like_count;
+        })
+        .catch(function () { toast('Could not save your like.'); })
+        .then(function () { btn.disabled = false; });
+    });
+  });
+
+  // ---- Categories, search and sort ------------------------------------
+  var catBtns = document.querySelectorAll('.ap .ex-cat');
+  var panels = document.querySelectorAll('.ap .plib-move-list');
+  var searchInput = document.getElementById('move_search_input');
+  var sortSelect = document.getElementById('move_sort_select');
+
+  function applyFilter() {
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var sort = sortSelect.value;
+    panels.forEach(function (panel) {
+      if (panel.hidden) return;
+      var rows = Array.prototype.slice.call(panel.querySelectorAll('[data-move-row="1"]'));
+      var noMatch = panel.querySelector('.no-moves-match');
+      var visible = rows.filter(function (r) { return !q || r.getAttribute('data-move-name').indexOf(q) !== -1; });
+      visible.sort(function (a, b) {
+        var na = a.getAttribute('data-move-name'), nb = b.getAttribute('data-move-name');
+        if (sort === 'name_desc') return nb.localeCompare(na);
+        if (sort === 'status') {
+          var d = (RANK[b.getAttribute('data-current-status')] || 0) - (RANK[a.getAttribute('data-current-status')] || 0);
+          if (d) return d;
+        }
+        return na.localeCompare(nb);
+      });
+      rows.forEach(function (r) { r.hidden = true; });
+      visible.forEach(function (r) { r.hidden = false; panel.insertBefore(r, noMatch); });
+      noMatch.hidden = visible.length > 0 || rows.length === 0;
+    });
+  }
+  function showCategory(key) {
+    catBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-category') === key ? 'true' : 'false'); });
+    panels.forEach(function (p) { p.hidden = p.getAttribute('data-category') !== key; });
+    applyFilter();
+  }
+  catBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { showCategory(btn.getAttribute('data-category')); });
+  });
+  searchInput.addEventListener('input', applyFilter);
+  sortSelect.addEventListener('change', applyFilter);
+  applyFilter();
+
+  // Back from adding a photo: jump to that move
+  var match = /^#move-(\d+)$/.exec(window.location.hash);
+  var target = match ? rowOf(match[1]) : null;
+  if (target) {
+    showCategory(target.closest('.plib-move-list').getAttribute('data-category'));
+    target.scrollIntoView();
+  }
+})();
+</script>

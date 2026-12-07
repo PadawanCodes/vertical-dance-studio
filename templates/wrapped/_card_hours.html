@@ -1,0 +1,22 @@
+{% from 'wrapped/_story.html' import story_card %}
+{# Skipped when there is no attended time to show. #}
+{% if stats.total_minutes > 0 %}
+{% set hours = stats.total_hours %}
+{% set avg_minutes = (stats.total_minutes / stats.total_sessions)|round|int %}
+{% set hours_art %}
+  <circle cx="170" cy="90" r="64" style="fill: var(--v2-paper); opacity: .6"/>
+  <circle cx="170" cy="90" r="64" fill="none" style="stroke: var(--v2-ink)" stroke-width="2"/>
+  {% for i in range(12) %}
+  <line x1="170" y1="32" x2="170" y2="{{ 41 if i % 3 == 0 else 37 }}" transform="rotate({{ i * 30 }} 170 90)" style="stroke: var(--v2-ink)" stroke-width="2" stroke-linecap="round"/>
+  {% endfor %}
+  <line x1="170" y1="90" x2="170" y2="46" transform="rotate(118 170 90)" style="stroke: var(--v2-ink)" stroke-width="3" stroke-linecap="round"/>
+  <line x1="170" y1="90" x2="170" y2="62" transform="rotate(-34 170 90)" style="stroke: var(--v2-ink)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="170" cy="90" r="5" style="fill: var(--v2-orange)"/>
+  <path d="M92 30c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" style="fill: var(--v2-green-deep)" transform="translate(-24 -6) scale(.8)"/>
+{% endset %}
+{% call story_card('hours', 'Time well spent', '#cdc1ee', 'var(--v2-ink)', hours_art) %}
+  <p class="wr-eyebrow">Time well spent</p>
+  <p class="wr-bignum wr-bignum--unit"><span>{{ '%g'|format(hours) }}</span><span class="wr-bignum__unit">{{ 'hour' if hours == 1 else 'hours' }}</span></p>
+  <p class="wr-lede">{{ stats.total_minutes }} minutes spent moving, around {{ avg_minutes }} minutes a session.</p>
+{% endcall %}
+{% endif %}

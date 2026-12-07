@@ -1,0 +1,123 @@
+/* Vertical 2.0 admin: plan a single class (/admin/classes/<id>/plan). Scoped to body.v2 .cp; shares form and sheet styles with adminforms.css. */
+
+body.v2 .cp .fm-intro b { color: var(--v2-ink); font-weight: 700; }
+body.v2 .cp .v2-section-label { margin: 24px 2px 10px; }
+body.v2 .cp-count {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--v2-green);
+  color: var(--v2-cream);
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.04em;
+  vertical-align: 1px;
+}
+
+body.v2 .cp-label {
+  display: block;
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v2-muted);
+}
+body.v2 .cp-none {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--v2-sand);
+  font: 400 14px/1.4 var(--v2-font-body);
+}
+
+/* Class notes */
+body.v2 .cp-notes__form { display: grid; gap: 10px; margin-top: 10px; }
+body.v2 .cp-save { min-height: 48px; justify-self: stretch; }
+
+/* Participants */
+body.v2 .cp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+body.v2 .cp-card { display: grid; gap: 14px; min-width: 0; padding: 14px 16px; }
+
+body.v2 .cp-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.v2 .cp-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--v2-green);
+  color: var(--v2-cream);
+  font: 700 16px/1 var(--v2-font-body);
+}
+body.v2 .cp-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+body.v2 .cp-name { font: 700 16px/1.25 var(--v2-font-body); color: var(--v2-ink); overflow-wrap: anywhere; }
+body.v2 .cp-stats { display: flex; gap: 12px; font: 500 12px/1.2 var(--v2-font-mono); letter-spacing: 0.03em; color: var(--v2-muted); }
+body.v2 .cp-history {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--v2-hair);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--v2-green-deep);
+  font: 700 13px/1 var(--v2-font-body);
+  cursor: pointer;
+}
+body.v2 .cp-history:hover, body.v2 .cp-history:focus-visible { background: var(--v2-sand); }
+
+body.v2 .cp-sec { display: grid; gap: 8px; min-width: 0; margin: 0; }
+
+/* Chips */
+body.v2 .cp-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+body.v2 .cp-chips li { padding: 4px 11px; border-radius: 999px; background: var(--v2-sand); color: var(--v2-ink); font: 400 13px/1.3 var(--v2-font-body); }
+body.v2 .cp-chips--small li { padding: 2px 9px; font-size: 12px; }
+body.v2 .cp-chips li.cp-empty { padding: 0; background: none; color: var(--v2-muted); }
+
+/* Move picker */
+body.v2 .cp-picker { border: 1px solid var(--v2-hair); border-radius: 14px; background: var(--v2-cream); }
+body.v2 .cp-picker summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--v2-green-deep);
+  font: 700 14px/1 var(--v2-font-body);
+}
+body.v2 .cp-picker summary::-webkit-details-marker { display: none; }
+body.v2 .cp-picker summary::after { content: "+"; margin-left: auto; font-size: 18px; font-weight: 500; }
+body.v2 .cp-picker[open] summary::after { content: "\2212"; }
+body.v2 .cp-picker__panel { display: grid; gap: 10px; padding: 0 12px 12px; }
+body.v2 .cp-picker__groups { display: grid; gap: 10px; max-height: 260px; overflow-y: auto; }
+body.v2 .cp-group { margin: 0 0 2px; font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-muted); }
+body.v2 .cp .moves-item { display: flex; align-items: center; gap: 10px; min-height: 40px; font: 400 15px/1.3 var(--v2-font-body); color: var(--v2-ink); cursor: pointer; }
+body.v2 .cp .moves-item input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--v2-green); }
+body.v2 .cp .moves-group[hidden], body.v2 .cp .moves-item[hidden] { display: none; }
+
+/* Diary status tag next to each move in the picker */
+body.v2 .cp .moves-item .cp-move { flex: 1; min-width: 0; overflow-wrap: anywhere; text-transform: none !important; letter-spacing: 0 !important; font: 400 15px/1.3 var(--v2-font-body) !important; color: var(--v2-ink) !important; }
+body.v2 .cp-tag {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 500 11px/1.2 var(--v2-font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.v2 .cp-tag--achieved { background: var(--v2-green); color: var(--v2-cream); }
+body.v2 .cp-tag--in_progress { background: var(--v2-orange); color: var(--v2-ink); }
+body.v2 .cp-tag--wishlist { background: #f3d6d0; color: var(--v2-red); }
+
+/* Note history sheet */
+body.v2 .cp-hist { margin: 0 0 10px; padding: 12px 14px; border-radius: 14px; background: var(--v2-paper); border: 1px solid var(--v2-hair); display: grid; gap: 8px; }
+body.v2 .cp-hist__meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .cp-hist__meta b { color: var(--v2-ink); }
+body.v2 .cp-hist__note { margin: 0; font: 400 15px/1.4 var(--v2-font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (min-width: 900px) {
+  body.v2 .v2-page.cp { max-width: 1080px; padding: 0 32px; }
+  body.v2 .cp-save { justify-self: start; min-width: 220px; }
+  body.v2 .cp-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+}

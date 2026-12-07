@@ -1,0 +1,27 @@
+{% from 'wrapped/_story.html' import story_card %}
+{% set attendance_art %}
+  <circle cx="196" cy="62" r="130" fill="none" style="stroke: var(--v2-ink); opacity: .14" stroke-width="1.4"/>
+  <circle cx="196" cy="62" r="98" fill="none" style="stroke: var(--v2-ink); opacity: .2" stroke-width="1.4"/>
+  <circle cx="196" cy="62" r="66" fill="none" style="stroke: var(--v2-ink); opacity: .28" stroke-width="1.4"/>
+  <circle cx="196" cy="62" r="34" style="fill: var(--v2-cream)"/>
+  <path d="M60 128c1.8 14.5 9.5 22.2 24 24-14.5 1.8-22.2 9.5-24 24-1.8-14.5-9.5-22.2-24-24 14.5-1.8 22.2-9.5 24-24Z" style="fill: var(--v2-ink)"/>
+{% endset %}
+{% set total = stats.total_sessions %}
+{% set streak = stats.longest_weekly_streak.weeks %}
+{% call story_card('attendance', 'Attendance', 'var(--v2-orange)', 'var(--v2-ink)', attendance_art) %}
+  <p class="wr-eyebrow">Showing up</p>
+  {% if total %}
+  <p class="wr-bignum">{{ total }}</p>
+  <h2 class="wr-title wr-title--sm">{{ 'session' if total == 1 else 'sessions' }} since July.</h2>
+  <p class="wr-lede">{{ stats.guided_sessions }} guided {{ 'class' if stats.guided_sessions == 1 else 'classes' }} and {{ stats.open_training_sessions }} open training.</p>
+  <dl class="wr-stats">
+    <div><dt>{{ 'hour' if stats.total_hours == 1 else 'hours' }} moving</dt><dd>{{ '%g'|format(stats.total_hours) }}</dd></div>
+    <div><dt>busiest month</dt><dd>{{ busiest_month_label }}</dd></div>
+    <div><dt>{{ 'week' if streak == 1 else 'weeks' }} in a row</dt><dd>{{ streak }}</dd></div>
+  </dl>
+  {% else %}
+  <p class="wr-bignum">0</p>
+  <h2 class="wr-title wr-title--sm">Your story starts with your next class.</h2>
+  <p class="wr-lede">Sessions you attend from July on will show up here.</p>
+  {% endif %}
+{% endcall %}

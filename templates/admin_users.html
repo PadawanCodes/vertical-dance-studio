@@ -36,10 +36,6 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
 <div class="v2-page fm mb">
 
-  <a class="ad-back" href="{{ url_for('admin_people') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    People
-  </a>
   <h1 class="fm-title">Members</h1>
   <p class="fm-intro">{{ total_members }} member{{ '' if total_members == 1 else 's' }} · {{ total_active_memberships }} with an active membership</p>
 
@@ -72,7 +68,7 @@
     {% set has_active = active_membership or user['membership_status'] == 'active' %}
     {% set active_list = active_memberships_by_user.get(user['id'], []) %}
     {% set label = user['full_name'] or user['email'] %}
-    <li class="v2-panel fm-card{% if has_active %} fm-card--green{% endif %}"
+    <li class="v2-panel fm-card{% if has_active %} fm-card--green{% endif %}" id="member-{{ user['id'] }}" style="scroll-margin-top: 90px"
         data-user-name="{{ (user['full_name'] or '')|lower }}"
         data-user-email="{{ (user['email'] or '')|lower }}"
         data-user-role="{{ user['role'] }}"

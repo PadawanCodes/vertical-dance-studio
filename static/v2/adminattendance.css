@@ -1,0 +1,26 @@
+/* Vertical 2.0 admin, class attendance. Builds on adminforms.css (fm-*). Scoped to body.v2. */
+
+body.v2 .at-status { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+body.v2 .at-earned { font: 400 13px/1.3 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .at-earned b { color: var(--v2-green-deep); font-weight: 700; }
+
+body.v2 .at-lead { display: grid; gap: 10px; }
+body.v2 .at-lead form { margin: 0; }
+body.v2 .at-lead .v2-btn { width: 100%; min-height: 52px; }
+body.v2 .at-lead .v2-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+body.v2 .at-block { display: grid; gap: 6px; margin-top: 6px; }
+body.v2 .at-label { font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-muted); }
+body.v2 .at .fm-card__text { margin: 0; }
+body.v2 .at .fm-card__text b { margin-right: 6px; font: 500 11px/1.2 var(--v2-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-muted); }
+body.v2 .at .fm-acts form { margin: 0; }
+body.v2 .at .fm-acts form .fm-act { width: 100%; }
+
+body.v2 .at-modes { border: 0; margin: 0; padding: 0; }
+body.v2 .at-modes legend { padding: 0 0 4px; }
+body.v2 .at [hidden] { display: none !important; }
+
+@media (min-width: 900px) {
+  body.v2 .at-lead { display: flex; flex-wrap: wrap; }
+  body.v2 .at-lead .v2-btn { width: auto; min-width: 220px; }
+}

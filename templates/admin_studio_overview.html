@@ -4,7 +4,7 @@
 {% macro plural(n, one, many) %}{{ n }} {{ one if n == 1 else many }}{% endmacro %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudio.css') }}?v=20261207a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudio.css') }}?v=20261215c">
 <div class="v2-page sx">
 
   <h1 class="sx-title">Studio</h1>
@@ -50,13 +50,11 @@
         <a class="sx-tile sx-tile--poli" href="{{ url_for('admin_pole_dictionary') }}">
           <span class="sx-tile__head">{{ ico('diary') }}<span class="sx-tile__name">Polibrary</span></span>
           <span class="sx-tile__big">{{ polibrary.moves }}</span>
-          <span class="sx-tile__cap">{{ 'move' if polibrary.moves == 1 else 'moves' }} in the dictionary</span>
+          <span class="sx-tile__cap">{{ 'move' if polibrary.moves == 1 else 'moves' }} in the Polibrary</span>
           <span class="sx-tile__line">{{ plural(polibrary.combos, 'combo', 'combos') }} &middot; {{ plural(polibrary.transitions, 'transition', 'transitions') }}</span>
-          {% if polibrary.pending_photos %}<span class="sx-tile__flag">{{ plural(polibrary.pending_photos, 'photo', 'photos') }} to review</span>{% endif %}
           <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
         </a>
       </li>
-
       <li>
         <a class="sx-tile sx-tile--bingo" href="{{ url_for('admin_settings', tab='bingo') }}">
           <span class="sx-tile__head">{{ ico('grid') }}<span class="sx-tile__name">Bingo</span></span>
@@ -90,6 +88,59 @@
           <span class="sx-tile__line">{{ plural(studio.announcements, 'announcement', 'announcements') }}</span>
           <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
         </a>
+      </li>
+      <li class="sx-tiles__wr">
+        <details class="sx-wr" id="wrapped" data-open-on-hash="#wrapped">
+          <summary class="sx-tile sx-tile--wr">
+            <span class="sx-tile__head">{{ ico('chart') }}<span class="sx-tile__name">Vertical Wrapped</span></span>
+            <span class="sx-tile__big">{{ 'On' if wrapped.enabled else 'Off' }}</span>
+            <span class="sx-tile__cap">{{ 'Students can open it' if wrapped.enabled else 'Hidden from students' }}</span>
+            <span class="sx-tile__line">Recap {{ wrapped.start }} to {{ wrapped.end }}</span>
+            <span class="sx-tile__go" aria-hidden="true">{{ ico('arrow') }}</span>
+          </summary>
+          <div class="sx-wr__body">
+
+    <div class="v2-panel sx-wr__panel">
+      <p class="sx-wr__status">
+        <span class="sx-wr__pill{% if wrapped.enabled %} is-on{% endif %}">{{ 'On' if wrapped.enabled else 'Off' }}</span>
+        {% if wrapped.enabled %}Students can open their {{ wrapped.edition }} Wrapped from the You page.{% else %}Students can't see Wrapped yet.{% endif %}
+      </p>
+      <form class="sx-wr__form" method="post" action="{{ url_for('admin_wrapped_settings') }}">
+        <fieldset class="sx-wr__choice">
+          <legend>Show Wrapped to students</legend>
+          <label><input type="radio" name="state" value="on"{% if wrapped.enabled %} checked{% endif %}> On</label>
+          <label><input type="radio" name="state" value="off"{% if not wrapped.enabled %} checked{% endif %}> Off</label>
+        </fieldset>
+        <div class="sx-wr__dates">
+          <label class="sx-wr__field"><span>Recap starts</span><input type="date" name="start" value="{{ wrapped.start }}" required></label>
+          <label class="sx-wr__field"><span>Recap ends</span><input type="date" name="end" value="{{ wrapped.end }}" required></label>
+        </div>
+        <p class="sx-wr__hint">Wrapped counts classes and progress from the start date up to today, never past the end date. Up to 12 calendar months.</p>
+        <button type="submit" class="v2-btn v2-btn--orange">Save Wrapped settings</button>
+      </form>
+    </div>
+
+    <div class="v2-panel sx-wr__panel">
+      <h3 class="sx-wr__h">Preview</h3>
+      <p class="sx-wr__hint">Works even while Wrapped is off. Nothing is saved and students don't see it.</p>
+      <p class="sx-wr__label">Test data</p>
+      <ul class="sx-wr__chips">
+        {% for key, label in wrapped.samples %}
+        <li><a class="v2-btn sx-btn-light" href="{{ url_for('admin_wrapped_preview', sample=key) }}">{{ label }}</a></li>
+        {% endfor %}
+      </ul>
+      <form class="sx-wr__form" method="get" action="{{ url_for('admin_wrapped_preview') }}">
+        <label class="sx-wr__field"><span>A student's real Wrapped</span>
+          <select name="student" required>
+            <option value="">Choose a student</option>
+            {% for s in wrapped.students %}<option value="{{ s['id'] }}">{{ s['full_name'] }}{% if s['email'] %} ({{ s['email'] }}){% endif %}</option>{% endfor %}
+          </select>
+        </label>
+        <button type="submit" class="v2-btn">Preview student</button>
+        <p class="sx-wr__hint">Shows that student's own figures to you only. Read-only.</p>
+      </form>
+          </div>
+        </details>
       </li>
 
     </ul>
@@ -133,4 +184,10 @@
   </section>
 
 </div>
+<script>
+(function () {
+  var d = document.getElementById('wrapped');
+  if (d && location.hash === d.getAttribute('data-open-on-hash')) d.open = true;
+})();
+</script>
 {% endblock %}

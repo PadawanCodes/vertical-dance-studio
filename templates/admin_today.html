@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/admintoday.css') }}?v=20261204a">
 <div class="v2-page td">
 
-  {{ hero('Today', today_label) }}
+  {{ hero('Today', today_label, art='home') }}
 
   <div class="td__cols">
     <div class="td__main">
@@ -68,21 +68,6 @@
 
     <div class="td__side">
 
-      {# 3. What do I need to do next? #}
-      <section aria-labelledby="td-quick">
-        <h2 class="v2-eyebrow v2-section-label" id="td-quick">Quick actions</h2>
-        <div class="v2-grid2">
-          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_new_class') }}">{{ ico('plus') }}
-            <span><span class="v2-tile__title">Add a class</span></span></a>
-          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_class_planning') }}">{{ ico('diary') }}
-            <span><span class="v2-tile__title">Plan a class</span></span></a>
-          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_users') }}">{{ ico('community') }}
-            <span><span class="v2-tile__title">Members</span></span></a>
-          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_piggy_bank') }}">{{ ico('ticket') }}
-            <span><span class="v2-tile__title">Piggy Bank</span></span></a>
-        </div>
-      </section>
-
       <section aria-labelledby="td-next">
         <h2 class="v2-eyebrow v2-section-label" id="td-next">Coming up</h2>
         {% if coming_up %}
@@ -102,8 +87,23 @@
           {% endfor %}
         </ul>
         {% else %}
-        <p class="td-empty">Nothing scheduled in the next two weeks.</p>
+        <p class="td-empty">No events in the next two weeks.</p>
         {% endif %}
+      </section>
+
+      {# 3. What do I need to do next? #}
+      <section aria-labelledby="td-quick">
+        <h2 class="v2-eyebrow v2-section-label" id="td-quick">Quick actions</h2>
+        <div class="v2-grid2">
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_new_class') }}">{{ ico('plus') }}
+            <span><span class="v2-tile__title">Add a class</span></span></a>
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_class_planning') }}">{{ ico('diary') }}
+            <span><span class="v2-tile__title">Plan a class</span></span></a>
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_users') }}">{{ ico('community') }}
+            <span><span class="v2-tile__title">Members</span></span></a>
+          <a class="v2-link v2-panel v2-tile td-quick" href="{{ url_for('admin_classes') }}">{{ ico('book') }}
+            <span><span class="v2-tile__title">All classes</span></span></a>
+        </div>
       </section>
     </div>
   </div>

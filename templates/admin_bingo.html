@@ -3,15 +3,11 @@
 {% block content %}
 {% macro chev() %}<svg class="fm-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>{% endmacro %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudioedit.css') }}?v=20261210b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminstudioedit.css') }}?v=20261210d">
 <div class="v2-page fm se" id="bingo-page">
 
 {% if viewing_user %}
   {# ───────── One member's card ───────── #}
-  <a class="ad-back" href="{{ url_for('admin_settings', tab='bingo') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    Bingo
-  </a>
   <h1 class="fm-title">{{ viewing_user['full_name'] or viewing_user['email'] }}</h1>
   <p class="fm-intro">{{ viewing_user['email'] }}</p>
 
@@ -35,12 +31,8 @@
 
 {% else %}
   {# ───────── Item pool + member cards ───────── #}
-  <a class="ad-back" href="{{ url_for('admin_studio_overview') }}">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-    Studio
-  </a>
   <h1 class="fm-title">Bingo</h1>
-  <p class="fm-intro">Each member's card gets up to {{ bingo_size }} items picked at random from this pool. Cards that already exist don't change when you add items.</p>
+  <p class="fm-intro">Each member's card has {{ bingo_size }} items picked at random from this pool. If the pool has fewer, default goals are added to fill it. Existing squares and progress never change; only empty squares get filled.</p>
 
   <div class="v2-panel se-pool{% if bingo_items|length < bingo_size %} se-pool--short{% endif %}" id="bingo-pool-status">
     <span class="se-pool__big">{{ bingo_items | length }}</span>
@@ -54,8 +46,9 @@
     <button type="submit" class="v2-btn v2-btn--orange">Add item</button>
   </form>
 
-  <section class="fm-block" aria-labelledby="bg-items-h">
-    <h2 class="v2-eyebrow v2-section-label" id="bg-items-h">Item pool <span class="fm-count">{{ bingo_items | length }}</span></h2>
+  <details class="v2-panel fm-fold se-section" id="bg-items" data-remember="bingo-pool">
+    <summary class="fm-fold__sum"><span>Item pool <span class="fm-count">{{ bingo_items | length }}</span></span>{{ chev() }}</summary>
+    <div class="se-section__body">
     {% if bingo_items %}
     <ul class="fm-list" id="bingo-items">
       {% for item in bingo_items %}
@@ -84,10 +77,12 @@
     {% else %}
     <p class="fm-empty">No bingo items yet. Add the first one above.</p>
     {% endif %}
-  </section>
+    </div>
+  </details>
 
-  <section class="fm-block" aria-labelledby="bg-members-h">
-    <h2 class="v2-eyebrow v2-section-label" id="bg-members-h">Member cards <span class="fm-count">{{ bingo_users | length }}</span></h2>
+  <details class="v2-panel fm-fold se-section" id="bg-members" data-remember="bingo-members">
+    <summary class="fm-fold__sum"><span>Member cards <span class="fm-count">{{ bingo_users | length }}</span></span>{{ chev() }}</summary>
+    <div class="se-section__body">
     {% if bingo_users %}
     <ul class="fm-list" id="bingo-members">
       {% for user in bingo_users %}
@@ -111,8 +106,20 @@
     {% else %}
     <p class="fm-empty">No members yet.</p>
     {% endif %}
-  </section>
+    </div>
+  </details>
 {% endif %}
 
 </div>
+<script>
+(function () {
+  document.querySelectorAll('details[data-remember]').forEach(function (d) {
+    var key = 'va-open-' + d.getAttribute('data-remember');
+    try { if (sessionStorage.getItem(key) === '1') d.open = true; } catch (e) {}
+    d.addEventListener('toggle', function () {
+      try { sessionStorage.setItem(key, d.open ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
+</script>
 {% endblock %}
