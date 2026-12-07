@@ -4095,7 +4095,7 @@ def request_open_training():
     if participant_ids:
         placeholders = ",".join("?" for _ in participant_ids)
         rows = db.execute(
-            f"SELECT id FROM users WHERE role = 'user' AND id IN ({placeholders})",
+            f"SELECT id FROM users WHERE role IN ('user', 'instructor') AND id IN ({placeholders})",
             participant_ids,
         ).fetchall()
         valid_ids = {row["id"] for row in rows}
@@ -6090,7 +6090,7 @@ def list_user_options(db, exclude_user_id=None):
         """
         SELECT id, full_name, email
         FROM users
-        WHERE role = 'user' AND id != COALESCE(?, -1)
+        WHERE role IN ('user', 'instructor') AND id != COALESCE(?, -1)
         ORDER BY full_name COLLATE NOCASE, email
         """,
         (exclude_user_id,),
