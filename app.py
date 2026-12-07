@@ -8845,6 +8845,51 @@ def _instructor_past_classes(db, user, now_local):
     return cards, grand_total
 
 
+def _instructor_upcoming_classes(db, user_id, now_local):
+    """Upcoming classes of the instructor's own class types, soonest first, with booking counts."""
+    types = [name.lower() for name in _instructor_class_type_names(db, user_id)]
+    if not types:
+        return []
+    placeholders = ",".join("?" for _ in types)
+    rows = db.execute(
+        f"""
+        SELECT c.id, c.title, c.start_time, c.duration_minutes, c.capacity, c.class_type, c.instructor,
+               SUM(CASE WHEN e.status = 'enrolled' THEN 1 ELSE 0 END) AS booked,
+               SUM(CASE WHEN e.status = 'waiting' THEN 1 ELSE 0 END) AS waiting
+        FROM classes c
+        LEFT JOIN enrollments e ON e.class_id = c.id
+        WHERE lower(trim(c.class_type)) IN ({placeholders}) AND COALESCE(c.is_event, 0) = 0
+        GROUP BY c.id
+        ORDER BY c.start_time ASC
+        """,
+        types,
+    ).fetchall()
+    cards = []
+    for row in rows:
+        try:
+            start = parse_class_time(row["start_time"])
+        except ValueError:
+            continue
+        if start < now_local:
+            continue
+        end = start + timedelta(minutes=row["duration_minutes"] or 90)
+        instructor = (row["instructor"] or "").strip()
+        cards.append({
+            "id": row["id"],
+            "title": row["title"],
+            "class_type": row["class_type"],
+            "instructor": instructor if instructor and instructor != "Staff" else "",
+            "date_label": f"{start.strftime('%a')} {start.day} {start.strftime('%b')}",
+            "time_range": f"{start.strftime('%H:%M')}\u2013{end.strftime('%H:%M')}",
+            "booked": row["booked"] or 0,
+            "waiting": row["waiting"] or 0,
+            "capacity": row["capacity"],
+        })
+        if len(cards) == 20:
+            break
+    return cards
+
+
 def _render_instructor_hub(form=None, error=None, open_add=False):
     db = get_db()
     user = db.execute(
@@ -8859,6 +8904,7 @@ def _render_instructor_hub(form=None, error=None, open_add=False):
         me=user,
         class_types=_instructor_class_type_names(db, user["id"]),
         level_options=CLASS_LEVEL_OPTIONS,
+        upcoming_classes=_instructor_upcoming_classes(db, user["id"], get_current_time()),
         past_classes=past_classes,
         total_earned=total_earned,
         form=form or {},

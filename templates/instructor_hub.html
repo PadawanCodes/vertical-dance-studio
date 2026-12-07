@@ -6,11 +6,42 @@
 
 <div class="v2-page ih">
 
-  {{ subhead('Instructor hub', 'Add classes, tell people about you, and see what your classes earned.', url_for('user_account')) }}
+  {{ subhead('Instructor hub', 'Add classes, plan and take attendance, and see what your classes earned.', url_for('user_account')) }}
 
   <p class="ih-add-wrap">
     <button type="button" class="v2-btn v2-btn--orange ih-add" data-sheet-open="ih-sheet-add">{{ ico('plus') }}Add class</button>
   </p>
+
+  {# ─── UPCOMING CLASSES ───────────────────────── #}
+  <section class="ih-section" aria-labelledby="ih-up-h">
+    <h2 class="ih-h2" id="ih-up-h">Upcoming classes</h2>
+    <p class="ih-sub">The next classes in your class types.</p>
+    {% if upcoming_classes %}
+    <ul class="hm-list tr-list ih-list">
+      {% for c in upcoming_classes %}
+      <li>
+        <div class="v2-panel hm-item tr-item">
+          <span class="hm-item__when">
+            <span class="hm-item__day">{{ c.date_label }}</span>
+            <span class="hm-item__time">{{ c.time_range }}</span>
+          </span>
+          <span class="hm-item__body">
+            <span class="hm-item__title">{{ c.title }}</span>
+            <span class="hm-item__who">{{ c.class_type }}{% if c.instructor %} &middot; with {{ c.instructor }}{% endif %}</span>
+            <span class="st-pill{% if c.booked >= c.capacity %} st-pill--full{% endif %}">{{ c.booked }}/{{ c.capacity }} booked{% if c.waiting %} &middot; {{ c.waiting }} waiting{% endif %}</span>
+          </span>
+          <span class="tr-actions">
+            <a class="tr-btn" href="{{ url_for('admin_attendance', class_id=c.id) }}">Attendance</a>
+            <a class="tr-btn" href="{{ url_for('admin_plan_class', class_id=c.id) }}">Plan</a>
+          </span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="ih-empty">{% if class_types %}No upcoming classes in your class types yet. Use Add class to create one.{% else %}You don't have a class type yet. Ask an admin to assign one.{% endif %}</p>
+    {% endif %}
+  </section>
 
   {# ─── MY BIO ─────────────────────────────────── #}
   <details class="v2-panel ih-fold" id="ih-bio"{% if request.args.get('open') == 'bio' %} open{% endif %}>
