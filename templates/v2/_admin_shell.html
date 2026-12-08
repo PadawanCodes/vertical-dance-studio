@@ -5,26 +5,26 @@
 
 {% include 'v2/_icons.html' %}
 
-<header class="v2-top ad-top" role="banner">
+<header class="v2-top adm-top" role="banner">
   <div class="v2-top__inner">
-    <a class="v2-top__brand ad-top__brand" href="{{ url_for('admin_dashboard') }}" aria-label="Vertical Arts, Admin home">
+    <a class="v2-top__brand adm-top__brand" href="{{ url_for('admin_dashboard') }}" aria-label="Vertical Arts, Admin home">
       <img class="v2-top__logo" src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts">
     </a>
-    <span class="ad-chip">Admin</span>
-    <div class="v2-top__actions ad-top__actions">
+    <span class="adm-chip">Admin</span>
+    <div class="v2-top__actions adm-top__actions">
       <a class="v2-iconbtn" href="{{ url_for('admin_settings', tab='notifications') }}" aria-label="Notification settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-bell"/></svg>
       </a>
-      <div class="ad-menu" data-ad-menu>
-        <button type="button" class="ad-avatar" aria-haspopup="true" aria-expanded="false" aria-controls="ad-menu-panel" aria-label="Account menu for {{ _admin_name }}">
+      <div class="adm-menu" data-adm-menu>
+        <button type="button" class="adm-avatar" aria-haspopup="true" aria-expanded="false" aria-controls="adm-menu-panel" aria-label="Account menu for {{ _admin_name }}">
           <span aria-hidden="true">{{ _admin_name[:1]|upper }}</span>
         </button>
-        <div class="ad-menu__panel" id="ad-menu-panel" hidden>
-          <div class="ad-menu__who">
+        <div class="adm-menu__panel" id="adm-menu-panel" hidden>
+          <div class="adm-menu__who">
             <strong>{{ _admin_name }}</strong>
             {% if _admin_email %}<span>{{ _admin_email }}</span>{% endif %}
           </div>
-          <a class="ad-menu__item" href="{{ url_for('logout') }}">
+          <a class="adm-menu__item" href="{{ url_for('logout') }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-logout"/></svg>
             Log out
           </a>
@@ -35,28 +35,28 @@
 </header>
 
 {# Desktop sidebar #}
-<nav class="ad-side" aria-label="Admin">
-  <a class="ad-side__brand" href="{{ url_for('admin_dashboard') }}" aria-label="Vertical Arts, Admin home">
+<nav class="adm-side" aria-label="Admin">
+  <a class="adm-side__brand" href="{{ url_for('admin_dashboard') }}" aria-label="Vertical Arts, Admin home">
     <img src="{{ url_for('static', filename='logo.svg') }}?v=20260629b" alt="Vertical Arts">
   </a>
   {% for sec in admin_nav %}
-  <div class="ad-side__group">
-    <a class="ad-side__head{% if sec.active %} is-active{% endif %}" href="{{ sec.url }}" {% if sec.active and not sec['items'] %}aria-current="page"{% endif %}>
+  <div class="adm-side__group">
+    <a class="adm-side__head{% if sec.active %} is-active{% endif %}" href="{{ sec.url }}" {% if sec.active and not sec['items'] %}aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-{{ sec.icon }}"/></svg>
       {{ sec.label }}
     </a>
     {% if sec['items'] %}
-    <ul class="ad-side__list">
+    <ul class="adm-side__list">
       {% for it in sec['items'] %}
-      <li><a class="ad-side__link{% if it.active %} is-active{% endif %}" href="{{ it.url }}" {% if it.active %}aria-current="page"{% endif %}>{{ it.label }}</a></li>
+      <li><a class="adm-side__link{% if it.active %} is-active{% endif %}" href="{{ it.url }}" {% if it.active %}aria-current="page"{% endif %}>{{ it.label }}</a></li>
       {% endfor %}
     </ul>
     {% endif %}
   </div>
   {% endfor %}
-  <div class="ad-side__foot">
-    <span class="ad-side__who">{{ _admin_name }}{% if _admin_email %}<small>{{ _admin_email }}</small>{% endif %}</span>
-    <a class="ad-side__logout" href="{{ url_for('logout') }}">
+  <div class="adm-side__foot">
+    <span class="adm-side__who">{{ _admin_name }}{% if _admin_email %}<small>{{ _admin_email }}</small>{% endif %}</span>
+    <a class="adm-side__logout" href="{{ url_for('logout') }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-logout"/></svg>
       Log out
     </a>
@@ -64,7 +64,7 @@
 </nav>
 
 {# Mobile bottom bar #}
-<nav class="v2-tabbar ad-tabbar" aria-label="Admin sections">
+<nav class="v2-tabbar adm-tabbar" aria-label="Admin sections">
   <ul class="v2-tabbar__list">
     {% for sec in admin_nav %}
     <li><a class="v2-tab" href="{{ sec.url }}" {% if sec.active %}aria-current="page"{% endif %}>
@@ -76,10 +76,10 @@
 
 <script>
 (function () {
-  var wrap = document.querySelector('[data-ad-menu]');
+  var wrap = document.querySelector('[data-adm-menu]');
   if (!wrap) return;
-  var btn = wrap.querySelector('.ad-avatar');
-  var panel = wrap.querySelector('.ad-menu__panel');
+  var btn = wrap.querySelector('.adm-avatar');
+  var panel = wrap.querySelector('.adm-menu__panel');
   function setOpen(open, refocus) {
     panel.hidden = !open;
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
