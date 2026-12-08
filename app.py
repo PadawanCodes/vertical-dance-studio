@@ -8898,6 +8898,46 @@ def _instructor_past_classes(db, user, now_local):
     return cards, grand_total
 
 
+def _instructor_stats(db, user, now_local):
+    """Totals for the hub header, over every past class in the instructor's class types (or under their name)."""
+    keys = sorted(_instructor_name_keys(user))
+    types = [name.lower() for name in _instructor_class_type_names(db, user["id"])]
+    conditions, params = [], []
+    if types:
+        conditions.append(f"(lower(trim(class_type)) IN ({','.join('?' for _ in types)}) AND COALESCE(is_event, 0) = 0)")
+        params.extend(types)
+    if keys:
+        conditions.append(f"lower(trim(instructor)) IN ({','.join('?' for _ in keys)})")
+        params.extend(keys)
+    stats = {"classes": 0, "members": 0, "earned": 0}
+    if not conditions:
+        return stats
+    past_ids = []
+    for row in db.execute(f"SELECT id, start_time FROM classes WHERE {' OR '.join(conditions)}", params).fetchall():
+        try:
+            if parse_class_time(row["start_time"]) < now_local:
+                past_ids.append(row["id"])
+        except ValueError:
+            continue
+    stats["classes"] = len(past_ids)
+    if not past_ids:
+        return stats
+    marks = ",".join("?" for _ in past_ids)
+    stats["members"] = db.execute(
+        f"""
+        SELECT COUNT(DISTINCT u.id)
+        FROM enrollments e JOIN users u ON lower(u.email) = lower(e.participant_email)
+        WHERE e.class_id IN ({marks}) AND e.status = 'enrolled'
+        """,
+        past_ids,
+    ).fetchone()[0]
+    stats["earned"] = db.execute(
+        f"SELECT COALESCE(SUM(price_ron), 0) FROM enrollments WHERE class_id IN ({marks}) AND paid_today = 1",
+        past_ids,
+    ).fetchone()[0]
+    return stats
+
+
 def _instructor_upcoming_classes(db, user_id, now_local):
     """Upcoming classes of the instructor's own class types, soonest first, with booking counts."""
     types = [name.lower() for name in _instructor_class_type_names(db, user_id)]
@@ -8951,7 +8991,9 @@ def _render_instructor_hub(form=None, error=None, open_add=False):
     if not user:
         clear_user_session()
         return redirect(url_for("login"))
-    past_classes, total_earned = _instructor_past_classes(db, user, get_current_time())
+    past_classes, _shown_earned = _instructor_past_classes(db, user, get_current_time())
+    stats = _instructor_stats(db, user, get_current_time())
+    total_earned = stats["earned"]
     return render_template(
         "instructor_hub.html",
         me=user,
@@ -8961,6 +9003,7 @@ def _render_instructor_hub(form=None, error=None, open_add=False):
         past_classes=past_classes,
         price_options=[dict(option) for option in get_price_options()],
         total_earned=total_earned,
+        stats=stats,
         form=form or {},
         add_error=error,
         open_add=open_add,

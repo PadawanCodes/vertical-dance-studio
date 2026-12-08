@@ -2,11 +2,17 @@
 {% from 'v2/_macros.html' import subhead, ico with context %}
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/instructorhub.css') }}?v=20261208a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/instructorhub.css') }}?v=20261208b">
 
 <div class="v2-page ih">
 
   {{ subhead('Instructor hub', 'Add classes, plan and take attendance, and see what your classes earned.', url_for('user_account')) }}
+
+  <dl class="ih-stats" aria-label="Your numbers so far">
+    <div><dd>{{ stats.classes }}</dd><dt>Classes held so far</dt></div>
+    <div><dd>{{ stats.members }}</dd><dt>Unique members</dt></div>
+    <div><dd>{{ stats.earned }} <small>RON</small></dd><dt>Earned so far</dt></div>
+  </dl>
 
   <p class="ih-add-wrap">
     <button type="button" class="v2-btn v2-btn--orange ih-add" data-sheet-open="ih-sheet-add">{{ ico('plus') }}Add class</button>

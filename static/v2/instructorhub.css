@@ -109,3 +109,12 @@ body.v2 .ih-assign__form { display: grid; gap: 4px; padding-top: 6px; }
   body.v2 .ih-pay__name { grid-column: auto; }
   body.v2 .ih-pay__save { grid-column: auto; padding: 0 16px; }
 }
+
+/* Numbers so far */
+body.v2 .ih-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+body.v2 .ih-stats > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 14px 12px; border-radius: 16px; background: var(--v2-green-deep); color: var(--v2-cream); min-width: 0; }
+body.v2 .ih-stats > div:nth-child(3) { background: var(--v2-orange); color: var(--v2-ink); }
+body.v2 .ih-stats dd { margin: 0; font: italic 500 clamp(26px, 8vw, 38px)/1 var(--v2-font-display); overflow-wrap: anywhere; }
+body.v2 .ih-stats dd small { font: 500 11px/1 var(--v2-font-mono); font-style: normal; letter-spacing: 0.08em; }
+body.v2 .ih-stats dt { font: 500 10px/1.25 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+@media (min-width: 560px) { body.v2 .ih-stats dt { font-size: 11px; } body.v2 .ih-stats > div { padding: 18px 16px; } }
