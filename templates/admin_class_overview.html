@@ -19,36 +19,6 @@
     {% if current and not ns.found %}<option value="{{ current }}" selected>{{ current }}</option>{% endif %}
   </select>
 {% endmacro %}
-{% macro type_fields(ct) %}
-  <label class="fm-field"><span>Name</span>
-    <input type="text" name="name" maxlength="120" required{% if ct %} value="{{ ct['name'] }}"{% else %} placeholder="e.g. Pole Tricks"{% endif %}>
-  </label>
-  <label class="fm-field"><span>Description</span>
-    <textarea name="description" rows="3" maxlength="500">{% if ct %}{{ ct['description'] or '' }}{% endif %}</textarea>
-  </label>
-  <div class="fm-grid">
-    <label class="fm-field"><span>Level</span>
-      {{ level_select(ct['level'] if ct else 'All levels', false) }}
-    </label>
-    <label class="fm-field"><span>Duration (min)</span>
-      <input type="number" name="duration_minutes" min="15" step="5" inputmode="numeric" value="{{ (ct['duration_minutes'] if ct else 60) or 60 }}">
-    </label>
-    <label class="fm-field"><span>Max size</span>
-      <input type="number" name="capacity" min="1" inputmode="numeric" value="{{ (ct['capacity'] if ct else 10) or 10 }}">
-    </label>
-    <label class="fm-field"><span>Slots</span>
-      <input type="text" name="slots" maxlength="200" placeholder="e.g. Mon 18:00, Wed 19:00" value="{{ (ct['slots'] if ct else '') or '' }}">
-    </label>
-    <label class="fm-field"><span>Instructors</span>
-      <input type="text" name="instructors" maxlength="200" placeholder="e.g. Ana Popescu" value="{{ (ct['instructors'] if ct else '') or '' }}">
-    </label>
-    <label class="fm-field"><span>Note for members</span>
-      <input type="text" name="note" maxlength="300" value="{{ (ct['note'] if ct else '') or '' }}">
-    </label>
-  </div>
-  <label class="fm-check"><input type="checkbox" name="is_popular"{% if ct and ct['is_popular'] %} checked{% endif %}> Mark as popular</label>
-  <label class="fm-check"><input type="checkbox" name="is_event"{% if ct and ct['is_event']|default(0) %} checked{% endif %}> Event type (hidden from regular class lists)</label>
-{% endmacro %}
 {% macro event_fields(ev) %}
   <input type="hidden" name="is_event" value="1">
   <label class="fm-field"><span>Title</span>
@@ -81,57 +51,13 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
 <div class="v2-page fm">
 
-  <h1 class="fm-title">Types &amp; events</h1>
-  <p class="fm-intro">The class types you teach, and one-off events.</p>
+  <h1 class="fm-title">Events</h1>
+  <p class="fm-intro">One-off events: workshops, shoots and special sessions. Class types live in the Class catalog.</p>
 
   <a class="v2-panel v2-link fm-note" href="{{ url_for('admin_requests') }}">
     <span>Members can request open training slots.</span>
     <b>Manage requests</b>
   </a>
-
-  {# ── Class types ── #}
-  <section class="fm-block" aria-labelledby="fm-types-h">
-    <h2 class="v2-eyebrow v2-section-label" id="fm-types-h">Class types <span class="fm-count">{{ class_types|length }}</span></h2>
-    <details class="v2-panel fm-fold fm-fold--narrow">
-      <summary class="fm-fold__sum"><span>Add a class type</span>{{ chev() }}</summary>
-      <form method="post" action="{{ url_for('admin_add_class_type') }}" class="fm-form">
-        {{ type_fields(none) }}
-        <button type="submit" class="v2-btn v2-btn--orange">Add class type</button>
-      </form>
-    </details>
-    {% if class_types %}
-    <ul class="fm-list">
-      {% for ct in class_types %}
-      <li class="v2-panel fm-card">
-        <div class="fm-card__main">
-          <span class="fm-card__top">
-            <span class="fm-card__title">{{ ct['name'] }}</span>
-            {% if ct['is_event']|default(0) %}<span class="fm-pill fm-pill--hot">Event</span>
-            {% elif ct['is_popular'] %}<span class="fm-pill fm-pill--hot">Popular</span>{% endif %}
-          </span>
-          <span class="fm-card__meta">{% set bits = [] %}{% if ct['level'] %}{% set _ = bits.append(ct['level']) %}{% endif %}{% if ct['duration_minutes'] %}{% set _ = bits.append(ct['duration_minutes'] ~ ' min') %}{% endif %}{% if ct['capacity'] %}{% set _ = bits.append('max ' ~ ct['capacity']) %}{% endif %}{{ bits|join(' · ') }}</span>
-          {% if ct['description'] %}<p class="fm-card__text">{{ ct['description'] }}</p>{% endif %}
-          {% if ct['slots'] %}<p class="fm-card__text"><b>Slots:</b> {{ ct['slots'] }}</p>{% endif %}
-          {% if ct['instructors'] %}<p class="fm-card__text"><b>Instructors:</b> {{ ct['instructors'] }}</p>{% endif %}
-          {% if ct['note'] %}<p class="fm-card__text"><b>Note:</b> {{ ct['note'] }}</p>{% endif %}
-        </div>
-        <details class="fm-edit">
-          <summary class="fm-fold__sum"><span>Edit</span>{{ chev() }}</summary>
-          <form method="post" action="{{ url_for('admin_update_class_type', ct_id=ct['id']) }}" class="fm-form">
-            {{ type_fields(ct) }}
-            <button type="submit" class="v2-btn v2-btn--orange">Save changes</button>
-          </form>
-        </details>
-        <form class="fm-del" method="post" action="{{ url_for('admin_delete_class_type', ct_id=ct['id']) }}" onsubmit="return confirm('Delete this class type?')">
-          <button type="submit" class="fm-del__btn">Delete class type</button>
-        </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="fm-empty">No class types yet.</p>
-    {% endif %}
-  </section>
 
   {# ── Upcoming events ── #}
   <section class="fm-block" aria-labelledby="fm-up-h">

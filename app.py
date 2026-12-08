@@ -4689,7 +4689,7 @@ ADMIN_NAV = (
             ("Open training", "admin_requests", {}),
             ("Class list", "admin_classes", {}),
             ("Class planning", "admin_class_planning", {}),
-            ("Types & events", "admin_class_overview", {}),
+            ("Events", "admin_class_overview", {}),
             ("Catalog", "admin_class_catalog", {}),
             ("Calculator", "admin_class_calculator", {}),
         ),
@@ -9415,6 +9415,10 @@ def admin_class_catalog():
         "admin_class_catalog.html",
         active_admin_tab="catalog",
         catalog_items=get_class_catalog(db),
+        class_types=db.execute(
+            "SELECT * FROM class_types WHERE COALESCE(is_event, 0) = 0 ORDER BY sort_order ASC, id ASC"
+        ).fetchall(),
+        catalog_tab="templates" if request.args.get("tab") == "templates" else "types",
         class_type_options=CLASS_TYPE_OPTIONS,
         class_level_options=CLASS_LEVEL_OPTIONS,
         color_tone_options=CATALOG_TONE_OPTIONS,
@@ -9442,7 +9446,7 @@ def admin_add_catalog_item():
     name = (request.form.get("name") or "").strip()
     if not name:
         flash("Class name is required.", "error")
-        return redirect(url_for("admin_class_catalog"))
+        return redirect(url_for("admin_class_catalog", tab="templates"))
     db = get_db()
     next_sort = db.execute("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM class_catalog").fetchone()[0]
     db.execute(
@@ -9467,7 +9471,7 @@ def admin_add_catalog_item():
     )
     db.commit()
     flash("Class type added to the catalog.", "success")
-    return redirect(url_for("admin_class_catalog"))
+    return redirect(url_for("admin_class_catalog", tab="templates"))
 
 
 @app.post("/admin/catalog/<int:item_id>/edit")
@@ -9476,7 +9480,7 @@ def admin_edit_catalog_item(item_id):
     name = (request.form.get("name") or "").strip()
     if not name:
         flash("Class name is required.", "error")
-        return redirect(url_for("admin_class_catalog"))
+        return redirect(url_for("admin_class_catalog", tab="templates"))
     color = (request.form.get("color_tone") or "olive").strip().lower()
     if color not in CATALOG_TONE_OPTIONS:
         color = "olive"
@@ -9506,7 +9510,7 @@ def admin_edit_catalog_item(item_id):
         flash("Class type updated.", "success")
     else:
         flash("Class type not found.", "error")
-    return redirect(url_for("admin_class_catalog"))
+    return redirect(url_for("admin_class_catalog", tab="templates"))
 
 
 @app.post("/admin/catalog/<int:item_id>/delete")
@@ -9519,7 +9523,7 @@ def admin_delete_catalog_item(item_id):
         flash("Class type removed.", "info")
     else:
         flash("Class type not found.", "error")
-    return redirect(url_for("admin_class_catalog"))
+    return redirect(url_for("admin_class_catalog", tab="templates"))
 
 
 # --- Team (instructors) -----------------------------------------------------
@@ -11486,28 +11490,27 @@ def admin_add_class_type():
     name = request.form.get("name", "").strip()
     if not name:
         flash("Class type name is required.", "error")
-        return redirect(url_for("admin_class_overview"))
+        return redirect(url_for("admin_class_catalog", tab="types"))
     description = request.form.get("description", "").strip() or None
     level = request.form.get("level", "All levels").strip()
     note = request.form.get("note", "").strip() or None
     slots = request.form.get("slots", "").strip() or None
     instructors = request.form.get("instructors", "").strip() or None
     is_popular = 1 if request.form.get("is_popular") == "on" else 0
-    is_event = 1 if request.form.get("is_event") == "on" else 0
     try:
         duration = int(request.form.get("duration_minutes", 60))
         capacity = int(request.form.get("capacity", 10))
     except ValueError:
         flash("Duration and capacity must be numbers.", "error")
-        return redirect(url_for("admin_class_overview"))
+        return redirect(url_for("admin_class_catalog", tab="types"))
     next_sort = db.execute("SELECT COALESCE(MAX(sort_order),0)+1 FROM class_types").fetchone()[0]
     db.execute(
         "INSERT INTO class_types (name, description, level, duration_minutes, capacity, note, slots, instructors, is_popular, is_event, sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-        (name, description, level, duration, capacity, note, slots, instructors, is_popular, is_event, next_sort),
+        (name, description, level, duration, capacity, note, slots, instructors, is_popular, 0, next_sort),
     )
     db.commit()
     flash("Class type added.", "success")
-    return redirect(url_for("admin_class_overview"))
+    return redirect(url_for("admin_class_catalog", tab="types"))
 
 
 @app.post("/admin/class-types/<int:ct_id>/update")
@@ -11517,31 +11520,30 @@ def admin_update_class_type(ct_id):
     row = db.execute("SELECT id FROM class_types WHERE id=?", (ct_id,)).fetchone()
     if not row:
         flash("Class type not found.", "error")
-        return redirect(url_for("admin_class_overview"))
+        return redirect(url_for("admin_class_catalog", tab="types"))
     name = request.form.get("name", "").strip()
     if not name:
         flash("Name is required.", "error")
-        return redirect(url_for("admin_class_overview"))
+        return redirect(url_for("admin_class_catalog", tab="types"))
     description = request.form.get("description", "").strip() or None
     level = request.form.get("level", "All levels").strip()
     note = request.form.get("note", "").strip() or None
     slots = request.form.get("slots", "").strip() or None
     instructors = request.form.get("instructors", "").strip() or None
     is_popular = 1 if request.form.get("is_popular") == "on" else 0
-    is_event = 1 if request.form.get("is_event") == "on" else 0
     try:
         duration = int(request.form.get("duration_minutes", 60))
         capacity = int(request.form.get("capacity", 10))
     except ValueError:
         flash("Duration and capacity must be numbers.", "error")
-        return redirect(url_for("admin_class_overview"))
+        return redirect(url_for("admin_class_catalog", tab="types"))
     db.execute(
-        "UPDATE class_types SET name=?,description=?,level=?,duration_minutes=?,capacity=?,note=?,slots=?,instructors=?,is_popular=?,is_event=? WHERE id=?",
-        (name, description, level, duration, capacity, note, slots, instructors, is_popular, is_event, ct_id),
+        "UPDATE class_types SET name=?,description=?,level=?,duration_minutes=?,capacity=?,note=?,slots=?,instructors=?,is_popular=? WHERE id=?",
+        (name, description, level, duration, capacity, note, slots, instructors, is_popular, ct_id),
     )
     db.commit()
     flash("Class type updated.", "success")
-    return redirect(url_for("admin_class_overview"))
+    return redirect(url_for("admin_class_catalog", tab="types"))
 
 
 @app.post("/admin/class-types/<int:ct_id>/delete")
@@ -11551,7 +11553,7 @@ def admin_delete_class_type(ct_id):
     db.execute("DELETE FROM class_types WHERE id=?", (ct_id,))
     db.commit()
     flash("Class type deleted.", "success")
-    return redirect(url_for("admin_class_overview"))
+    return redirect(url_for("admin_class_catalog", tab="types"))
 
 
 @app.get("/admin/classes")

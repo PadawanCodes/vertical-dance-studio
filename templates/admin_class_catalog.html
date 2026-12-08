@@ -38,25 +38,110 @@
     <textarea name="description" rows="3" maxlength="500"{% if not item %} placeholder="What is this class about? Who is it for?"{% endif %}>{% if item %}{{ item['description'] or '' }}{% endif %}</textarea>
   </label>
 {% endmacro %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/admincatalog.css') }}?v=20261209a">
+{% macro type_fields(ct) %}
+  <label class="ct-field"><span>Name</span>
+    <input type="text" name="name" maxlength="120" required{% if ct %} value="{{ ct['name'] }}"{% else %} placeholder="e.g. Pole Sport"{% endif %}>
+  </label>
+  <label class="ct-field"><span>Description</span>
+    <textarea name="description" rows="3" maxlength="500">{% if ct %}{{ ct['description'] or '' }}{% endif %}</textarea>
+  </label>
+  <div class="ct-grid">
+    <label class="ct-field"><span>Level</span>
+      <input type="text" name="level" maxlength="60" value="{{ (ct['level'] if ct else 'All levels') or 'All levels' }}">
+    </label>
+    <label class="ct-field"><span>Duration (min)</span>
+      <input type="number" name="duration_minutes" min="15" step="5" inputmode="numeric" value="{{ (ct['duration_minutes'] if ct else 60) or 60 }}">
+    </label>
+    <label class="ct-field"><span>Max size</span>
+      <input type="number" name="capacity" min="1" inputmode="numeric" value="{{ (ct['capacity'] if ct else 10) or 10 }}">
+    </label>
+    <label class="ct-field"><span>Slots</span>
+      <input type="text" name="slots" maxlength="200" placeholder="e.g. Mon 18:00, Wed 19:00" value="{{ (ct['slots'] if ct else '') or '' }}">
+    </label>
+    <label class="ct-field"><span>Instructors</span>
+      <input type="text" name="instructors" maxlength="200" placeholder="e.g. Ana Popescu" value="{{ (ct['instructors'] if ct else '') or '' }}">
+    </label>
+    <label class="ct-field"><span>Note for members</span>
+      <input type="text" name="note" maxlength="300" value="{{ (ct['note'] if ct else '') or '' }}">
+    </label>
+  </div>
+  <label class="ct-check"><input type="checkbox" name="is_popular"{% if ct and ct['is_popular'] %} checked{% endif %}><span>Mark as popular</span></label>
+{% endmacro %}
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/admincatalog.css') }}?v=20261209b">
 <div class="v2-page ct">
 
   <h1 class="ct-title">Class catalog</h1>
-  <p class="ct-intro">The class types your studio offers. Use them as templates when scheduling classes.</p>
+  <p class="ct-intro">The class types your studio teaches, and ready-made class templates.</p>
 
+  <nav class="ct-tabs" aria-label="Catalog sections">
+    <a class="ct-tab" href="{{ url_for('admin_class_catalog', tab='types') }}"{% if catalog_tab == 'types' %} aria-current="page"{% endif %}>Class types <span>{{ class_types|length }}</span></a>
+    <a class="ct-tab" href="{{ url_for('admin_class_catalog', tab='templates') }}"{% if catalog_tab == 'templates' %} aria-current="page"{% endif %}>Templates <span>{{ catalog_items|length }}</span></a>
+  </nav>
+
+  {% if catalog_tab == 'types' %}
   <details class="v2-panel ct-add">
     <summary class="ct-add__sum">
       <span>Add a class type</span>
       <svg class="ct-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
     </summary>
+    <form method="post" action="{{ url_for('admin_add_class_type') }}" class="ct-form">
+      {{ type_fields(none) }}
+      <button type="submit" class="v2-btn v2-btn--orange">Add class type</button>
+    </form>
+  </details>
+
+  <section class="ct-block" aria-labelledby="ct-types-h">
+    <h2 class="v2-eyebrow v2-section-label" id="ct-types-h">Class types <span class="ct-count">{{ class_types|length }}</span></h2>
+    {% if class_types %}
+    <ul class="ct-list">
+      {% for ct in class_types %}
+      <li class="v2-panel ct-card">
+        <div class="ct-card__main">
+          <span class="ct-card__top">
+            <span class="ct-card__title">{{ ct['name'] }}</span>
+            {% if ct['is_popular'] %}<span class="ct-pill ct-pill--ok">Popular</span>{% endif %}
+          </span>
+          <span class="ct-card__meta">{% set bits = [] %}{% if ct['level'] %}{% set _ = bits.append(ct['level']) %}{% endif %}{% if ct['duration_minutes'] %}{% set _ = bits.append(ct['duration_minutes'] ~ ' min') %}{% endif %}{% if ct['capacity'] %}{% set _ = bits.append('up to ' ~ ct['capacity']) %}{% endif %}{{ bits|join(' · ') }}</span>
+          {% if ct['description'] %}<span class="ct-card__desc">{{ ct['description'] }}</span>{% endif %}
+          {% if ct['slots'] %}<span class="ct-card__desc"><b>Slots:</b> {{ ct['slots'] }}</span>{% endif %}
+          {% if ct['instructors'] %}<span class="ct-card__desc"><b>Instructors:</b> {{ ct['instructors'] }}</span>{% endif %}
+          {% if ct['note'] %}<span class="ct-card__desc"><b>Note:</b> {{ ct['note'] }}</span>{% endif %}
+        </div>
+        <details class="ct-edit">
+          <summary class="ct-edit__sum">
+            <span>Edit</span>
+            <svg class="ct-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </summary>
+          <form method="post" action="{{ url_for('admin_update_class_type', ct_id=ct['id']) }}" class="ct-form">
+            {{ type_fields(ct) }}
+            <button type="submit" class="v2-btn v2-btn--orange">Save changes</button>
+          </form>
+          <form method="post" action="{{ url_for('admin_delete_class_type', ct_id=ct['id']) }}" onsubmit="return confirm('Delete this class type?');" class="ct-del">
+            <button type="submit" class="ct-del__btn">Delete class type</button>
+          </form>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="ct-empty">No class types yet. Add your first one above.</p>
+    {% endif %}
+  </section>
+  {% else %}
+
+  <details class="v2-panel ct-add">
+    <summary class="ct-add__sum">
+      <span>Add a template</span>
+      <svg class="ct-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    </summary>
     <form method="post" action="{{ url_for('admin_add_catalog_item') }}" class="ct-form">
       {{ ct_fields(none) }}
-      <button type="submit" class="v2-btn v2-btn--orange">Add to catalog</button>
+      <button type="submit" class="v2-btn v2-btn--orange">Add template</button>
     </form>
   </details>
 
   <section class="ct-block" aria-labelledby="ct-all-h">
-    <h2 class="v2-eyebrow v2-section-label" id="ct-all-h">All class types <span class="ct-count">{{ catalog_items|length }}</span></h2>
+    <h2 class="v2-eyebrow v2-section-label" id="ct-all-h">Templates <span class="ct-count">{{ catalog_items|length }}</span></h2>
     {% if catalog_items %}
     <ul class="ct-list">
       {% for item in catalog_items %}
@@ -82,17 +167,18 @@
             </label>
             <button type="submit" class="v2-btn v2-btn--orange">Save changes</button>
           </form>
-          <form method="post" action="{{ url_for('admin_delete_catalog_item', item_id=item['id']) }}" onsubmit="return confirm('Delete this class type?');" class="ct-del">
-            <button type="submit" class="ct-del__btn">Delete class type</button>
+          <form method="post" action="{{ url_for('admin_delete_catalog_item', item_id=item['id']) }}" onsubmit="return confirm('Delete this template?');" class="ct-del">
+            <button type="submit" class="ct-del__btn">Delete template</button>
           </form>
         </details>
       </li>
       {% endfor %}
     </ul>
     {% else %}
-    <p class="ct-empty">No class types yet. Add your first one above.</p>
+    <p class="ct-empty">No templates yet. Add your first one above.</p>
     {% endif %}
   </section>
+  {% endif %}
 
 </div>
 {% endblock %}
