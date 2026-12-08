@@ -11899,6 +11899,29 @@ def admin_class_calculator_detail(class_id):
     )
 
 
+def _staff_home_url(default_endpoint="admin_dashboard"):
+    """Where staff go when a class page can't be used: instructors have their own hub."""
+    return url_for("instructor_hub") if session.get("role") == "instructor" else url_for(default_endpoint)
+
+
+def _instructor_blocked(db, class_item):
+    """True when the signed-in instructor does not teach this class's type."""
+    if session.get("role") != "instructor":
+        return False
+    types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
+    return types is not None and (class_item["class_type"] or "").strip().lower() not in {
+        t.strip().lower() for t in types
+    }
+
+
+def _deny_instructor(db, class_item):
+    """A redirect when an instructor opens a class outside their types, otherwise None."""
+    if class_item and _instructor_blocked(db, class_item):
+        flash("You don't have access to this class.", "error")
+        return redirect(url_for("instructor_hub"))
+    return None
+
+
 @app.get("/admin/api/user-note-history")
 @admin_or_instructor_required
 def admin_user_note_history():
@@ -11944,11 +11967,14 @@ def admin_plan_class(class_id):
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
     if not class_item:
         flash("Class not found.", "error")
-        return redirect(url_for("admin_class_planning"))
+        return redirect(_staff_home_url("admin_class_planning"))
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
 
     if is_class_in_past(class_item):
         flash("Past classes cannot be planned.", "error")
-        return redirect(url_for("admin_class_planning"))
+        return redirect(_staff_home_url("admin_class_planning"))
 
     enrollments = get_enrollments_with_moves(class_id)
     participant_emails = {
@@ -12002,9 +12028,8 @@ def admin_plan_class(class_id):
         )
         person["move_status"] = move_status_by_user_id.get(user_id, {})
 
-    # Instructors have no v2 shell, so they keep the original page.
     return render_template(
-        "class_planning.html" if session.get("role") == "admin" else "class_planning_legacy.html",
+        "class_planning.html",
         class_item=class_item,
         enrollments=enrollments,
         pole_categories=get_pole_categories(),
@@ -12022,11 +12047,14 @@ def update_class_planning_notes(class_id):
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
     if not class_item:
         flash("Class not found.", "error")
-        return redirect(url_for("admin_class_planning"))
+        return redirect(_staff_home_url("admin_class_planning"))
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
 
     if is_class_in_past(class_item):
         flash("Past classes are read-only.", "error")
-        return redirect(url_for("admin_class_planning"))
+        return redirect(_staff_home_url("admin_class_planning"))
 
     db.execute("UPDATE classes SET planning_notes = ? WHERE id = ?", (notes if notes else None, class_id))
     db.commit()
@@ -12342,15 +12370,11 @@ def admin_attendance(class_id):
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
     if not class_item:
         flash("Class not found.", "error")
-        return redirect(url_for("admin_dashboard"))
+        return redirect(_staff_home_url())
     # Instructors can only view attendance for their assigned class types
-    if session.get("role") == "instructor":
-        instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
-        if instructor_types is not None and (class_item["class_type"] or "").strip().lower() not in {
-            t.strip().lower() for t in instructor_types
-        }:
-            flash("You don't have access to this class.", "error")
-            return redirect(url_for("admin_classes"))
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
 
     enrollments_view = get_enrollments_with_moves(class_id)
 
@@ -12629,7 +12653,7 @@ def admin_attendance(class_id):
         )
 
     return render_template(
-        "class_attendance.html" if session.get("role") == "admin" else "class_attendance_legacy.html",
+        "class_attendance.html",
         class_item=class_item,
         enrollments=enrollments_view,
         available_users=available_users,
@@ -12906,15 +12930,18 @@ def update_enrollment_price(enrollment_id):
 
 
 @app.post("/admin/enrollment/<int:enrollment_id>/moves")
-@admin_required
+@admin_or_instructor_required
 def update_enrollment_moves(enrollment_id):
     db = get_db()
     enrollment = db.execute("SELECT id, class_id FROM enrollments WHERE id = ?", (enrollment_id,)).fetchone()
     if not enrollment:
         flash("Participant not found.", "error")
-        return redirect(url_for("admin_classes"))
+        return redirect(_staff_home_url("admin_classes"))
 
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (enrollment["class_id"],)).fetchone()
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
     if class_item and is_class_in_past(class_item):
         flash("Past classes are read-only.", "error")
         return redirect(url_for("admin_attendance", class_id=enrollment["class_id"]))
@@ -12966,15 +12993,18 @@ def update_enrollment_moves(enrollment_id):
 
 
 @app.post("/admin/enrollment/<int:enrollment_id>/admin-notes")
-@admin_required
+@admin_or_instructor_required
 def update_enrollment_admin_notes(enrollment_id):
     db = get_db()
     enrollment = db.execute("SELECT id, class_id FROM enrollments WHERE id = ?", (enrollment_id,)).fetchone()
     if not enrollment:
         flash("Participant not found.", "error")
-        return redirect(url_for("admin_classes"))
+        return redirect(_staff_home_url("admin_classes"))
 
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (enrollment["class_id"],)).fetchone()
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
     if class_item and is_class_in_past(class_item):
         flash("Past classes are read-only.", "error")
         return redirect(url_for("admin_attendance", class_id=enrollment["class_id"]))
@@ -12990,7 +13020,7 @@ def update_enrollment_admin_notes(enrollment_id):
 
 
 @app.post("/admin/enrollment/<int:enrollment_id>/user-notes")
-@admin_required
+@admin_or_instructor_required
 def update_enrollment_user_notes(enrollment_id):
     return update_enrollment_admin_notes(enrollment_id)
 
@@ -13006,16 +13036,19 @@ def _push_waitlist_promoted(db, enrollment, class_item):
 
 
 @app.post("/admin/enrollment/<int:enrollment_id>/promote")
-@admin_required
+@admin_or_instructor_required
 def promote_waiting(enrollment_id):
     db = get_db()
     enrollment = db.execute("SELECT * FROM enrollments WHERE id = ?", (enrollment_id,)).fetchone()
     if not enrollment or enrollment["status"] != "waiting":
         flash("Waiting list participant not found.", "error")
-        return redirect(url_for("admin_dashboard"))
+        return redirect(_staff_home_url())
 
     class_id = enrollment["class_id"]
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
     if class_item and is_class_in_past(class_item):
         flash("Past classes are read-only.", "error")
         return redirect(url_for("admin_attendance", class_id=class_id))
@@ -13060,16 +13093,19 @@ def promote_waiting(enrollment_id):
 
 
 @app.post("/admin/enrollment/<int:enrollment_id>/delete")
-@admin_required
+@admin_or_instructor_required
 def delete_enrollment(enrollment_id):
     db = get_db()
     enrollment = db.execute("SELECT class_id FROM enrollments WHERE id = ?", (enrollment_id,)).fetchone()
     if not enrollment:
         flash("Participant not found.", "error")
-        return redirect(url_for("admin_dashboard"))
+        return redirect(_staff_home_url())
 
     class_id = enrollment["class_id"]
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (class_id,)).fetchone()
+    denied = _deny_instructor(db, class_item)
+    if denied:
+        return denied
     if class_item and is_class_in_past(class_item):
         flash("Past classes are read-only.", "error")
         return redirect(url_for("admin_attendance", class_id=class_id))

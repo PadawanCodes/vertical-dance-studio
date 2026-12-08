@@ -1,5 +1,5 @@
 {#- Vertical 2.0 shell: members outside /admin/, and visitors on the Studio/Book pages. -#}
-{%- set v2_member = session.get('role') in ['user', 'instructor'] and not request.path.startswith('/admin/') -%}
+{%- set v2_member = session.get('role') in ['user', 'instructor'] and (not request.path.startswith('/admin/') or (session.get('role') == 'instructor' and request.endpoint in ['admin_attendance', 'admin_plan_class'])) -%}
 {%- set v2_visitor = not session.get('role') and request.endpoint in ['home', 'studio_page', 'schedule', 'about_us', 'community', 'memberships_page', 'book_studio', 'login', 'user_register', 'forgot_password', 'reset_password'] -%}
 {#- Admins keep their own header, but the schedule page body uses the v2 tokens. -#}
 {%- set v2_admin_page = session.get('role') == 'admin' and (request.endpoint in ['schedule', 'home', 'studio_page', 'book_studio', 'about_us', 'polibrary', 'community', 'admin_dashboard', 'admin_people', 'admin_business', 'admin_piggy_bank', 'admin_studio_overview', 'admin_wrapped_preview', 'admin_studio', 'admin_bingo_user', 'admin_requests', 'admin_requests_past', 'admin_pole_dictionary', 'admin_class_planning', 'admin_plan_class', 'admin_attendance', 'admin_classes', 'admin_class_catalog', 'admin_class_calculator', 'admin_class_overview', 'admin_users', 'admin_instructors', 'admin_team', 'memberships_page'] or (request.endpoint == 'admin_settings' and request.args.get('tab') in ['bingo', 'promo', 'terms', 'ux', 'notifications'])) -%}
@@ -40,10 +40,10 @@
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}">
 </head>
-<body class="{% if v2 %}v2 {% endif %}{% if v2_adminnav %}v2-adminnav {% endif %}{% if request.endpoint in ['login', 'user_register', 'forgot_password', 'reset_password'] %}v2-notabs {% endif %}{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
+<body class="{% if v2 %}v2 {% endif %}{% if v2_adminnav %}v2-adminnav {% endif %}{% if request.endpoint in ['login', 'user_register', 'forgot_password', 'reset_password'] %}v2-notabs {% endif %}{% if request.endpoint in ['user_account', 'account_preview'] %}account-page {% endif %}{% if request.endpoint == 'community' %}community-page{% endif %} {% if session.get('role') == 'admin' %}va-redesign va-admin-shell{% elif session.get('role') == 'instructor' and request.path.startswith('/admin/') and not v2 %}va-redesign va-admin-shell{% elif session.get('role') in ['user', 'instructor'] %}va-redesign va-member{% else %}va-public{% endif %}">
 {% if v2_adminnav %}
   {% include 'v2/_admin_shell.html' %}
-{% elif session.get('role') == 'admin' or (session.get('role') == 'instructor' and request.path.startswith('/admin/')) %}
+{% elif session.get('role') == 'admin' or (session.get('role') == 'instructor' and request.path.startswith('/admin/') and not v2) %}
   <header class="va-header">
     <div class="va-header__inner">
       <button type="button" class="va-mobile-btn va-mobile-btn--menu" id="va-open-nav" aria-label="Open navigation" aria-controls="va-nav-drawer">

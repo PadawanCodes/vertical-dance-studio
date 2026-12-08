@@ -1,5 +1,5 @@
 {# Polibrary card on /user/account?tab=dictionary: same move cards as /polibrary, photos live in a sheet that opens per move. #}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207g">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207h">
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/accountpolibrary.css') }}?v=20261207m">
 {% from 'v2/_macros.html' import move_actions with context %}
 {% set status_labels = {'wishlist': 'Wishlist', 'in_progress': 'In progress', 'achieved': 'Achieved', 'both_sides': 'Both sides'} %}
@@ -49,15 +49,13 @@
     {% set photo_url = move['official_image_url'] or (shared[0]['url'] if shared else (own[0]['url'] if own else none)) %}
     {% set photo_total = (1 if move['official_image_url'] else 0) + shared|length %}
     {% set img_pos = move['image_position'] or 'center' %}
-    <article class="plib-move-row" id="move-{{ move['id'] }}" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details', '') }}" data-move-desc="{{ move.get('description') or '' }}" data-move-official="{{ move['official_image_url'] or '' }}">
+    <article class="plib-move-row{% if not photo_url %} plib-move-row--noimg{% endif %}" id="move-{{ move['id'] }}" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details', '') }}" data-move-desc="{{ move.get('description') or '' }}" data-move-official="{{ move['official_image_url'] or '' }}">
+      {% if photo_url %}
       <div class="plib-move-row__img" data-open-move>
-        {% if photo_url %}
-          <img src="{{ photo_url }}" alt="" loading="lazy" style="object-position: {{ img_pos if move['official_image_url'] else 'center' }};">
-          {% if photo_total > 1 %}<span class="plib-photo-count">{{ photo_total }} photos</span>{% endif %}
-        {% else %}
-          <span class="plib-move-row__no-img">No photo yet</span>
-        {% endif %}
+        <img src="{{ photo_url }}" alt="" loading="lazy" style="object-position: {{ img_pos if move['official_image_url'] else 'center' }};">
+        {% if photo_total > 1 %}<span class="plib-photo-count">{{ photo_total }} photos</span>{% endif %}
       </div>
+      {% endif %}
       <div class="plib-move-row__body" data-open-move>
         <span class="plib-move-row__name">{{ move['name'] }}</span>
         {% if category['key'] == 'combos' and move.get('combo_details') %}<span class="plib-move-row__meta">{{ move['combo_details'] }}</span>{% endif %}

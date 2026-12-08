@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico, hero, explore_toggle, move_actions with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207g">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207h">
 {% set is_member = session.get('user_id') is not none %}
 {% set status_labels = {'wishlist': 'Wishlist', 'in_progress': 'In progress', 'achieved': 'Achieved', 'both_sides': 'Both sides'} %}
 
@@ -84,18 +84,19 @@
     {% set current_status = move_status_map.get(move['id']) %}
     {% set first_photo = move['shared_photos'][0] if move['shared_photos'] else none %}
     {% set img_pos = move['image_position'] or 'center' %}
-    <div class="plib-move-row" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details', '') }}" data-move-desc="{{ move.get('description') or '' }}" data-move-official="{{ move['official_image_url'] or '' }}">
+    {% set has_photo = move['official_image_url'] or first_photo %}
+    <div class="plib-move-row{% if not has_photo %} plib-move-row--noimg{% endif %}" data-move-row="1" data-move-id="{{ move['id'] }}" data-move-name="{{ move['name']|lower }}" data-current-status="{{ current_status or 'none' }}" data-move-fullname="{{ move['name'] }}" data-move-category="{{ category['label'] }}" data-move-combo="{{ move.get('combo_details', '') }}" data-move-desc="{{ move.get('description') or '' }}" data-move-official="{{ move['official_image_url'] or '' }}">
+      {% if has_photo %}
       <div class="plib-move-row__img">
         {% if move['official_image_url'] %}
           <img src="{{ move['official_image_url'] }}" alt="" loading="lazy" style="object-position: {{ img_pos }};">
           {% if move['shared_photos'] %}<span class="plib-photo-count">{{ move['shared_photos']|length + 1 }} photos</span>{% endif %}
-        {% elif first_photo %}
+        {% else %}
           <img src="{{ first_photo['url'] }}" alt="" loading="lazy" style="object-position: {{ img_pos }};">
           {% if move['shared_photos']|length > 1 %}<span class="plib-photo-count">{{ move['shared_photos']|length }} photos</span>{% endif %}
-        {% else %}
-          <span class="plib-move-row__no-img">No photo yet</span>
         {% endif %}
       </div>
+      {% endif %}
       <div class="plib-move-row__body">
         <span class="plib-move-row__name">{{ move['name'] }}</span>
         {% if category['key'] == 'combos' and move.get('combo_details') %}<span class="plib-move-row__meta">{{ move['combo_details'] }}</span>{% endif %}
