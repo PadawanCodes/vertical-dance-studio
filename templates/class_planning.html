@@ -43,9 +43,11 @@
           </span>
         </div>
         {% if person['status'] != 'enrolled' %}<span class="v2-chip">Waiting</span>{% endif %}
+        {% if session.get('role') == 'admin' %}
         <button type="button" class="cp-history"
                 data-email="{{ person['participant_email']|e }}"
                 data-name="{{ person['participant_name']|e }}">History</button>
+        {% endif %}
       </header>
 
       <div class="cp-sec">
@@ -99,6 +101,7 @@
   <p class="cp-none">No participants enrolled yet.</p>
   {% endif %}
 
+  {% if session.get('role') == 'admin' %}
   <div id="cp-history" class="fm-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="cp-history-title">
     <div class="fm-sheet__card">
       <div class="fm-sheet__head">
@@ -108,6 +111,7 @@
       <div id="cp-history-body"></div>
     </div>
   </div>
+  {% endif %}
 
 </div>
 
@@ -186,6 +190,7 @@
   });
 
   var modal = document.getElementById('cp-history');
+  if (!modal) return;
   var modalTitle = document.getElementById('cp-history-title');
   var modalBody = document.getElementById('cp-history-body');
   function closeModal() { modal.hidden = true; }

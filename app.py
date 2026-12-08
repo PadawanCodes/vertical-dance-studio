@@ -11923,7 +11923,7 @@ def _deny_instructor(db, class_item):
 
 
 @app.get("/admin/api/user-note-history")
-@admin_or_instructor_required
+@admin_required
 def admin_user_note_history():
     email = request.args.get("email", "").strip().lower()
     if not email:
