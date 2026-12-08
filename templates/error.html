@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="v2-page" style="max-width: 560px;">
+  <h1 style="margin: 24px 0 8px; font: 700 34px/1.1 var(--v2-font-heading, system-ui);">{{ title }}</h1>
+  <p style="margin: 0 0 24px; font: 400 16px/1.5 var(--v2-font-body, system-ui); color: var(--v2-muted, #6a685d);">{{ message }}</p>
+  <p style="display: flex; flex-wrap: wrap; gap: 10px; margin: 0;">
+    <a class="v2-btn v2-btn--orange" href="{{ url_for('admin_dashboard') if session.get('role') == 'admin' else url_for('home') }}">{{ 'Back to Today' if session.get('role') == 'admin' else 'Back to home' }}</a>
+    <a class="v2-btn v2-btn--ghost" href="javascript:history.back()">Go back</a>
+  </p>
+</div>
+{% endblock %}

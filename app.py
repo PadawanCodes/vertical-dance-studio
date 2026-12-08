@@ -4923,6 +4923,31 @@ def reset_password(token):
     return render_template("reset_password.html")
 
 
+def _error_page(code, title, message):
+    wants_json = "/api/" in request.path or request.accept_mimetypes.best == "application/json"
+    if wants_json:
+        return jsonify({"error": title}), code
+    try:
+        return render_template("error.html", code=code, title=title, message=message), code
+    except Exception:
+        return f"{title}", code
+
+
+@app.errorhandler(404)
+def page_not_found(_error):
+    return _error_page(404, "Page not found", "That page doesn't exist, or it has moved.")
+
+
+@app.errorhandler(403)
+def forbidden(_error):
+    return _error_page(403, "No access", "You don't have access to that page.")
+
+
+@app.errorhandler(500)
+def server_error(_error):
+    return _error_page(500, "Something went wrong", "We couldn't load that page. Please try again.")
+
+
 @app.get("/logout")
 def logout():
     clear_user_session()
