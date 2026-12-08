@@ -2,7 +2,7 @@
 {% from 'v2/_macros.html' import subhead, ico with context %}
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/explore.css') }}?v=20261207c">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/instructorhub.css') }}?v=20261207d">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/instructorhub.css') }}?v=20261208a">
 
 <div class="v2-page ih">
 
@@ -99,6 +99,56 @@
             </ol>
             {% else %}
             <p class="ih-att__empty">Nobody was booked into this class.</p>
+            {% endif %}
+
+            {% if c.can_manage and c.people %}
+            <p class="ih-att__title">Payments</p>
+            <ul class="ih-pay">
+              {% for pr in c.people %}
+              <li>
+                <form method="post" action="{{ url_for('update_enrollment_price', enrollment_id=pr.enrollment_id) }}" class="ih-pay__row">
+                  <input type="hidden" name="source" value="instructor">
+                  <span class="ih-pay__name">{{ pr.name }}</span>
+                  <select name="price_option_id" aria-label="Plan or price for {{ pr.name }}">
+                    <option value="none">Not set</option>
+                    {% for po in price_options %}<option value="{{ po['id'] }}"{% if pr.price_option_id == po['id'] %} selected{% endif %}>{{ po['name'] }}</option>{% endfor %}
+                  </select>
+                  <label class="ih-pay__paid"><input type="checkbox" name="paid_today"{% if pr.paid %} checked{% endif %}> Paid</label>
+                  <button type="submit" class="ih-pay__save">Save</button>
+                </form>
+              </li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+
+            {% if c.can_manage %}
+            <details class="ih-assign">
+              <summary class="ih-assign__sum">Assign membership</summary>
+              {% if c.candidates and c.plans %}
+              <form method="post" action="{{ url_for('admin_assign_membership_from_class', class_id=c.id) }}" class="ih-assign__form">
+                <input type="hidden" name="next" value="/instructor">
+                <label class="ih-field"><span>Member</span>
+                  <select name="participant_email" required>
+                    <option value="" disabled selected>Select member</option>
+                    {% for cand in c.candidates %}<option value="{{ cand.email }}">{{ cand.name }}</option>{% endfor %}
+                  </select>
+                </label>
+                <label class="ih-field"><span>Membership plan</span>
+                  <select name="membership_option_id" required>
+                    <option value="" disabled selected>Select plan</option>
+                    {% for plan in c.plans %}<option value="{{ plan.id }}">{{ plan.name }}</option>{% endfor %}
+                  </select>
+                </label>
+                <div class="ih-two">
+                  <label class="ih-field"><span>Starts</span><input type="date" name="start_date" value="{{ c.date_iso }}" required></label>
+                  <label class="ih-field"><span>Classes left <em>(optional)</em></span><input type="number" min="0" name="classes_left" placeholder="Full plan"></label>
+                </div>
+                <div class="ih-actions"><button type="submit" class="v2-btn">Assign</button></div>
+              </form>
+              {% else %}
+              <p class="ih-att__empty">{% if not c.plans %}No membership plans for this class type.{% else %}Everyone who came already has an active membership, or isn't a registered member.{% endif %}</p>
+              {% endif %}
+            </details>
             {% endif %}
           </div>
         </details>

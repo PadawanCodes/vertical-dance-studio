@@ -8819,7 +8819,7 @@ def _instructor_past_classes(db, user, now_local):
     people_by_class = {}
     for person in db.execute(
         f"""
-        SELECT class_id, participant_name, participant_email, status, paid_today, price_ron
+        SELECT id, class_id, participant_name, participant_email, status, paid_today, price_ron, price_option_id
         FROM enrollments
         WHERE class_id IN ({id_placeholders})
         ORDER BY created_at ASC
@@ -8829,9 +8829,34 @@ def _instructor_past_classes(db, user, now_local):
         people_by_class.setdefault(person["class_id"], []).append(person)
     cards = []
     grand_total = 0
+    my_types = set(types)
+    price_options = [dict(option) for option in get_price_options()]
+    emails = {
+        (person["participant_email"] or "").strip().lower()
+        for people in people_by_class.values() for person in people
+        if (person["participant_email"] or "").strip()
+    }
+    user_by_email = {}
+    if emails:
+        user_by_email = {
+            row["email"]: row["id"] for row in db.execute(
+                f"SELECT id, lower(email) AS email FROM users WHERE lower(email) IN ({','.join('?' for _ in emails)})",
+                list(emails),
+            ).fetchall()
+        }
+    active_lanes = {
+        (row["user_id"], row["lane"]) for row in db.execute(
+            "SELECT user_id, lower(category) AS lane FROM user_memberships WHERE status = 'active'"
+        ).fetchall()
+    }
     for row, start in past:
         people = people_by_class.get(row["id"], [])
+        class_type = (row["class_type"] or "").strip()
+        can_manage = class_type.lower() in my_types
         attendees = []
+        rows_for_form = []
+        candidates = []
+        seen = set()
         for person in people:
             if person["status"] != "enrolled":
                 continue
@@ -8839,6 +8864,20 @@ def _instructor_past_classes(db, user, now_local):
             if not name:
                 name = (person["participant_email"] or "").split("@")[0] or "Guest"
             attendees.append(name)
+            rows_for_form.append({
+                "enrollment_id": person["id"], "name": name,
+                "price_option_id": person["price_option_id"], "paid": bool(person["paid_today"]),
+            })
+            email = (person["participant_email"] or "").strip().lower()
+            uid = user_by_email.get(email)
+            if uid and email not in seen and (uid, class_type.lower()) not in active_lanes:
+                seen.add(email)
+                candidates.append({"email": email, "name": name})
+        plans = [
+            {"id": option["id"], "name": option["name"]}
+            for option in price_options
+            if option.get("is_membership") and _price_option_matches_class_type(option, class_type)
+        ]
         earned = sum((person["price_ron"] or 0) for person in people if person["paid_today"])
         grand_total += earned
         end = start + timedelta(minutes=row["duration_minutes"] or 90)
@@ -8847,7 +8886,13 @@ def _instructor_past_classes(db, user, now_local):
             "class_type": row["class_type"],
             "date_label": f"{start.strftime('%a')} {start.day} {start.strftime('%b')}",
             "time_range": f"{start.strftime('%H:%M')}\u2013{end.strftime('%H:%M')}",
+            "id": row["id"],
+            "date_iso": start.date().isoformat(),
             "attendees": attendees,
+            "people": rows_for_form,
+            "candidates": candidates,
+            "plans": plans,
+            "can_manage": can_manage,
             "earned": earned,
         })
     return cards, grand_total
@@ -8914,6 +8959,7 @@ def _render_instructor_hub(form=None, error=None, open_add=False):
         level_options=CLASS_LEVEL_OPTIONS,
         upcoming_classes=_instructor_upcoming_classes(db, user["id"], get_current_time()),
         past_classes=past_classes,
+        price_options=[dict(option) for option in get_price_options()],
         total_earned=total_earned,
         form=form or {},
         add_error=error,
@@ -11639,20 +11685,25 @@ def admin_classes():
 @admin_or_instructor_required
 def admin_assign_membership_from_class(class_id):
     db = get_db()
+    from_hub = session.get("role") == "instructor" and request.form.get("next") == "/instructor"
+
+    def back(**kwargs):
+        return redirect(url_for("instructor_hub", open="classes") if from_hub else url_for("admin_classes", **kwargs))
+
     class_item = db.execute(
         "SELECT id, class_type, start_time FROM classes WHERE id = ?",
         (class_id,),
     ).fetchone()
     if not class_item:
         flash("Class not found.", "error")
-        return redirect(url_for("admin_classes"))
+        return back()
 
     if session.get("role") == "instructor":
         instructor_types = get_instructor_class_types(db, session.get("admin_user_id") or session.get("user_id"))
         allowed_types = {t.strip().lower() for t in (instructor_types or set())}
         if (class_item["class_type"] or "").strip().lower() not in allowed_types:
             flash("You don't have access to assign memberships for this class.", "error")
-            return redirect(url_for("admin_classes"))
+            return back()
 
     participant_email = (request.form.get("participant_email") or "").strip().lower()
     membership_option_raw = (request.form.get("membership_option_id") or "").strip()
@@ -11662,7 +11713,7 @@ def admin_assign_membership_from_class(class_id):
 
     if not participant_email or not membership_option_raw.isdigit():
         flash("Choose a participant and a membership plan.", "error")
-        return redirect(url_for("admin_classes", past_month=past_month))
+        return back(past_month=past_month)
 
     user_row = db.execute(
         "SELECT id, email FROM users WHERE lower(email) = ? LIMIT 1",
@@ -11670,7 +11721,7 @@ def admin_assign_membership_from_class(class_id):
     ).fetchone()
     if not user_row:
         flash("Selected participant is not a registered user.", "error")
-        return redirect(url_for("admin_classes", past_month=past_month))
+        return back(past_month=past_month)
 
     membership_option_id = int(membership_option_raw)
     membership_option = db.execute(
@@ -11685,19 +11736,19 @@ def admin_assign_membership_from_class(class_id):
     ).fetchone()
     if not membership_option:
         flash("Membership option not found.", "error")
-        return redirect(url_for("admin_classes", past_month=past_month))
+        return back(past_month=past_month)
 
     class_type = (class_item["class_type"] or "").strip()
     if not _price_option_matches_class_type(dict(membership_option), class_type):
         flash("This membership is not allowed for the selected class type.", "error")
-        return redirect(url_for("admin_classes", past_month=past_month))
+        return back(past_month=past_month)
 
     if start_date_raw:
         try:
             start_date = datetime.fromisoformat(start_date_raw)
         except ValueError:
             flash("Start date must be valid.", "error")
-            return redirect(url_for("admin_classes", past_month=past_month))
+            return back(past_month=past_month)
     else:
         start_date = parse_class_time(class_item["start_time"])
 
@@ -11705,11 +11756,11 @@ def admin_assign_membership_from_class(class_id):
     if classes_left_raw:
         if not classes_left_raw.isdigit():
             flash("Classes left must be a number.", "error")
-            return redirect(url_for("admin_classes", past_month=past_month))
+            return back(past_month=past_month)
         classes_left = int(classes_left_raw)
         if classes_left < 0:
             flash("Classes left must be 0 or more.", "error")
-            return redirect(url_for("admin_classes", past_month=past_month))
+            return back(past_month=past_month)
 
     classes_used_offset = membership_option["classes_count"] - classes_left
 
@@ -11737,12 +11788,12 @@ def admin_assign_membership_from_class(class_id):
     if existing_active:
         flash(f"This user already has an active {class_type} membership.", "error")
         db.commit()
-        return redirect(url_for("admin_classes", past_month=past_month))
+        return back(past_month=past_month)
 
     end_date_value = compute_membership_end_date(start_date, membership_option["availability_window"])
     if not end_date_value:
         flash("Could not calculate membership end date from availability.", "error")
-        return redirect(url_for("admin_classes", past_month=past_month))
+        return back(past_month=past_month)
 
     db.execute(
         """
@@ -11780,7 +11831,7 @@ def admin_assign_membership_from_class(class_id):
     db.commit()
 
     flash("Membership assigned successfully.", "success")
-    return redirect(url_for("admin_classes", past_month=past_month))
+    return back(past_month=past_month)
 
 
 @app.get("/admin/class-planning")
@@ -12883,23 +12934,30 @@ def admin_add_participant(class_id):
 
 
 @app.post("/admin/enrollment/<int:enrollment_id>/price")
-@admin_required
+@admin_or_instructor_required
 def update_enrollment_price(enrollment_id):
     db = get_db()
     enrollment = db.execute("SELECT id, class_id FROM enrollments WHERE id = ?", (enrollment_id,)).fetchone()
     if not enrollment:
         flash("Participant not found.", "error")
-        return redirect(url_for("admin_dashboard"))
+        return redirect(_staff_home_url())
 
     source = request.form.get("source", "attendance").strip()
 
     def _redirect_target():
+        if source == "instructor":
+            return redirect(url_for("instructor_hub", open="classes"))
         if source == "calculator":
             return redirect(url_for("admin_class_calculator_detail", class_id=enrollment["class_id"]))
         return redirect(url_for("admin_attendance", class_id=enrollment["class_id"]))
 
     class_item = db.execute("SELECT * FROM classes WHERE id = ?", (enrollment["class_id"],)).fetchone()
-    if source != "calculator" and class_item and is_class_in_past(class_item):
+    if session.get("role") == "instructor":
+        denied = _deny_instructor(db, class_item)
+        if denied:
+            return denied
+        source = "instructor"
+    if source not in {"calculator", "instructor"} and class_item and is_class_in_past(class_item):
         flash("Past classes are read-only.", "error")
         return _redirect_target()
 

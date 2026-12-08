@@ -87,3 +87,25 @@ body.v2 .ih-att__empty { margin: 0; font: 400 14px/1.4 var(--v2-font-body); colo
   body.v2 .ih-class__sum .hm-item__when { width: 70px; }
   body.v2 .ih-money strong { font-size: 14px; }
 }
+
+/* Payments and membership assignment on past classes */
+body.v2 .ih-pay { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+body.v2 .ih-pay__row { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; margin: 0; }
+body.v2 .ih-pay__name { grid-column: 1 / -1; font: 500 15px/1.2 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .ih-pay__row select { min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-hair); border-radius: 12px; background: var(--v2-paper); color: var(--v2-ink); font-size: 16px; }
+body.v2 .ih-pay__paid { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--v2-font-body); white-space: nowrap; }
+body.v2 .ih-pay__paid input { width: 20px; height: 20px; accent-color: var(--v2-green); }
+body.v2 .ih-pay__save {
+  grid-column: 1 / -1; min-height: 40px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--v2-hair) !important; background: var(--v2-paper) !important; color: var(--v2-ink) !important;
+  font: 500 14px/1 var(--v2-font-body) !important; text-transform: none !important; letter-spacing: normal !important;
+}
+body.v2 .ih-assign { margin-top: 6px; border-top: 1px solid var(--v2-hair); padding-top: 12px; }
+body.v2 .ih-assign__sum { cursor: pointer; list-style: none; font: 700 15px/1.2 var(--v2-font-body); color: var(--v2-green-deep); min-height: 44px; display: flex; align-items: center; }
+body.v2 .ih-assign__sum::-webkit-details-marker { display: none; }
+body.v2 .ih-assign__form { display: grid; gap: 4px; padding-top: 6px; }
+@media (min-width: 560px) {
+  body.v2 .ih-pay__row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto auto; }
+  body.v2 .ih-pay__name { grid-column: auto; }
+  body.v2 .ih-pay__save { grid-column: auto; padding: 0 16px; }
+}
