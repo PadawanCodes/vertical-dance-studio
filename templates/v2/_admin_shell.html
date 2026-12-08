@@ -54,6 +54,13 @@
     {% endif %}
   </div>
   {% endfor %}
+  <div class="ad-side__foot">
+    <span class="ad-side__who">{{ _admin_name }}{% if _admin_email %}<small>{{ _admin_email }}</small>{% endif %}</span>
+    <a class="ad-side__logout" href="{{ url_for('logout') }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#v2i-logout"/></svg>
+      Log out
+    </a>
+  </div>
 </nav>
 
 {# Mobile bottom bar #}
