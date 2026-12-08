@@ -8781,19 +8781,27 @@ def _instructor_class_type_names(db, user_id):
 
 
 def _instructor_past_classes(db, user, now_local):
-    """Classes this instructor has already taught, newest first, with who attended and what the class earned."""
+    """Past classes in this instructor's class types, plus any listed under their name, newest first,
+    with who attended and what the class earned."""
     keys = sorted(_instructor_name_keys(user))
-    if not keys:
+    types = [name.lower() for name in _instructor_class_type_names(db, user["id"])]
+    conditions, params = [], []
+    if types:
+        conditions.append(f"(lower(trim(class_type)) IN ({','.join('?' for _ in types)}) AND COALESCE(is_event, 0) = 0)")
+        params.extend(types)
+    if keys:
+        conditions.append(f"lower(trim(instructor)) IN ({','.join('?' for _ in keys)})")
+        params.extend(keys)
+    if not conditions:
         return [], 0
-    placeholders = ",".join("?" for _ in keys)
     class_rows = db.execute(
         f"""
         SELECT id, title, start_time, duration_minutes, class_type
         FROM classes
-        WHERE lower(trim(instructor)) IN ({placeholders})
+        WHERE {' OR '.join(conditions)}
         ORDER BY start_time DESC
         """,
-        keys,
+        params,
     ).fetchall()
     past = []
     for row in class_rows:
