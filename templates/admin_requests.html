@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico with context %}
 {% from '_request_card.html' import request_card with context %}
+{% from '_ot_manage.html' import ot_manage with context %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261211b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261211c">
 <div class="v2-page rq">
 
   <h1 class="rq-title">Calendar &amp; requests</h1>
@@ -85,11 +86,11 @@
                 {% for label, url in b.detail.links %}<a class="rq-pop__btn" href="{{ url }}">{{ label }}</a>{% endfor %}
                 {% if b.detail.decide_request_id %}
                 <form method="post" action="{{ url_for('admin_reject_open_training', request_id=b.detail.decide_request_id) }}" onsubmit="return confirm('Reject this request?');">
-                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
                   <button type="submit" class="rq-pop__btn rq-pop__btn--no">Reject</button>
                 </form>
                 <form method="post" action="{{ url_for('admin_approve_open_training', request_id=b.detail.decide_request_id) }}">
-                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
                   <button type="submit" class="rq-pop__btn rq-pop__btn--yes">Approve</button>
                 </form>
                 {% endif %}
@@ -99,6 +100,7 @@
                 </form>
                 {% endif %}
               </div>
+              {% if b.detail.manage %}<div class="rq-pop__manage">{{ ot_manage(b.detail.manage) }}</div>{% endif %}
             </template>
             {% endfor %}
           </div>

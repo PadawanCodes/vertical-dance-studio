@@ -1,0 +1,25 @@
+{# Admin controls for one open training (request or booking): edit time, open/closed and note, or delete.
+   m: id, start_time (ISO), is_open, notes. Posts back to the page it is shown on. #}
+{% macro ot_manage(m) %}
+  {% set back = request.full_path.rstrip('?') %}
+  <details class="rq-manage">
+    <summary class="rq-manage__sum">Edit</summary>
+    <form method="post" action="{{ url_for('admin_edit_open_training', request_id=m.id) }}" class="rq-manage__form">
+      <input type="hidden" name="next" value="{{ back }}">
+      <div class="rq-manage__row">
+        <label>Date<input type="date" name="ot_date" value="{{ m.start_time[:10] }}" required></label>
+        <label>Start<input type="time" name="ot_time" value="{{ m.start_time[11:16] }}" step="300" required></label>
+      </div>
+      <div class="rq-manage__row rq-manage__row--radios">
+        <label><input type="radio" name="ot_visibility" value="closed"{% if not m.is_open %} checked{% endif %}> Closed</label>
+        <label><input type="radio" name="ot_visibility" value="open"{% if m.is_open %} checked{% endif %}> Open to others</label>
+      </div>
+      <label>Note<input type="text" name="ot_notes" value="{{ m.notes or '' }}" maxlength="500"></label>
+      <button type="submit" class="rq-pop__btn rq-pop__btn--yes">Save changes</button>
+    </form>
+  </details>
+  <form method="post" action="{{ url_for('admin_delete_open_training', request_id=m.id) }}" class="rq-manage__del" onsubmit="return confirm('Delete this open training? The people in it will be told and their spots released.');">
+    <input type="hidden" name="next" value="{{ back }}">
+    <button type="submit" class="rq-pop__btn rq-pop__btn--no">Delete</button>
+  </form>
+{% endmacro %}

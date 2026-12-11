@@ -4313,6 +4313,20 @@ def cancel_open_training(request_id):
     if not row:
         flash("That request can't be cancelled any more.", "error")
         return redirect(url_for("user_account", tab="classes"))
+    try:
+        when_label = datetime.fromisoformat(row["start_time"]).strftime("%a %d %b, %H:%M")
+    except ValueError:
+        when_label = row["start_time"]
+    # Tell people first: the participants list goes away with the request.
+    _tell_open_training_people(db, row, "Open training cancelled", f"cancelled their open training on {when_label}.")
+    _delete_open_training(db, row)
+    db.commit()
+    flash("Open training cancelled.", "success")
+    return redirect(url_for("user_account", tab="classes"))
+
+
+def _delete_open_training(db, row):
+    """Remove a request together with the class and spots that approving it created. Does not commit."""
     class_id = row["approved_class_id"]
     if class_id:
         enrollment_ids = [r["id"] for r in db.execute("SELECT id FROM enrollments WHERE class_id = ?", (class_id,)).fetchall()]
@@ -4322,19 +4336,103 @@ def cancel_open_training(request_id):
                 enrollment_ids,
             )
         db.execute("DELETE FROM enrollments WHERE class_id = ?", (class_id,))
-    # Tell people first: the participants list goes away with the request.
+    db.execute("DELETE FROM open_training_request_participants WHERE request_id = ?", (row["id"],))
+    db.execute("DELETE FROM open_training_requests WHERE id = ?", (row["id"],))
+    if class_id:
+        db.execute("DELETE FROM classes WHERE id = ?", (class_id,))
+
+
+def _tell_open_training_group(db, row, title, body):
+    """The requester and invited members hear what the studio changed."""
+    ids = [row["requester_user_id"]] + [
+        r["user_id"] for r in db.execute(
+            "SELECT user_id FROM open_training_request_participants WHERE request_id = ?", (row["id"],)
+        ).fetchall()
+    ]
+    for user_id in ids:
+        try:
+            notify_member(db, user_id, "requests", title, body, url="/user/account?tab=classes", tag=f"ot-admin-{row['id']}")
+        except Exception:
+            pass
+
+
+@app.post("/admin/open-training/<int:request_id>/edit")
+@admin_required
+def admin_edit_open_training(request_id):
+    """Change when an open training happens, whether it is open or closed, and its note."""
+    db = get_db()
+    back = redirect(_admin_requests_next())
+    row = db.execute("SELECT * FROM open_training_requests WHERE id = ?", (request_id,)).fetchone()
+    if not row or row["status"] not in ("pending", "approved"):
+        flash("That open training can't be edited.", "error")
+        return back
+    start_dt = _parse_open_training_start(request.form.get("ot_date"), request.form.get("ot_time"))
+    if not start_dt:
+        flash("Please choose a valid date and time.", "error")
+        return back
+    end_dt = start_dt + timedelta(hours=OPEN_TRAINING_DURATION_HOURS)
+    clashes = [
+        label for busy_start, busy_end, _kind, label in get_open_training_busy_intervals(db, ignore_request_id=request_id)
+        if start_dt < busy_end and end_dt > busy_start
+    ]
+    if clashes:
+        flash(f"That time overlaps {', '.join(sorted(set(clashes)))}. Pick a free time.", "error")
+        return back
+    is_open = 1 if request.form.get("ot_visibility") == "open" else 0
+    notes = " ".join((request.form.get("ot_notes") or "").split())[:500] or None
+    new_start = start_dt.isoformat(timespec="minutes")
+    db.execute(
+        "UPDATE open_training_requests SET start_time = ?, is_open = ?, notes = ? WHERE id = ?",
+        (new_start, is_open, notes, request_id),
+    )
+    class_id = row["approved_class_id"]
+    if class_id:
+        enrolled = db.execute(
+            "SELECT COUNT(*) FROM enrollments WHERE class_id = ? AND status = 'enrolled'", (class_id,)
+        ).fetchone()[0]
+        guests = row["guest_count"] or 0
+        capacity = (
+            max(OPEN_TRAINING_MAX_PARTICIPANTS - guests, enrolled)
+            if is_open else min(max(enrolled + guests, 1), OPEN_TRAINING_MAX_PARTICIPANTS)
+        )
+        db.execute(
+            "UPDATE classes SET start_time = ?, enrollment_status = ?, capacity = ? WHERE id = ?",
+            (new_start, "open" if is_open else "closed", capacity, class_id),
+        )
+    db.commit()
+    if new_start != row["start_time"]:
+        try:
+            old_label = datetime.fromisoformat(row["start_time"]).strftime("%a %d %b, %H:%M")
+        except ValueError:
+            old_label = row["start_time"]
+        _tell_open_training_group(
+            db, row, "Open training moved",
+            f"The studio moved your open training from {old_label} to {start_dt.strftime('%a %d %b, %H:%M')}.",
+        )
+    flash("Open training updated.", "success")
+    return back
+
+
+@app.post("/admin/open-training/<int:request_id>/delete")
+@admin_required
+def admin_delete_open_training(request_id):
+    db = get_db()
+    row = db.execute("SELECT * FROM open_training_requests WHERE id = ?", (request_id,)).fetchone()
+    if not row:
+        flash("Open training not found.", "error")
+        return redirect(_admin_requests_next())
     try:
         when_label = datetime.fromisoformat(row["start_time"]).strftime("%a %d %b, %H:%M")
     except ValueError:
         when_label = row["start_time"]
-    _tell_open_training_people(db, row, "Open training cancelled", f"cancelled their open training on {when_label}.")
-    db.execute("DELETE FROM open_training_request_participants WHERE request_id = ?", (request_id,))
-    db.execute("DELETE FROM open_training_requests WHERE id = ?", (request_id,))
-    if class_id:
-        db.execute("DELETE FROM classes WHERE id = ?", (class_id,))
+    if row["status"] == "approved":
+        _tell_open_training_group(
+            db, row, "Open training cancelled", f"The studio cancelled your open training on {when_label}."
+        )
+    _delete_open_training(db, row)
     db.commit()
-    flash("Open training cancelled.", "success")
-    return redirect(url_for("user_account", tab="classes"))
+    flash("Open training deleted.", "success")
+    return redirect(_admin_requests_next())
 
 
 def _admin_requests_next():
@@ -6328,7 +6426,10 @@ def build_admin_week_calendar(db, week_start):
             ]
             if req["notes"]:
                 rows.append(("Note", req["notes"]))
-            detail = {"heading": title, "rows": rows, "links": []}
+            detail = {
+                "heading": title, "rows": rows, "links": [],
+                "manage": {"id": req["id"], "start_time": req["start_time"], "is_open": req["is_open"], "notes": req["notes"] or ""},
+            }
             if status == "pending":
                 detail["decide_request_id"] = req["id"]
             elif req["approved_class_id"]:
@@ -9840,9 +9941,10 @@ def admin_booking_edit(booking_id):
 @admin_required
 def admin_booking_delete(booking_id):
     db = get_db()
-    db.execute("DELETE FROM open_training_request_participants WHERE request_id = ?", (booking_id,))
-    db.execute("DELETE FROM open_training_requests WHERE id = ?", (booking_id,))
-    db.commit()
+    row = db.execute("SELECT * FROM open_training_requests WHERE id = ?", (booking_id,)).fetchone()
+    if row:
+        _delete_open_training(db, row)
+        db.commit()
     flash("Booking deleted.", "success")
     return redirect(url_for("admin_bookings"))
 

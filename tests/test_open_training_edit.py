@@ -378,5 +378,46 @@ class NeedsPlanningTests(OpenTrainingTestBase):
         self.assertEqual(needs, {"Open training": False, "Pole Sport": True})
 
 
+class AdminManageOpenTrainingTests(OpenTrainingTestBase):
+    def admin(self):
+        return self.client("ada@ot.example")
+
+    def edit(self, request_id, **data):
+        form = {"ot_date": "2026-12-06", "ot_time": "14:00", "ot_visibility": "closed", "ot_notes": "", "next": "/admin/requests"}
+        form.update(data)
+        return self.admin().post(f"/admin/open-training/{request_id}/edit", data=form)
+
+    def test_admin_moves_an_approved_training_and_opens_it(self):
+        request_id, class_id = self.add_request("approved")
+        self.edit(request_id, ot_visibility="open", ot_notes="Bring water")
+        self.assertEqual(self.query("SELECT start_time, is_open, notes FROM open_training_requests"), [("2026-12-06T14:00", 1, "Bring water")])
+        self.assertEqual(self.query("SELECT start_time, enrollment_status, capacity FROM classes WHERE id=?", class_id),
+                         [("2026-12-06T14:00", "open", appmod.OPEN_TRAINING_MAX_PARTICIPANTS)])
+        self.notify_member.assert_called()  # the requester and the invited buddy hear about the new time
+
+    def test_admin_edit_rejects_a_clash_and_members_cannot_edit_or_delete_here(self):
+        request_id, _ = self.add_request("approved", start="2026-12-05T10:00")
+        self.add_request("approved", start="2026-12-06T14:00")
+        self.edit(request_id)
+        self.assertEqual(self.query("SELECT start_time FROM open_training_requests WHERE id=?", request_id), [("2026-12-05T10:00",)])
+        member = self.client()
+        member.post(f"/admin/open-training/{request_id}/edit", data={"ot_date": "2026-12-08", "ot_time": "09:00"})
+        member.post(f"/admin/open-training/{request_id}/delete")
+        self.assertEqual(len(self.query("SELECT id FROM open_training_requests")), 2)
+
+    def test_admin_delete_releases_the_class_and_spots(self):
+        request_id, class_id = self.add_request("approved")
+        self.admin().post(f"/admin/open-training/{request_id}/delete", data={"next": "/admin/requests"})
+        self.assertEqual(self.query("SELECT id FROM open_training_requests"), [])
+        self.assertEqual(self.query("SELECT id FROM classes WHERE id=?", class_id), [])
+        self.assertEqual(self.query("SELECT id FROM enrollments WHERE class_id=?", class_id), [])
+        self.notify_member.assert_called()
+
+    def test_legacy_bookings_delete_also_removes_the_class(self):
+        request_id, class_id = self.add_request("approved")
+        self.admin().post(f"/admin/bookings/{request_id}/delete")
+        self.assertEqual(self.query("SELECT id FROM classes WHERE id=?", class_id), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,20 +1,22 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico with context %}
 {% from '_request_card.html' import request_card with context %}
+{% from '_ot_manage.html' import ot_manage with context %}
 
 {# One open training booking: when, who, and whether others can join. Read only. #}
-{% macro booking_row(req) %}
+{% macro booking_row(req, manage=False) %}
   {% set names = [req.requester_name or req.requester_email] %}
   {% for p in req.participants %}{% set _ = names.append(p.full_name or p.email) %}{% endfor %}
   <li class="v2-panel rq-booking">
     <p class="rq-booking__when"><strong>{{ req.short_date_label }}</strong> &middot; {{ req.time_label }}&ndash;{{ req.end_time_label }}</p>
     <p class="rq-booking__who">{{ names|join(', ') }}{% if req.guest_count %} + {{ req.guest_count }} {{ 'guest' if req.guest_count == 1 else 'guests' }}{% if req.guest_names %} ({{ req.guest_names }}){% endif %}{% endif %}</p>
     <span class="rq-pill">{{ 'Open' if req.is_open else 'Closed' }}</span>
+    {% if manage %}<div class="rq-booking__manage">{{ ot_manage({'id': req.id, 'start_time': req.start_time, 'is_open': req.is_open, 'notes': req.notes}) }}</div>{% endif %}
   </li>
 {% endmacro %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261210b">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261211c">
 <div class="v2-page rq">
 
   <h1 class="rq-title">User requests</h1>
@@ -35,7 +37,7 @@
     <h2 class="v2-eyebrow v2-section-label" id="rq-upcoming-h">Upcoming bookings{% if upcoming_bookings %} <span class="rq-count">{{ upcoming_bookings|length }}</span>{% endif %}</h2>
     {% if upcoming_bookings %}
     <ul class="rq-list">
-      {% for req in upcoming_bookings %}{{ booking_row(req) }}{% endfor %}
+      {% for req in upcoming_bookings %}{{ booking_row(req, true) }}{% endfor %}
     </ul>
     {% else %}
     <p class="rq-empty">No upcoming bookings.</p>
