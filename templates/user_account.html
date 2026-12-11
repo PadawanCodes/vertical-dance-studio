@@ -947,6 +947,7 @@
             <span class="hm-item__title">Open training</span>
             <span class="hm-item__who">with <strong>You</strong>{% for p in req['participants'] %}, {{ p['full_name'] or p['email'] }}{% endfor %}</span>
             {% if req['guest_count'] %}<span class="hm-item__who">+ {{ req['guest_count'] }} {{ 'guest' if req['guest_count'] == 1 else 'guests' }}{% if req['guest_names'] %}: {{ req['guest_names'] }}{% endif %}</span>{% endif %}
+            <span class="hm-item__who">{{ 'Open: others can join' if req['is_open'] else 'Closed: just your group' }}</span>
             {% if req['notes'] %}<span class="hm-item__who tr-note">&ldquo;{{ req['notes'] }}&rdquo;</span>{% endif %}
             {% if req['status'] == 'approved' %}
               <span class="st-pill st-pill--ok">Approved</span>
@@ -956,6 +957,21 @@
               <span class="st-pill st-pill--pending">Pending</span>
             {% endif %}
           </span>
+          {% if req['member_can_edit'] %}
+          <span class="tr-actions">
+            <details class="tr-move">
+              <summary class="tr-btn">Change time</summary>
+              <form method="post" action="{{ url_for('reschedule_open_training', request_id=req['id']) }}" class="tr-move__form">
+                <input type="date" name="ot_date" value="{{ req['start_time'][:10] }}" required aria-label="New date">
+                <input type="time" name="ot_time" value="{{ req['start_time'][11:16] }}" step="300" required aria-label="New start time">
+                <button type="submit" class="tr-btn">Save</button>
+              </form>
+            </details>
+            <form method="post" action="{{ url_for('cancel_open_training', request_id=req['id']) }}" onsubmit="return confirm('Cancel this open training?');" class="tr-action-form">
+              <button type="submit" class="tr-btn tr-btn--danger">Cancel request</button>
+            </form>
+          </span>
+          {% endif %}
         </div>
       </li>
       {% endfor %}

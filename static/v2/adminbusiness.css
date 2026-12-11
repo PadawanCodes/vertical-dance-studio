@@ -191,3 +191,35 @@ body.v2 .bz-actions--plans { margin-top: 16px; }
   body.v2 .bz-edit__form .fm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.v2 .bz-actions--plans .v2-btn { flex: 0 1 auto; padding: 0 24px; }
 }
+
+/* Plans by class type */
+body.v2 .bz-tabs { display: flex; gap: 6px; margin: 0 0 16px; padding: 4px; border-radius: 999px; background: var(--v2-sand); overflow-x: auto; scrollbar-width: none; }
+body.v2 .bz-tabs::-webkit-scrollbar { display: none; }
+body.v2 .bz-tab {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--v2-ink); cursor: pointer; white-space: nowrap;
+  font: 500 14px/1 var(--v2-font-body); text-transform: none; letter-spacing: normal;
+}
+body.v2 .bz-tab span { font: 500 11px/1 var(--v2-font-mono); opacity: 0.7; }
+body.v2 .bz-tab[aria-selected="true"] { background: var(--v2-green-deep); color: var(--v2-cream); }
+body.v2 .bz-cards > li[hidden] { display: none; }
+
+/* Smaller plan cards on phones */
+@media (max-width: 899px) {
+  body.v2 .bz-cards { gap: 10px; }
+  body.v2 .bz-card { gap: 5px; padding: 13px 14px; border-radius: 18px; }
+  body.v2 .bz-card__name { font-size: 21px; }
+  body.v2 .bz-card__desc { font-size: 13px; line-height: 1.3; }
+  body.v2 .bz-card__price { margin-top: 2px; font-size: 12px; }
+  body.v2 .bz-card__price span { font-size: 26px; }
+  body.v2 .bz-card__facts { margin-top: 2px; gap: 4px; }
+  body.v2 .bz-card__facts > div { padding-top: 4px; }
+  body.v2 .bz-card__facts dt { font-size: 10px; }
+  body.v2 .bz-card__facts dd { font-size: 13px; }
+  body.v2 .bz-card__types { margin-top: 4px; gap: 4px; }
+  body.v2 .bz-card__type { padding: 3px 8px; font-size: 10px; }
+  body.v2 .bz-edit { margin-top: 6px; border-radius: 14px; }
+  body.v2 .bz-edit__sum { min-height: 42px; padding: 0 14px; font-size: 14px; }
+  body.v2 .bz-del { margin-top: 4px; }
+  body.v2 .bz-del__btn { min-height: 40px; border-radius: 14px; font-size: 13px !important; }
+}

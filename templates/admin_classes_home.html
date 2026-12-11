@@ -96,7 +96,7 @@
 
       {# ─── REQUESTS + BOOKINGS ─── #}
       <section aria-labelledby="cl-req">
-        <h2 class="v2-eyebrow v2-section-label" id="cl-req">Open training requests{% if pending_requests %} <span class="cl-count">{{ pending_requests|length }}</span>{% endif %}</h2>
+        <h2 class="v2-eyebrow v2-section-label" id="cl-req">Calendar &amp; requests{% if pending_requests %} <span class="cl-count">{{ pending_requests|length }}</span>{% endif %}</h2>
         {% if pending_requests %}
         <ul class="cl-reqs">
           {% for r in pending_requests[:3] %}
@@ -112,20 +112,20 @@
           {% endfor %}
         </ul>
         <a class="v2-btn cl-review" href="{{ url_for('admin_requests') }}">{% if pending_requests|length > 3 %}Review all {{ pending_requests|length }} requests{% else %}Review &amp; respond{% endif %}</a>
-        {% else %}
-        <a class="v2-link v2-panel v2-row cl-quiet" href="{{ url_for('admin_requests') }}">
+        {% endif %}
+        <a class="v2-link v2-panel v2-row cl-quiet" href="{{ url_for('admin_requests') }}#rq-cal-h">
+          {{ ico('book') }}
           <span class="v2-row__copy">
-            <span class="v2-row__title">No pending requests</span>
-            <span class="v2-row__sub">Open training requests and history</span>
+            <span class="v2-row__title">Calendar</span>
+            <span class="v2-row__sub">Book the studio for yourself or clients</span>
           </span>
           {{ ico('chevron', 'v2-row__chev') }}
         </a>
-        {% endif %}
         <a class="v2-link v2-panel v2-row cl-bookings" href="{{ url_for('admin_requests_past') }}">
           {{ ico('ticket') }}
           <span class="v2-row__copy">
-            <span class="v2-row__title">Past requests</span>
-            <span class="v2-row__sub">Approved and rejected open training requests</span>
+            <span class="v2-row__title">User requests</span>
+            <span class="v2-row__sub">Open training, past and upcoming</span>
           </span>
           {{ ico('chevron', 'v2-row__chev') }}
         </a>

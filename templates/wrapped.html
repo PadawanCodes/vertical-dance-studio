@@ -2,7 +2,7 @@
 {% block content %}
 {# preview: set only by the admin preview route ({'label': ...}); it swaps the close link and shows a tag. #}
 {% set close_url = close_href|default(url_for('user_account')) %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/wrapped-story.css') }}?v=20261215c">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/wrapped-story.css') }}?v=20261215d">
 <div class="wr-story" data-story data-close-href="{{ close_url }}" role="dialog" aria-modal="true" aria-label="{{ 'Admin preview of Vertical Wrapped' if preview else 'Your Vertical Wrapped' }}">
 
   <div class="wr-story__top">

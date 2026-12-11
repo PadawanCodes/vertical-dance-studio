@@ -1,21 +1,60 @@
 {% extends 'base.html' %}
+{% from 'v2/_macros.html' import ico with context %}
 {% from '_request_card.html' import request_card with context %}
 
+{# One open training booking: when, who, and whether others can join. Read only. #}
+{% macro booking_row(req) %}
+  {% set names = [req.requester_name or req.requester_email] %}
+  {% for p in req.participants %}{% set _ = names.append(p.full_name or p.email) %}{% endfor %}
+  <li class="v2-panel rq-booking">
+    <p class="rq-booking__when"><strong>{{ req.short_date_label }}</strong> &middot; {{ req.time_label }}&ndash;{{ req.end_time_label }}</p>
+    <p class="rq-booking__who">{{ names|join(', ') }}{% if req.guest_count %} + {{ req.guest_count }} {{ 'guest' if req.guest_count == 1 else 'guests' }}{% if req.guest_names %} ({{ req.guest_names }}){% endif %}{% endif %}</p>
+    <span class="rq-pill">{{ 'Open' if req.is_open else 'Closed' }}</span>
+  </li>
+{% endmacro %}
+
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261207a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261210b">
 <div class="v2-page rq">
 
-  <h1 class="rq-title">Past requests</h1>
-  <p class="rq-intro">Every open training request that has been approved or rejected, newest first.</p>
+  <h1 class="rq-title">User requests</h1>
+  <p class="rq-intro">Open training requests from members: what to review, what is coming up, and what already happened.</p>
 
-  <section aria-labelledby="rq-past-h">
-    <h2 class="v2-eyebrow v2-section-label" id="rq-past-h">All past requests{% if past_requests %} <span class="rq-count">{{ past_requests|length }}</span>{% endif %}</h2>
-    {% if past_requests %}
+  <section aria-labelledby="rq-pending-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-pending-h">To review{% if pending_requests %} <span class="rq-count">{{ pending_requests|length }}</span>{% endif %}</h2>
+    {% if pending_requests %}
     <ul class="rq-list">
-      {% for req in past_requests %}{{ request_card(req, req.status) }}{% endfor %}
+      {% for req in pending_requests %}{{ request_card(req, 'pending') }}{% endfor %}
     </ul>
     {% else %}
-    <p class="rq-empty">No past requests yet.</p>
+    <p class="rq-empty">Nothing waiting for you.</p>
+    {% endif %}
+  </section>
+
+  <section class="rq-history" aria-labelledby="rq-upcoming-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-upcoming-h">Upcoming bookings{% if upcoming_bookings %} <span class="rq-count">{{ upcoming_bookings|length }}</span>{% endif %}</h2>
+    {% if upcoming_bookings %}
+    <ul class="rq-list">
+      {% for req in upcoming_bookings %}{{ booking_row(req) }}{% endfor %}
+    </ul>
+    {% else %}
+    <p class="rq-empty">No upcoming bookings.</p>
+    {% endif %}
+  </section>
+
+  <section class="rq-history" aria-labelledby="rq-past-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-past-h">Past bookings{% if past_count %} <span class="rq-count">{{ past_count }}</span>{% endif %}</h2>
+    {% if past_by_month %}
+    {% for month in past_by_month %}
+    <details class="rq-fold"{% if loop.first %} open{% endif %}>
+      <summary><span>{{ month.label }}</span><span class="rq-fold__n">{{ month['items']|length }}</span>{{ ico('chevron', 'rq-fold__chev') }}</summary>
+      <ul class="rq-list">
+        {% for req in month['items'] %}{{ booking_row(req) }}{% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+    {% else %}
+    <p class="rq-empty">No past bookings yet.</p>
     {% endif %}
   </section>
 

@@ -3,7 +3,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='v2/adminforms.css') }}?v=20261209a">
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261209e">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminbusiness.css') }}?v=20261211b">
 <div class="v2-page bz fm">
 
   <h1 class="bz-title">Business</h1>
@@ -109,9 +109,16 @@
     <h2 class="v2-eyebrow v2-section-label" id="bz-plans">Vertical plans{% if plan_total %} <span class="bz-count">{{ plan_total }}</span>{% endif %}</h2>
 
     {% if plans %}
+    <div class="bz-tabs" role="tablist" aria-label="Plans by class type" id="bz-tabs">
+      <button type="button" class="bz-tab" role="tab" data-type="" aria-selected="true">All <span>{{ plans|length }}</span></button>
+      {% for name in plan_class_types %}
+      <button type="button" class="bz-tab" role="tab" data-type="{{ name }}" aria-selected="false">{{ name }} <span>{{ plan_type_counts[name] }}</span></button>
+      {% endfor %}
+    </div>
+    <p class="bz-empty" id="bz-tab-empty" hidden>No plans for this class type yet.</p>
     <ul class="bz-cards">
       {% for p in plans %}
-      <li class="bz-card{% if p.is_membership %} bz-card--member{% endif %}" data-plan-id="{{ p.id }}">
+      <li class="bz-card{% if p.is_membership %} bz-card--member{% endif %}" data-plan-id="{{ p.id }}" data-types="{{ p.class_types|join('|') }}">
         <span class="bz-card__kicker">{{ 'Membership' if p.is_membership else 'Drop-in' }}</span>
         <h3 class="bz-card__name">{{ p.name }}</h3>
         {% if p.label %}<p class="bz-card__desc">{{ p.label }}</p>{% endif %}
@@ -163,4 +170,27 @@
   </section>
 
 </div>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('#bz-tabs .bz-tab');
+  if (!tabs.length) return;
+  var cards = document.querySelectorAll('.bz-cards > li');
+  var empty = document.getElementById('bz-tab-empty');
+  function show(type) {
+    var shown = 0;
+    Array.prototype.forEach.call(cards, function (card) {
+      var on = !type || card.dataset.types.split('|').indexOf(type) !== -1;
+      card.hidden = !on;
+      if (on) shown++;
+    });
+    empty.hidden = shown > 0;
+    Array.prototype.forEach.call(tabs, function (tab) { tab.setAttribute('aria-selected', tab.dataset.type === type ? 'true' : 'false'); });
+    try { sessionStorage.setItem('bz-plan-tab', type); } catch (e) {}
+  }
+  Array.prototype.forEach.call(tabs, function (tab) { tab.addEventListener('click', function () { show(tab.dataset.type); }); });
+  var saved = '';
+  try { saved = sessionStorage.getItem('bz-plan-tab') || ''; } catch (e) {}
+  show(Array.prototype.some.call(tabs, function (tab) { return tab.dataset.type === saved; }) ? saved : '');
+})();
+</script>
 {% endblock %}

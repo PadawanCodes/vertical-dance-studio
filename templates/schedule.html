@@ -257,6 +257,24 @@
           </div>
         </section>
 
+        <section class="ot-section" aria-labelledby="ot-vis-h">
+          <div class="ot-section__head">
+            <h3 id="ot-vis-h">Open or closed?</h3>
+          </div>
+          <div class="ot-mode" role="radiogroup" aria-labelledby="ot-vis-h">
+            <label class="ot-check">
+              <input type="radio" name="ot_visibility" value="closed" checked>
+              <span class="ot-check__box" aria-hidden="true"></span>
+              <span class="ot-check__text">Closed<small>Only you and the people you add. It won't show in the schedule</small></span>
+            </label>
+            <label class="ot-check">
+              <input type="radio" name="ot_visibility" value="open">
+              <span class="ot-check__box" aria-hidden="true"></span>
+              <span class="ot-check__text">Open<small>Other members can join, up to {{ open_training_max_participants - 1 }} more. It shows in the schedule</small></span>
+            </label>
+          </div>
+        </section>
+
         {% if open_training_timeline %}
         <section class="ot-section" aria-labelledby="ot-day-h">
           <div class="ot-section__head">
@@ -497,6 +515,8 @@
   .ot-hour { position: absolute; top: 0; height: 100%; padding: 9px 0 0 6px; border-left: 1px solid rgba(24,24,22,0.1); font-size: 0.6875rem; line-height: 1; font-variant-numeric: tabular-nums; color: var(--muted-ink); }
   .ot-lane { position: relative; height: 92px; cursor: pointer; background-color: rgba(127,143,90,0.16); background-image: linear-gradient(to right, rgba(24,24,22,0.1) 1px, transparent 1px); }
   .ot-busy { position: absolute; top: 9px; bottom: 9px; overflow: hidden; border-radius: 12px; padding: 8px 9px; pointer-events: none; font-size: 0.6875rem; line-height: 1.25; font-weight: 600; color: var(--ot-clay-ink); border: 1px solid rgba(180,83,42,0.38); background: repeating-linear-gradient(135deg, rgba(180,83,42,0.2) 0 6px, rgba(180,83,42,0.08) 6px 12px); }
+  .ot-busy--ot_open { color: #3d4a24; border-color: rgba(77,95,47,0.45); background: repeating-linear-gradient(135deg, rgba(77,95,47,0.22) 0 6px, rgba(77,95,47,0.09) 6px 12px); }
+  .ot-busy--blocked { color: #fff; border-color: rgba(24,24,22,0.7); background: repeating-linear-gradient(135deg, rgba(24,24,22,0.72) 0 6px, rgba(24,24,22,0.58) 6px 12px); }
   .ot-busy--past { top: 0; bottom: 0; border: 0; border-radius: 0; padding: 0; background: rgba(24,24,22,0.13); }
   .ot-sel { position: absolute; top: 12px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; border-radius: 16px; background: var(--olive-dark); color: var(--paper-light); box-shadow: 0 8px 18px rgba(47,62,31,0.38), inset 0 0 0 1px rgba(255,255,255,0.08); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; white-space: nowrap; outline: none; transition: opacity 0.15s, box-shadow 0.15s; }
   .ot-sel[hidden] { display: none; }
@@ -1046,7 +1066,7 @@
         var s = Math.max(b.s, openMin), e = Math.min(b.e, closeMin);
         if (e <= s) return;
         var el = document.createElement('div');
-        el.className = 'ot-busy' + (b.kind === 'past' ? ' ot-busy--past' : '');
+        el.className = 'ot-busy ot-busy--' + b.kind;
         el.style.left = px(s) + 'px';
         el.style.width = ((e - s) * PX) + 'px';
         if (b.kind === 'past') {

@@ -79,6 +79,8 @@ body.v2 .wr-card__body {
 }
 
 /* ---------- Card typography (editorial fonts from the v2 tokens) ---------- */
+/* The global p { color: muted } would dim text on the dark cards; paragraphs follow the card colour. */
+body.v2 :where(.wr-card) p { color: inherit; }
 body.v2 .wr-eyebrow {
   margin: 0;
   font: 500 11px/1.3 var(--v2-font-mono);

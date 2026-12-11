@@ -18,7 +18,7 @@ try:
 except ImportError:
     ZoneInfo = None
 
-from flask import Flask, abort, flash, g, has_app_context, jsonify, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, abort, flash, g, has_app_context, has_request_context, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -589,6 +589,15 @@ def init_db():
             FOREIGN KEY (pole_move_id) REFERENCES pole_moves(id)
         );
 
+        CREATE TABLE IF NOT EXISTS studio_blocks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            note TEXT,
+            created_by_user_id INTEGER,
+            created_at TEXT NOT NULL
+        );
+
         CREATE TABLE IF NOT EXISTS studio_enquiries (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER,
@@ -1051,6 +1060,8 @@ def init_db():
             db.execute("ALTER TABLE open_training_requests ADD COLUMN guest_count INTEGER NOT NULL DEFAULT 0")
         if "guest_names" not in otr_columns:
             db.execute("ALTER TABLE open_training_requests ADD COLUMN guest_names TEXT")
+        if "is_open" not in otr_columns:
+            db.execute("ALTER TABLE open_training_requests ADD COLUMN is_open INTEGER NOT NULL DEFAULT 0")
 
     # Migrate default class duration from 60 → 90 minutes
     classes_cols = {col["name"] for col in db.execute("PRAGMA table_info(classes)").fetchall()}
@@ -1179,6 +1190,7 @@ def init_db():
             price_ron REAL,
             guest_count INTEGER NOT NULL DEFAULT 0,
             guest_names TEXT,
+            is_open INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL,
             decided_at TEXT,
             decided_by_user_id INTEGER,
@@ -1701,7 +1713,31 @@ def get_schedule_rows():
                 "opens_in_label": opens_in_label,
             }
         )
-    return schedule
+    return _without_private_open_trainings(db, schedule)
+
+
+def _without_private_open_trainings(db, schedule):
+    """Closed, member-requested open trainings are not listed for members who are not part of them."""
+    if not has_request_context() or session.get("role") in ("admin", "instructor"):
+        return schedule
+    private_ids = {
+        row["approved_class_id"]
+        for row in db.execute(
+            "SELECT approved_class_id FROM open_training_requests WHERE is_open = 0 AND approved_class_id IS NOT NULL"
+        ).fetchall()
+    }
+    if not private_ids:
+        return schedule
+    own_ids = set()
+    email = (session.get("user_email") or "").strip()
+    if email:
+        own_ids = {
+            row["class_id"]
+            for row in db.execute(
+                "SELECT class_id FROM enrollments WHERE participant_email = ? COLLATE NOCASE", (email,)
+            ).fetchall()
+        }
+    return [item for item in schedule if item["id"] not in private_ids or item["id"] in own_ids]
 
 
 def get_announcements(db, limit=None):
@@ -3616,9 +3652,13 @@ def studio_page():
             ).fetchall()
             if (r["name"] or "").strip()
         ]
+        promo_cards = db.execute(
+            "SELECT * FROM home_promo_cards WHERE is_active=1 ORDER BY sort_order ASC, id ASC"
+        ).fetchall()
         return render_template(
             "studio.html",
             upcoming_event=upcoming_event,
+            promo_cards=promo_cards,
             disciplines=disciplines,
         )
     studio = db.execute("SELECT * FROM studio WHERE id = 1").fetchone()
@@ -4104,12 +4144,14 @@ def request_open_training():
         return schedule_redirect_response()
 
     notes = (request.form.get("ot_notes") or "").strip() or None
+    # "open": other members can join once approved; "closed" (default): only the people the member named.
+    is_open = 1 if request.form.get("ot_visibility") == "open" else 0
 
     cursor = db.execute(
         """
         INSERT INTO open_training_requests (
-            requester_user_id, start_time, status, notes, guest_count, guest_names, created_at
-        ) VALUES (?, ?, 'pending', ?, ?, ?, ?)
+            requester_user_id, start_time, status, notes, guest_count, guest_names, is_open, created_at
+        ) VALUES (?, ?, 'pending', ?, ?, ?, ?, ?)
         """,
         (
             session.get("user_id"),
@@ -4117,6 +4159,7 @@ def request_open_training():
             notes,
             guest_count,
             guest_names,
+            is_open,
             datetime.utcnow().isoformat(),
         ),
     )
@@ -4178,12 +4221,120 @@ def request_open_training():
     return schedule_redirect_response()
 
 
+def _own_editable_open_training(db, request_id):
+    """The signed-in member's own upcoming open training request, or None."""
+    row = db.execute(
+        "SELECT * FROM open_training_requests WHERE id = ? AND requester_user_id = ? AND status IN ('pending', 'approved')",
+        (request_id, session.get("user_id")),
+    ).fetchone()
+    if not row or (row["decided_at"] and row["decided_at"] == row["created_at"]):
+        return None
+    try:
+        if datetime.fromisoformat(row["start_time"]) <= get_current_time():
+            return None
+    except ValueError:
+        return None
+    return row
+
+
+def _tell_open_training_people(db, row, title, body):
+    """Admins hear about every change by the member; invited members and the member's own approved booking too."""
+    member_name = (session.get("user_name") or "A member").strip()
+    send_admin_push(db, title, f"{member_name}: {body}", url="/admin/bookings", tag=f"ot-edit-{row['id']}")
+    invited = db.execute(
+        "SELECT user_id FROM open_training_request_participants WHERE request_id = ?", (row["id"],)
+    ).fetchall()
+    for person in invited:
+        try:
+            notify_member(db, person["user_id"], "requests", title, f"{member_name} {body}",
+                          url="/user/account?tab=classes", tag=f"ot-edit-{row['id']}")
+        except Exception:
+            pass
+
+
+@app.post("/user/open-training/<int:request_id>/reschedule")
+@user_required
+def reschedule_open_training(request_id):
+    db = get_db()
+    back = redirect(url_for("user_account", tab="classes"))
+    row = _own_editable_open_training(db, request_id)
+    if not row:
+        flash("That request can't be changed any more.", "error")
+        return back
+    start_dt = _parse_open_training_start(request.form.get("ot_date"), request.form.get("ot_time"))
+    if not start_dt or not open_training_slot_is_available(db, start_dt, ignore_request_id=request_id):
+        flash(
+            "That time isn't free. Please pick a free spot "
+            f"({OPEN_TRAINING_OPEN_HOUR:02d}:00–{OPEN_TRAINING_CLOSE_HOUR:02d}:00, at least "
+            f"{OPEN_TRAINING_MIN_LEAD_HOURS} hour from now).",
+            "error",
+        )
+        return back
+    new_start = start_dt.isoformat(timespec="minutes")
+    if new_start == row["start_time"]:
+        return back
+    db.execute("UPDATE open_training_requests SET start_time = ? WHERE id = ?", (new_start, request_id))
+    if row["approved_class_id"]:
+        db.execute("UPDATE classes SET start_time = ? WHERE id = ?", (new_start, row["approved_class_id"]))
+    db.commit()
+    try:
+        old_label = datetime.fromisoformat(row["start_time"]).strftime("%a %d %b, %H:%M")
+    except ValueError:
+        old_label = row["start_time"]
+    _tell_open_training_people(
+        db, row, "Open training moved",
+        f"moved their open training from {old_label} to {start_dt.strftime('%a %d %b, %H:%M')}.",
+    )
+    flash("Open training moved to the new time.", "success")
+    return back
+
+
+@app.post("/user/open-training/<int:request_id>/cancel")
+@user_required
+def cancel_open_training(request_id):
+    db = get_db()
+    row = _own_editable_open_training(db, request_id)
+    if not row:
+        flash("That request can't be cancelled any more.", "error")
+        return redirect(url_for("user_account", tab="classes"))
+    class_id = row["approved_class_id"]
+    if class_id:
+        enrollment_ids = [r["id"] for r in db.execute("SELECT id FROM enrollments WHERE class_id = ?", (class_id,)).fetchall()]
+        if enrollment_ids:
+            db.execute(
+                f"DELETE FROM enrollment_moves WHERE enrollment_id IN ({','.join('?' for _ in enrollment_ids)})",
+                enrollment_ids,
+            )
+        db.execute("DELETE FROM enrollments WHERE class_id = ?", (class_id,))
+    # Tell people first: the participants list goes away with the request.
+    try:
+        when_label = datetime.fromisoformat(row["start_time"]).strftime("%a %d %b, %H:%M")
+    except ValueError:
+        when_label = row["start_time"]
+    _tell_open_training_people(db, row, "Open training cancelled", f"cancelled their open training on {when_label}.")
+    db.execute("DELETE FROM open_training_request_participants WHERE request_id = ?", (request_id,))
+    db.execute("DELETE FROM open_training_requests WHERE id = ?", (request_id,))
+    if class_id:
+        db.execute("DELETE FROM classes WHERE id = ?", (class_id,))
+    db.commit()
+    flash("Open training cancelled.", "success")
+    return redirect(url_for("user_account", tab="classes"))
+
+
+def _admin_requests_next():
+    """Back to the admin page the decision was made on (only /admin/ paths), else the requests page."""
+    target = request.form.get("next", "")
+    if target.startswith("/admin/") and not target.startswith("//"):
+        return target
+    return url_for("admin_requests")
+
+
 @app.post("/admin/open-training/<int:request_id>/approve")
 @admin_required
 def admin_approve_open_training(request_id):
     db = get_db()
     request_row = db.execute(
-        "SELECT id, requester_user_id, start_time, status, guest_count, guest_names FROM open_training_requests WHERE id = ?",
+        "SELECT id, requester_user_id, start_time, status, guest_count, guest_names, is_open FROM open_training_requests WHERE id = ?",
         (request_id,),
     ).fetchone()
     if not request_row:
@@ -4218,7 +4369,14 @@ def admin_approve_open_training(request_id):
     ).fetchall()
     participants = [requester] + list(participant_rows)
     guest_count = request_row["guest_count"] or 0
-    capacity = min(len(participants) + guest_count, OPEN_TRAINING_MAX_PARTICIPANTS)
+    is_open = bool(request_row["is_open"])
+    # Guests are not bookings, so they only count here. Closed: exactly the named people. Open: the maximum group
+    # size minus the guests, so the free spots left for other members are what remains after the people already in.
+    capacity = (
+        max(OPEN_TRAINING_MAX_PARTICIPANTS - guest_count, len(participants))
+        if is_open
+        else min(len(participants) + guest_count, OPEN_TRAINING_MAX_PARTICIPANTS)
+    )
     description = "Member-requested open training (2 hours)."
     if guest_count and request_row["guest_names"]:
         description += f" Guests ({guest_count}): {request_row['guest_names']}."
@@ -4228,7 +4386,7 @@ def admin_approve_open_training(request_id):
         INSERT INTO classes (
             title, description, instructor, start_time, capacity,
             enrollment_status, class_type, class_level
-        ) VALUES (?, ?, ?, ?, ?, 'closed', 'Open training', 'all levels')
+        ) VALUES (?, ?, ?, ?, ?, ?, 'Open training', 'all levels')
         """,
         (
             "Open training",
@@ -4236,6 +4394,7 @@ def admin_approve_open_training(request_id):
             "Open training",
             start_dt.isoformat(timespec="minutes"),
             capacity,
+            "open" if is_open else "closed",
         ),
     )
     class_id = class_cursor.lastrowid
@@ -4301,7 +4460,7 @@ def admin_approve_open_training(request_id):
         )
     message_parts.append("It now appears in Bookings.")
     flash(" ".join(message_parts), "success")
-    return redirect(url_for("admin_requests"))
+    return redirect(_admin_requests_next())
 
 
 @app.post("/admin/open-training/<int:request_id>/reject")
@@ -4337,7 +4496,7 @@ def admin_reject_open_training(request_id):
         url="/schedule", tag=f"ot-{request_id}",
     )
     flash("Open training request rejected.", "info")
-    return redirect(url_for("admin_requests"))
+    return redirect(_admin_requests_next())
 
 
 @app.post("/classes/<int:class_id>/join")
@@ -5315,6 +5474,15 @@ def user_account():
         pending = get_open_training_requests(db, status="pending", requester_user_id=session.get("user_id"))
         approved = get_open_training_requests(db, status="approved", requester_user_id=session.get("user_id"))
         training_requests = pending + approved
+        now_value = get_current_time()
+        for item in training_requests:
+            try:
+                is_future = datetime.fromisoformat(item["start_time"]) > now_value
+            except ValueError:
+                is_future = False
+            # Bookings an admin added for the member are saved already decided (decided_at == created_at); only the
+            # member's own requests can be changed by the member.
+            item["member_can_edit"] = is_future and item["decided_at"] != item["created_at"]
 
     return render_template(
         "user_account.html",
@@ -6022,37 +6190,198 @@ OPEN_TRAINING_BOOKING_DAYS_AHEAD = 28
 OPEN_TRAINING_MIN_LEAD_HOURS = 1
 
 
-def get_open_training_busy_intervals(db):
-    """Every occupied interval: regular classes plus pending/approved Open Training."""
+def get_open_training_busy_intervals(db, ignore_request_id=None):
+    """Every occupied interval: classes, pending/approved Open Training and studio bookings by an admin.
+
+    Each is (start, end, kind, label). ignore_request_id leaves out one request (used when that request is moved).
+    """
+    # An approved request already has its own interval below, so the class created for it is skipped here.
+    request_class_ids = {
+        row["approved_class_id"]
+        for row in db.execute("SELECT approved_class_id FROM open_training_requests WHERE approved_class_id IS NOT NULL").fetchall()
+    }
     intervals = []
     for class_item in get_schedule_rows():
+        if class_item.get("id") in request_class_ids:
+            continue
         try:
             class_start = parse_class_time(class_item["start_time"])
             duration = int(class_item.get("duration_minutes") or 90)
         except (KeyError, TypeError, ValueError):
             continue
-        intervals.append(
-            (class_start, class_start + timedelta(minutes=duration), "class", class_item.get("title") or "Class")
-        )
+        if (class_item.get("class_type") or "").strip().lower() == "open training":
+            is_open = class_item.get("enrollment_status") == "open"
+            kind, label = ("ot_open", "Open training (open)") if is_open else ("ot_closed", "Open training (closed)")
+        else:
+            kind, label = "class", class_item.get("title") or "Class"
+        intervals.append((class_start, class_start + timedelta(minutes=duration), kind, label))
 
     for status in ("pending", "approved"):
         for request_item in get_open_training_requests(db, status=status):
+            if request_item["id"] == ignore_request_id:
+                continue
             try:
                 request_start = datetime.fromisoformat(request_item["start_time"])
             except (TypeError, ValueError):
                 continue
-            intervals.append(
-                (
-                    request_start,
-                    request_start + timedelta(hours=OPEN_TRAINING_DURATION_HOURS),
-                    status,
-                    "Open training" if status == "approved" else "Open training (pending)",
-                )
-            )
+            # Members only learn that a closed training is happening, not what it is: it shows as busy.
+            kind, label = ("ot_open", "Open training (open)") if request_item["is_open"] else ("blocked", "Busy")
+            intervals.append((request_start, request_start + timedelta(hours=OPEN_TRAINING_DURATION_HOURS), kind, label))
+
+    # Time the studio has been booked by an admin: shown to members as "Busy", never bookable.
+    for block in db.execute("SELECT start_time, end_time FROM studio_blocks").fetchall():
+        try:
+            intervals.append((datetime.fromisoformat(block["start_time"]), datetime.fromisoformat(block["end_time"]), "blocked", "Busy"))
+        except (TypeError, ValueError):
+            continue
     return intervals
 
 
-def open_training_slot_is_available(db, start_dt):
+ADMIN_CAL_PX_PER_HOUR = 84
+
+
+def build_admin_week_calendar(db, week_start):
+    """One timeline lane per day for the admin: classes, open trainings (with who) and studio bookings.
+
+    Every block carries a ``detail`` dict for the popup: a heading, rows of facts, links and admin actions.
+    """
+    open_min, close_min = OPEN_TRAINING_OPEN_HOUR * 60, OPEN_TRAINING_CLOSE_HOUR * 60
+    now_value = get_current_time()
+    week_end = week_start + timedelta(days=7)
+    items = []  # dicts: start, end, kind, title, sub, detail
+
+    def when_label(start_dt, end_dt):
+        return f"{start_dt.strftime('%a')} {start_dt.day} {start_dt.strftime('%b')} \u00b7 {start_dt.strftime('%H:%M')}\u2013{end_dt.strftime('%H:%M')}"
+
+    request_class_ids = {
+        row["approved_class_id"]
+        for row in db.execute("SELECT approved_class_id FROM open_training_requests WHERE approved_class_id IS NOT NULL").fetchall()
+    }
+    attendees = {}
+    for row in db.execute(
+        "SELECT class_id, participant_name FROM enrollments WHERE status = 'enrolled' ORDER BY id"
+    ).fetchall():
+        attendees.setdefault(row["class_id"], []).append(row["participant_name"])
+    for class_item in get_schedule_rows():
+        if class_item.get("id") in request_class_ids:
+            continue
+        try:
+            start_dt = parse_class_time(class_item["start_time"])
+            end_dt = start_dt + timedelta(minutes=int(class_item.get("duration_minutes") or 90))
+        except (KeyError, TypeError, ValueError):
+            continue
+        is_ot = (class_item.get("class_type") or "").strip().lower() == "open training"
+        if is_ot:
+            is_open = class_item.get("enrollment_status") == "open"
+            kind, title = ("ot_open" if is_open else "ot_closed"), f"Open training ({'open' if is_open else 'closed'})"
+        else:
+            kind, title = "class", class_item.get("title") or "Class"
+        rows = [("When", when_label(start_dt, end_dt))]
+        if class_item.get("instructor") and not is_ot:
+            rows.append(("Instructor", class_item["instructor"]))
+        if class_item.get("class_type"):
+            rows.append(("Type", class_item["class_type"] + (f" \u00b7 {class_item['class_level']}" if class_item.get("class_level") else "")))
+        rows.append(("Booked", f"{class_item['enrolled_count']} of {class_item['capacity']}" + (f" \u00b7 {class_item['waiting_count']} waiting" if class_item["waiting_count"] else "")))
+        rows.append(("Enrollment", "Open" if class_item["is_open"] else "Closed"))
+        if attendees.get(class_item["id"]):
+            rows.append(("Who", ", ".join(attendees[class_item["id"]])))
+        items.append({
+            "start": start_dt, "end": end_dt, "kind": kind, "title": title, "sub": "",
+            "detail": {
+                "heading": title, "rows": rows,
+                "links": [("Attendance", url_for("admin_attendance", class_id=class_item["id"])),
+                          ("Plan this class", url_for("admin_plan_class", class_id=class_item["id"]))],
+            },
+        })
+    for status in ("pending", "approved"):
+        for req in get_open_training_requests(db, status=status):
+            try:
+                start_dt = datetime.fromisoformat(req["start_time"])
+            except (TypeError, ValueError):
+                continue
+            end_dt = start_dt + timedelta(hours=OPEN_TRAINING_DURATION_HOURS)
+            name = req["requester_name"] or req["requester_email"] or ""
+            title = f"Open training ({'open' if req['is_open'] else 'closed'})"
+            people = [name] + [p["full_name"] or p["email"] for p in req["participants"]]
+            rows = [
+                ("When", when_label(start_dt, end_dt)),
+                ("Requested by", name),
+                ("Status", "Waiting for you" if status == "pending" else "Approved"),
+                ("Who", ", ".join(people) + (f" + {req['guest_count']} guest{'s' if req['guest_count'] != 1 else ''}" + (f" ({req['guest_names']})" if req["guest_names"] else "") if req["guest_count"] else "")),
+                ("Others can join", "Yes, up to " + str(OPEN_TRAINING_MAX_PARTICIPANTS - 1) + " more" if req["is_open"] else "No, closed"),
+            ]
+            if req["notes"]:
+                rows.append(("Note", req["notes"]))
+            detail = {"heading": title, "rows": rows, "links": []}
+            if status == "pending":
+                detail["decide_request_id"] = req["id"]
+            elif req["approved_class_id"]:
+                detail["links"].append(("View bookings", url_for("admin_attendance", class_id=req["approved_class_id"])))
+            items.append({
+                "start": start_dt, "end": end_dt, "kind": "ot_open" if req["is_open"] else "ot_closed",
+                "title": title, "sub": name + (" \u00b7 pending" if status == "pending" else ""), "detail": detail,
+            })
+    for block in db.execute("SELECT id, start_time, end_time, note FROM studio_blocks").fetchall():
+        try:
+            start_dt, end_dt = datetime.fromisoformat(block["start_time"]), datetime.fromisoformat(block["end_time"])
+        except (TypeError, ValueError):
+            continue
+        rows = [("When", when_label(start_dt, end_dt))]
+        if block["note"]:
+            rows.append(("Note", block["note"]))
+        items.append({
+            "start": start_dt, "end": end_dt, "kind": "blocked", "title": block["note"] or "Studio booked", "sub": "Busy",
+            "detail": {"heading": "Studio booked", "rows": rows + [("Members see", "Busy")], "links": [], "remove_block_id": block["id"]},
+        })
+
+    days = []
+    for offset in range(7):
+        day = week_start + timedelta(days=offset)
+        blocks, track_ends = [], []
+        for item in sorted((i for i in items if i["start"].date() == day), key=lambda i: i["start"]):
+            start_dt, end_dt = item["start"], item["end"]
+            s_min = max(start_dt.hour * 60 + start_dt.minute, open_min)
+            e_min = min(end_dt.hour * 60 + end_dt.minute if end_dt.date() == day else 24 * 60, close_min)
+            if e_min <= s_min:
+                continue
+            track = next((i for i, end in enumerate(track_ends) if end <= s_min), len(track_ends))
+            if track == len(track_ends):
+                track_ends.append(e_min)
+            else:
+                track_ends[track] = e_min
+            blocks.append({
+                "left": round((s_min - open_min) / 60 * ADMIN_CAL_PX_PER_HOUR),
+                "width": max(round((e_min - s_min) / 60 * ADMIN_CAL_PX_PER_HOUR) - 3, 24),
+                "track": track,
+                "kind": item["kind"],
+                "title": item["title"],
+                "sub": item["sub"],
+                "time": f"{start_dt.strftime('%H:%M')}\u2013{end_dt.strftime('%H:%M')}",
+                "past": end_dt <= now_value,
+                "detail": item["detail"],
+            })
+        days.append({
+            "date": day.isoformat(),
+            "weekday": day.strftime("%a"),
+            "day": day.day,
+            "is_today": day == now_value.date(),
+            "tracks": max(len(track_ends), 1),
+            "blocks": blocks,
+        })
+    first, last = week_start, week_end - timedelta(days=1)
+    return {
+        "days": days,
+        "hours": [f"{h:02d}" for h in range(OPEN_TRAINING_OPEN_HOUR, OPEN_TRAINING_CLOSE_HOUR + 1)],
+        "px_per_hour": ADMIN_CAL_PX_PER_HOUR,
+        "width": (OPEN_TRAINING_CLOSE_HOUR - OPEN_TRAINING_OPEN_HOUR) * ADMIN_CAL_PX_PER_HOUR,
+        "label": f"{first.day} {first.strftime('%b')} \u2013 {last.day} {last.strftime('%b')}",
+        "prev": (week_start - timedelta(days=7)).isoformat(),
+        "next": week_end.isoformat(),
+        "is_current": week_start == get_week_start_for_date(now_value.date()),
+    }
+
+
+def open_training_slot_is_available(db, start_dt, ignore_request_id=None):
     now_value = get_current_time()
     if start_dt < now_value + timedelta(hours=OPEN_TRAINING_MIN_LEAD_HOURS):
         return False
@@ -6065,7 +6394,7 @@ def open_training_slot_is_available(db, start_dt):
     if start_dt < day_open or end_dt > day_close:
         return False
 
-    for busy_start, busy_end, _kind, _label in get_open_training_busy_intervals(db):
+    for busy_start, busy_end, _kind, _label in get_open_training_busy_intervals(db, ignore_request_id):
         if start_dt < busy_end and end_dt > busy_start:
             return False
     return True
@@ -6145,7 +6474,7 @@ def get_open_training_requests(db, status=None, requester_user_id=None):
     sql = """
         SELECT r.id, r.requester_user_id, r.start_time, r.status, r.notes,
                r.created_at, r.decided_at, r.approved_class_id, r.price_ron,
-               r.guest_count, r.guest_names,
+               r.guest_count, r.guest_names, r.is_open,
                u.full_name AS requester_name, u.email AS requester_email
         FROM open_training_requests r
         JOIN users u ON u.id = r.requester_user_id
@@ -7870,6 +8199,7 @@ def admin_business():
         reports=reports_view,
         plans=all_plans,
         plan_class_types=plan_class_types,
+        plan_type_counts={name: sum(1 for plan in all_plans if name in plan["class_types"]) for name in plan_class_types},
         plan_total=len(all_plans),
         availability_options=PRICE_AVAILABILITY_OPTIONS,
     )
@@ -9241,9 +9571,26 @@ def admin_requests():
             item["created_label"] = datetime.fromisoformat(item["created_at"]).strftime("%a %d %b, %H:%M")
         except (TypeError, ValueError):
             item["created_label"] = ""
+    studio_blocks = []
+    now_value = get_current_time()
+    for row in db.execute("SELECT * FROM studio_blocks ORDER BY start_time ASC").fetchall():
+        try:
+            start_dt, end_dt = datetime.fromisoformat(row["start_time"]), datetime.fromisoformat(row["end_time"])
+        except ValueError:
+            continue
+        if end_dt > now_value:
+            studio_blocks.append({
+                "id": row["id"],
+                "note": row["note"],
+                "date_label": start_dt.strftime("%a %d %b"),
+                "time_label": f"{start_dt.strftime('%H:%M')}\u2013{end_dt.strftime('%H:%M')}",
+            })
     return render_template(
         "admin_requests.html",
         active_admin_tab="requests",
+        calendar=build_admin_week_calendar(db, get_requested_week_start(request.args.get("week_start"))),
+        studio_blocks=studio_blocks,
+        today_iso=now_value.date().isoformat(),
         studio_enquiries=studio_enquiries,
         pending_open_training=get_open_training_requests(db, status="pending"),
         approved_open_training=get_open_training_requests(db, status="approved"),
@@ -9252,16 +9599,87 @@ def admin_requests():
     )
 
 
+@app.post("/admin/studio-blocks")
+@admin_required
+def admin_add_studio_block():
+    """Book the studio for a stretch of time. It is not a class: members just see it as busy."""
+    db = get_db()
+    day = (request.form.get("block_date") or "").strip()
+    start_raw = (request.form.get("block_start") or "").strip()
+    end_raw = (request.form.get("block_end") or "").strip()
+    try:
+        start_dt = datetime.fromisoformat(f"{day}T{start_raw}")
+        end_dt = datetime.fromisoformat(f"{day}T{end_raw}")
+    except ValueError:
+        flash("Please choose a date, a start time and an end time.", "error")
+        return redirect(url_for("admin_requests"))
+    if end_dt <= start_dt:
+        flash("The end time must be after the start time.", "error")
+        return redirect(url_for("admin_requests"))
+    if end_dt <= get_current_time():
+        flash("That time has already passed.", "error")
+        return redirect(url_for("admin_requests"))
+    overlaps = [
+        label for busy_start, busy_end, _kind, label in get_open_training_busy_intervals(db)
+        if start_dt < busy_end and end_dt > busy_start
+    ]
+    db.execute(
+        "INSERT INTO studio_blocks (start_time, end_time, note, created_by_user_id, created_at) VALUES (?, ?, ?, ?, ?)",
+        (
+            start_dt.isoformat(timespec="minutes"),
+            end_dt.isoformat(timespec="minutes"),
+            " ".join((request.form.get("block_note") or "").split())[:200] or None,
+            session.get("admin_user_id") or session.get("user_id"),
+            datetime.utcnow().isoformat(),
+        ),
+    )
+    db.commit()
+    flash("Studio booked. Members can't request open training in that time.", "success")
+    if overlaps:
+        flash(f"Heads up: it overlaps {', '.join(sorted(set(overlaps)))}. Those stay as they are.", "info")
+    return redirect(url_for("admin_requests"))
+
+
+@app.post("/admin/studio-blocks/<int:block_id>/delete")
+@admin_required
+def admin_delete_studio_block(block_id):
+    db = get_db()
+    db.execute("DELETE FROM studio_blocks WHERE id = ?", (block_id,))
+    db.commit()
+    flash("Studio booking removed. That time is free again.", "success")
+    return redirect(url_for("admin_requests"))
+
+
 @app.get("/admin/requests/past")
 @admin_required
 def admin_requests_past():
+    """User requests: what needs review, what is coming up, and what already happened (by month, read only)."""
     db = get_db()
-    past = get_open_training_requests(db, status="approved") + get_open_training_requests(db, status="rejected")
-    past.sort(key=lambda r: (r["start_time"], r["id"]), reverse=True)
+    now_value = get_current_time()
+    duration = timedelta(hours=OPEN_TRAINING_DURATION_HOURS)
+    upcoming, past_by_month = [], []
+    for item in get_open_training_requests(db, status="approved"):
+        try:
+            start_dt = datetime.fromisoformat(item["start_time"])
+        except ValueError:
+            continue
+        if start_dt + duration > now_value:
+            upcoming.append(item)
+        else:
+            if not past_by_month or past_by_month[-1]["key"] != start_dt.strftime("%Y-%m"):
+                past_by_month.append({"key": start_dt.strftime("%Y-%m"), "label": start_dt.strftime("%B %Y"), "items": []})
+            past_by_month[-1]["items"].append(item)
+    # get_open_training_requests is oldest first: show the newest month, and the newest booking in it, first.
+    past_by_month.reverse()
+    for month in past_by_month:
+        month["items"].reverse()
     return render_template(
         "admin_requests_past.html",
         active_admin_tab="requests",
-        past_requests=past,
+        pending_requests=get_open_training_requests(db, status="pending"),
+        upcoming_bookings=upcoming,
+        past_by_month=past_by_month,
+        past_count=sum(len(m["items"]) for m in past_by_month),
     )
 
 

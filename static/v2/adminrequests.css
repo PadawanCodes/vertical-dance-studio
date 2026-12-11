@@ -120,3 +120,74 @@ body.v2 .rq-fold > .rq-list { margin-top: 12px; }
   body.v2 .v2-page.rq { max-width: 1080px; padding: 0 32px; }
   body.v2 .rq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 }
+
+/* Book the studio */
+body.v2 .rq-block { margin-top: 32px; }
+body.v2 .rq-blockform { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 14px 16px; margin-bottom: 12px; }
+body.v2 .rq-blockform label { display: grid; gap: 4px; font: 500 12px/1.2 var(--v2-font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--v2-muted); min-width: 0; }
+body.v2 .rq-blockform label small { text-transform: none; letter-spacing: 0; }
+body.v2 .rq-blockform input { min-width: 0; min-height: 40px; padding: 0 10px; border: 1.5px solid var(--v2-hair); border-radius: 10px; background: var(--v2-paper); color: var(--v2-ink); font: 500 14px/1 var(--v2-font-body); }
+body.v2 .rq-blockform__note { grid-column: 1 / -1; }
+body.v2 .rq-blockform .rq-act { grid-column: 1 / -1; border-radius: 999px; min-height: 42px; }
+body.v2 .rq-blocklist { gap: 8px; }
+body.v2 .rq-blockitem { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+body.v2 .rq-blockitem form { margin: 0; }
+body.v2 .rq-blockitem__when { font: 400 14px/1.4 var(--v2-font-body); color: var(--v2-ink); overflow-wrap: anywhere; }
+body.v2 .rq-blockitem .rq-link { background: none; border: 0; color: var(--v2-red); cursor: pointer; }
+
+/* Read-only booking rows (User requests page) */
+body.v2 .rq-booking { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; padding: 12px 16px; }
+body.v2 .rq-booking > * { margin: 0; min-width: 0; }
+body.v2 .rq-booking__when { font: 400 14px/1.3 var(--v2-font-body); color: var(--v2-ink); }
+body.v2 .rq-booking__when strong { font-weight: 700; }
+body.v2 .rq-booking__who { grid-column: 1; font: 400 14px/1.4 var(--v2-font-body); color: var(--v2-muted); overflow-wrap: anywhere; }
+body.v2 .rq-booking .rq-pill { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Week calendar: one lane per day, same colours as the members' "Pick a time" */
+body.v2 .rq-cal { margin-top: 32px; }
+body.v2 .rq-cal__nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+body.v2 .rq-cal__range { margin: 0; font: 500 13px/1.2 var(--v2-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--v2-ink); text-align: center; }
+body.v2 .rq-cal__range .rq-link { margin-left: 8px; }
+body.v2 .rq-cal__btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; border: 1.5px solid var(--v2-hair); background: var(--v2-paper); color: var(--v2-ink); }
+body.v2 .rq-cal__btn--next .v2-ico { transform: rotate(180deg); }
+body.v2 .rq-cal__scroll { overflow-x: auto; padding: 0; -webkit-overflow-scrolling: touch; }
+body.v2 .rq-cal__grid { width: max-content; min-width: 100%; }
+body.v2 .rq-cal__row { display: flex; border-top: 1px solid var(--v2-hair); }
+body.v2 .rq-cal__row:first-child { border-top: 0; }
+body.v2 .rq-cal__row.is-today { background: rgba(232, 97, 26, 0.06); }
+body.v2 .rq-cal__day { position: sticky; left: 0; z-index: 2; flex: 0 0 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--v2-paper); border-right: 1px solid var(--v2-hair); }
+body.v2 .rq-cal__row.is-today .rq-cal__day { background: #f8e9dd; }
+body.v2 .rq-cal__day small { font: 500 11px/1 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v2-muted); }
+body.v2 .rq-cal__day strong { font: 700 18px/1.2 var(--v2-font-body); color: var(--v2-ink); }
+body.v2 .rq-cal__hours { display: flex; width: var(--cal-w); }
+body.v2 .rq-cal__hours span { flex: 0 0 var(--cal-h); padding: 8px 0 8px 4px; font: 500 11px/1 var(--v2-font-mono); color: var(--v2-muted); box-sizing: border-box; border-left: 1px solid rgba(24, 24, 22, 0.1); }
+body.v2 .rq-cal__lane { position: relative; flex: 0 0 var(--cal-w); width: var(--cal-w); background-image: linear-gradient(to right, rgba(24, 24, 22, 0.1) 1px, transparent 1px); background-size: var(--cal-h) 100%; background-color: rgba(127, 143, 90, 0.1); }
+body.v2 .rq-cal__blk { position: absolute; height: 52px; box-sizing: border-box; overflow: hidden; padding: 5px 8px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: 11px; line-height: 1.15; border: 1px solid transparent; }
+body.v2 .rq-cal__blk strong { font: 700 12px/1.15 var(--v2-font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.v2 .rq-cal__blk span { font: 500 10.5px/1.1 var(--v2-font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; }
+body.v2 .rq-cal__blk.is-past { opacity: 0.55; }
+body.v2 .rq-cal__blk--class { color: var(--v2-ink); background: var(--v2-sand); border-color: rgba(24, 24, 22, 0.25); }
+body.v2 .rq-cal__blk--ot_open { color: #3d4a24; border-color: rgba(77, 95, 47, 0.5); background: repeating-linear-gradient(135deg, rgba(77, 95, 47, 0.3) 0 6px, rgba(77, 95, 47, 0.12) 6px 12px); }
+body.v2 .rq-cal__blk--ot_closed { color: #7a3a1c; border-color: rgba(180, 83, 42, 0.45); background: repeating-linear-gradient(135deg, rgba(180, 83, 42, 0.28) 0 6px, rgba(180, 83, 42, 0.1) 6px 12px); }
+body.v2 .rq-cal__blk--blocked { color: #fff; border-color: rgba(24, 24, 22, 0.7); background: repeating-linear-gradient(135deg, rgba(24, 24, 22, 0.78) 0 6px, rgba(24, 24, 22, 0.64) 6px 12px); }
+body.v2 .rq-cal__legend { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font: 400 12.5px/1 var(--v2-font-body); color: var(--v2-muted); }
+body.v2 .rq-cal__legend li { display: inline-flex; align-items: center; gap: 6px; }
+body.v2 .rq-cal__legend i { width: 16px; height: 12px; border-radius: 4px; display: inline-block; border: 1px solid transparent; }
+
+/* Calendar blocks are buttons that open a popup */
+body.v2 button.rq-cal__blk { margin: 0; text-align: left; cursor: pointer; text-transform: none; letter-spacing: normal; align-items: stretch; font-family: var(--v2-font-body); }
+body.v2 button.rq-cal__blk:focus-visible { outline: 2px solid var(--v2-orange); outline-offset: 2px; }
+body.v2 .rq-pop { width: min(92vw, 420px); max-height: 86vh; padding: 0; border: 0; border-radius: 22px; background: var(--v2-paper); color: var(--v2-ink); box-shadow: 0 24px 60px rgba(24, 24, 22, 0.35); overflow: auto; }
+body.v2 .rq-pop::backdrop { background: rgba(24, 24, 22, 0.5); }
+body.v2 .rq-pop__x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 999px; background: var(--v2-sand); color: var(--v2-ink); font-size: 22px; line-height: 1; cursor: pointer; }
+body.v2 .rq-pop__body { padding: 22px 20px 20px; }
+body.v2 .rq-pop__title { margin: 0 40px 12px 0; font: italic 500 26px/1.1 var(--v2-font-display); text-transform: none; letter-spacing: 0; color: var(--v2-ink); }
+body.v2 .rq-pop__rows { margin: 0; display: grid; gap: 8px; }
+body.v2 .rq-pop__rows > div { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding-top: 8px; border-top: 1px solid var(--v2-hair); }
+body.v2 .rq-pop__rows dt { font: 500 11px/1.4 var(--v2-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--v2-muted); }
+body.v2 .rq-pop__rows dd { margin: 0; font: 400 14px/1.4 var(--v2-font-body); overflow-wrap: anywhere; }
+body.v2 .rq-pop__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+body.v2 .rq-pop__acts form { margin: 0; flex: 1 1 auto; display: flex; }
+body.v2 .rq-pop__btn { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--v2-hair); background: var(--v2-paper); color: var(--v2-ink); font: 600 14px/1 var(--v2-font-body); text-decoration: none; text-transform: none; letter-spacing: normal; cursor: pointer; }
+body.v2 .rq-pop__btn--yes { background: var(--v2-green); border-color: var(--v2-green); color: var(--v2-cream); }
+body.v2 .rq-pop__btn--no { border-color: rgba(184, 50, 31, 0.5); color: var(--v2-red); }

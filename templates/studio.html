@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% from 'v2/_macros.html' import ico, hero with context %}
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261207a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/studio.css') }}?v=20261211a">
 {% set role = session.get('role') %}
 {% set is_visitor = not role %}
 {% set plans_url = url_for('memberships_page') %}
@@ -22,14 +22,23 @@
     </span>
     <span class="v2-go" aria-hidden="true">{{ ico('arrow') }}</span>
   </a>
-  {% else %}
-  <section class="v2-panel st-event st-event--empty" aria-label="Upcoming event">
-    <span class="st-event__copy">
-      <span class="v2-eyebrow">Upcoming event</span>
-      <span class="st-event__title">No events on the calendar yet.</span>
-      <span class="st-event__who">Check back soon.</span>
-    </span>
-  </section>
+  {% endif %}
+
+  {# ─── FEATURED (admin-managed promo cards) ─────── #}
+  {% if promo_cards %}
+  <h2 class="v2-eyebrow st-label">Featured</h2>
+  <ul class="st-promos" aria-label="Featured from the studio" tabindex="0">
+    {% for card in promo_cards %}
+    {% set url = (card['cta_url'] or '').strip() %}
+    {% set url_ok = (url.startswith('/') and not url.startswith('//')) or url.startswith('https://') or url.startswith('http://') %}
+    <li class="st-promo">
+      {% if card['tag'] %}<span class="st-promo__tag">{{ card['tag'] }}</span>{% endif %}
+      <span class="st-promo__title">{{ card['title'] }}</span>
+      {% if card['body'] %}<span class="st-promo__body">{{ card['body'] }}</span>{% endif %}
+      {% if card['cta_label'] and url_ok %}<a class="st-promo__cta" href="{{ url }}">{{ card['cta_label'] }}</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
   {% endif %}
 
   {# ─── EXPLORE THE STUDIO ───────────────────────── #}

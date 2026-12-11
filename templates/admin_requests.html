@@ -3,11 +3,11 @@
 {% from '_request_card.html' import request_card with context %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261207a">
+<link rel="stylesheet" href="{{ url_for('static', filename='v2/adminrequests.css') }}?v=20261211b">
 <div class="v2-page rq">
 
-  <h1 class="rq-title">Open training</h1>
-  <p class="rq-intro">Members ask for a {{ open_training_duration_hours }}-hour slot. Approving creates a closed class in the schedule with the people they named.</p>
+  <h1 class="rq-title">Calendar &amp; requests</h1>
+  <p class="rq-intro">Members ask for a {{ open_training_duration_hours }}-hour slot. Approving creates a class with the people they named. Members choose if it stays closed or is open for others to join.</p>
 
   {# ─── PENDING ─── #}
   <section aria-labelledby="rq-pending-h">
@@ -52,6 +52,97 @@
   </section>
   {% endif %}
 
+  {# ─── WEEK CALENDAR ─── #}
+  <section class="rq-cal" aria-labelledby="rq-cal-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-cal-h">Calendar</h2>
+    <div class="rq-cal__nav">
+      <a class="rq-cal__btn" href="{{ url_for('admin_requests', week_start=calendar.prev) }}#rq-cal-h" aria-label="Previous week">{{ ico('back') }}</a>
+      <p class="rq-cal__range">{{ calendar.label }}{% if not calendar.is_current %} <a class="rq-link" href="{{ url_for('admin_requests') }}#rq-cal-h">This week</a>{% endif %}</p>
+      <a class="rq-cal__btn rq-cal__btn--next" href="{{ url_for('admin_requests', week_start=calendar.next) }}#rq-cal-h" aria-label="Next week">{{ ico('back') }}</a>
+    </div>
+    <div class="v2-panel rq-cal__scroll">
+      <div class="rq-cal__grid" style="--cal-w: {{ calendar.width }}px; --cal-h: {{ calendar.px_per_hour }}px;">
+        <div class="rq-cal__row rq-cal__row--hours">
+          <span class="rq-cal__day"></span>
+          <div class="rq-cal__hours" aria-hidden="true">{% for hour in calendar.hours[:-1] %}<span>{{ hour }}</span>{% endfor %}</div>
+        </div>
+        {% for day in calendar.days %}
+        <div class="rq-cal__row{% if day.is_today %} is-today{% endif %}">
+          <span class="rq-cal__day"><small>{{ day.weekday }}</small><strong>{{ day.day }}</strong></span>
+          <div class="rq-cal__lane" style="height: {{ day.tracks * 58 + 10 }}px;">
+            {% for b in day.blocks %}
+            <button type="button" class="rq-cal__blk rq-cal__blk--{{ b.kind }}{% if b.past %} is-past{% endif %}" style="left: {{ b.left }}px; width: {{ b.width }}px; top: {{ 5 + b.track * 58 }}px;" data-pop="rq-pop-{{ day.date }}-{{ loop.index }}" aria-haspopup="dialog" title="{{ b.title }}{% if b.sub %}, {{ b.sub }}{% endif %}, {{ b.time }}">
+              <strong>{{ b.title }}</strong>
+              {% if b.sub %}<span>{{ b.sub }}</span>{% endif %}
+              <span>{{ b.time }}</span>
+            </button>
+            <template id="rq-pop-{{ day.date }}-{{ loop.index }}">
+              <h3 class="rq-pop__title">{{ b.detail.heading }}</h3>
+              <dl class="rq-pop__rows">
+                {% for label, value in b.detail.rows %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+              </dl>
+              <div class="rq-pop__acts">
+                {% for label, url in b.detail.links %}<a class="rq-pop__btn" href="{{ url }}">{{ label }}</a>{% endfor %}
+                {% if b.detail.decide_request_id %}
+                <form method="post" action="{{ url_for('admin_reject_open_training', request_id=b.detail.decide_request_id) }}" onsubmit="return confirm('Reject this request?');">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="rq-pop__btn rq-pop__btn--no">Reject</button>
+                </form>
+                <form method="post" action="{{ url_for('admin_approve_open_training', request_id=b.detail.decide_request_id) }}">
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <button type="submit" class="rq-pop__btn rq-pop__btn--yes">Approve</button>
+                </form>
+                {% endif %}
+                {% if b.detail.remove_block_id %}
+                <form method="post" action="{{ url_for('admin_delete_studio_block', block_id=b.detail.remove_block_id) }}" onsubmit="return confirm('Remove this studio booking?');">
+                  <button type="submit" class="rq-pop__btn rq-pop__btn--no">Remove booking</button>
+                </form>
+                {% endif %}
+              </div>
+            </template>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <dialog class="rq-pop" id="rq-cal-dialog" aria-labelledby="rq-pop-heading">
+      <button type="button" class="rq-pop__x" data-pop-close aria-label="Close">&times;</button>
+      <div class="rq-pop__body" id="rq-pop-body"></div>
+    </dialog>
+    <ul class="rq-cal__legend" aria-label="Legend">
+      <li><i class="rq-cal__blk--class"></i>Class</li>
+      <li><i class="rq-cal__blk--ot_open"></i>Open training (open)</li>
+      <li><i class="rq-cal__blk--ot_closed"></i>Open training (closed)</li>
+      <li><i class="rq-cal__blk--blocked"></i>Studio booked</li>
+    </ul>
+  </section>
+
+  {# ─── STUDIO BOOKED BY AN ADMIN ─── #}
+  <section class="rq-block" aria-labelledby="rq-block-h">
+    <h2 class="v2-eyebrow v2-section-label" id="rq-block-h">Book the studio</h2>
+    <p class="rq-intro">Hold some time for yourself. It is not a class: members see it as busy and can't request open training then.</p>
+    <form method="post" action="{{ url_for('admin_add_studio_block') }}" class="v2-panel rq-blockform">
+      <label>Date<input type="date" name="block_date" value="{{ today_iso }}" min="{{ today_iso }}" required></label>
+      <label>From<input type="time" name="block_start" step="300" required></label>
+      <label>Until<input type="time" name="block_end" step="300" required></label>
+      <label class="rq-blockform__note">Note <small>(only you see it)</small><input type="text" name="block_note" maxlength="200" placeholder="e.g. Photoshoot"></label>
+      <button type="submit" class="rq-act rq-act--yes">Book the studio</button>
+    </form>
+    {% if studio_blocks %}
+    <ul class="rq-list rq-blocklist">
+      {% for b in studio_blocks %}
+      <li class="v2-panel rq-blockitem">
+        <span class="rq-blockitem__when"><strong>{{ b.date_label }}</strong> &middot; {{ b.time_label }}{% if b.note %} &middot; {{ b.note }}{% endif %}</span>
+        <form method="post" action="{{ url_for('admin_delete_studio_block', block_id=b.id) }}" onsubmit="return confirm('Remove this studio booking?');">
+          <button type="submit" class="rq-link">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+
   {# ─── HISTORY ─── #}
   {% if approved_open_training or rejected_open_training %}
   <section class="rq-history" aria-labelledby="rq-history-h">
@@ -76,4 +167,25 @@
   {% endif %}
 
 </div>
+<script>
+(function () {
+  var dialog = document.getElementById('rq-cal-dialog');
+  if (!dialog || !dialog.showModal) return;
+  var body = document.getElementById('rq-pop-body');
+  var heading = null;
+  document.addEventListener('click', function (event) {
+    var blk = event.target.closest('[data-pop]');
+    if (blk) {
+      var tpl = document.getElementById(blk.dataset.pop);
+      body.innerHTML = '';
+      body.appendChild(tpl.content.cloneNode(true));
+      heading = body.querySelector('.rq-pop__title');
+      if (heading) heading.id = 'rq-pop-heading';
+      dialog.showModal();
+      return;
+    }
+    if (event.target.closest('[data-pop-close]') || event.target === dialog) dialog.close();
+  });
+})();
+</script>
 {% endblock %}

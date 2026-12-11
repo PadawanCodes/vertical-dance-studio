@@ -292,6 +292,14 @@ body.v2 .tr-list .tr-btn {
   box-shadow: none !important;
   cursor: pointer;
 }
+body.v2 .tr-list .tr-actions { flex-wrap: wrap; }
+body.v2 .tr-list .tr-move { flex: 1 1 auto; display: flex; flex-direction: column; }
+body.v2 .tr-list .tr-move[open] { flex-basis: 100%; order: 3; }
+body.v2 .tr-list .tr-move summary { list-style: none; }
+body.v2 .tr-list .tr-move summary::-webkit-details-marker { display: none; }
+body.v2 .tr-list .tr-move__form { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+body.v2 .tr-list .tr-move__form input { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 10px; border: 1.5px solid var(--v2-hair); border-radius: 10px; background: var(--v2-paper); color: var(--v2-ink); font: 500 13px/1 var(--v2-font-body); }
+body.v2 .tr-list .tr-move__form .tr-btn { flex: 0 0 auto; }
 body.v2 .tr-list .tr-btn--danger { border-color: rgba(184, 50, 31, 0.45) !important; color: var(--v2-red) !important; }
 body.v2 .tr-list .hm-item__time { font-family: var(--v2-font-mono) !important; }
 body.v2 .tr-item .hm-item__who strong { color: var(--v2-ink); font-weight: 700; }

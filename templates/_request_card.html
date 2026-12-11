@@ -13,6 +13,7 @@
         </p>
         <p class="rq-time">{{ req.time_label }}{% if req.end_time_label %}&ndash;{{ req.end_time_label }}{% endif %}</p>
         <h3 class="rq-who">{{ who }}</h3>
+        <p class="rq-line">{{ 'Open: other members can join' if req.is_open else 'Closed: not shown in the schedule' }}</p>
         {% if names %}<p class="rq-line">With {{ names|join(', ') }}</p>{% endif %}
         {% if req.guest_count %}<p class="rq-line">+ {{ req.guest_count }} {{ 'guest' if req.guest_count == 1 else 'guests' }} (not members){% if req.guest_names %}: {{ req.guest_names }}{% endif %}</p>{% endif %}
         {% if req.notes %}<p class="rq-note">&ldquo;{{ req.notes }}&rdquo;</p>{% endif %}
@@ -23,9 +24,11 @@
       {% if state == 'pending' %}
       <div class="rq-card__acts">
         <form method="post" action="{{ url_for('admin_reject_open_training', request_id=req.id) }}" onsubmit="return confirm('Reject this request?');">
+          <input type="hidden" name="next" value="{{ request.path }}">
           <button type="submit" class="rq-act rq-act--no" aria-label="Reject request from {{ who }}, {{ req.date_label }} {{ req.time_label }}">Reject</button>
         </form>
         <form method="post" action="{{ url_for('admin_approve_open_training', request_id=req.id) }}">
+          <input type="hidden" name="next" value="{{ request.path }}">
           <button type="submit" class="rq-act rq-act--yes" aria-label="Approve request from {{ who }}, {{ req.date_label }} {{ req.time_label }}">Approve</button>
         </form>
       </div>
