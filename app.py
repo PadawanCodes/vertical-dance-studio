@@ -1638,7 +1638,7 @@ def is_class_in_past(class_item):
     return parse_class_time(class_item["start_time"]) < get_current_time()
 
 
-def get_schedule_rows():
+def get_schedule_rows(include_private=False):
     db = get_db()
     rows = db.execute(
         """
@@ -1713,11 +1713,23 @@ def get_schedule_rows():
                 "opens_in_label": opens_in_label,
             }
         )
-    return _without_private_open_trainings(db, schedule)
+    return schedule if include_private else _without_private_open_trainings(db, schedule)
+
+
+def _is_open_training_row(item):
+    return (
+        (item.get("class_type") or "").strip().lower() == "open training"
+        or (item.get("title") or "").strip().lower() == "open training"
+        or (item.get("instructor") or "").strip().lower() == "open training"
+    )
 
 
 def _without_private_open_trainings(db, schedule):
-    """Closed, member-requested open trainings are not listed for members who are not part of them."""
+    """Closed open trainings are not listed for members who are not part of them.
+
+    That is every closed member-requested training, and any closed open training an admin made, unless it is
+    set to open at a later time (then members still see when it opens).
+    """
     if not has_request_context() or session.get("role") in ("admin", "instructor"):
         return schedule
     private_ids = {
@@ -1725,6 +1737,10 @@ def _without_private_open_trainings(db, schedule):
         for row in db.execute(
             "SELECT approved_class_id FROM open_training_requests WHERE is_open = 0 AND approved_class_id IS NOT NULL"
         ).fetchall()
+    }
+    private_ids |= {
+        item["id"] for item in schedule
+        if _is_open_training_row(item) and item["enrollment_status"] == "closed" and not item.get("enrollment_opens_at")
     }
     if not private_ids:
         return schedule
@@ -6201,7 +6217,7 @@ def get_open_training_busy_intervals(db, ignore_request_id=None):
         for row in db.execute("SELECT approved_class_id FROM open_training_requests WHERE approved_class_id IS NOT NULL").fetchall()
     }
     intervals = []
-    for class_item in get_schedule_rows():
+    for class_item in get_schedule_rows(include_private=True):
         if class_item.get("id") in request_class_ids:
             continue
         try:
@@ -6211,7 +6227,7 @@ def get_open_training_busy_intervals(db, ignore_request_id=None):
             continue
         if (class_item.get("class_type") or "").strip().lower() == "open training":
             is_open = class_item.get("enrollment_status") == "open"
-            kind, label = ("ot_open", "Open training (open)") if is_open else ("ot_closed", "Open training (closed)")
+            kind, label = ("ot_open", "Open training (open)") if is_open else ("blocked", "Busy")
         else:
             kind, label = "class", class_item.get("title") or "Class"
         intervals.append((class_start, class_start + timedelta(minutes=duration), kind, label))

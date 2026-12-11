@@ -206,6 +206,25 @@ class OpenOrClosedRequestTests(OpenTrainingTestBase):
             self.client(email).post(f"/classes/{class_id}/join")
         self.assertEqual(self.query("SELECT COUNT(*) FROM enrollments WHERE class_id=?", class_id), [(3,)])
 
+    def test_closed_open_training_made_by_an_admin_is_hidden_but_busy(self):
+        db = sqlite3.connect(appmod.DB_PATH)
+        closed_id = db.execute(
+            "INSERT INTO classes (title, description, instructor, start_time, capacity, class_type, enrollment_status)"
+            " VALUES ('Open training', 'd', 'Open training', '2026-12-05T10:00', 4, 'Open training', 'closed')"
+        ).lastrowid
+        db.execute(
+            "INSERT INTO classes (title, description, instructor, start_time, capacity, class_type, enrollment_status, enrollment_opens_at)"
+            " VALUES ('Open training', 'd', 'Open training', '2026-12-05T14:00', 4, 'Open training', 'closed', '2999-01-01T00:00:00')"
+        )
+        db.commit()
+        db.close()
+        html = self.client("cy@ot.example").get("/schedule?week_start=2026-11-30").get_data(as_text=True)
+        self.assertNotIn("10:00\u201311:30", html)
+        self.assertIn("14:00\u201315:30", html)  # set to open later: members still see when
+        with appmod.app.test_request_context("/schedule"):
+            labels = [(s.strftime("%H:%M"), label) for s, _e, _k, label in appmod.get_open_training_busy_intervals(appmod.get_db())]
+        self.assertIn(("10:00", "Busy"), labels)
+
 
 class StudioBlockTests(OpenTrainingTestBase):
     """An admin can book the studio; members then see it as busy and can't request that time."""
