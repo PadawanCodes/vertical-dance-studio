@@ -7602,6 +7602,9 @@ def _admin_short_day(day_value, today):
 def _is_pole_sport_class(item):
     """Only Pole Sport classes are planned; open training and any other type never are.
     A class listing several types, e.g. 'Pole Sport, Open Training', still counts."""
+    # Open trainings are sometimes saved with the Pole Sport type but are still titled "Open training".
+    if (item.get("title") or "").strip().lower() == "open training" or (item.get("instructor") or "").strip().lower() == "open training":
+        return False
     types = [t.strip().lower() for t in (item.get("class_type") or "").split(",")]
     return "pole sport" in types
 

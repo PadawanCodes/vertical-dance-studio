@@ -337,5 +337,27 @@ class StudioPageTests(OpenTrainingTestBase):
         self.assertLess(html.index("Doubles Workshop"), html.index("Summer pass"))
 
 
+class NeedsPlanningTests(OpenTrainingTestBase):
+    def test_open_training_never_needs_planning_even_when_typed_pole_sport(self):
+        db = sqlite3.connect(appmod.DB_PATH)
+        for title, instructor, class_type in (("Open training", "Open training", "Pole Sport"), ("Pole Sport", "Andra", "Pole Sport")):
+            class_id = db.execute(
+                "INSERT INTO classes (title, description, instructor, start_time, capacity, class_type)"
+                " VALUES (?, 'd', ?, '2026-12-03T19:00', 10, ?)",
+                (title, instructor, class_type),
+            ).lastrowid
+            db.execute(
+                "INSERT INTO enrollments (class_id, participant_name, participant_email, status, created_at)"
+                " VALUES (?, 'Ana', 'ana@ot.example', 'enrolled', '2026-12-01T09:00:00')",
+                (class_id,),
+            )
+        db.commit()
+        db.close()
+        with appmod.app.test_request_context("/admin"):
+            rows = appmod.get_schedule_rows()
+            needs = {r["title"]: appmod._admin_session_card(r, NOW, set())["needs_planning"] for r in rows}
+        self.assertEqual(needs, {"Open training": False, "Pole Sport": True})
+
+
 if __name__ == "__main__":
     unittest.main()
