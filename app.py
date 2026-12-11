@@ -1730,7 +1730,8 @@ def _without_private_open_trainings(db, schedule):
     That is every closed member-requested training, and any closed open training an admin made, unless it is
     set to open at a later time (then members still see when it opens).
     """
-    if not has_request_context() or session.get("role") in ("admin", "instructor"):
+    # Instructors browse the schedule as members; only admins see every open training here.
+    if not has_request_context() or session.get("role") == "admin":
         return schedule
     private_ids = {
         row["approved_class_id"]
@@ -12130,7 +12131,7 @@ def admin_classes():
         # Always enforce filtering for instructors — if no types assigned or DB says admin, show nothing
         if instructor_types is None:
             instructor_types = set()
-    classes = get_schedule_rows()
+    classes = get_schedule_rows(include_private=True)
     if instructor_types is not None:
         instructor_types_lower = {t.strip().lower() for t in instructor_types}
         # Also exclude classes with no class_type set
@@ -12446,7 +12447,7 @@ def admin_assign_membership_from_class(class_id):
 @app.get("/admin/class-planning")
 @admin_or_instructor_required
 def admin_class_planning():
-    classes = get_schedule_rows()
+    classes = get_schedule_rows(include_private=True)
     upcoming_classes = [class_item for class_item in classes if not class_item["is_past"]]
     if session.get("role") != "admin":
         # Instructors have no v2 shell, so they keep the original page.

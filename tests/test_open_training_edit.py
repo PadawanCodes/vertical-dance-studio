@@ -192,6 +192,17 @@ class OpenOrClosedRequestTests(OpenTrainingTestBase):
         html = self.client(email).get("/schedule?week_start=2026-11-30").get_data(as_text=True)
         return "10:00\u201311:30" in html
 
+    def test_instructors_browse_the_schedule_like_members(self):
+        db = sqlite3.connect(appmod.DB_PATH)
+        db.execute("INSERT OR IGNORE INTO users (full_name, email, password_hash, role, created_at, class_terms_accepted_at)"
+                   " VALUES ('Ins Tructor', 'ins@ot.example', ?, 'instructor', '2026-06-01T00:00:00', '2026-06-01T00:00:00')",
+                   (appmod.generate_password_hash(PASSWORD),))
+        db.commit()
+        db.close()
+        _, _, class_id = self.request_and_approve(None)
+        self.assertFalse(self.lists_class("ins@ot.example", class_id))
+        self.assertTrue(self.lists_class("ana@ot.example", class_id))  # the requester still sees their own
+
     def test_closed_is_the_default_and_stays_off_the_schedule_for_others(self):
         status, capacity, class_id = self.request_and_approve(None)
         self.assertEqual((status, capacity), ("closed", 1))
