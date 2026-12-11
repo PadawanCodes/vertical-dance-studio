@@ -4098,7 +4098,7 @@ def request_open_training():
         flash(
             "That time is no longer free. Please move the selection to a free spot "
             f"({OPEN_TRAINING_OPEN_HOUR:02d}:00–{OPEN_TRAINING_CLOSE_HOUR:02d}:00, at least "
-            f"{OPEN_TRAINING_MIN_LEAD_HOURS} hour from now).",
+            f"{OPEN_TRAINING_MIN_LEAD_MINUTES} minutes from now).",
             "error",
         )
         return schedule_redirect_response()
@@ -4283,7 +4283,7 @@ def reschedule_open_training(request_id):
         flash(
             "That time isn't free. Please pick a free spot "
             f"({OPEN_TRAINING_OPEN_HOUR:02d}:00–{OPEN_TRAINING_CLOSE_HOUR:02d}:00, at least "
-            f"{OPEN_TRAINING_MIN_LEAD_HOURS} hour from now).",
+            f"{OPEN_TRAINING_MIN_LEAD_MINUTES} minutes from now).",
             "error",
         )
         return back
@@ -6302,7 +6302,7 @@ OPEN_TRAINING_OPEN_HOUR = 8
 OPEN_TRAINING_CLOSE_HOUR = 22
 OPEN_TRAINING_STEP_MINUTES = 5
 OPEN_TRAINING_BOOKING_DAYS_AHEAD = 28
-OPEN_TRAINING_MIN_LEAD_HOURS = 1
+OPEN_TRAINING_MIN_LEAD_MINUTES = 30
 
 
 def get_open_training_busy_intervals(db, ignore_request_id=None):
@@ -6501,7 +6501,7 @@ def build_admin_week_calendar(db, week_start):
 
 def open_training_slot_is_available(db, start_dt, ignore_request_id=None):
     now_value = get_current_time()
-    if start_dt < now_value + timedelta(hours=OPEN_TRAINING_MIN_LEAD_HOURS):
+    if start_dt < now_value + timedelta(minutes=OPEN_TRAINING_MIN_LEAD_MINUTES):
         return False
     if start_dt.second or start_dt.microsecond or start_dt.minute % OPEN_TRAINING_STEP_MINUTES:
         return False
@@ -6552,7 +6552,7 @@ def build_open_training_timeline(db):
         "close_hour": OPEN_TRAINING_CLOSE_HOUR,
         "step_minutes": OPEN_TRAINING_STEP_MINUTES,
         "duration_minutes": int(OPEN_TRAINING_DURATION_HOURS * 60),
-        "min_lead_minutes": OPEN_TRAINING_MIN_LEAD_HOURS * 60,
+        "min_lead_minutes": OPEN_TRAINING_MIN_LEAD_MINUTES,
         "now": now_value.strftime("%Y-%m-%dT%H:%M"),
     }
 

@@ -430,5 +430,13 @@ class AdminManageOpenTrainingTests(OpenTrainingTestBase):
         self.assertEqual(self.query("SELECT id FROM classes WHERE id=?", class_id), [])
 
 
+class LeadTimeTests(OpenTrainingTestBase):
+    def test_a_start_30_minutes_from_now_is_allowed_but_20_is_not(self):
+        with appmod.app.test_request_context("/schedule"):
+            db = appmod.get_db()
+            self.assertTrue(appmod.open_training_slot_is_available(db, datetime(2026, 12, 1, 12, 30)))
+            self.assertFalse(appmod.open_training_slot_is_available(db, datetime(2026, 12, 1, 12, 20)))
+
+
 if __name__ == "__main__":
     unittest.main()
